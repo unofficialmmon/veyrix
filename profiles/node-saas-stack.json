@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "roles": {
+    "fixer": [
+      "nodejs-backend-patterns",
+      "prisma-client-api",
+      "supabase-postgres-best-practices",
+      "turborepo",
+      "vercel-composition-patterns",
+      "vercel-react-best-practices"
+    ]
+  }
+}

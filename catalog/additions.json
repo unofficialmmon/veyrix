@@ -84,6 +84,103 @@
           "skills/operational/security-and-hardening/SKILL.md"
         ]
       }
+    },
+    "turborepo": {
+      "path": "skills/turborepo",
+      "status": "available",
+      "host_runtime": "NOT_RUN",
+      "files_git_blob": {
+        "LICENSE.source.txt": "71b5d4e341ba0b08e7dac6b4a4d1080698628627",
+        "SKILL.md": "15eaeb96a29b584e6001182e2505a52fe4961a9d"
+      },
+      "limitations": [
+        "Official Turborepo skill relies on version-matched installed package docs; do not install tools automatically.",
+        "Official upstream snapshot is vendored verbatim with root LICENSE copied separately as LICENSE.source.txt. Real OpenCode/OMO loading and outcome evaluation NOT_RUN."
+      ],
+      "origin": {
+        "repository": "vercel/turborepo",
+        "commit": "39404a1b82c1a116499cdc93e86e2467fff72d36",
+        "path": "skills/turborepo"
+      }
+    },
+    "prisma-client-api": {
+      "path": "skills/prisma-client-api",
+      "status": "available",
+      "host_runtime": "NOT_RUN",
+      "files_git_blob": {
+        "LICENSE.source.txt": "cff9f2c6d509cccd360cc36634e193b7355dc322",
+        "SKILL.md": "57aa8a52e9d81fc63d3f7e0f085ebeb71f39ef7d",
+        "references/client-methods.md": "17beb1f555d23a39560e9a0b890aacb9dfb5a1ce",
+        "references/constructor.md": "a9fb5e8ff7681a879e292f05882b680be253f61e",
+        "references/filters.md": "a9b7eeab29264e6b271ea689fc9fbaebea28aec1",
+        "references/model-queries.md": "0687ef5bc1e435b88b75ee6df43dc57159f5949e",
+        "references/query-options.md": "25864a4bb598ea6d82d44ce48dfd1534a9bc4dbf",
+        "references/raw-queries.md": "e444ce2fb7782d5414117d3a4a45f2adb35ea7d6",
+        "references/relations.md": "001c448839a5dbf6fe1b00e25acab31a99c5253b",
+        "references/transactions.md": "c2a981ae3baf863411b8afa362a7b4801ff4e766"
+      },
+      "limitations": [
+        "Prisma Client API guidance; preserve project Prisma 7 pin and verify source examples against installed release.",
+        "Official upstream snapshot is vendored verbatim with root LICENSE copied separately as LICENSE.source.txt. Real OpenCode/OMO loading and outcome evaluation NOT_RUN."
+      ],
+      "origin": {
+        "repository": "prisma/skills",
+        "commit": "be16a8740d01363d13552b317042431ee8dfc581",
+        "path": "prisma-client-api"
+      }
+    },
+    "supabase-postgres-best-practices": {
+      "path": "skills/supabase-postgres-best-practices",
+      "status": "available",
+      "host_runtime": "NOT_RUN",
+      "files_git_blob": {
+        "CHANGELOG.md": "6d7d0d2acd380d09be9a4431037858149ce3496f",
+        "LICENSE.source.txt": "d3c9e94fbc6c28f66ecb5a01407d543c99c811b6",
+        "SKILL.md": "6400792389dfcc82c81953054e546bd72ebcd259",
+        "references/_contributing.md": "1c055aff9ad2bf12cfe7edc0002f2f77fe6980d2",
+        "references/_sections.md": "8ba57c23e8119e411fcc8a230cda08e695792cac",
+        "references/_template.md": "91ace90e10a4d8ef354a82bb1994842e6979ebed",
+        "references/advanced-full-text-search.md": "582cbeaada9378a280ad61f57e06c10d258e3c43",
+        "references/advanced-jsonb-indexing.md": "e3d261ea117fd7b1ad9c4f0d45308407b898ed5a",
+        "references/conn-idle-timeout.md": "40b9cc50dd12cf347ed189fac965673b533f3f99",
+        "references/conn-limits.md": "cb3e400c0234e7e9196c1650423faad66375b70b",
+        "references/conn-pooling.md": "e2ebd581d3c85bff0a077e8d9a2cb562d2513d03",
+        "references/conn-prepared-statements.md": "555547d834e35b5059152dfb2288eca5e9838ea0",
+        "references/data-batch-inserts.md": "997947cb17bfed67f29eaa8da2a58de2306cc2c1",
+        "references/data-n-plus-one.md": "2109186ff88b3ba1cc32789f81e2a00d345c6e3f",
+        "references/data-pagination.md": "633d839323612e212a833dd96828cb31fdfb39f8",
+        "references/data-upsert.md": "bc95e2305d955679446c70854cb2b56b183aa56d",
+        "references/lock-advisory.md": "572eaf0dcf518ac925c4cde41beb60b62852b79c",
+        "references/lock-deadlock-prevention.md": "974da5edec32f79de0fcdc771d4ef759dc3e049d",
+        "references/lock-short-transactions.md": "e6b8ef2633248a4aa4394628e48d8cb693e7e6ab",
+        "references/lock-skip-locked.md": "77bdbb97045010ce2fdbd90733e8f764be82881a",
+        "references/monitor-explain-analyze.md": "542978c3bafc510fa8d7a8864cff994ad40be4d7",
+        "references/monitor-pg-stat-statements.md": "d7e82f1aacd105d53789eb6188d11e8ea39e7310",
+        "references/monitor-vacuum-analyze.md": "e0e8ea0b7db8c1513a0d1605be477192bc21d91d",
+        "references/query-composite-indexes.md": "fea64523fd5bb3696f943d486ccaf2aea75d27b8",
+        "references/query-covering-indexes.md": "9d2a4947b94516dd975e1044d132bb007280f478",
+        "references/query-index-types.md": "93b32590f4bfe377869274f45414ae6e43d168fa",
+        "references/query-missing-indexes.md": "e6daace7dd368c75cdf87dc61be4afd6ff66cbbe",
+        "references/query-partial-indexes.md": "3e61a3417b9cce3c8cee99b39b78b7ebf495dd1f",
+        "references/schema-constraints.md": "1d2ef8f9a968cd6fa882c7299134c30ace06373c",
+        "references/schema-data-types.md": "f253a5819d05531371e04485ab84f552fbb32fbe",
+        "references/schema-foreign-key-indexes.md": "6c3d6ff622b8a9df358f6673f323292e682ce87c",
+        "references/schema-lowercase-identifiers.md": "f0072940b159ff64e0c2d4fbb499133cb8f49a66",
+        "references/schema-partitioning.md": "13137a03275fa45001c870a40b0069204d44e005",
+        "references/schema-primary-keys.md": "fb0fbb166fac9ea38c127d807a263282acc2dc93",
+        "references/security-privileges.md": "448ec345fab6c5a0116c584d65638b86d758c558",
+        "references/security-rls-basics.md": "c61e1a8503de113be0981759b82f5e37090f344c",
+        "references/security-rls-performance.md": "c3c7c416d57d9a46a9993f4e0c20f772fb64483d"
+      },
+      "limitations": [
+        "Postgres engine guidance maintained by Supabase; does not imply use of Supabase platform or migration of tenant policy.",
+        "Official upstream snapshot is vendored verbatim with root LICENSE copied separately as LICENSE.source.txt. Real OpenCode/OMO loading and outcome evaluation NOT_RUN."
+      ],
+      "origin": {
+        "repository": "supabase/agent-skills",
+        "commit": "c9be0e931b7930f7d02126d04774d904c381e7d7",
+        "path": "skills/supabase-postgres-best-practices"
+      }
     }
   }
 }
