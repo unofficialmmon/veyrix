@@ -16,6 +16,7 @@ A profile name alone does not prove runtime or complete language expertise.
 | `kotlin-kmp` | fixer: `compose-multiplatform-patterns`, `kotlin-patterns` |
 | `kotlin` | fixer: `kotlin-patterns` |
 | `node` | fixer: `nodejs-backend-patterns` |
+| `node-saas-stack` | fixer: `nodejs-backend-patterns`, `prisma-client-api`, `supabase-postgres-best-practices`, `turborepo`, `vercel-composition-patterns`, `vercel-react-best-practices`; designer: `shadcn` |
 | `python` | fixer: `python-code-style`, `python-type-safety` |
 | `react-vite` | fixer: `vercel-composition-patterns`, `vercel-react-best-practices`, `vite` |
 | `swift-ios` | designer: `mobile-ios-design` |
@@ -38,6 +39,11 @@ A profile name alone does not prove runtime or complete language expertise.
 | `mybatis` | fixer: `mybatis` |
 | `nestjs` | fixer: `nestjs-best-practices` |
 | `pnpm` | fixer: `pnpm` |
+| `turborepo` | fixer: `turborepo` |
+| `prisma-client` | fixer: `prisma-client-api` |
+| `postgresql` | fixer: `supabase-postgres-best-practices` |
+| `shadcn` | designer: `shadcn` |
+| `playwright-cli` | fixer: `playwright-cli` |
 | `python-testing` | fixer: `python-testing-patterns` |
 | `react-testing` | fixer: `react-testing` |
 | `redis` | fixer: `redis-connections`, `redis-core` |

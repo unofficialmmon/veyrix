@@ -213,6 +213,34 @@
         "commit": "6ea090075cd537d3b792c6c1a625e2448b6ede26",
         "path": "skills/shadcn"
       }
+    },
+    "playwright-cli": {
+      "path": "skills/playwright-cli",
+      "status": "available",
+      "host_runtime": "NOT_RUN",
+      "files_git_blob": {
+        "LICENSE.source.txt": "df112373eb2e23e459bf93ec412be1764dc5a38b",
+        "SKILL.md": "4e29c62517a04803e45876eb5c16fa658ff78433",
+        "references/element-attributes.md": "4e9fa6b99103bbe4e1262c37a9c4a664dfe1dbd5",
+        "references/playwright-tests.md": "bec2ec90e4adbc6ed56f06ab19c34916ce7f736b",
+        "references/pr-attachments.md": "91663b58bccf34b1cd2790ef8ae335d45b3d99df",
+        "references/request-mocking.md": "9005fda67dfc4af13848fd9ebedee08420aeec97",
+        "references/running-code.md": "5bf7e8cfb52112da2ecd9600631fa8365fbb90f1",
+        "references/session-management.md": "eb1bde35d9ce619d5cd939384d656e5c91310ebd",
+        "references/storage-state.md": "bb5021a09097127c051eaad83a262ff755e62971",
+        "references/test-generation.md": "33ae38be7b16027df11a963b5cd35af0677cf492",
+        "references/tracing.md": "51b8d30489a66c5f4d1b559cd68a41267e92831e",
+        "references/video-recording.md": "f0b528ab1a70f2e8d5a828862a3dd89b8644239b"
+      },
+      "limitations": [
+        "Requires an installed and permitted playwright-cli; this skill does not install the binary or grant Bash permissions.",
+        "Host-specific allowed-tools in vendor frontmatter are not automatically granted by OpenCode/OMO Slim. Browser and actual E2E evidence NOT_RUN."
+      ],
+      "origin": {
+        "repository": "microsoft/playwright",
+        "commit": "2fd57cbd300fac9e4a07dc056c233c5fccce015d",
+        "path": "packages/playwright-core/src/tools/skills/playwright-cli"
+      }
     }
   }
 }
