@@ -109,13 +109,13 @@ Skills to test their existence. See [ownership and recovery](docs/ARCHITECTURE.m
 
 ## Catalog and quality
 
-There are **47 available/conditional Skill directories**: the preserved 44-Skill
-seed plus three Veyrix-authored common-quality Skills
+There are **52 available/conditional Skill directories**: the preserved 44-Skill
+seed plus three Veyrix-authored common-quality Skills and five official-source snapshots
 (`engineering-quality`, `regression-proof`, `security-review`). The historical
 95-entry migration inventory remains unchanged; the three later additions are
 tracked separately with exact source identities.
 
-There are **11 explicit profiles and 21 optional add-ons**. These are availability
+There are **12 explicit profiles and 26 optional add-ons**. These are availability
 and routing choices, not 47 always-loaded instructions. The
 `engineering-quality` add-on exposes the three common-quality Skills to fixer and
 oracle without creating another orchestration layer. No Vue/Nuxt or operational
@@ -129,6 +129,7 @@ in the manifest. This acknowledges limitations, not a waiver for broken recipes
 or evidence claims.
 
 - [Profiles and add-ons](docs/PROFILES.md)
+- [Node SaaS official skill snapshots and scope](docs/NODE_SAAS_SKILLS.md)
 - [Essential UX](docs/UX.md)
 - [Common quality layer](docs/QUALITY.md)
 - [Global AGENTS baseline](docs/agents/GLOBAL_AGENTS.md)
