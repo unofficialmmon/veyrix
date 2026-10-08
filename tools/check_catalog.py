@@ -86,7 +86,20 @@ def check(root: Path) -> dict:
     require(reachable==set(entries),"PROFILE","Unreachable catalog entries")
     kept={n for n,e in migration["decisions"].items() if e["decision"]=="KEEP"}
     require(kept|{"emil-design-eng"}|set(additions["skills"])==set(entries),"MIGRATION","Historical KEEP plus additions differ from catalog")
-    require(not set(additions["skills"])&set(migration["decisions"]),"MIGRATION","Addition overlaps historical decision")
+    # Keep the historical migration ledger immutable. A later, explicit external
+    # re-intake may restore an initially excluded ID only with reviewed provenance.
+    for name, entry in additions["skills"].items():
+        prior = migration["decisions"].get(name)
+        if prior is None:
+            require("reintroduced_from_exclusion" not in entry,"MIGRATION","Unexpected reintroduction marker")
+            continue
+        record = entry.get("reintroduced_from_exclusion")
+        require(prior["decision"]=="EXCLUDE" and isinstance(record,dict),
+                "MIGRATION","Addition overlaps historical decision")
+        require(isinstance(record.get("reason"),str) and bool(record["reason"].strip()) and
+                record.get("historical_decision")=="EXCLUDE" and
+                record.get("source_commit")==entry["origin"]["commit"],
+                "MIGRATION","Unreviewed historical reintroduction")
     require(all(e["decision"] in ("KEEP","EXCLUDE","DEFER") and e.get("reason") for e in migration["decisions"].values()),
             "MIGRATION","Every decision needs a reason")
     for name in ("setup","sync","audit"):
