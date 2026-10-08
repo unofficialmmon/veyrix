@@ -180,6 +180,11 @@
         "repository": "supabase/agent-skills",
         "commit": "c9be0e931b7930f7d02126d04774d904c381e7d7",
         "path": "skills/supabase-postgres-best-practices"
+      },
+      "reintroduced_from_exclusion": {
+        "historical_decision": "EXCLUDE",
+        "reason": "The initial v0.1 catalog intentionally omitted database-specific skill add-ons. This later explicit user-directed stack expansion re-intakes the official Supabase PostgreSQL guidance without altering the frozen 95-decision historical migration ledger.",
+        "source_commit": "c9be0e931b7930f7d02126d04774d904c381e7d7"
       }
     },
     "shadcn": {
