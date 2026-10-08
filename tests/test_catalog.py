@@ -23,9 +23,26 @@ spec.loader.exec_module(checker)
 class CatalogTests(unittest.TestCase):
     def test_real_catalog_integrity_and_migration(self):
         out=checker.check(REPO)
-        self.assertEqual(out['skills'],47)
+        self.assertEqual(out['skills'],52)
         self.assertEqual(out['migration'],{'KEEP':43,'DEFER':3,'EXCLUDE':49})
         self.assertEqual(out['host_runtime'],'NOT_RUN')
+
+    def test_explicit_postgresql_reintroduction_has_audit_trail(self):
+        additions=json.loads((REPO/'catalog/additions.json').read_bytes())['skills']
+        entry=additions['supabase-postgres-best-practices']
+        record=entry['reintroduced_from_exclusion']
+        self.assertEqual(record['historical_decision'],'EXCLUDE')
+        self.assertEqual(record['source_commit'],entry['origin']['commit'])
+        self.assertTrue(record['reason'])
+
+    def test_historical_reintroduction_without_provenance_fails(self):
+        with tempfile.TemporaryDirectory() as td:
+            root=Path(td)/'repo';shutil.copytree(REPO,root,ignore=shutil.ignore_patterns('.git','__pycache__','*.egg-info'))
+            path=root/'catalog/additions.json';data=json.loads(path.read_bytes())
+            data['skills']['supabase-postgres-best-practices'].pop('reintroduced_from_exclusion')
+            write(root,'catalog/additions.json',encoded(data))
+            with self.assertRaises(Error) as exc:checker.check(root)
+            self.assertEqual(exc.exception.code,'MIGRATION')
 
     def test_no_vue_or_operational_scope(self):
         catalog=json.loads((REPO/'catalog/skills.json').read_bytes())['skills']
