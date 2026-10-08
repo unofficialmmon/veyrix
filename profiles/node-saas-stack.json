@@ -8,6 +8,9 @@
       "turborepo",
       "vercel-composition-patterns",
       "vercel-react-best-practices"
+    ],
+    "designer": [
+      "shadcn"
     ]
   }
 }

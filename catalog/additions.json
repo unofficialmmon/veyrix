@@ -181,6 +181,38 @@
         "commit": "c9be0e931b7930f7d02126d04774d904c381e7d7",
         "path": "skills/supabase-postgres-best-practices"
       }
+    },
+    "shadcn": {
+      "path": "skills/shadcn",
+      "status": "available",
+      "host_runtime": "NOT_RUN",
+      "files_git_blob": {
+        "LICENSE.source.txt": "fad4d887a681dd49233e5ed01ee2c7a1513089a0",
+        "SKILL.md": "1b4c414c39e034b691a9bf3bfb69056145e16f28",
+        "agents/openai.yml": "ab636da86b5ee5b8721b0575af67faa88e4bf838",
+        "assets/shadcn-small.png": "547154b97f2298335159c23eec1dac0d147a1246",
+        "assets/shadcn.png": "b7b6814acc25073e5f48099b1fd3f70c47bfb1c3",
+        "cli.md": "8a1d1958710902e2d38a3dd03d00aa09ab165dfe",
+        "customization.md": "16954f56b158da368923e539b332746aa702bdac",
+        "evals/evals.json": "c1b7bdd3102949f1617a4209ff5b285bc737166d",
+        "mcp.md": "6539ddaa2d0bc9e9d1fdf07658e1b0955136b721",
+        "registry.md": "5369468bbe43126379161a403a53717ee86e2d9b",
+        "rules/base-vs-radix.md": "c1ed7d111a0195cab801d2b3d38dee3aee0b8e10",
+        "rules/chat.md": "9e1a6bf8de28de688c730ff95016a03347b49014",
+        "rules/composition.md": "a8aa4274c1aaabf673fe7bdb69d90983ad56059d",
+        "rules/forms.md": "f451e2f7bc17d9c5738691931964744a568ea5d6",
+        "rules/icons.md": "bba8102f01ef9fd9bd7ce2adc73e562869d5d09e",
+        "rules/styling.md": "4e6e063e1c7bc386e49f55da800546571b9e070b"
+      },
+      "limitations": [
+        "Upstream shadcn skill contains host-specific Bash allowed-tools and CLI directives, which Veyrix does not grant or execute. Actual OpenCode/OMO host loading is NOT_RUN.",
+        "Do not install shadcn or execute CLI commands without project authority; preserve existing components.json and source-owned components. The root MIT license is copied separately, without altering upstream files."
+      ],
+      "origin": {
+        "repository": "shadcn-ui/ui",
+        "commit": "6ea090075cd537d3b792c6c1a625e2448b6ede26",
+        "path": "skills/shadcn"
+      }
     }
   }
 }
