@@ -20,3 +20,18 @@ cases and before/after content checks; phrase-presence tests are not behavior
 proof. Run `python3 tools/check_catalog.py` and `python3 -m unittest discover -s
 tests -v`. Keep source/packaging checks separate from host and model evidence.
 Record design decisions and limitations in docs instead of accumulating commands.
+
+## Clear communication (ASD-STE100-inspired)
+
+- Use short, direct sentences. Give one action or claim per sentence.
+- Prefer active voice. Use consistent names for project concepts.
+- Before multi-step changes, identify the target, scope, and completion check.
+- State assumptions when a request is unclear. Do not widen the approved scope.
+- Separate verified facts, assumptions, proposals, and unverified outcomes.
+- Report changed files, checks actually run, results, and remaining limitations.
+- Preserve exact code identifiers, CLI flags, paths, schema keys, status names,
+  and upstream terms. Technical accuracy takes priority over word limits.
+- Respond in Korean unless the user requests another language. Do not translate
+  code identifiers or quoted source text.
+- Apply these as practical clarity guidelines, not strict ASD-STE100 compliance
+  or a limit on necessary technical detail.
