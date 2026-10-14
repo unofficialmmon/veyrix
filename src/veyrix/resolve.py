@@ -32,7 +32,8 @@ def load_catalog(snapshot: Snapshot) -> tuple[dict, str]:
         catalog["skills"][name] = normalized
     return catalog, digest(base_bytes + b"\0" + extra_bytes)
 
-MANIFEST_KEYS = {"schema", "repository", "profile", "addons", "accept_limitations"}
+MANIFEST_KEYS = {"schema", "repository", "profile", "addons", "accept_limitations", "target"}
+TARGETS = {"opencode-omo", "pi"}
 
 def manifest(data: bytes, allow_local: bool = False) -> dict:
     from .source import repository
@@ -42,6 +43,8 @@ def manifest(data: bytes, allow_local: bool = False) -> dict:
     require(isinstance(obj.get("profile"), str) and ID.fullmatch(obj["profile"]) is not None,
             "MANIFEST", "An explicit profile is required")
     repository(obj.get("repository", ""), allow_local)
+    require(obj.get("target", "opencode-omo") in TARGETS, "MANIFEST",
+            "target must be opencode-omo or pi")
     for key in ("addons", "accept_limitations"):
         obj[key] = sorted(ids(obj.get(key, []), key))
     return obj
@@ -97,9 +100,13 @@ def resolve(snapshot: Snapshot, spec: dict) -> tuple[dict, dict[str, bytes]]:
                 "SKILL", f"Invalid Skill identity: {name}")
         if entry.get("limitations"):
             warnings[name] = entry["limitations"]
+    target = spec.get("target", "opencode-omo")
     for command in ("setup", "sync", "audit"):
-        path = "commands/veyrix-" + command + ".md"
-        result[".opencode/commands/veyrix-" + command + ".md"] = snapshot.read(path)
+        name = "veyrix-" + command + ".md"
+        if target == "pi":
+            result[".pi/prompts/" + name] = snapshot.read("pi-prompts/" + name)
+        else:
+            result[".opencode/commands/" + name] = snapshot.read("commands/" + name)
     require(sum(map(len, result.values())) <= 32 * 1024 * 1024, "SIZE_LIMIT", "Selection exceeds size limit")
     lock = {"schema":1,"repository":spec["repository"],"commit":snapshot.commit,
             "manifest":spec,"catalog_sha256":catalog_digest,"definitions":definition_hashes,

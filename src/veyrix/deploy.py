@@ -23,7 +23,8 @@ def managed_path(path: str) -> bool:
     safe_rel(path)
     parts = path.split("/")
     return (len(parts) >= 4 and parts[:2] == [".agents", "skills"] and ID.fullmatch(parts[2]) is not None
-            or path in {f".opencode/commands/veyrix-{x}.md" for x in ("setup", "sync", "audit")})
+            or path in {f"{prefix}/veyrix-{x}.md" for prefix in (".opencode/commands", ".pi/prompts")
+                        for x in ("setup", "sync", "audit")})
 
 
 def read_state(root: Path) -> tuple[dict | None, dict | None]:
@@ -51,8 +52,9 @@ def read_state(root: Path) -> tuple[dict | None, dict | None]:
 
 
 def roots_for(project: Path, extra: list[Path]) -> list[Path]:
-    roots = [project / p / "skills" for p in (".agents", ".opencode", ".claude")]
-    roots += [config_home() / "skills", Path.home() / ".agents/skills", Path.home() / ".claude/skills"]
+    roots = [project / p / "skills" for p in (".agents", ".opencode", ".claude", ".pi")]
+    roots += [config_home() / "skills", Path.home() / ".agents/skills", Path.home() / ".claude/skills",
+              Path.home() / ".pi/agent/skills"]
     roots += extra
     return list(dict.fromkeys(p.expanduser().absolute() for p in roots))
 
@@ -128,8 +130,11 @@ class Plan:
 
 def plan(root: Path, lock: dict, content: dict[str, bytes], old: dict | None,
          receipt: dict | None, extra: list[Path], init_manifest: bytes | None = None) -> Plan:
-    require(not (root / LEGACY_OMO).exists() and not (root / LEGACY_OMO).is_symlink(),
-            "LEGACY_OMO_CONFIG", "Existing .json OMO config requires explicit migration; will not shadow it with .jsonc")
+    target = lock["manifest"].get("target", "opencode-omo")
+    old_target = old.get("manifest", {}).get("target", "opencode-omo") if old else None
+    if target == "opencode-omo":
+        require(not (root / LEGACY_OMO).exists() and not (root / LEGACY_OMO).is_symlink(),
+                "LEGACY_OMO_CONFIG", "Existing .json OMO config requires explicit migration; will not shadow it with .jsonc")
     result = Plan(root)
     for watched in (MANIFEST, LOCK, RECEIPT, OMO, LEGACY_OMO):
         result.watch(watched)
@@ -153,11 +158,24 @@ def plan(root: Path, lock: dict, content: dict[str, bytes], old: dict | None,
                     require(rel in previous, "UNOWNED", f"Unowned file in managed Skill directory: {rel}")
     result.notes += check_collisions(root, lock["skills"], previous, extra)
     original_omo = result.before[OMO]
-    text = original_omo.decode() if original_omo is not None else "{\n}\n"
-    new_text, routes = jsonc.reconcile(text, lock["routes"], receipt["routes"] if receipt else {})
-    if original_omo is None:
-        new_text = encoded({"agents": {role: {"skills_add": values} for role, values in lock["routes"].items()}}).decode()
-    result.put(OMO, new_text.encode())
+    routes = {}
+    if target == "opencode-omo":
+        text = original_omo.decode() if original_omo is not None else "{\n}\n"
+        new_text, routes = jsonc.reconcile(text, lock["routes"], receipt["routes"] if receipt else {})
+        if original_omo is None:
+            new_text = encoded({"agents": {role: {"skills_add": values} for role, values in lock["routes"].items()}}).decode()
+        result.put(OMO, new_text.encode())
+    elif old_target == "opencode-omo" and receipt is not None and original_omo is not None:
+        # During a target change, revoke only Veyrix-owned grants. A file
+        # consisting solely of our generated grants can be removed entirely.
+        previous_routes = receipt["routes"]
+        generated = encoded({"agents": {role: {"skills_add": values} for role, values in previous_routes.items()}})
+        if original_omo == generated:
+            result.put(OMO, None)
+        else:
+            new_text, _ = jsonc.reconcile(original_omo.decode(), {}, previous_routes)
+            result.put(OMO, new_text.encode())
+    # Fresh Pi deployments never create or alter OMO configuration.
     for path in sorted(set(previous) | set(content)):
         result.put(path, content.get(path))
     lock_bytes = encoded(lock)
