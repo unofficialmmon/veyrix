@@ -7,9 +7,15 @@ and normal `sync` idempotency. Do not add automatic stack inference or upgrades.
 Never modify a preserved Skill body/resource to make a test pass. Review and
 replace a complete upstream snapshot with its provenance when explicitly requested.
 Keep local-derived and adapted labels honest. Catalog presence is not activation.
+Keep target selection explicit. Do not silently migrate an existing project or
+adopt an unowned Pi Skill. Verify Pi target init, sync, audit and target conversion
+with isolated Git fixtures, including duplicate roots and manual OMO config.
 
 Project writes are limited to the manifest/lock/receipt, selected complete Skill
-copies, three CLI wrapper commands and owned OMO skills_add contributions. Preserve
+copies, three host-specific CLI wrapper prompts, and legacy-only owned OMO
+skills_add contributions. Pi uses .agents/skills and .pi/prompts; Pi must not
+create or edit OMO config. Preserve the existing OpenCode/OMO target as a
+backward-compatible path, but do not require its presence for Pi deployments. Preserve
 comments and all unrelated JSONC values. Block ambiguous .json/.jsonc ownership,
 unowned files, modified managed files and duplicate Skill owners before writes.
 Global settings, memory, providers, MCPs, user AGENTS and application code are not

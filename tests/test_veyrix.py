@@ -134,7 +134,8 @@ class IntegrationTests(unittest.TestCase):
         write(cls.source,'addons/spring.json',encoded({'schema':1,'roles':{'fixer':['spring-boot']}}))
         write(cls.source,'addons/testing.json',encoded({'schema':1,'roles':{'fixer':['test-conditional']}}))
         for cmd in ('setup','sync','audit'):
-            write(cls.source,f'commands/veyrix-{cmd}.md',f'---\ndescription: fixture {cmd}\n---\nfixture\n')
+            for folder in ("commands", "pi-prompts"):
+                write(cls.source,f"{folder}/veyrix-{cmd}.md",f"---\ndescription: fixture {cmd}\n---\nfixture\n")
         cls.pin = commit(cls.source)
         write(cls.source,'profiles/java.json',encoded({'schema':1,'roles':{'fixer':['java-style','spring-boot']}}))
         cls.new_pin = commit(cls.source)
@@ -184,6 +185,95 @@ class IntegrationTests(unittest.TestCase):
         code,out=self.cli('sync')
         self.assertEqual((code,out['result']),(0,'NOOP'))
         self.assertEqual(before,self.inventory())
+
+    def test_pi_init_and_idempotent_sync(self):
+        code, out = self.cli('init', '--target', 'pi', '--profile', 'java',
+                             '--repository', self.repository, '--ref', self.pin)
+        self.assertEqual(code, 0, out)
+        self.assertEqual(out['target'], 'pi')
+        self.assertEqual(load_json((self.project/MANIFEST).read_bytes())['target'], 'pi')
+        self.assertTrue((self.project/'.agents/skills/java-style/SKILL.md').is_file())
+        self.assertTrue((self.project/'.pi/prompts/veyrix-setup.md').is_file())
+        self.assertFalse((self.project/'.opencode').exists())
+        self.assertEqual(load_json((self.project/RECEIPT).read_bytes())['routes'], {})
+        before = self.inventory()
+        code, out = self.cli('sync')
+        self.assertEqual((code, out['result']), (0, 'NOOP'))
+        self.assertEqual(before, self.inventory())
+
+    def test_pi_ignores_existing_user_omo_config(self):
+        write(self.project, '.opencode/oh-my-opencode-slim.json', '{"my":"settings"}')
+        original = self.inventory()
+        code, out = self.cli('init', '--target', 'pi', '--profile', 'java',
+                             '--repository', self.repository, '--ref', self.pin)
+        self.assertEqual(code, 0, out)
+        self.assertEqual((self.project/'.opencode/oh-my-opencode-slim.json').read_bytes(),
+                         original['.opencode/oh-my-opencode-slim.json'])
+        self.assertFalse((self.project/OMO).exists())
+
+    def test_opencode_to_pi_and_back_only_changes_owned_files(self):
+        self.init()
+        spec = load_json((self.project/MANIFEST).read_bytes())
+        spec['target'] = 'pi'
+        write(self.project, MANIFEST, encoded(spec))
+        code, out = self.cli('sync')
+        self.assertEqual(code, 0, out)
+        self.assertTrue((self.project/'.pi/prompts/veyrix-sync.md').is_file())
+        self.assertFalse((self.project/'.opencode/commands/veyrix-sync.md').exists())
+        self.assertFalse((self.project/OMO).exists())
+        self.assertTrue((self.project/'.agents/skills/java-style/SKILL.md').exists())
+        self.assertEqual(self.cli('sync')[1]['result'], 'NOOP')
+        del spec['target']
+        write(self.project, MANIFEST, encoded(spec))
+        code, out = self.cli('sync')
+        self.assertEqual(code, 0, out)
+        self.assertTrue((self.project/OMO).is_file())
+        self.assertTrue((self.project/'.opencode/commands/veyrix-sync.md').is_file())
+        self.assertFalse((self.project/'.pi/prompts/veyrix-sync.md').exists())
+
+    def test_opencode_to_pi_keeps_manual_omo_config(self):
+        write(self.project, OMO,
+              '{"agents":{"fixer":{"model":"manual","skills_add":["outside"]}}}')
+        self.init()
+        spec = load_json((self.project/MANIFEST).read_bytes())
+        spec['target'] = 'pi'
+        write(self.project, MANIFEST, encoded(spec))
+        self.assertEqual(self.cli('sync')[0], 0)
+        config = jsonc.parse((self.project/OMO).read_text()).value['agents']['fixer']
+        self.assertEqual(config['model'], 'manual')
+        self.assertEqual(config['skills_add'], ['outside'])
+
+    def test_opencode_to_pi_survives_manually_removed_omo_config(self):
+        self.init()
+        (self.project / OMO).unlink()
+        spec = load_json((self.project/MANIFEST).read_bytes())
+        spec['target'] = 'pi'
+        write(self.project, MANIFEST, encoded(spec))
+        code, out = self.cli('sync')
+        self.assertEqual(code, 0, out)
+        self.assertFalse((self.project / OMO).exists())
+
+    def test_pi_skill_collision(self):
+        write(self.home, '.pi/agent/skills/java-style/SKILL.md',
+              (self.source/'skills/java-style/SKILL.md').read_bytes())
+        code, out = self.cli('init', '--target', 'pi', '--profile', 'java',
+                             '--repository', self.repository, '--ref', self.pin)
+        self.assertEqual((code, out['code']), (2, 'SKILL_COLLISION'))
+        self.assertEqual(self.inventory(), {})
+
+    def test_pi_owned_prompt_edit_blocks_sync(self):
+        code, out = self.cli('init', '--target', 'pi', '--profile', 'java',
+                             '--repository', self.repository, '--ref', self.pin)
+        self.assertEqual(code, 0, out)
+        write(self.project, '.pi/prompts/veyrix-sync.md', 'changed by user')
+        code, out = self.cli('sync')
+        self.assertEqual((code, out['code']), (2, 'MANAGED_MODIFIED'))
+
+    def test_invalid_target_blocks(self):
+        invalid = {"schema": 1, "profile": "java", "repository": self.repository,
+                   "target": "unknown"}
+        with self.assertRaises(Error):
+            manifest(encoded(invalid), True)
 
     def test_cache_has_no_worktree(self):
         self.init(); objects=next((self.cache/'repositories').glob('*.git'))

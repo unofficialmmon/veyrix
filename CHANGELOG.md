@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Add explicit `--target pi` initialization and Pi-native prompt templates.
+- Reuse the existing `.agents/skills` catalog without Pi extensions or OMO
+  integration. Preserve `opencode-omo` as the default for older manifests.
+- Add ownership-safe legacy-to-Pi and Pi-to-legacy target conversion with tests.
+- Document local Pi adoption, unchanged source pinning and host verification limits.
+
 - Add the frozen essential UX only: installed-source init pinning, profile/add-on
   discovery, cache-only doctor diagnostics, and actionable blocked responses.
 - Add opt-in `engineering-quality`, `regression-proof`, and `security-review`

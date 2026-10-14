@@ -25,6 +25,8 @@ def parser() -> argparse.ArgumentParser:
     init=commands.add_parser("init",help="Create a manifest, lock and explicit profile deployment")
     init.add_argument("--profile",required=True); init.add_argument("--repository",default=DEFAULT_REPOSITORY)
     init.add_argument("--ref",help="Default: installed Git commit for this repository; named refs are preview-only")
+    init.add_argument("--target",choices=("pi", "opencode-omo"),default="opencode-omo",
+                      help="Pi prompt templates or legacy OpenCode + OMO configuration")
     init.add_argument("--addon",action="append",default=[]); init.add_argument("--accept-limitations",action="append",default=[],metavar="SKILL_ID")
     init.add_argument("--dry-run",action="store_true")
     sync=commands.add_parser("sync",help="Reconcile manifest at the existing immutable pin"); sync.add_argument("--dry-run",action="store_true")
@@ -76,8 +78,11 @@ def run(args: argparse.Namespace) -> tuple[dict,int]:
     old,receipt=read_state(project); current_manifest=read_regular(guarded(project,MANIFEST)); new_manifest=None
     if args.command=="init":
         require(old is None and current_manifest is None,"EXISTS","Project already has Veyrix state; use sync")
-        new_manifest=encoded({"schema":1,"repository":args.repository,"profile":args.profile,
-                              "addons":args.addon,"accept_limitations":args.accept_limitations})
+        selection={"schema":1,"repository":args.repository,"profile":args.profile,
+                   "addons":args.addon,"accept_limitations":args.accept_limitations}
+        if args.target != "opencode-omo":
+            selection["target"] = args.target
+        new_manifest=encoded(selection)
         spec=manifest(new_manifest,args.allow_local_source); new_manifest=encoded(spec)
         ref=args.ref if args.ref is not None else installed_pin(spec["repository"],args.allow_local_source)
     else:
@@ -92,12 +97,13 @@ def run(args: argparse.Namespace) -> tuple[dict,int]:
     if old is not None and commit==old["commit"]:
         require(locked["catalog_sha256"]==old.get("catalog_sha256"),"LOCK_MODIFIED","Locked catalog digest differs from pinned source")
     if args.command=="info":
-        return {"result":"INFO","commit":commit,"profile":spec["profile"],"skills":locked["skills"],
+        return {"result":"INFO","commit":commit,"profile":spec["profile"],"target":spec.get("target","opencode-omo"),"skills":locked["skills"],
                 "limitations":locked["limitations"],"host_runtime":"NOT_RUN"},0
     change=plan(project,locked,content,old,receipt,args.extra_skill_root,new_manifest)
     dry=args.command=="audit" or getattr(args,"dry_run",False) or args.command=="update" and not args.apply
     result=change.summary() if dry else apply(change,cache.root)
     result.update({"commit":commit,"previous_commit":old["commit"] if old else None,"profile":spec["profile"],
+                   "target":spec.get("target","opencode-omo"),
                    "skills":locked["skills"],"routes":locked["routes"],"limitations":list(locked["limitations"]),"preview":dry})
     if args.command=="audit":
         result["result"]="DRIFT" if change.after else "STATIC_MATCH"; return result,1 if change.after else 0

@@ -19,12 +19,15 @@ license-supplement files, IDs, historical migration decisions, post-migration
 additions and reachable profile/add-on references. It does not execute imported
 vendor scripts or edit failing examples.
 
-CLI tests cover fresh apply, warm offline cache, frozen sync, update preview versus
+CLI tests cover Pi init, deterministic no-op sync, Pi native prompts, existing OMO
+config isolation, legacy-to-Pi and Pi-to-legacy transitions, modified prompt
+blocking and Pi global Skill collisions. Runtime Pi loads are not exercised.
+Additional CLI tests cover fresh apply, warm offline cache, frozen sync, update preview versus
 apply, same-pin selection changes, repeat NOOP/mtime preservation, missing-file
 restoration, modified/unowned-file blocking, identical/divergent duplicate roots,
 legacy JSON ambiguity, additive JSONC preservation, conditional acceptance,
 `.agents/veyrix/managed.json` receipt placement, `.agents/veyrix/write.lock`,
-concurrent changes and rollback. All 11 real profiles are installed into
+concurrent changes and rollback. All 12 real profiles are installed into
 disposable Git projects and re-synced offline with before/after byte equality.
 
 The frozen UX tests additionally cover installed-source provenance pinning,
@@ -36,9 +39,9 @@ Veyrix-owned contributions, preservation of manual OMO values and project
 `AGENTS.md`, and blocking modified managed quality files.
 
 These deterministic tests establish configuration, source-integrity, ownership
-and local deployment behavior only. They do not prove that OpenCode discovered,
-loaded or used a Skill, that OMO delegated to a particular agent, or that model
-output improved.
+and local deployment behavior only. They do not prove that Pi or OpenCode
+discovered, loaded or used a Skill, that OMO delegated to a particular agent,
+or that model output improved.
 
 CI uses read-only repository permissions and isolated projects. Whitespace checks
 on authored changes exclude preserved `skills/` snapshots, whose exact bytes are
@@ -47,6 +50,7 @@ CLI code, generated project state, credentials or security policy.
 
 ## Explicitly unverified
 
+- Actual Pi Skill discovery, prompt expansion, and invocation on the target machine.
 - Actual OpenCode discovery winner, thin commands, Skill loads and OMO delegation.
 - Effective preset/global/local permissions and plugin-defined/remote Skills.
 - Native macOS install/use, including `uv tool install` installed-source

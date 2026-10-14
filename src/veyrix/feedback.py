@@ -14,6 +14,7 @@ ACTIONS = {
  "UNOWNED":"Identify the existing file owner and resolve the collision explicitly; identical bytes do not authorize adoption.",
  "SKILL_COLLISION":"Review the duplicate Skill ID and both owners. Do not automatically delete or adopt either copy.",
  "ROUTING_DENIED":"Review existing OMO exclusions and the selected Skills. Do not bypass the denial.",
+ "MANIFEST":"Check the explicit target (pi or opencode-omo), profile, add-ons and repository in veyrix.yml.",
  "INVALID_JSONC":"Correct only the JSONC syntax problem while preserving comments and unrelated user settings.",
  "LIMITATIONS":"Read the selected Skill limitations and explicitly accept only the relevant IDs; never accept automatically.",
  "SOURCE_CHANGED":"Restore the intended repository or plan an explicit migration; ordinary sync/update cannot migrate repositories.",
