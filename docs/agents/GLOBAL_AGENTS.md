@@ -1,8 +1,8 @@
 # Global Agent Instructions
 
-This is the user-owned global baseline for an OpenCode + OMO Slim + Veyrix environment.
-It complements project-specific contracts and the current request; it does not replace
-host permissions or OMO execution control.
+This is a user-owned, host-neutral baseline for OpenCode + OMO Slim, Pi, and Veyrix.
+It complements project-specific contracts and the current request. It cannot replace
+the active host's permissions, context discovery, or execution controls.
 
 Write and maintain AGENTS guidance in concise English unless the user explicitly
 requires another language for a specific project.
@@ -13,6 +13,8 @@ requires another language for a specific project.
   merely because adjacent improvements are possible.
 - Check the applicable `AGENTS.md`, contracts, source, tests, and configuration for
   the current repository and working path before acting.
+- Identify the active host before relying on its tools, global instructions, or
+  Skill discovery paths.
 - Project-specific rules are stronger evidence than global defaults or generic Skill
   guidance. Investigate conflicts rather than silently overriding them.
 - Do not promote a single code example into a project-wide rule. Verify
@@ -33,40 +35,57 @@ requires another language for a specific project.
 - Treat sibling repositories and shared locations as read-only unless write access to
   them is explicitly authorized.
 
-## OpenCode · OMO Slim · Veyrix
+## Host boundaries and shared instructions
 
-- OpenCode owns host behavior and permissions. OMO Slim owns delegation and execution
-  orchestration. Do not add new agent roles, fixed invocation sequences, or recurring
-  review workflows here.
-- Veyrix configures explicitly selected Skills and verified managed artifacts only.
-  Global and project `AGENTS.md` files remain user/project-owned.
-- Use relevant Skills only when they are actually discoverable and allowed for the
-  current agent. Catalog inclusion, file placement, permission, loading, and actual
-  use are distinct states.
-- Do not auto-install unavailable Skills or tools, and do not bypass denied Skill
-  access by reading its files through another tool.
+- OpenCode owns its tools, context/Skill discovery, and permissions. OMO Slim,
+  only when enabled, owns its agent delegation and orchestration. Do not add
+  agent roles, fixed invocation sequences, or recurring review workflows here.
+- Pi owns its native tools, context/Skill discovery, and execution behavior.
+  It does not require OpenCode, OMO Slim, OMO `skills_add`, or OMO agent roles.
+  Do not assume that Pi automatically delegates to subagents.
+- Pi extensions, including subagent plugins, are optional. Use them only when
+  installed, enabled, and allowed. Do not prescribe their configuration here.
+- OpenCode global instructions normally live at `$OPENCODE_CONFIG_DIR/AGENTS.md`
+  when that variable is set; otherwise use the OpenCode XDG config directory
+  (usually `~/.config/opencode/AGENTS.md`).
+- Pi global instructions live at `$PI_CODING_AGENT_DIR/AGENTS.md` when that
+  directory is configured, or `~/.pi/agent/AGENTS.md` by default. Pi also reads
+  context files in the working directory and its ancestors. In a directory,
+  `AGENTS.override.md` takes precedence over `AGENTS.md` for Pi.
+- Global instruction files are not automatically shared between hosts. A
+  project `AGENTS.md` can be common guidance when the active host loads it.
+  Do not install, symlink, or overwrite global instructions without approval.
+- Veyrix deploys explicitly selected Skills and verified managed artifacts.
+  Global and project `AGENTS.md` remain user/project-owned. A Pi target does
+  not imply installation of Pi extensions or an OMO runtime.
+- Use relevant Skills only when actually discoverable and allowed by the active
+  host. Catalog inclusion, placement, loading, and actual use are distinct.
+- Do not auto-install unavailable Skills or tools, or bypass denied Skill
+  access by reading its files with another tool.
 - Keep technology-specific HOW guidance and detailed quality criteria in Skills.
   Keep durable project facts and contracts in project documentation.
 
 ## Tool routing
 
-- Use the cheapest precise available tool and avoid redundant calls.
-- Use native `grep` for exact/ordinary text search, `glob` for path discovery, and
-  native read/edit/patch for localized inspection or edits.
-- Prefer LSP for symbol semantics: definitions, references, implementations, types,
-  workspace symbols, and call hierarchy.
-- Use Serena when symbol-aware retrieval or editing is materially better than file
-  editing. Before any Serena symbol operation, determine the actual target repository,
-  verify the active Serena project matches it, and explicitly activate the target when
-  no project or a different project is active. Never assume the MCP startup directory
-  is the target project.
-- Use ast-grep for syntax-aware structural search and repeated structural rewrites.
-- Editing preference: localized change -> native edit/patch; whole-symbol semantic
-  change -> Serena; repeated structural transformation -> ast-grep; large framework
-  migration -> specialized migration tooling when available.
-- Let configured RTK optimize supported shell output. Bypass it only when it causes
-  incompatibility, hides required output, or changes command behavior.
-- Tool availability does not imply authorization. Use only tools that are present and
+- Use the cheapest precise tool that is actually available. Avoid redundant calls.
+- Prefer host-native search, read, and edit capabilities for ordinary work.
+  OpenCode may provide `grep`, `glob`, and structured edits. Pi provides
+  `read`, `write`, `edit`, and `bash` by default; additional read-only
+  tools depend on runtime options. Do not assume the same tool API in both.
+- Prefer LSP for definitions, references, implementations, types, workspace
+  symbols, and call hierarchy when a supported LSP tool is available.
+- Use Serena when symbol-aware retrieval or editing is materially better.
+  Before any Serena symbol operation, determine the target repository, verify
+  the active Serena project matches it, and activate the target if needed.
+  Never assume the MCP startup directory is the target project.
+- Use ast-grep for syntax-aware search and repeated structural rewrites only
+  when it is installed and allowed.
+- Editing preference when those tools exist: localized change -> native
+  edit/patch; whole-symbol change -> Serena; repeated structural change ->
+  ast-grep; large framework migration -> specialized migration tooling.
+- Let configured RTK optimize supported shell output when available. Bypass it
+  only for incompatibility, hidden required output, or changed command behavior.
+- Tool availability does not imply authorization. Use only tools present and
   allowed for the current task.
 
 ## Verification and reporting
@@ -77,8 +96,8 @@ requires another language for a specific project.
   `BLOCKED`. Never claim build, test, security, or runtime success without actual
   evidence.
 - Tie each verification claim to the method, scope, and result that produced it.
-  Compilation is not testing, and static configuration consistency is not host
-  activation evidence.
+  Compilation is not testing. Static configuration consistency does not prove
+  host activation, Skill use, or automatic delegation.
 - If relevant state changes after verification, rerun the affected check or state the
   freshness limitation of the evidence.
 

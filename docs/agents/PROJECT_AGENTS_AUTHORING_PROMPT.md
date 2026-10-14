@@ -1,8 +1,8 @@
 # Project AGENTS Authoring Prompt
 
-Use this template when creating a root `AGENTS.md` for a new project or updating it
-because a durable project rule has changed. Do not copy this template verbatim into
-`AGENTS.md`. The resulting file is project-owned and is not a Veyrix-managed artifact.
+Use this template when creating or updating a root `AGENTS.md` after a durable
+project rule changes. It supports OpenCode (with or without OMO Slim) and Pi.
+Do not copy it verbatim. The resulting file is project-owned, not managed by Veyrix.
 
 Write the resulting project `AGENTS.md` in concise English. Preserve the meaning of
 existing project-owned rules when updating them; do not translate or rewrite unrelated
@@ -11,30 +11,36 @@ project files.
 ## Execution prompt
 
 Inspect the current repository and create or minimally update the root `AGENTS.md`.
-Record only durable project facts, contracts, and commands. Do not duplicate generic
-technology tutorials, Veyrix Skill bodies, OMO orchestration rules, or transient task
-state.
+Record only durable project facts, contracts, and commands. Do not duplicate
+generic technology tutorials, Veyrix Skill bodies, host-specific agent routing,
+or transient task state.
 
 ### 1. Boundary and existing state
 
-- Prefer the project boundary explicitly given by the user. Otherwise, determine the
-  current worktree/repository root.
-- Read the user-owned global OpenCode instructions separately before authoring project
-  guidance. Use `$OPENCODE_CONFIG_DIR/AGENTS.md` when `OPENCODE_CONFIG_DIR` is set;
-  otherwise use `$XDG_CONFIG_HOME/opencode/AGENTS.md`, normally
-  `~/.config/opencode/AGENTS.md`, when that file exists.
-- Treat global AGENTS as read-only cross-project guidance. Do not copy its generic
-  rules into the project `AGENTS.md`; add only project-specific durable facts,
-  contracts, commands, ownership, and exceptions.
-- For project-scoped AGENTS discovery, inspect the root and relevant nested
-  `AGENTS.md` files within the determined project boundary. Do not keep walking
-  above the project/repository root toward the filesystem root unless the user
-  explicitly identifies an external instruction source.
-- Check README/CONTRIBUTING, maintained design documents, and current working-tree
-  changes that are relevant to the authoring task.
-- If root `AGENTS.md` already exists, preserve user-owned rules, managed sections,
-  and established project meaning. Write the maintained document in English unless
-  the user explicitly requires another language.
+- Prefer the project boundary explicitly given by the user. Otherwise, determine
+  the current worktree/repository root.
+- Identify the active host(s) from the request and verified configuration. Do not
+  infer OpenCode, OMO Slim, or Pi from `.agents/skills/` alone.
+- Read accessible, user-owned global instructions separately for each active host:
+  - OpenCode: `$OPENCODE_CONFIG_DIR/AGENTS.md` when set; otherwise use
+    `$XDG_CONFIG_HOME/opencode/AGENTS.md`, normally
+    `~/.config/opencode/AGENTS.md`.
+  - Pi: `$PI_CODING_AGENT_DIR/AGENTS.md` when configured; otherwise use
+    `~/.pi/agent/AGENTS.md`. Check same-directory
+    `AGENTS.override.md` when present.
+- Treat global instructions as read-only cross-project guidance. They are not
+  automatically shared between hosts. Do not copy generic rules into the
+  project `AGENTS.md`; add only project-specific, durable information.
+- Inspect the root and relevant nested `AGENTS.md` files within the project.
+  Pi also loads applicable context from ancestor directories. Inspect those
+  ancestors only when relevant, as read-only input; never expand write scope.
+- Check whether the target directory has `AGENTS.override.md`. Pi prefers
+  that file over a same-directory `AGENTS.md`. Report this shadowing rather
+  than claiming that a new or updated `AGENTS.md` was loaded.
+- Check README/CONTRIBUTING, maintained design documents, and relevant
+  working-tree changes.
+- If root `AGENTS.md` exists, preserve user-owned rules, managed sections,
+  and established project meaning. Write in English unless requested otherwise.
 - Do not overwrite symlinks or files owned by another tool.
 - The only persistent file this authoring task may change is the target root
   `AGENTS.md`. If preview was requested, do not write it.
@@ -51,8 +57,9 @@ Understand repository structure first, then inspect only the evidence needed.
   environment names.
 - API, database, message, and serialization contracts; migrations; generator
   configuration; generated-code ownership.
-- Existing Veyrix or OMO material only when it actually exists and is relevant to this
-  document.
+- Relevant host configuration (for example `.opencode/` or `.pi/`) and
+  existing Veyrix/OMO files only when they inform project rules. Do not infer
+  installed plugins or active agents from file placement alone.
 
 Distinguish command existence from successful execution. Do not turn one
 implementation example into policy. Do not invent architecture, versions, coverage,
@@ -60,15 +67,22 @@ runtime activation, or supported scope that cannot be established from evidence.
 
 ### 3. Responsibility boundaries
 
-- Do not redefine OpenCode host/permission behavior or OMO Slim agent, delegation, or
-  model policy.
-- If Veyrix is present, treat `veyrix.yml` as user-selected desired state and the
-  lock/managed receipt as resolution and ownership evidence.
-- Do not assume all of `.agents/skills/` is Veyrix-owned; distinguish only verified
-  managed IDs.
-- Do not copy Skill selections or routing lists into AGENTS. Distinguish selected,
-  materialized, allowed, loaded, and actually used states.
-- If Veyrix is absent, continue authoring the document. Installing Veyrix, changing a
+- Do not redefine OpenCode host/permission behavior or OMO Slim agent,
+  delegation, and model policy. Do not configure Pi tools, extensions, models,
+  or subagents through project `AGENTS.md`.
+- Do not assume Pi inherits OMO roles or automatically invokes subagent plugins.
+  Keep host-specific setup in the owning host's configuration and documentation.
+- If Veyrix is present, treat `veyrix.yml` as the user-selected desired state.
+  Inspect its `target`: `pi` and `opencode-omo` use different host outputs;
+  an absent target retains legacy OpenCode/OMO behavior. The lock and managed
+  receipt are resolution and ownership evidence, not host activation proof.
+- Do not assume all of `.agents/skills/` is Veyrix-owned. Identify verified
+  managed IDs separately from other Skills, even when Pi discovers that root.
+- Pi `.pi/prompts/` files are prompt templates, not proof of automatic
+  execution or delegated agent workflows.
+- Distinguish selected, materialized, allowed, loaded, and actually used Skills.
+  Do not copy Skill selection or role-routing lists into project `AGENTS.md`.
+- If Veyrix is absent, continue authoring. Installing Veyrix, selecting a
   profile, or widening permissions is outside this task.
 
 ### 4. Authoring criteria
@@ -91,9 +105,10 @@ but do not delete important existing contracts merely to hit a line target. For 
 details, point to the maintained source and state when it should be read.
 
 Do not add generic framework best practices, common review/security/regression
-checklists, automatic installation, new MCPs/agents/commands, guessed
-commands/architecture/test PASS claims, current branch progress, TODO placeholders,
-Veyrix ownership headers, or instructions to regenerate AGENTS on every task.
+checklists, host-specific delegation rules, automatic installation, new
+MCPs/agents/commands, guessed commands/architecture/test PASS claims,
+current branch progress, TODO placeholders, Veyrix ownership headers, or
+instructions to regenerate AGENTS on every task.
 
 ### 5. Safe application
 
@@ -128,5 +143,5 @@ Do not commit, push, open a PR, or merge unless separately requested.
 - Unresolved items: conflicts, inaccessible evidence, investigation limits, and
   unverified runtime or commands.
 
-This static authoring procedure does not prove actual OpenCode loading, OMO
-delegation, or model quality.
+This static authoring procedure does not prove OpenCode/Pi context loading,
+OMO delegation, Pi subagent invocation, Skill use, or model quality.
