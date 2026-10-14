@@ -27,7 +27,7 @@ apply, same-pin selection changes, repeat NOOP/mtime preservation, missing-file
 restoration, modified/unowned-file blocking, identical/divergent duplicate roots,
 legacy JSON ambiguity, additive JSONC preservation, conditional acceptance,
 `.agents/veyrix/managed.json` receipt placement, `.agents/veyrix/write.lock`,
-concurrent changes and rollback. All 11 real profiles are installed into
+concurrent changes and rollback. All 12 real profiles are installed into
 disposable Git projects and re-synced offline with before/after byte equality.
 
 The frozen UX tests additionally cover installed-source provenance pinning,

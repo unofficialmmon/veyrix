@@ -1,6 +1,6 @@
 # Veyrix
 
-Explicit Skill profiles for **Pi (default for new workflows)** and
+Explicit Skill profiles for **Pi (explicit opt-in for new workflows)** and
 **OpenCode + OMO Slim (legacy-compatible)**. Veyrix is a project configurator,
 not an agent harness. No APM, daemon, stack guessing, global configuration
 rewrite or user-maintained source checkout.
