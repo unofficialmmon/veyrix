@@ -2,9 +2,16 @@
 
 ## Boundaries
 
-OpenCode owns discovery, permissions and execution. OMO owns routing semantics,
-models, presets and delegation. Veyrix owns explicit catalog selection and a
-bounded on-disk contribution, not effective host policy. Adding `skills_add`
+For `target: pi`, Pi owns Skill discovery, permissions and execution. Veyrix
+deploys canonical project Skills under `.agents/skills/` and prompt templates
+under `.pi/prompts/`. No Pi extensions or global configuration changes occur.
+Profile role names are preserved only as catalog grouping metadata; Pi does not
+execute OMO role routing.
+
+For the legacy `opencode-omo` target, OpenCode owns discovery, permissions
+and execution. OMO owns routing semantics, models, presets and delegation.
+Veyrix owns explicit catalog selection and a bounded on-disk contribution,
+not effective host policy. Adding `skills_add`
 grants availability only where the host permits it; it does not force loading.
 A user-global denial, disabled agent, plugin registry or stale session can still
 prevent use. Veyrix does not override those controls or claim it resolved them.
@@ -34,8 +41,11 @@ A SHA/content hash establishes identity, not publisher trust or safe prose.
 
 The generated `veyrix.yml` uses JSON syntax (valid YAML) to avoid ambiguous
 scalars. Conventional YAML edits are accepted with duplicate keys rejected.
-The schema has exactly: `schema`, `repository`, `profile`, `addons`,
-`accept_limitations`. Profiles/add-ons are explicit data, not executable scripts.
+The schema accepts `schema`, `repository`, `profile`, `addons`,
+`accept_limitations` and optional `target`. Valid targets: `pi` and
+`opencode-omo`. An absent target means legacy `opencode-omo`, preserving
+v0.1 manifests and lock behavior. Profiles/add-ons are explicit data, not
+executable scripts.
 The lock records the source SHA, resolved inputs, complete selected file hashes,
 profile definition hashes and retained limitations. No absolute cache path is
 stored in portable desired/lock state.
@@ -44,7 +54,25 @@ stored in portable desired/lock state.
 manifest. `update --ref <full-SHA> --apply` is the only source upgrade path. Source
 repository migration is deliberately not an automatic v0.1 operation.
 
-## Shared OMO JSONC
+## Pi target
+
+Pi uses the same verified complete Skill snapshots and exact Git pinning as
+the legacy target. It discovers `.agents/skills/<id>/SKILL.md` itself.
+Veyrix manages three `.pi/prompts/veyrix-*.md` user prompt templates; these
+are not TypeScript extensions or automatically executed commands. No OMO
+configuration, agents, plugins or global Pi settings are touched. Profile role
+labels (fixer, designer, oracle, librarian) are not executable Pi roles.
+
+The ownership receipt records the Pi prompt files and copied Skills and stores
+an empty owned OMO routes map. A target change reconciles only files owned by
+Veyrix. Legacy-to-Pi conversion removes owned OpenCode commands and owned OMO
+skills_add grants. An exactly generated, unmodified Veyrix-only OMO file can be
+deleted; shared or modified config is preserved with only owned grants removed.
+If the user already deleted the old OMO file, conversion does not recreate it.
+Pi-to-legacy conversion restores the legacy prompts and owned grants, subject
+to collision and OMO JSONC checks. Unowned files are not adopted or removed.
+
+## Shared OMO JSONC (legacy target only)
 
 New projects get exactly `.opencode/oh-my-opencode-slim.jsonc`. Existing `.json`
 blocks setup, including when both forms exist: creating a new higher-precedence
@@ -66,7 +94,7 @@ not be identical when projects have different user-owned settings.
 
 One intended owner per Skill ID in this project's discovery context. Both
 identical and divergent external collisions block a new deployment. Existing
-untracked files are not permission to overwrite/adopt them. The CLI checks native
+untracked files are not permission to overwrite/adopt them. The CLI checks native Pi, OpenCode and Claude
 project/user roots plus explicitly supplied extra disk roots. It does not inspect
 plugin definitions or remote catalogs. A malformed non-Skill file is not treated
 as a valid registration. Symlink subtrees requiring traversal block rather than

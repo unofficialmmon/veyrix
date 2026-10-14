@@ -1,13 +1,15 @@
 # Veyrix
 
-Explicit Skill profiles for **OpenCode + OMO Slim**. A small project configurator,
-not an agent harness. No APM, daemon, stack guessing, global configuration rewrite
-or user-maintained source checkout.
+Explicit Skill profiles for **Pi (default for new workflows)** and
+**OpenCode + OMO Slim (legacy-compatible)**. Veyrix is a project configurator,
+not an agent harness. No APM, daemon, stack guessing, global configuration
+rewrite or user-maintained source checkout.
 
 ```text
 reviewed Git commit -> private bare-object cache -> explicit profile + add-ons
                                               -> .agents/skills/<id>/
-                                              -> OMO skills_add contributions
+                                              -> Pi: .pi/prompts/
+                                              -> legacy: OMO skills_add
 ```
 
 ## Install the CLI once
@@ -26,7 +28,39 @@ installers manage the CLI environment; you do not maintain a working clone or ru
 Private repositories use existing Git HTTPS credentials or SSH. Never put tokens
 in `veyrix.yml`. Authenticated private-Git and macOS host smoke remain NOT RUN.
 
-## First project
+## New Pi project (no OMO plugin required)
+
+Pi discovers Skills under `.agents/skills/<id>/`. Veyrix can install curated
+Skills plus Pi-native prompt templates without a Pi extension, subagent framework,
+or any OpenCode/OMO configuration. Veyrix does **not** own user `AGENTS.md`,
+Pi models, login, permissions or runtime behavior.
+
+From a Git project root:
+
+```sh
+veyrix profiles
+veyrix profile show react-vite
+veyrix addons
+veyrix init --target pi --profile react-vite --dry-run
+veyrix init --target pi --profile react-vite
+# In Pi, after starting or reloading the project:
+/veyrix-sync
+/veyrix-audit
+```
+
+If the installed Git source pin cannot be established, supply the reviewed full
+commit with `--ref <FULL_VEYRIX_COMMIT>` to preview and apply. Pi templates live
+under `.pi/prompts/`. Try `/veyrix-setup` for assisted selection. The CLI
+remains the source of truth; slash prompts do not auto-approve destructive changes.
+
+To convert a Veyrix-managed legacy project, change `veyrix.yml` to include
+`target: pi` (JSON or YAML syntax), then run `veyrix sync --dry-run` and `veyrix sync`.
+This removes only Veyrix-owned OpenCode commands and OMO grants. It does not
+uninstall OpenCode, modify global settings, or remove other owners' files.
+To revert later, remove `target` or set it to `opencode-omo`.
+See [Pi target and migration](docs/PI.md).
+
+## First legacy OpenCode + OMO project
 
 Work at the Git project root. Inspect the available catalog before selecting a
 profile or add-on:
@@ -95,10 +129,11 @@ configuration/disk results, not runtime or security certification.
 | --- | --- |
 | `veyrix.yml` | User's explicit desired profile/add-ons/source |
 | `veyrix.lock.json` | Veyrix's resolved commit, IDs, source hashes and limitations |
-| `.agents/veyrix/managed.json` | Veyrix's deployed file hashes and only its OMO additions |
-| `.agents/skills/<id>/` | Complete selected Skill copies managed per Veyrix receipt |
-| `.opencode/oh-my-opencode-slim.jsonc` | Shared file; Veyrix changes only owned `skills_add` values |
-| `.opencode/commands/veyrix-{setup,sync,audit}.md` | Three thin prompts calling the installed CLI |
+| `.agents/veyrix/managed.json` | Veyrix's deployed file hashes; OMO grants only for legacy target |
+| `.agents/skills/<id>/` | Complete selected Skill copies discoverable by Pi and legacy hosts |
+| `.pi/prompts/veyrix-{setup,sync,audit}.md` | Pi-native reusable prompts, only when `target: pi` |
+| `.opencode/oh-my-opencode-slim.jsonc` | Legacy shared file; Veyrix changes only owned `skills_add` grants |
+| `.opencode/commands/veyrix-{setup,sync,audit}.md` | Legacy OpenCode commands, only for `opencode-omo` target |
 | `AGENTS.md`, application files, global OpenCode/OMO, MCPs, plugins, memory | User / existing tools; never rewritten by sync |
 
 Existing `.json` OMO files, APM deployments, duplicate same-ID Skills and unknown
@@ -128,6 +163,7 @@ local additions. Four conditional Skills require explicit `accept_limitations`
 in the manifest. This acknowledges limitations, not a waiver for broken recipes
 or evidence claims.
 
+- [Pi support, migration and limitations](docs/PI.md)
 - [Profiles and add-ons](docs/PROFILES.md)
 - [Node SaaS official skill snapshots and scope](docs/NODE_SAAS_SKILLS.md)
 - [Essential UX](docs/UX.md)
@@ -149,4 +185,4 @@ python3 -m unittest discover -s tests -v
 ```
 
 The CLI tests use disposable local Git remotes and projects. They do not modify
-user projects or certify OpenCode/OMO runtime behavior or output quality.
+user projects or certify Pi/OpenCode/OMO runtime behavior or output quality.

@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "veyrix-cli"
-version = "0.1.0"
-description = "Explicit, pinned Skill profiles for OpenCode and OMO Slim"
+version = "0.2.0"
+description = "Explicit, pinned Skill profiles for Pi and legacy OpenCode/OMO"
 requires-python = ">=3.11"
 dependencies = ["PyYAML==6.0.3"]
 license = "MIT"
