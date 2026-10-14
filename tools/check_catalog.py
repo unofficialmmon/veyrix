@@ -103,8 +103,9 @@ def check(root: Path) -> dict:
     require(all(e["decision"] in ("KEEP","EXCLUDE","DEFER") and e.get("reason") for e in migration["decisions"].values()),
             "MIGRATION","Every decision needs a reason")
     for name in ("setup","sync","audit"):
-        text=(root/"commands"/f"veyrix-{name}.md").read_text()
-        require(text.startswith("---\n") and "$ARGUMENTS" in text,"COMMAND",name)
+        for folder in ("commands", "pi-prompts"):
+            text=(root/folder/f"veyrix-{name}.md").read_text()
+            require(text.startswith("---\n") and "$ARGUMENTS" in text,"COMMAND",f"{folder}/{name}")
     require(not (root/".apm").exists(),"SCOPE","No APM mirrors in Veyrix")
     return {"result":"PASS","skills":len(entries),"files":count+sum(len(e["files_git_blob"]) for e in additions["skills"].values()),
             "bytes":size,"profiles":len(list((root/"profiles").glob("*.json"))),
