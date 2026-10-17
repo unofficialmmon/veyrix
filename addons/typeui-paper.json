@@ -1,0 +1,8 @@
+{
+  "roles": {
+    "designer": [
+      "typeui-paper"
+    ]
+  },
+  "schema": 1
+}

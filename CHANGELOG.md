@@ -1,5 +1,19 @@
 # Changelog
 
+## Unreleased — explicit frontend design suite
+
+- Add 119 complete design snapshots, including 67 TypeUI styles, eight UI Skills,
+  29 UI Craft entries, Impeccable, UI/UX Pro Max, Frontend Design, interface polish,
+  Superdesign, two gstack design reviews, unslop-ui, Expo motion, Vercel native and
+  five Stitch references. Preserve all existing 52 Skill bytes and selections.
+- Add 15 documentation-only ordered recipes, 97 opt-in add-ons, and explicit
+  frontend-web / react-native-expo profiles. No automatic activation or installer.
+- Record complete upstream tree/blob provenance and source supplements; use
+  labelled namespace/host wrappers for colliding or non-portable identities.
+- Add static provenance negative checks and isolated real CLI coverage for both
+  targets, NOOP/audit, ownership and conditional acceptance. Keep host evidence
+  NOT_RUN; document runtime/engine/license-evidence limits.
+
 ## Unreleased
 
 - Add explicit `--target pi` initialization and Pi-native prompt templates.

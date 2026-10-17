@@ -1,0 +1,10 @@
+{
+  "roles": {
+    "designer": [
+      "impeccable",
+      "redesign-existing-projects",
+      "web-design-guidelines"
+    ]
+  },
+  "schema": 1
+}

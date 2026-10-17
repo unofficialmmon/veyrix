@@ -144,25 +144,39 @@ Skills to test their existence. See [ownership and recovery](docs/ARCHITECTURE.m
 
 ## Catalog and quality
 
-There are **52 available/conditional Skill directories**: the preserved 44-Skill
-seed plus three Veyrix-authored common-quality Skills and five official-source snapshots
-(`engineering-quality`, `regression-proof`, `security-review`). The historical
-95-entry migration inventory remains unchanged; the three later additions are
-tracked separately with exact source identities.
+There are **171 available/conditional Skill directories**: the unchanged 44-Skill
+seed, three Veyrix-authored common-quality Skills, five earlier official-source
+snapshots, and 119 explicitly requested design-suite additions. The historical
+95-entry migration inventory remains unchanged. Later additions retain their own
+source records in `catalog/additions.json`.
 
-There are **12 explicit profiles and 26 optional add-ons**. These are availability
-and routing choices, not 47 always-loaded instructions. The
-`engineering-quality` add-on exposes the three common-quality Skills to fixer and
-oracle without creating another orchestration layer. No Vue/Nuxt or operational
-suite is added.
+There are **14 explicit profiles and 123 optional add-ons**. Existing profiles
+and add-ons keep their previous selections. The two new profiles are
+`frontend-web` and `react-native-expo`. The new design selection includes 15
+use-case recipes and 67 separately selectable TypeUI styles; these are not an
+automatic pipeline or 171 always-loaded instructions.
 
-External and previously adapted snapshots keep their original bytes. The original
-three local-derived references and six official-document-derived references retain
-those labels; the three new quality Skills are separately identified as Veyrix
-local additions. Four conditional Skills require explicit `accept_limitations`
-in the manifest. This acknowledges limitations, not a waiver for broken recipes
-or evidence claims.
+Complete upstream trees and notices are preserved. Where names collide or need
+host adaptation, an explicitly Veyrix-authored `SKILL.md` routes to the unchanged
+`UPSTREAM_SKILL.md`; every original file has a recorded Git blob and tree identity.
+No source body is rewritten to satisfy tests. Twelve new conditional design
+entries join the four historical conditional entries. Read their limitations and
+accept only selected IDs; acceptance does not authorize runtime installation,
+network transfers, telemetry, or global configuration changes.
 
+For a new Pi landing-page project, using a reviewed full Veyrix source commit:
+
+```sh
+veyrix init --target pi --profile frontend-web --addon design-landing \
+  --accept-limitations impeccable --ref <FULL_REVIEWED_VEYRIX_SHA> --dry-run
+```
+
+The Impeccable Skill is now selectable; its engine, hooks and live-browser runtime
+remain external. Stitch, Superdesign, UI Skills registry and gstack runtime setup
+also remain external. Vercel React Native has MIT declaration evidence rather
+than a standalone upstream license file; its new entry is conditional.
+
+- [Design suite, all 15 recipes, namespaces, and runtime limits](docs/DESIGN_SKILLS.md)
 - [Pi support, migration and limitations](docs/PI.md)
 - [Profiles and add-ons](docs/PROFILES.md)
 - [Node SaaS official skill snapshots and scope](docs/NODE_SAAS_SKILLS.md)

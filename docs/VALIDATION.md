@@ -27,7 +27,7 @@ apply, same-pin selection changes, repeat NOOP/mtime preservation, missing-file
 restoration, modified/unowned-file blocking, identical/divergent duplicate roots,
 legacy JSON ambiguity, additive JSONC preservation, conditional acceptance,
 `.agents/veyrix/managed.json` receipt placement, `.agents/veyrix/write.lock`,
-concurrent changes and rollback. All 12 real profiles are installed into
+concurrent changes and rollback. All 14 real profiles are installed into
 disposable Git projects and re-synced offline with before/after byte equality.
 
 The frozen UX tests additionally cover installed-source provenance pinning,
@@ -65,3 +65,30 @@ static match, doctor `HEALTHY`, successful copy or OMO configuration update does
 not turn actual OpenCode/OMO activation into PASS. The next highest-value
 verification is a native macOS OpenCode + OMO Slim end-to-end smoke using a
 reviewed full Veyrix commit.
+
+## Design-suite verification
+
+`test_design_suite.py` checks complete original Git tree reconstruction, exact
+upstream resource bytes, explicit wrapper labels, source supplements, 67 TypeUI
+identities and all 15 recipe selections. Negative cases reject changed/rehashed
+upstream bytes, reference trimming, false preserved labels, symlink additions and
+missing explicitly selected companions. The catalog byte count includes additions.
+
+Real CLI fixtures install each of the 15 recipes into both Pi and legacy targets.
+They compare every selected source file, perform offline NOOP sync and audit,
+keep user AGENTS and manual OMO content, block unaccepted conditional selections,
+refuse identical unowned Impeccable adoption, keep TypeUI's namespace separate,
+and block modified managed upstream content. Use `PYTHONPATH=src` when running
+unit tests from an uninstalled source checkout.
+
+These tests never execute imported launchers/scripts, authenticate services,
+install dependencies, or load a model/host. Design quality, native host discovery,
+MCP behavior, browser/live QA, cloud generation and actual devices remain NOT_RUN.
+
+## Non-executable distribution
+
+All new Skill resources are distributed as mode `100644`. Original Git modes
+remain recorded in `intake.upstream_files` for source-tree reconstruction. The
+resource bytes are unchanged. This matches Veyrix's existing source-type boundary;
+no CLI runtime or executable-source exception was introduced. Script execution,
+including interpreter invocation, remains a separate reviewed project action.

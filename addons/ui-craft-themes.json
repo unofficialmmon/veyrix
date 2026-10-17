@@ -1,0 +1,11 @@
+{
+  "roles": {
+    "designer": [
+      "ui-craft",
+      "ui-craft-dense-dashboard",
+      "ui-craft-editorial",
+      "ui-craft-minimal"
+    ]
+  },
+  "schema": 1
+}

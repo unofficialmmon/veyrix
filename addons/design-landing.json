@@ -1,0 +1,10 @@
+{
+  "roles": {
+    "designer": [
+      "design-taste-frontend",
+      "emil-design-eng",
+      "impeccable"
+    ]
+  },
+  "schema": 1
+}

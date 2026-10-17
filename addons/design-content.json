@@ -1,0 +1,10 @@
+{
+  "roles": {
+    "designer": [
+      "frontend-design",
+      "impeccable",
+      "web-design-guidelines"
+    ]
+  },
+  "schema": 1
+}

@@ -1,0 +1,10 @@
+{
+  "roles": {
+    "designer": [
+      "animate",
+      "review-animations",
+      "web-design-guidelines"
+    ]
+  },
+  "schema": 1
+}

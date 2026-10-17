@@ -1,0 +1,14 @@
+{
+  "roles": {
+    "designer": [
+      "baseline-ui",
+      "component-canvas",
+      "create-design-md",
+      "fixing-accessibility",
+      "fixing-metadata",
+      "fixing-motion-performance",
+      "improve-ui"
+    ]
+  },
+  "schema": 1
+}

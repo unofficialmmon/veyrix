@@ -8,6 +8,8 @@ A profile name alone does not prove runtime or complete language expertise.
 
 | Profile | OMO role and selected IDs |
 | --- | --- |
+| `frontend-web` | designer: `frontend-design`, `web-design-guidelines` |
+| `react-native-expo` | designer: `animate-expo`, `ui-ux-pro-max`; Vercel native reference is an explicit conditional add-on |
 | `flutter` | fixer: `flutter-add-widget-test`, `flutter-build-responsive-layout`, `flutter-setup-declarative-routing` |
 | `java-spring-maven` | fixer: `java-style`, `maven-build`, `spring-boot` |
 | `java-spring` | fixer: `java-style`, `spring-boot` |
@@ -81,3 +83,17 @@ Read the catalog limitations before accepting an ID. Changing this manifest
 does not change the existing source SHA during sync. An unavailable framework
 or incompatible add-on is not permission to install that application framework.
 Use add-ons only where the project actually uses the relevant technology.
+
+## Optional design suite
+
+The 97 new design add-ons do not alter the 26 existing add-ons above. See
+[all 15 ordered recipes, vendor choices and 67 TypeUI style choices](DESIGN_SKILLS.md).
+`catalog/design-workflows.json` maps every recipe to its exact add-on and required
+limitation acceptance. UI Craft command lenses explicitly select their core
+companion; Stitch generate explicitly selects its design-system/prompt companions.
+There is no implicit dependency installer or automatic pipeline.
+
+Use `veyrix addons` to inspect the complete pinned catalog. Select one style
+packet with `--addon typeui-<style>`, not every visual style at once. Choose the
+base profile from the actual project stack; `frontend-web` does not assume Vite
+and `react-native-expo` does not install Expo or native modules.
