@@ -1,0 +1,33 @@
+{
+  "roles": {
+    "designer": [
+      "ui-craft",
+      "ui-craft-adapt",
+      "ui-craft-animate",
+      "ui-craft-audit",
+      "ui-craft-bolder",
+      "ui-craft-brief",
+      "ui-craft-clarify",
+      "ui-craft-colorize",
+      "ui-craft-craft",
+      "ui-craft-critique",
+      "ui-craft-delight",
+      "ui-craft-distill",
+      "ui-craft-extract",
+      "ui-craft-finalize",
+      "ui-craft-harden",
+      "ui-craft-heuristic",
+      "ui-craft-polish",
+      "ui-craft-quieter",
+      "ui-craft-redesign",
+      "ui-craft-remember",
+      "ui-craft-sddesign",
+      "ui-craft-shape",
+      "ui-craft-start",
+      "ui-craft-tokens",
+      "ui-craft-typeset",
+      "ui-craft-unhappy"
+    ]
+  },
+  "schema": 1
+}

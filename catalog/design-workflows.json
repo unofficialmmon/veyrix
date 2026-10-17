@@ -1,0 +1,304 @@
+{
+  "execution": "documentation-only; selection is explicit, not an automatic pipeline",
+  "schema": 1,
+  "workflows": [
+    {
+      "accept_limitations": [
+        "impeccable"
+      ],
+      "addon": "design-landing",
+      "id": "design-landing",
+      "label": "랜딩페이지·마케팅",
+      "notes": "",
+      "selected_skills": [
+        "design-taste-frontend",
+        "emil-design-eng",
+        "impeccable"
+      ],
+      "steps": [
+        "design-taste-frontend",
+        "emil-design-eng",
+        "impeccable"
+      ]
+    },
+    {
+      "accept_limitations": [
+        "impeccable"
+      ],
+      "addon": "design-portfolio",
+      "id": "design-portfolio",
+      "label": "포트폴리오·브랜드",
+      "notes": "Choose one of Frontend Design or Taste as art-direction lead; availability of both is not an instruction to blend them.",
+      "selected_skills": [
+        "design-taste-frontend",
+        "emil-design-eng",
+        "frontend-design",
+        "impeccable"
+      ],
+      "steps": [
+        [
+          "frontend-design",
+          "design-taste-frontend"
+        ],
+        "emil-design-eng",
+        "impeccable"
+      ]
+    },
+    {
+      "accept_limitations": [
+        "impeccable"
+      ],
+      "addon": "design-content",
+      "id": "design-content",
+      "label": "기업 홈페이지·콘텐츠",
+      "notes": "",
+      "selected_skills": [
+        "frontend-design",
+        "impeccable",
+        "web-design-guidelines"
+      ],
+      "steps": [
+        "frontend-design",
+        "impeccable",
+        "web-design-guidelines"
+      ]
+    },
+    {
+      "accept_limitations": [
+        "impeccable"
+      ],
+      "addon": "design-saas",
+      "id": "design-saas",
+      "label": "SaaS·일반 웹앱",
+      "notes": "",
+      "selected_skills": [
+        "impeccable",
+        "ui-ux-pro-max",
+        "web-design-guidelines"
+      ],
+      "steps": [
+        "ui-ux-pro-max",
+        "impeccable",
+        "web-design-guidelines"
+      ]
+    },
+    {
+      "accept_limitations": [
+        "impeccable"
+      ],
+      "addon": "design-admin",
+      "id": "design-admin",
+      "label": "관리자·ERP·CRM",
+      "notes": "",
+      "selected_skills": [
+        "impeccable",
+        "ui-ux-pro-max",
+        "web-design-guidelines"
+      ],
+      "steps": [
+        "ui-ux-pro-max",
+        "impeccable",
+        "web-design-guidelines"
+      ]
+    },
+    {
+      "accept_limitations": [
+        "impeccable"
+      ],
+      "addon": "design-dashboard",
+      "id": "design-dashboard",
+      "label": "통계·분석 대시보드",
+      "notes": "",
+      "selected_skills": [
+        "impeccable",
+        "ui-ux-pro-max",
+        "web-design-guidelines"
+      ],
+      "steps": [
+        "ui-ux-pro-max",
+        "impeccable",
+        "web-design-guidelines"
+      ]
+    },
+    {
+      "accept_limitations": [
+        "impeccable"
+      ],
+      "addon": "design-commerce",
+      "id": "design-commerce",
+      "label": "쇼핑몰·결제",
+      "notes": "",
+      "selected_skills": [
+        "impeccable",
+        "ui-ux-pro-max",
+        "web-design-guidelines"
+      ],
+      "steps": [
+        "ui-ux-pro-max",
+        "impeccable",
+        "web-design-guidelines"
+      ]
+    },
+    {
+      "accept_limitations": [
+        "impeccable"
+      ],
+      "addon": "design-forms",
+      "id": "design-forms",
+      "label": "회원가입·예약·입력 폼",
+      "notes": "",
+      "selected_skills": [
+        "impeccable",
+        "ui-ux-pro-max",
+        "web-design-guidelines"
+      ],
+      "steps": [
+        "impeccable",
+        "ui-ux-pro-max",
+        "web-design-guidelines"
+      ]
+    },
+    {
+      "accept_limitations": [],
+      "addon": "design-mobile-web",
+      "id": "design-mobile-web",
+      "label": "모바일 웹·PWA",
+      "notes": "",
+      "selected_skills": [
+        "mobile-native",
+        "ui-ux-pro-max",
+        "web-design-guidelines"
+      ],
+      "steps": [
+        "ui-ux-pro-max",
+        "mobile-native",
+        "web-design-guidelines"
+      ]
+    },
+    {
+      "accept_limitations": [
+        "vercel-react-native-skills"
+      ],
+      "addon": "design-react-native",
+      "id": "design-react-native",
+      "label": "React Native·Expo",
+      "notes": "",
+      "selected_skills": [
+        "animate-expo",
+        "ui-ux-pro-max",
+        "vercel-react-native-skills"
+      ],
+      "steps": [
+        "ui-ux-pro-max",
+        "animate-expo",
+        "vercel-react-native-skills"
+      ]
+    },
+    {
+      "accept_limitations": [
+        "impeccable"
+      ],
+      "addon": "design-redesign",
+      "id": "design-redesign",
+      "label": "기존 웹사이트 리디자인",
+      "notes": "Read/use Taste redesign only for an explicitly approved redesign, not for routine polish.",
+      "selected_skills": [
+        "impeccable",
+        "redesign-existing-projects",
+        "web-design-guidelines"
+      ],
+      "steps": [
+        "impeccable",
+        {
+          "optional": "redesign-existing-projects"
+        },
+        "web-design-guidelines"
+      ]
+    },
+    {
+      "accept_limitations": [
+        "impeccable"
+      ],
+      "addon": "design-system",
+      "id": "design-system",
+      "label": "디자인 시스템·컴포넌트",
+      "notes": "",
+      "selected_skills": [
+        "impeccable",
+        "ui-ux-pro-max",
+        "vercel-composition-patterns"
+      ],
+      "steps": [
+        "ui-ux-pro-max",
+        "vercel-composition-patterns",
+        "impeccable"
+      ]
+    },
+    {
+      "accept_limitations": [],
+      "addon": "design-motion",
+      "id": "design-motion",
+      "label": "애니메이션 집중 개선",
+      "notes": "",
+      "selected_skills": [
+        "animate",
+        "review-animations",
+        "web-design-guidelines"
+      ],
+      "steps": [
+        "animate",
+        "review-animations",
+        "web-design-guidelines"
+      ]
+    },
+    {
+      "accept_limitations": [
+        "impeccable",
+        "stitch-enhance-prompt",
+        "stitch-generate-design",
+        "stitch-manage-design-system",
+        "stitch-react-components"
+      ],
+      "addon": "design-stitch",
+      "id": "design-stitch",
+      "label": "Google Stitch 활용",
+      "notes": "The generate-design prerequisites manage-design-system and enhance-prompt are explicitly selected. Stitch service/MCP remains external.",
+      "selected_skills": [
+        "impeccable",
+        "stitch-enhance-prompt",
+        "stitch-generate-design",
+        "stitch-manage-design-system",
+        "stitch-react-components",
+        "taste-design"
+      ],
+      "steps": [
+        "taste-design",
+        "stitch-generate-design",
+        "stitch-react-components",
+        "impeccable"
+      ]
+    },
+    {
+      "accept_limitations": [
+        "impeccable"
+      ],
+      "addon": "design-react-quality",
+      "id": "design-react-quality",
+      "label": "기존 React/Next.js 품질 개선",
+      "notes": "",
+      "selected_skills": [
+        "impeccable",
+        "vercel-react-best-practices",
+        "web-design-guidelines"
+      ],
+      "steps": [
+        "vercel-react-best-practices",
+        {
+          "command": "audit",
+          "skill": "impeccable"
+        },
+        "web-design-guidelines"
+      ]
+    }
+  ]
+}

@@ -27,7 +27,7 @@ formatter and maintained contracts.
 
 ## Known limits and conditional acceptance
 
-Four entries are conditional: nestjs-best-practices, python-testing-patterns,
+Four historical entries remain conditional: nestjs-best-practices, python-testing-patterns,
 react-testing and swift-testing-expert. None appears in a base profile. Selecting
 a matching add-on requires its ID in `accept_limitations` or the init argument
 `--accept-limitations <id>`. Read the complete catalog limitations first. This is
@@ -73,5 +73,35 @@ installer or delegation framework is bundled to satisfy them.
 
 The large Taste entrypoint is intentionally preserved. Catalog size and loaded
 context are different; cost and result quality need matched host trials. CLI tests
-cannot certify a better design. Impeccable remains external, with its own intended
-owner and task boundaries; do not install duplicate same-ID copies.
+cannot certify a better design. Impeccable now has an explicit, conditional Skill
+snapshot; its engine/hooks/browser runtime remains external. Do not install
+duplicate same-ID copies. See [the design suite](DESIGN_SKILLS.md).
+
+## Explicit design-suite intake
+
+The design suite adds 119 snapshots without modifying the existing 52 Skills.
+`catalog/design-suite.json` records the requested scope and source groups.
+`catalog/design-workflows.json` records 15 documentation-only ordered recipes.
+The corresponding add-ons select availability, not runtime execution order.
+
+The 104 namespace/host wrappers are labelled `external-wrapped`, not unmodified
+upstream entrypoints. Their original SKILL.md bytes are in UPSTREAM_SKILL.md.
+The remaining 15 new entrypoints are preserved directly. `intake.upstream_files`
+retains original paths, modes and Git blobs. Reconstructing that inventory must
+match the recorded upstream Git tree. License/NOTICE and out-of-folder resources
+have separate source records; wrapper files are explicitly local.
+
+Twelve new conditional entries cover external execution or license-evidence
+limits; the four historical conditional entries are unchanged. New entries and
+conditional acceptance are listed in [DESIGN_SKILLS.md](DESIGN_SKILLS.md). The
+Vercel React Native supplement is MIT declaration evidence, not a missing license
+text fabricated by Veyrix. No engine, plugin, MCP, browser, cloud or model runtime
+is installed or certified by this intake.
+
+## Non-executable distribution
+
+All new Skill resources are distributed as mode `100644`. Original Git modes
+remain recorded in `intake.upstream_files` for source-tree reconstruction. The
+resource bytes are unchanged. This matches Veyrix's existing source-type boundary;
+no CLI runtime or executable-source exception was introduced. Script execution,
+including interpreter invocation, remains a separate reviewed project action.

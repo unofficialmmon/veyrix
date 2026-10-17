@@ -1,0 +1,12 @@
+{
+  "roles": {
+    "designer": [
+      "animate-expo",
+      "ui-ux-pro-max"
+    ],
+    "fixer": [
+      "vercel-react-native-skills"
+    ]
+  },
+  "schema": 1
+}

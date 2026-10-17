@@ -17,3 +17,19 @@ Antoine van der Lee, and prior agent-reference/pi-dev-kit references. Some are
 previously adapted or local-derived, explicitly labeled in the catalog. MIT and
 Apache-2.0 materials remain under their respective licenses; retained license
 notices and limitations take precedence over this summary.
+
+Explicit design-suite additions
+-------------------------------
+119 later design Skill snapshots are recorded in catalog/additions.json and
+catalog/design-suite.json. Sources include pbakaus/Impeccable, UI/UX Pro Max,
+Anthropic, Jakub Krehel, ibelick/UI Skills, Eduardo Calvo/UI Craft, Superdesign,
+garrytan/gstack design review, Bergside/TypeUI, Claudiu Sararu/unslop-ui, Emil
+Kowalski, Vercel Labs and Google Labs Stitch.
+
+Original files, complete source-tree identities, licenses/notices and supplemental
+resource origins are retained. For 104 namespaced/host-adapted entrypoints, the
+Veyrix-authored SKILL.md is separate from byte-preserved UPSTREAM_SKILL.md. This
+is not a claim that the adapter itself is an unchanged upstream entrypoint.
+Vercel React Native has MIT declaration evidence, not a standalone upstream
+license text; its supplement is clearly identified and its entry is conditional.
+No external runtime or service license is granted by catalog selection.

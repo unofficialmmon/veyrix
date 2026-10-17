@@ -1,0 +1,9 @@
+{
+  "roles": {
+    "designer": [
+      "frontend-design",
+      "web-design-guidelines"
+    ]
+  },
+  "schema": 1
+}

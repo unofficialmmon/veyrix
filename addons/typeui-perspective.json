@@ -1,0 +1,8 @@
+{
+  "roles": {
+    "designer": [
+      "typeui-perspective"
+    ]
+  },
+  "schema": 1
+}

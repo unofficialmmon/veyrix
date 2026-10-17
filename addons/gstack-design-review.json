@@ -1,0 +1,9 @@
+{
+  "roles": {
+    "designer": [
+      "gstack-design-review",
+      "gstack-plan-design-review"
+    ]
+  },
+  "schema": 1
+}
