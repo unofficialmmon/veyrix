@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased — independent design selection
+
+- Add 50 minimal design add-ons and an index covering all 128 design-suite Skills.
+  Emil, Taste, UI Skills and Vercel references can be selected independently.
+- Preserve all existing bundles/aliases and actual UI Craft/Stitch companions.
+  Keep all 171 Skill snapshots, 14 profiles and CLI runtime unchanged.
+- Validate minimal selections and test both targets for Taste-free Emil install,
+  same-pin changes and old-pin bundle conversion without restoring deleted Taste.
+- Document manifest-first updates; never hand-edit managed files, lock or receipt.
+
 ## Unreleased — explicit frontend design suite
 
 - Add 119 complete design snapshots, including 67 TypeUI styles, eight UI Skills,

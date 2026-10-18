@@ -112,6 +112,56 @@ def check_design_recipes(root: Path, entries: dict) -> None:
                 "PROFILE", "Recipe limitation acceptance differs: " + recipe["id"])
 
 
+
+def design_selection(name: str, entries: dict, trail: tuple = ()) -> set[str]:
+    """Compute only declared companions; never infer stylistic dependencies."""
+    require(name in entries, "PROFILE", "Unknown design Skill: " + name)
+    require(name not in trail, "PROFILE", "Cyclic design companions: " + name)
+    companions = entries[name].get("required_skills", [])
+    require(isinstance(companions, list) and
+            all(isinstance(n, str) and ID.fullmatch(n) for n in companions),
+            "PROFILE", "Invalid design companions: " + name)
+    selected = {name}
+    for companion in companions:
+        selected.update(design_selection(companion, entries, (*trail, name)))
+    return selected
+
+
+def check_design_selectors(root: Path, entries: dict) -> None:
+    """Require a minimal explicit add-on for each design-suite Skill."""
+    suite_path = root / "catalog/design-suite.json"
+    path = root / "catalog/design-selectors.json"
+    if not suite_path.exists():
+        require(not path.exists(), "PROFILE", "Design selectors have no suite")
+        return
+    require(path.exists(), "PROFILE", "Missing individual design selectors")
+    suite = load_json(suite_path.read_bytes())
+    index = load_json(path.read_bytes())
+    require(isinstance(index, dict) and set(index) == {"schema", "selectors"} and
+            index["schema"] == 1 and isinstance(index["selectors"], dict),
+            "SCHEMA", "Invalid design selectors")
+    scope = set(suite["new_skills"]) | set(suite["reused_skills"])
+    require(set(index["selectors"]) == scope, "PROFILE", "Incomplete design selectors")
+    for name, addon in index["selectors"].items():
+        require(isinstance(addon, str) and ID.fullmatch(addon) is not None,
+                "PROFILE", "Invalid individual design add-on: " + name)
+        definition = root / "addons" / (addon + ".json")
+        require(definition.is_file(), "PROFILE", "Missing individual design add-on: " + addon)
+        spec = load_json(definition.read_bytes())
+        require(isinstance(spec, dict) and set(spec) == {"schema", "roles"} and
+                spec["schema"] == 1 and isinstance(spec["roles"], dict),
+                "PROFILE", "Invalid individual design add-on: " + addon)
+        selected = set()
+        for role, names in spec["roles"].items():
+            require(role in ("fixer", "designer", "oracle", "librarian") and
+                    isinstance(names, list) and
+                    all(isinstance(n, str) and ID.fullmatch(n) for n in names) and
+                    names == sorted(set(names)), "PROFILE", addon)
+            selected.update(names)
+        require(selected == design_selection(name, entries), "PROFILE",
+                "Individual design add-on includes unrelated or missing Skills: " + addon)
+
+
 def check(root: Path) -> dict:
     catalog=load_json((root/"catalog/skills.json").read_bytes()); entries=dict(catalog["skills"])
     migration=load_json((root/"catalog/migration.json").read_bytes())
@@ -196,6 +246,7 @@ def check(root: Path) -> dict:
                 reachable.update(names)
     require(reachable==set(entries),"PROFILE","Unreachable catalog entries")
     check_design_recipes(root, entries)
+    check_design_selectors(root, entries)
     kept={n for n,e in migration["decisions"].items() if e["decision"]=="KEEP"}
     require(kept|{"emil-design-eng"}|set(additions["skills"])==set(entries),"MIGRATION","Historical KEEP plus additions differ from catalog")
     # Keep the historical migration ledger immutable. A later, explicit external
