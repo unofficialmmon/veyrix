@@ -86,7 +86,8 @@ Use add-ons only where the project actually uses the relevant technology.
 
 ## Optional design suite
 
-The 97 new design add-ons do not alter the 26 existing add-ons above. See
+The initial suite added 97 design add-ons without altering the original 26
+add-ons above. The independent selectors below add a further 50. See
 [all 15 ordered recipes, vendor choices and 67 TypeUI style choices](DESIGN_SKILLS.md).
 `catalog/design-workflows.json` maps every recipe to its exact add-on and required
 limitation acceptance. UI Craft command lenses explicitly select their core
@@ -97,3 +98,22 @@ Use `veyrix addons` to inspect the complete pinned catalog. Select one style
 packet with `--addon typeui-<style>`, not every visual style at once. Choose the
 base profile from the actual project stack; `frontend-web` does not assume Vite
 and `react-native-expo` does not install Expo or native modules.
+
+## Independent design add-ons
+
+All 128 design-suite Skills now have a minimal explicit selector in
+`catalog/design-selectors.json`. Fifty additional add-ons fill the previous gaps;
+the existing 123 add-ons and 14 profiles keep their selections. Of these design
+selectors, 99 select one Skill and 29 include only declared required companions.
+
+Use `--addon emil-design-eng` without Taste, and select `animate`,
+`review-animations`, `design-taste-frontend`, `redesign-existing-projects` or
+`web-design-guidelines` independently. Existing aliases such as `mobile-web` and
+`expo-motion` remain valid. `gstack-design-review` remains the historical two-Skill
+bundle; `gstack-design-review-only` is the single live-review alternative.
+
+UI Craft lenses retain their `ui-craft` core. Stitch generation retains only its
+declared prompt/design-system companions. Conditional acceptance still applies.
+See [the complete selector index and existing-project migration](DESIGN_SELECTION.md).
+Replace unwanted bundles in the manifest before applying a source update; adding
+an individual add-on does not subtract Skills selected by other add-ons/profiles.

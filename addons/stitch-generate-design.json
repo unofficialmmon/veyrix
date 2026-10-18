@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "roles": {
+    "designer": [
+      "stitch-enhance-prompt",
+      "stitch-generate-design",
+      "stitch-manage-design-system"
+    ]
+  }
+}

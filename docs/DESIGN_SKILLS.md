@@ -2,8 +2,9 @@
 
 이 문서는 요청된 12개 디자인 프로젝트와 15개 개발 용도 조합의 Veyrix 배포 범위를 기록합니다.
 기존 스킬 52개는 변경하지 않았습니다. 새 스킬 119개를 추가했습니다.
-카탈로그에는 총 171개 스킬, 14개 명시적 프로필, 123개 선택형 add-on이 있습니다.
-새 add-on은 97개입니다. 15개는 용도별 조합이고, 67개는 개별 TypeUI 스타일입니다.
+카탈로그에는 총 171개 스킬, 14개 명시적 프로필, 173개 선택형 add-on이 있습니다.
+최초 스킬 추가에는 add-on 97개가 포함되었습니다. 15개는 용도별 조합이고, 67개는 개별 TypeUI 스타일입니다.
+이후 빠진 개별 선택 add-on 50개를 추가했습니다. [개별 선택과 안전한 전환](DESIGN_SELECTION.md)을 참고합니다.
 기존 프로젝트의 manifest, source pin, 전역 설정, 사용자 AGENTS 또는 애플리케이션은 변경하지 않습니다.
 
 ## 원본 및 배포 범위
@@ -12,7 +13,7 @@
 | --- | ---: | --- | --- |
 | Impeccable | 1 | `impeccable` | 단일 스킬과 모든 포함 playbook/launcher/agent 리소스. 엔진·브라우저·hook 설치는 제외합니다. |
 | UI/UX Pro Max | 1 | `ui-ux-pro-max` | 로컬 데이터, 검색 스크립트, 참조 및 upstream 테스트를 포함합니다. |
-| Taste Skill | 0 | 기존 `frontend-craft`, 새 `design-landing` 등 | 기존 `design-taste-frontend`, `redesign-existing-projects`를 재사용합니다. 원본 버전을 자동 교체하지 않습니다. |
+| Taste Skill | 0 | `design-taste-frontend`, `redesign-existing-projects`; 기존 묶음도 유지 | 기존 `design-taste-frontend`, `redesign-existing-projects`를 재사용합니다. 원본 버전을 자동 교체하지 않습니다. |
 | Anthropic Frontend Design | 1 | `frontend-design` | 원본 SKILL과 Apache-2.0 LICENSE.txt를 보존합니다. |
 | Make Interfaces Feel Better | 1 | `interface-polish` | `make-interfaces-feel-better`와 전체 세부 참조를 포함합니다. |
 | UI Skills | 8 | `ui-skills`, `ui-skills-router` | 로컬 스킬 7개와 외부 CLI용 선택 라우터 1개입니다. 원격 registry 전체를 설치한 것은 아닙니다. |
@@ -22,7 +23,7 @@
 | gstack Design Review | 2 | `gstack-design-review` | 실제 화면 검토와 계획 검토 스킬입니다. gstack harness 전체는 제외합니다. |
 | TypeUI / Awesome Design Skills | 67 | `typeui-<style>` | 각 스타일의 SKILL.md와 DESIGN.md를 전부 보존합니다. 한 화면에 사용할 스타일을 명시적으로 선택합니다. |
 | unslop-ui | 1 | `unslop-ui` | 원본 이름 `no-ai-slop`을 유지합니다. root TELLS.md도 출처를 기록하여 함께 복사합니다. |
-| Emil | 1 | `expo-motion`, `design-react-native` | `animate-expo`를 추가합니다. 기존 Emil 4개는 변경하지 않습니다. |
+| Emil | 1 | `emil-design-eng`, `animate`, `review-animations`, `mobile-web`, `expo-motion` | `animate-expo`를 추가합니다. 기존 Emil 4개는 변경하지 않습니다. |
 | Google Stitch | 5 | `stitch-design`, `design-stitch` | taste, generate, React 변환과 generate의 manage-design-system/enhance-prompt 동반 참조를 포함합니다. |
 
 ## 15개 용도별 조합
@@ -49,6 +50,8 @@ add-on은 필요한 스킬을 사용 가능한 상태로 배포합니다. 실제
 | Google Stitch 활용 | `design-stitch` | `taste-design` → `stitch-generate-design` → `stitch-react-components` → `impeccable` | `impeccable`, `stitch-enhance-prompt`, `stitch-generate-design`, `stitch-manage-design-system`, `stitch-react-components` |
 | 기존 React/Next.js 품질 개선 | `design-react-quality` | `vercel-react-best-practices` → `impeccable audit` → `web-design-guidelines` | `impeccable` |
 
+묶음은 선택된 모든 스킬을 배포합니다. "또는"과 "선택"은 작업 시 사용 기준이지 설치 제외 기능이 아닙니다.
+Taste를 배포하지 않으려면 [개별 add-on](DESIGN_SELECTION.md)으로 묶음을 대체합니다.
 포트폴리오 조합에서는 Frontend Design과 Taste 중 하나를 아트 디렉션의 주 기준으로 선택합니다.
 리디자인 조합의 Taste 스킬은 승인된 리디자인에서만 사용합니다. 단순 polish에 전체 재설계를 적용하지 않습니다.
 Stitch 조합은 generate-design이 참조하는 두 동반 스킬을 명시적으로 포함합니다.

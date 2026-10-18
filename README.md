@@ -87,7 +87,19 @@ veyrix init --profile java-spring-maven --addon mybatis \
   --ref <FULL_VEYRIX_COMMIT> --dry-run
 ```
 
-For frontend implementation plus Taste/Emil craft:
+For Emil without Taste, select independent add-ons (requires a source pin with
+these definitions). Keep the profile appropriate to the actual stack:
+
+```sh
+veyrix init --profile react-vite --addon emil-design-eng \
+  --addon animate --addon review-animations --dry-run
+```
+
+For existing projects, replace unwanted bundles in `veyrix.yml` before an
+explicit source update; do not edit managed Skill files or the lock/receipt.
+See [independent design selection and safe migration](docs/DESIGN_SELECTION.md).
+
+For the complete optional Taste/Emil craft bundle:
 
 ```sh
 veyrix init --profile react-vite --addon frontend-craft --dry-run
@@ -150,7 +162,7 @@ snapshots, and 119 explicitly requested design-suite additions. The historical
 95-entry migration inventory remains unchanged. Later additions retain their own
 source records in `catalog/additions.json`.
 
-There are **14 explicit profiles and 123 optional add-ons**. Existing profiles
+There are **14 explicit profiles and 173 optional add-ons**. Existing profiles
 and add-ons keep their previous selections. The two new profiles are
 `frontend-web` and `react-native-expo`. The new design selection includes 15
 use-case recipes and 67 separately selectable TypeUI styles; these are not an

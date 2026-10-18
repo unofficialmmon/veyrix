@@ -92,3 +92,18 @@ remain recorded in `intake.upstream_files` for source-tree reconstruction. The
 resource bytes are unchanged. This matches Veyrix's existing source-type boundary;
 no CLI runtime or executable-source exception was introduced. Script execution,
 including interpreter invocation, remains a separate reviewed project action.
+
+## Independent design selection
+
+`tests/test_design_selection.py` checks the minimal selector index for all 128
+design-suite Skills. Negative cases reject missing selectors, unrelated Taste or
+gstack peers, missing required companions and cyclic/unknown companion metadata.
+Actual CLI tests use disposable local Git sources for both Pi and legacy targets:
+Emil-only init, adding Emil to existing motion, old-pin bundle conversion after a
+managed Taste directory was removed, preview byte preservation, exact-pin apply,
+offline NOOP/audit and retained Skill byte equality. Representative UI Skills,
+UI Craft, Stitch and gstack selections also materialize only their declared scope.
+Conditional acceptance and modified managed-file blocking remain enforced.
+
+These tests never run imported scripts, auto-install external tools or migrate
+user projects. Actual host loading and design-output quality remain NOT_RUN.

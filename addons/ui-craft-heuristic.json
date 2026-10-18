@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "roles": {
+    "designer": [
+      "ui-craft",
+      "ui-craft-heuristic"
+    ]
+  }
+}
