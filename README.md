@@ -1,6 +1,6 @@
 # Veyrix
 
-Explicit Skill profiles for **Pi (explicit opt-in for new workflows)** and
+Explicit shared Skill profiles for **ZCode**, **Google Antigravity**, **Pi** and
 **OpenCode + OMO Slim (legacy-compatible)**. Veyrix is a project configurator,
 not an agent harness. No APM, daemon, stack guessing, global configuration
 rewrite or user-maintained source checkout.
@@ -8,6 +8,8 @@ rewrite or user-maintained source checkout.
 ```text
 reviewed Git commit -> private bare-object cache -> explicit profile + add-ons
                                               -> .agents/skills/<id>/
+                                              -> Antigravity: native discovery
+                                              -> ZCode: owned per-Skill links
                                               -> Pi: .pi/prompts/
                                               -> legacy: OMO skills_add
 ```
@@ -27,6 +29,37 @@ installers manage the CLI environment; you do not maintain a working clone or ru
 `git pull`. Source catalog revisions are separately pinned in each project.
 Private repositories use existing Git HTTPS credentials or SSH. Never put tokens
 in `veyrix.yml`. Authenticated private-Git and macOS host smoke remain NOT RUN.
+
+## ZCode and Antigravity together
+
+Use the updated CLI from a reviewed full commit. From the Git project root:
+
+```sh
+veyrix init --target skills-only --host zcode --host antigravity \
+  --profile react-vite --ref <FULL_REVIEWED_SOURCE_SHA> --dry-run
+veyrix init --target skills-only --host zcode --host antigravity \
+  --profile react-vite --ref <FULL_REVIEWED_SOURCE_SHA>
+veyrix audit
+```
+
+Profile, `--addon` and limitation acceptance work as before. Each selected Skill
+has one complete tree in `.agents/skills/`. Antigravity reads it directly; ZCode
+gets a relative directory link at `.zcode/skills/<id>`. No Skill body or global
+configuration is rewritten. Add `--host pi` and/or `--host opencode-omo` to retain
+those hosts' wrappers and OMO grants. `skills-only` without hosts installs no
+host-specific files. Existing targets remain unchanged; `--host` requires the
+neutral target.
+
+For an existing project, explicitly set `target: skills-only` and
+`hosts: [zcode, antigravity]` in `veyrix.yml`, then preview and sync. Include the
+previous host if you want to retain its wrappers/grants. Remove `zcode` from the
+list and sync to remove only its owned links; canonical Skills stay selected.
+Removing `antigravity` does not disable its native discovery.
+
+ZCode requires directory-symlink support. Veyrix blocks unsupported environments
+instead of silently copying or adopting existing files. Native Windows/macOS/WSL2
+and actual host loading are not certified by CLI tests. See
+[host adapters, platform alternatives and runtime checks](docs/HOSTS.md).
 
 ## New Pi project (no OMO plugin required)
 
@@ -141,11 +174,12 @@ configuration/disk results, not runtime or security certification.
 | --- | --- |
 | `veyrix.yml` | User's explicit desired profile/add-ons/source |
 | `veyrix.lock.json` | Veyrix's resolved commit, IDs, source hashes and limitations |
-| `.agents/veyrix/managed.json` | Veyrix's deployed file hashes; OMO grants only for legacy target |
-| `.agents/skills/<id>/` | Complete selected Skill copies discoverable by Pi and legacy hosts |
-| `.pi/prompts/veyrix-{setup,sync,audit}.md` | Pi-native reusable prompts, only when `target: pi` |
-| `.opencode/oh-my-opencode-slim.jsonc` | Legacy shared file; Veyrix changes only owned `skills_add` grants |
-| `.opencode/commands/veyrix-{setup,sync,audit}.md` | Legacy OpenCode commands, only for `opencode-omo` target |
+| `.agents/veyrix/managed.json` | Veyrix file hashes, explicit link ownership and selected OMO grants |
+| `.agents/skills/<id>/` | One complete selected Skill tree, shared by host adapters |
+| `.zcode/skills/<id>` | Owned relative directory symlink, only for explicit `zcode` host |
+| `.pi/prompts/veyrix-{setup,sync,audit}.md` | Pi-native reusable prompts, only for Pi target/adapter |
+| `.opencode/oh-my-opencode-slim.jsonc` | Shared file for OpenCode/OMO target/adapter; only owned `skills_add` grants change |
+| `.opencode/commands/veyrix-{setup,sync,audit}.md` | Legacy OpenCode commands, only for OpenCode/OMO target/adapter |
 | `AGENTS.md`, application files, global OpenCode/OMO, MCPs, plugins, memory | User / existing tools; never rewritten by sync |
 
 Existing `.json` OMO files, APM deployments, duplicate same-ID Skills and unknown
@@ -189,6 +223,7 @@ also remain external. Vercel React Native has MIT declaration evidence rather
 than a standalone upstream license file; its new entry is conditional.
 
 - [Design suite, all 15 recipes, namespaces, and runtime limits](docs/DESIGN_SKILLS.md)
+- [Shared hosts: ZCode, Antigravity, ownership and platform limits](docs/HOSTS.md)
 - [Pi support, migration and limitations](docs/PI.md)
 - [Profiles and add-ons](docs/PROFILES.md)
 - [Node SaaS official skill snapshots and scope](docs/NODE_SAAS_SKILLS.md)
@@ -211,4 +246,4 @@ python3 -m unittest discover -s tests -v
 ```
 
 The CLI tests use disposable local Git remotes and projects. They do not modify
-user projects or certify Pi/OpenCode/OMO runtime behavior or output quality.
+user projects or certify ZCode/Antigravity/Pi/OpenCode/OMO runtime behavior or output quality.

@@ -9,6 +9,7 @@ from .discovery import describe
 from .feedback import failure
 from .provenance import installed_pin, installed_source
 from .resolve import manifest, resolve
+from .hosts import HOSTS, selected_hosts
 from .source import Cache, Snapshot
 
 DEFAULT_REPOSITORY = "https://github.com/unofficialmmon/veyrix.git"
@@ -25,8 +26,10 @@ def parser() -> argparse.ArgumentParser:
     init=commands.add_parser("init",help="Create a manifest, lock and explicit profile deployment")
     init.add_argument("--profile",required=True); init.add_argument("--repository",default=DEFAULT_REPOSITORY)
     init.add_argument("--ref",help="Default: installed Git commit for this repository; named refs are preview-only")
-    init.add_argument("--target",choices=("pi", "opencode-omo"),default="opencode-omo",
-                      help="Pi prompt templates or legacy OpenCode + OMO configuration")
+    init.add_argument("--target",choices=("pi", "opencode-omo", "skills-only"),default="opencode-omo",
+                      help="Existing host preset or neutral Skill deployment")
+    init.add_argument("--host",choices=sorted(HOSTS),action="append",default=None,
+                      help="Explicit adapter; repeat for multiple hosts (requires --target skills-only)")
     init.add_argument("--addon",action="append",default=[]); init.add_argument("--accept-limitations",action="append",default=[],metavar="SKILL_ID")
     init.add_argument("--dry-run",action="store_true")
     sync=commands.add_parser("sync",help="Reconcile manifest at the existing immutable pin"); sync.add_argument("--dry-run",action="store_true")
@@ -66,7 +69,7 @@ def run(args: argparse.Namespace) -> tuple[dict,int]:
     project_scope=not discovery or any((project/p).exists() or (project/p).is_symlink() for p in (".git",MANIFEST,"veyrix.lock.json",".veyrix"))
     cache_path=args.cache_dir.expanduser().absolute()
     require(not project_scope or not cache_path.resolve().is_relative_to(project.resolve()),"CACHE_SCOPE","Cache must be outside the project")
-    require(not any(cache_path.resolve().is_relative_to(p.resolve()) for p in roots_for(project,args.extra_skill_root)),
+    require(not any(cache_path.resolve().is_relative_to(p.resolve()) for p in roots_for(project,args.extra_skill_root,HOSTS)),
             "CACHE_SCOPE","Cache must be outside active disk Skill roots")
     if discovery: return browse(args,project)
     if args.command=="doctor":
@@ -82,6 +85,8 @@ def run(args: argparse.Namespace) -> tuple[dict,int]:
                    "addons":args.addon,"accept_limitations":args.accept_limitations}
         if args.target != "opencode-omo":
             selection["target"] = args.target
+        if args.host is not None:
+            selection["hosts"] = args.host
         new_manifest=encoded(selection)
         spec=manifest(new_manifest,args.allow_local_source); new_manifest=encoded(spec)
         ref=args.ref if args.ref is not None else installed_pin(spec["repository"],args.allow_local_source)
@@ -98,12 +103,12 @@ def run(args: argparse.Namespace) -> tuple[dict,int]:
         require(locked["catalog_sha256"]==old.get("catalog_sha256"),"LOCK_MODIFIED","Locked catalog digest differs from pinned source")
     if args.command=="info":
         return {"result":"INFO","commit":commit,"profile":spec["profile"],"target":spec.get("target","opencode-omo"),"skills":locked["skills"],
-                "limitations":locked["limitations"],"host_runtime":"NOT_RUN"},0
+                "limitations":locked["limitations"],"hosts":selected_hosts(spec),"host_runtime":"NOT_RUN"},0
     change=plan(project,locked,content,old,receipt,args.extra_skill_root,new_manifest)
     dry=args.command=="audit" or getattr(args,"dry_run",False) or args.command=="update" and not args.apply
     result=change.summary() if dry else apply(change,cache.root)
     result.update({"commit":commit,"previous_commit":old["commit"] if old else None,"profile":spec["profile"],
-                   "target":spec.get("target","opencode-omo"),
+                   "target":spec.get("target","opencode-omo"),"hosts":selected_hosts(spec),
                    "skills":locked["skills"],"routes":locked["routes"],"limitations":list(locked["limitations"]),"preview":dry})
     if args.command=="audit":
         result["result"]="DRIFT" if change.after else "STATIC_MATCH"; return result,1 if change.after else 0

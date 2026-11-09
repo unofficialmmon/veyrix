@@ -80,21 +80,31 @@ def safe_rel(text: str) -> str:
     return text
 
 
+def is_link(path: Path) -> bool:
+    """Reject junctions too, including on Python 3.11 without Path.is_junction."""
+    if path.is_symlink():
+        return True
+    try:
+        return bool(getattr(path.lstat(), "st_file_attributes", 0) & 0x400)
+    except FileNotFoundError:
+        return False
+
+
 def guarded(root: Path, rel: str) -> Path:
     """Reject symlinks at every managed component, including dangling links."""
     target = root / safe_rel(rel)
     here = root
-    require(not root.is_symlink(), "SYMLINK", f"Symlink project root: {root}")
+    require(not is_link(root), "SYMLINK", f"Symlink/reparse project root: {root}")
     for part in PurePosixPath(rel).parts:
         here = here / part
-        require(not here.is_symlink(), "SYMLINK", f"Refusing symlink: {here}")
+        require(not is_link(here), "SYMLINK", f"Refusing symlink/reparse point: {here}")
         if here != target and here.exists():
             require(here.is_dir(), "PATH_TYPE", f"Not a directory: {here}")
     return target
 
 
 def read_regular(path: Path) -> bytes | None:
-    require(not path.is_symlink(), "SYMLINK", f"Refusing symlink: {path}")
+    require(not is_link(path), "SYMLINK", f"Refusing symlink/reparse point: {path}")
     if not path.exists():
         return None
     s = path.stat()

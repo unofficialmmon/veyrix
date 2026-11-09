@@ -21,6 +21,19 @@ The source contract was checked against OMO configuration documentation at
 Host versions/configuration must be checked on the target machine. Do not assume
 all future OpenCode/OMO versions share the same discovery or merge behavior.
 
+## Neutral deployment and host adapters
+
+`target: skills-only` separates canonical Skill deployment from an explicit
+`hosts` list. Supported adapters: `zcode`, `antigravity`, `pi`, `opencode-omo`.
+The existing targets remain single-host presets; `hosts` is rejected on those
+presets to avoid ambiguous intent. No-host neutral deployment installs no
+wrappers or grants. See [design comparison and official contracts](HOSTS.md).
+
+All hosts share `.agents/skills/`. ZCode uses only owned per-Skill relative links
+under `.zcode/skills/`; Antigravity reads the canonical root directly. Pi and
+OpenCode/OMO adapters reuse their existing wrappers and grant reconciliation.
+This is a bounded adapter map, not a plugin framework or orchestrator.
+
 ## Repo cache
 
 The CLI is installed independently. It reads `veyrix.yml` and a full locked SHA,
@@ -42,13 +55,18 @@ A SHA/content hash establishes identity, not publisher trust or safe prose.
 The generated `veyrix.yml` uses JSON syntax (valid YAML) to avoid ambiguous
 scalars. Conventional YAML edits are accepted with duplicate keys rejected.
 The schema accepts `schema`, `repository`, `profile`, `addons`,
-`accept_limitations` and optional `target`. Valid targets: `pi` and
-`opencode-omo`. An absent target means legacy `opencode-omo`, preserving
+`accept_limitations`, optional `target`, and optional `hosts` (only with
+`skills-only`). Valid targets: `pi`, `opencode-omo`, `skills-only`.
+An absent target means legacy `opencode-omo`, preserving
 v0.1 manifests and lock behavior. Profiles/add-ons are explicit data, not
 executable scripts.
 The lock records the source SHA, resolved inputs, complete selected file hashes,
 profile definition hashes and retained limitations. No absolute cache path is
-stored in portable desired/lock state.
+stored in portable desired/lock state. Existing presets retain lock/receipt
+schema 1 with unchanged serialized content. Neutral deployments use schema 2
+with a separate exact relative `links` map. Its paths and destinations must equal
+the adapters derived from the locked manifest and selected Skill IDs. Old CLIs
+reject schema 2. Explicit conversion back using the new CLI restores schema 1.
 
 `sync` may change selection at the same source pin when the user edits the
 manifest. `update --ref <full-SHA> --apply` is the only source upgrade path. Source
@@ -95,7 +113,9 @@ not be identical when projects have different user-owned settings.
 One intended owner per Skill ID in this project's discovery context. Both
 identical and divergent external collisions block a new deployment. Existing
 untracked files are not permission to overwrite/adopt them. The CLI checks native Pi, OpenCode and Claude
-project/user roots plus explicitly supplied extra disk roots. It does not inspect
+project/user roots plus selected ZCode/Antigravity roots and explicitly supplied
+extra disk roots. Only receipt-owned, validated ZCode aliases are exempt from
+subtree collision rejection. It does not inspect
 plugin definitions or remote catalogs. A malformed non-Skill file is not treated
 as a valid registration. Symlink subtrees requiring traversal block rather than
 being guessed. Supported v0.1 targets are explicit Git roots (including worktree
@@ -106,8 +126,13 @@ ownership state is stored at `.agents/veyrix/managed.json`; the transient apply
 mutex is `.agents/veyrix/write.lock`. Veyrix does not create a separate `.veyrix/`
 project directory. A changed owned file blocks; a missing owned file can be
 restored. Removal is limited to unchanged paths recorded by Veyrix. Unknown extra files in an owned Skill directory
-block. Shared parent directories are never recursively deleted. Application,
-AGENTS, global config and Git index/history are not written.
+block. ZCode link leaves have a separate path guard: parents must be real
+non-reparse directories. Existing unowned links, directories, text placeholders
+and junctions are not adopted. Missing owned links can be restored; changed
+links block. Link deletion unlinks the leaf, never its destination. Windows
+readlink separators are normalized, but targets remain project-relative.
+Shared parent directories are never recursively deleted. Application, AGENTS,
+global config and Git index/history are not written.
 
 Apply takes an exclusive project operation lock, rechecks planned bytes and
 writes via same-directory temporary files and replace. Private recovery copies

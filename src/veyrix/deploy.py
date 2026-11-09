@@ -8,8 +8,10 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from . import jsonc
-from .common import Error, HASH, ID, config_home, digest, encoded, guarded, ids, load_json, load_yaml, read_regular, require, safe_rel
+from .common import Error, HASH, ID, config_home, digest, encoded, guarded, ids, is_link, load_json, load_yaml, read_regular, require, safe_rel
 from .source import mutex
+from .hosts import connections, selected_hosts, skill_links
+from .links import Link, link_path, probe_links, read_link
 
 OMO = ".opencode/oh-my-opencode-slim.jsonc"
 LEGACY_OMO = ".opencode/oh-my-opencode-slim.json"
@@ -35,10 +37,25 @@ def read_state(root: Path) -> tuple[dict | None, dict | None]:
         return None, None
     receipt = load_json(raw)
     lock = load_json(lock_raw)
-    require(isinstance(receipt, dict) and receipt.get("schema") == 1 and
-            set(receipt) == {"schema", "lock_sha256", "files", "routes"}, "STATE", "Invalid ownership receipt")
+    require(isinstance(receipt, dict) and receipt.get("schema") in (1, 2),
+            "STATE", "Invalid ownership receipt")
+    keys = {"schema", "lock_sha256", "files", "routes"}
+    if receipt["schema"] == 2:
+        keys.add("links")
+    require(set(receipt) == keys, "STATE", "Invalid ownership receipt keys")
     require(receipt["lock_sha256"] == digest(lock_raw), "LOCK_MODIFIED", "Lock changed outside Veyrix; use update")
-    require(isinstance(lock, dict) and lock.get("schema") == 1, "STATE", "Invalid lock")
+    require(isinstance(lock, dict) and lock.get("schema") == receipt["schema"], "STATE", "Invalid lock")
+    if receipt["schema"] == 2:
+        from .resolve import manifest
+        spec = manifest(encoded(lock.get("manifest")), allow_local=True)
+        require(spec.get("target") == "skills-only", "STATE", "Schema 2 requires skills-only")
+        names = ids(lock.get("skills"), "locked Skills")
+        expected_links = skill_links(spec, names)
+        require(receipt["links"] == lock.get("links") == expected_links,
+                "STATE", "Receipt/lock links differ from explicit adapters")
+    else:
+        require("links" not in lock and lock.get("manifest", {}).get("target") != "skills-only",
+                "STATE", "Host adapters require schema 2")
     require(isinstance(receipt["files"], dict) and isinstance(receipt["routes"], dict), "STATE", "Invalid receipt maps")
     for path, value in receipt["files"].items():
         require(managed_path(path) and isinstance(value, str) and HASH.fullmatch(value) is not None,
@@ -51,19 +68,28 @@ def read_state(root: Path) -> tuple[dict | None, dict | None]:
     return lock, receipt
 
 
-def roots_for(project: Path, extra: list[Path]) -> list[Path]:
+def roots_for(project: Path, extra: list[Path], hosts=()) -> list[Path]:
     roots = [project / p / "skills" for p in (".agents", ".opencode", ".claude", ".pi")]
     roots += [config_home() / "skills", Path.home() / ".agents/skills", Path.home() / ".claude/skills",
               Path.home() / ".pi/agent/skills"]
+    if "zcode" in hosts:
+        roots += [project / ".zcode/skills", Path.home() / ".zcode/skills"]
+    if "antigravity" in hosts:
+        roots += [project / ".agent/skills", Path.home() / ".gemini/config/skills",
+                  Path.home() / ".gemini/antigravity/skills"]
     roots += extra
     return list(dict.fromkeys(p.expanduser().absolute() for p in roots))
 
 
-def check_collisions(project: Path, names: list[str], previous: dict, extra: list[Path]) -> list[str]:
+def check_collisions(project: Path, names: list[str], previous: dict, extra: list[Path],
+                     hosts=(), owned_links: dict | None = None) -> list[str]:
     own = {str((project / p).resolve()) for p in previous if p.endswith("/SKILL.md")}
     selected = set(names)
     seen = set()
-    for root in roots_for(project, extra):
+    aliases = {project / p for p in (owned_links or {})}
+    for root in roots_for(project, extra, hosts):
+        if root in {project / ".zcode/skills", project / ".agent/skills"}:
+            guarded(project, root.relative_to(project).as_posix())
         if not root.exists():
             require(not root.is_symlink(), "DISCOVERY", f"Dangling Skill root: {root}")
             continue
@@ -73,9 +99,12 @@ def check_collisions(project: Path, names: list[str], previous: dict, extra: lis
             continue
         seen.add(str(actual_root))
         for directory, dirs, files in os.walk(actual_root, followlinks=False):
-            for name in dirs:
+            for name in list(dirs):
                 candidate = Path(directory) / name
-                require(not candidate.is_symlink(), "DISCOVERY", f"Symlink subtree requires explicit ownership review: {candidate}")
+                if candidate in aliases:
+                    dirs.remove(name)
+                    continue
+                require(not is_link(candidate), "DISCOVERY", f"Symlink subtree requires explicit ownership review: {candidate}")
             candidates = ["SKILL.md"] if "SKILL.md" in files else []
             if Path(directory) == actual_root:
                 candidates += [n for n in files if n.endswith(".md") and n != "SKILL.md"]
@@ -92,10 +121,12 @@ def check_collisions(project: Path, names: list[str], previous: dict, extra: lis
                 skill = front.get("name") if isinstance(front, dict) else None
                 # Root markdown uses its filename as ID on supported v2 hosts.
                 candidate_id = skill if name == "SKILL.md" else path.stem
+                if name == "SKILL.md" and "antigravity" in hosts and not skill:
+                    candidate_id = path.parent.name
                 if candidate_id in selected and str(path.resolve()) not in own:
                     raise Error("SKILL_COLLISION", f"Selected ID {candidate_id} already exists at {path}; no automatic removal/adoption")
     typo = project / ".agent/skills"
-    if typo.exists():
+    if typo.exists() and "antigravity" not in hosts:
         require(not any((typo / name).exists() for name in names), "WRONG_SKILL_ROOT", "Found selected Skill in .agent/skills; expected .agents/skills")
     return ["Disk inventory only; plugin registrations, remote catalogs, runtime permissions and actual Skill loads are NOT_RUN."]
 
@@ -103,39 +134,64 @@ def check_collisions(project: Path, names: list[str], previous: dict, extra: lis
 @dataclass
 class Plan:
     root: Path
-    after: dict[str, bytes | None] = field(default_factory=dict)
-    before: dict[str, bytes | None] = field(default_factory=dict)
+    after: dict[str, bytes | Link | None] = field(default_factory=dict)
+    before: dict[str, bytes | Link | None] = field(default_factory=dict)
+    link_paths: set[str] = field(default_factory=set)
+    host_connections: dict = field(default_factory=dict)
     modes: dict[str, int] = field(default_factory=dict)
     notes: list[str] = field(default_factory=list)
 
-    def watch(self, path: str) -> bytes | None:
+    def target(self, path: str) -> Path:
+        return link_path(self.root, path) if path in self.link_paths else guarded(self.root, path)
+
+    def current(self, path: str) -> bytes | Link | None:
+        target = self.target(path)
+        return read_link(target) if path in self.link_paths else read_regular(target)
+
+    def watch(self, path: str) -> bytes | Link | None:
         if path not in self.before:
-            target = guarded(self.root, path)
-            self.before[path] = read_regular(target)
-            if target.exists():
+            target = self.target(path)
+            self.before[path] = self.current(path)
+            if path not in self.link_paths and target.exists():
                 self.modes[path] = target.stat().st_mode & 0o777
         return self.before[path]
 
-    def put(self, path: str, data: bytes | None) -> None:
+    def put(self, path: str, data: bytes | Link | None) -> None:
         if self.watch(path) != data:
             self.after[path] = data
 
     def summary(self) -> dict:
         return {"result": "CHANGES_PLANNED" if self.after else "NOOP",
                 "changes": [{"path": p, "action": "DELETE" if b is None else
-                             "CREATE" if self.before[p] is None else "UPDATE"}
+                             "CREATE" if self.before[p] is None else "UPDATE",
+                             **({"kind": "symlink", "target": b.target if isinstance(b, Link)
+                                 else self.before[p].target} if p in self.link_paths else {})}
                             for p, b in sorted(self.after.items())],
-                "notes": self.notes, "host_runtime": "NOT_RUN"}
+                "notes": self.notes, "host_runtime": "NOT_RUN",
+                "host_connections": self.host_connections}
 
 
 def plan(root: Path, lock: dict, content: dict[str, bytes], old: dict | None,
          receipt: dict | None, extra: list[Path], init_manifest: bytes | None = None) -> Plan:
-    target = lock["manifest"].get("target", "opencode-omo")
-    old_target = old.get("manifest", {}).get("target", "opencode-omo") if old else None
-    if target == "opencode-omo":
+    hosts = selected_hosts(lock["manifest"])
+    old_hosts = selected_hosts(old["manifest"]) if old else []
+    if "opencode-omo" in hosts:
         require(not (root / LEGACY_OMO).exists() and not (root / LEGACY_OMO).is_symlink(),
                 "LEGACY_OMO_CONFIG", "Existing .json OMO config requires explicit migration; will not shadow it with .jsonc")
-    result = Plan(root)
+    links = lock.get("links", {})
+    previous_links = receipt.get("links", {}) if receipt else {}
+    result = Plan(root, link_paths=set(links) | set(previous_links),
+                  host_connections=connections(lock["manifest"]))
+    for path in sorted(result.link_paths):
+        actual = result.watch(path)
+        if path in previous_links:
+            require(actual is None or actual == Link(previous_links[path]), "MANAGED_MODIFIED",
+                    f"Managed link changed: {path}")
+        else:
+            require(actual is None, "UNOWNED", f"Existing link has another owner: {path}")
+        result.put(path, Link(links[path]) if path in links else None)
+    if links:
+        result.notes.append("ZCode requires directory symlinks. Dry-run does not probe permissions; no copy/junction fallback.")
     for watched in (MANIFEST, LOCK, RECEIPT, OMO, LEGACY_OMO):
         result.watch(watched)
     previous = receipt["files"] if receipt else {}
@@ -152,20 +208,21 @@ def plan(root: Path, lock: dict, content: dict[str, bytes], old: dict | None,
         if folder.exists():
             for directory, dirs, files in os.walk(folder, followlinks=False):
                 for child in dirs:
-                    require(not (Path(directory) / child).is_symlink(), "SYMLINK", f"Symlink in managed Skill: {name}")
+                    require(not is_link(Path(directory) / child), "SYMLINK", f"Symlink in managed Skill: {name}")
                 for child in files:
                     rel = (Path(directory) / child).relative_to(root).as_posix()
                     require(rel in previous, "UNOWNED", f"Unowned file in managed Skill directory: {rel}")
-    result.notes += check_collisions(root, lock["skills"], previous, extra)
+    result.notes += check_collisions(root, lock["skills"], previous, extra,
+                                     set(hosts) | set(old_hosts), previous_links)
     original_omo = result.before[OMO]
     routes = {}
-    if target == "opencode-omo":
+    if "opencode-omo" in hosts:
         text = original_omo.decode() if original_omo is not None else "{\n}\n"
         new_text, routes = jsonc.reconcile(text, lock["routes"], receipt["routes"] if receipt else {})
         if original_omo is None:
             new_text = encoded({"agents": {role: {"skills_add": values} for role, values in lock["routes"].items()}}).decode()
         result.put(OMO, new_text.encode())
-    elif old_target == "opencode-omo" and receipt is not None and original_omo is not None:
+    elif "opencode-omo" in old_hosts and receipt is not None and original_omo is not None:
         # During a target change, revoke only Veyrix-owned grants. A file
         # consisting solely of our generated grants can be removed entirely.
         previous_routes = receipt["routes"]
@@ -180,8 +237,11 @@ def plan(root: Path, lock: dict, content: dict[str, bytes], old: dict | None,
         result.put(path, content.get(path))
     lock_bytes = encoded(lock)
     result.put(LOCK, lock_bytes)
-    result.put(RECEIPT, encoded({"schema": 1, "lock_sha256": digest(lock_bytes),
-                               "files": lock["files"], "routes": routes}))
+    new_receipt = {"schema": lock["schema"], "lock_sha256": digest(lock_bytes),
+                   "files": lock["files"], "routes": routes}
+    if lock["schema"] == 2:
+        new_receipt["links"] = links
+    result.put(RECEIPT, encoded(new_receipt))
     if init_manifest is not None:
         require(result.before[MANIFEST] is None, "EXISTS", "veyrix.yml already exists")
         result.put(MANIFEST, init_manifest)
@@ -190,35 +250,43 @@ def plan(root: Path, lock: dict, content: dict[str, bytes], old: dict | None,
     return result
 
 
-def _replace(path: Path, data: bytes | None, mode: int) -> None:
+def _replace(path: Path, data: bytes | Link | None, mode: int) -> None:
     if data is None:
-        if path.exists():
+        if path.is_symlink() or path.exists():
             path.unlink()
         return
     path.parent.mkdir(parents=True, exist_ok=True)
     temp = path.parent / (".veyrix-" + uuid.uuid4().hex + ".tmp")
-    fd = os.open(temp, os.O_WRONLY | os.O_CREAT | os.O_EXCL, mode)
     try:
-        with os.fdopen(fd, "wb") as handle:
-            handle.write(data)
-            handle.flush()
-            os.fsync(handle.fileno())
-            os.fchmod(handle.fileno(), mode)
+        if isinstance(data, Link):
+            temp.symlink_to(data.target, target_is_directory=True)
+        else:
+            fd = os.open(temp, os.O_WRONLY | os.O_CREAT | os.O_EXCL, mode)
+            with os.fdopen(fd, "wb") as handle:
+                handle.write(data)
+                handle.flush()
+                os.fsync(handle.fileno())
+                if hasattr(os, "fchmod"):
+                    os.fchmod(handle.fileno(), mode)
+            if not hasattr(os, "fchmod"):
+                os.chmod(temp, mode)
         os.replace(temp, path)
     finally:
-        if temp.exists():
+        if temp.is_symlink() or temp.exists():
             temp.unlink()
 
 
 def apply(change: Plan, cache_root: Path) -> dict:
     if not change.after:
         return change.summary()
+    if any(isinstance(data, Link) for data in change.after.values()):
+        probe_links(cache_root)
     root = change.root
     state = guarded(root, STATE_DIR)
     state.mkdir(parents=True, exist_ok=True, mode=0o700)
     with mutex(state / "write.lock"):
         for path, before in change.before.items():
-            require(read_regular(guarded(root, path)) == before, "CONCURRENT_CHANGE", f"Target changed after planning: {path}")
+            require(change.current(path) == before, "CONCURRENT_CHANGE", f"Target changed after planning: {path}")
         # Backups have opaque names, never SKILL.md, and are not in a Skill root.
         backup = cache_root / "recovery" / uuid.uuid4().hex
         backup.mkdir(parents=True, mode=0o700)
@@ -227,12 +295,15 @@ def apply(change: Plan, cache_root: Path) -> dict:
         for index, path in enumerate(sorted(change.after)):
             data = change.before[path]
             key = f"{index:05d}.backup"
-            if data is not None:
+            if isinstance(data, bytes):
                 (backup / key).write_bytes(data)
                 os.chmod(backup / key, 0o600)
-            record["files"][path] = {"backup": key if data is not None else None,
-                                      "sha256": digest(data) if data is not None else None,
+            record["files"][path] = {"backup": key if isinstance(data, bytes) else None,
+                                      "sha256": digest(data) if isinstance(data, bytes) else None,
                                       "mode": change.modes.get(path, 0o644)}
+            if path in change.link_paths:
+                record["files"][path].update({"kind": "symlink",
+                                              "target": data.target if isinstance(data, Link) else None})
         (backup / "recovery.json").write_bytes(encoded(record))
         os.chmod(backup / "recovery.json", 0o600)
         written = []
@@ -240,17 +311,20 @@ def apply(change: Plan, cache_root: Path) -> dict:
             # Receipt last; it never certifies a partially applied file set.
             paths = sorted(change.after, key=lambda p: (p == RECEIPT, p == LOCK, p))
             for path in paths:
-                target = guarded(root, path)
-                require(read_regular(target) == change.before[path], "CONCURRENT_CHANGE", f"Concurrent target change: {path}")
+                target = change.target(path)
+                require(change.current(path) == change.before[path], "CONCURRENT_CHANGE", f"Concurrent target change: {path}")
                 _replace(target, change.after[path], change.modes.get(path, 0o644))
                 written.append(path)
         except Exception as exc:
             conflicts = []
             for path in reversed(written):
-                target = guarded(root, path)
-                if read_regular(target) == change.after[path]:
-                    _replace(target, change.before[path], change.modes.get(path, 0o644))
-                else:
+                try:
+                    target = change.target(path)
+                    if change.current(path) == change.after[path]:
+                        _replace(target, change.before[path], change.modes.get(path, 0o644))
+                    else:
+                        conflicts.append(path)
+                except (Error, OSError):
                     conflicts.append(path)
             raise Error("APPLY_FAILED", f"Apply stopped; recovery at {backup}; rollback conflicts: {conflicts}") from exc
     result = change.summary()

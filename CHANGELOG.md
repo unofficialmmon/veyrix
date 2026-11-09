@@ -1,5 +1,18 @@
 # Changelog
 
+## Unreleased — shared ZCode and Antigravity hosts
+
+- Add opt-in `skills-only` deployment with explicit repeatable `--host` adapters.
+  Keep legacy Pi/OpenCode/OMO targets and schema-1 normal sync unchanged.
+- Share complete `.agents/skills` trees. Antigravity uses native discovery;
+  ZCode uses owned per-Skill relative links, not duplicate copies.
+- Track links separately in schema-2 lock/receipt state. Preview, audit, restore,
+  remove and roll back only owned paths. Block changed links, foreign ownership,
+  host-root duplicates and unsupported link creation without automatic fallback.
+- Reuse profiles/add-ons, exact pins, existing wrappers and OMO reconciliation.
+  Document official discovery contracts, explicit conversion, platform alternatives
+  and manual host-loading checks. Actual host loading remains NOT_RUN.
+
 ## Unreleased — independent design selection
 
 - Add 50 minimal design add-ons and an index covering all 128 design-suite Skills.

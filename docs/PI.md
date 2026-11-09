@@ -58,6 +58,14 @@ not recreated during conversion. No global OpenCode or OpenChamber installation
 is uninstalled. To return to the legacy target, set
 `target: opencode-omo` (or remove `target`), preview then sync.
 
+## Sharing with other hosts
+
+To keep Pi prompts while also connecting ZCode and Antigravity, explicitly use
+`target: skills-only` and `hosts: [pi, zcode, antigravity]`. Do not add `hosts`
+to `target: pi`; that preset remains unchanged. The same canonical Skill trees
+serve all three hosts. Preview and sync before reloading each host. See
+[shared-host adapters and removal semantics](HOSTS.md).
+
 ## Scope and limits
 
 - Pi's on-demand Skill discovery replaces OMO role routing. The source

@@ -3,6 +3,7 @@ from __future__ import annotations
 from typing import Any
 from .common import HASH, ID, digest, ids, load_json, load_yaml, require, safe_rel
 from .source import Snapshot
+from .hosts import HOSTS, TARGETS, selected_hosts, skill_links, validate_skill
 
 def load_catalog(snapshot: Snapshot) -> tuple[dict, str]:
     base_bytes = snapshot.read("catalog/skills.json")
@@ -32,8 +33,7 @@ def load_catalog(snapshot: Snapshot) -> tuple[dict, str]:
         catalog["skills"][name] = normalized
     return catalog, digest(base_bytes + b"\0" + extra_bytes)
 
-MANIFEST_KEYS = {"schema", "repository", "profile", "addons", "accept_limitations", "target"}
-TARGETS = {"opencode-omo", "pi"}
+MANIFEST_KEYS = {"schema", "repository", "profile", "addons", "accept_limitations", "target", "hosts"}
 
 def manifest(data: bytes, allow_local: bool = False) -> dict:
     from .source import repository
@@ -43,8 +43,14 @@ def manifest(data: bytes, allow_local: bool = False) -> dict:
     require(isinstance(obj.get("profile"), str) and ID.fullmatch(obj["profile"]) is not None,
             "MANIFEST", "An explicit profile is required")
     repository(obj.get("repository", ""), allow_local)
-    require(obj.get("target", "opencode-omo") in TARGETS, "MANIFEST",
-            "target must be opencode-omo or pi")
+    require(isinstance(obj.get("target", "opencode-omo"), str) and
+            obj.get("target", "opencode-omo") in TARGETS, "MANIFEST",
+            "target must be opencode-omo, pi or skills-only")
+    if "hosts" in obj:
+        require(obj.get("target") == "skills-only", "MANIFEST",
+                "hosts requires explicit target: skills-only; legacy targets remain presets")
+        obj["hosts"] = sorted(ids(obj["hosts"], "hosts"))
+        require(set(obj["hosts"]) <= HOSTS, "MANIFEST", "Unknown host adapter")
     for key in ("addons", "accept_limitations"):
         obj[key] = sorted(ids(obj.get(key, []), key))
     return obj
@@ -60,6 +66,7 @@ def profile(snapshot: Snapshot, path: str) -> dict[str, list[str]]:
 
 def resolve(snapshot: Snapshot, spec: dict) -> tuple[dict, dict[str, bytes]]:
     catalog, catalog_digest = load_catalog(snapshot)
+    hosts = selected_hosts(spec)
     routes: dict[str, set[str]] = {}
     selected = ["profiles/" + spec["profile"] + ".json"] + ["addons/" + x + ".json" for x in spec["addons"]]
     definition_hashes = {}
@@ -98,18 +105,22 @@ def resolve(snapshot: Snapshot, spec: dict) -> tuple[dict, dict[str, bytes]]:
         require(isinstance(front, dict) and front.get("name") == name and
                 isinstance(front.get("description"), str) and bool(front["description"].strip()),
                 "SKILL", f"Invalid Skill identity: {name}")
+        validate_skill(hosts, name, front, entrypoint)
         if entry.get("limitations"):
             warnings[name] = entry["limitations"]
     target = spec.get("target", "opencode-omo")
     for command in ("setup", "sync", "audit"):
         name = "veyrix-" + command + ".md"
-        if target == "pi":
+        if "pi" in hosts:
             result[".pi/prompts/" + name] = snapshot.read("pi-prompts/" + name)
-        else:
+        if "opencode-omo" in hosts:
             result[".opencode/commands/" + name] = snapshot.read("commands/" + name)
     require(sum(map(len, result.values())) <= 32 * 1024 * 1024, "SIZE_LIMIT", "Selection exceeds size limit")
     lock = {"schema":1,"repository":spec["repository"],"commit":snapshot.commit,
             "manifest":spec,"catalog_sha256":catalog_digest,"definitions":definition_hashes,
             "skills":skill_ids,"routes":{k:sorted(v) for k,v in sorted(routes.items())},
             "files":{p:digest(b) for p,b in sorted(result.items())},"limitations":warnings}
+    if target == "skills-only":
+        lock["schema"] = 2
+        lock["links"] = skill_links(spec, skill_ids)
     return lock, result
