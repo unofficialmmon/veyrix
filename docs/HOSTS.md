@@ -6,172 +6,160 @@ Veyrix selects and pins Skills. Hosts discover and execute them. There is one
 complete deployed tree per selected Skill under `.agents/skills/<id>/`.
 Neither host selection nor disk audit proves host activation or model use.
 
-The existing pipeline stays intact: CLI parses explicit input; `resolve` reads
-profiles/add-ons and complete snapshots from the bare Git cache; `plan` checks
-ownership and collisions; `apply` writes the reviewed plan with recovery data.
-`sync` keeps the pin. Only explicit `update --ref <full-SHA> --apply` upgrades it.
-
-Options considered:
+The pipeline stays intact: CLI parses explicit input; `resolve` reads complete
+snapshots from the bare Git cache; `plan` checks ownership/collisions; `apply`
+writes the reviewed plan with recovery data. `sync` keeps the pin. Only an
+explicit `update --ref <full-SHA> --apply` upgrades the project's source pin.
 
 | Option | Decision |
 | --- | --- |
-| Add one target for each host and host combination | Reject: combinations grow and mix selection with connection. |
-| Replace existing targets with mandatory hosts | Reject: breaks old manifests and changes existing projects. |
-| Neutral `skills-only` target with explicit `hosts` | Choose: adds an opt-in path and retains old target presets. |
-| Copy every Skill into each host root | Reject: duplicates deployed content and can diverge. |
-| Link the whole ZCode root | Reject: takes over a shared root and exposes unrelated Skills. |
-| Link each selected Skill into ZCode | Choose: one version, bounded ownership, unrelated entries coexist. |
+| One target per host combination | Reject: mixes selection with connection. |
+| Replace existing targets with mandatory hosts | Reject: breaks old manifests. |
+| Neutral `skills-only` target with explicit `hosts` | Choose; legacy targets remain presets. |
+| Copy each Skill into every host root | Reject: copies can diverge. |
+| Link the whole host root | Reject: takes over a user-owned directory. |
+| Link each selected Skill into ZCode/Claude Code | Choose: one source, bounded ownership. |
 
 `target: pi` and `target: opencode-omo` retain their behavior. An absent target
 still means `opencode-omo`. Only `target: skills-only` accepts `hosts`. Its default
-is no adapters. Supported hosts are `zcode`, `antigravity`, `pi`, `opencode-omo`.
-A single list can include all four. Pi adds its existing three prompt templates;
-OpenCode/OMO adds its existing three commands and owned grants. Role labels stay
-catalog metadata for other hosts. No new orchestration, agents or global settings
-are installed.
+is no adapters. Supported IDs: `claude-code`, `zcode`, `antigravity`, `pi`,
+`opencode-omo`. A list can include all five. `veyrix hosts` reports the installed
+CLI's adapters without a project or network. Pi adds its three prompt templates;
+OpenCode/OMO adds its commands and owned grants. Role labels remain metadata for
+other hosts. No orchestration, agents or global settings are installed.
 
 ## Official discovery contracts
 
-Official pages inspected on 2026-11-05 (rolling documentation, not pinned host
-release guarantees):
+ZCode/Antigravity pages were inspected on 2026-11-05 and Claude Code pages on
+2026-11-13. Rolling documentation is not proof of a tested host build.
 
-- [ZCode FAQ, question 11](https://zcode.z.ai/en/docs/qa): workspace skills use
-  `<workspace>/.zcode/skills/<skill-name>/SKILL.md`; user skills use
-  `~/.zcode/skills/<skill-name>/SKILL.md`. Refresh and enable them in Settings.
-- [ZCode Skills](https://zcode.z.ai/en/docs/skill): directory bundles; `name` and
-  `description` required; descriptions over 1024 characters cause rejection;
-  bodies over 100KB are truncated. Metadata is injected each turn, bodies on
-  demand. External imports support Symlink or Copy, and Project or Global scope.
-  Explicit invocation uses `$skill-name` or the Skills slash menu.
+- [ZCode FAQ](https://zcode.z.ai/en/docs/qa): project Skills live at
+  `.zcode/skills/<id>/SKILL.md`; personal Skills at `~/.zcode/skills/`.
+- [ZCode Skills](https://zcode.z.ai/en/docs/skill): metadata is discovered first,
+  bodies on demand; descriptions over 1024 characters are rejected and bodies
+  over 100 KB may be truncated. Use `$<id>` or the Skills slash menu.
 - [ZCode remote development](https://zcode.z.ai/en/docs/remote-development):
-  the agent and project filesystem run on the selected SSH/WSL host. Its manual
-  configuration sync is user-level, not project Skill deployment.
-- [Antigravity Skills](https://antigravity.google/docs/skills): the App, CLI and
-  IDE tabs all specify `.agents/skills/<skill-folder>/`. `.agent/skills` remains
-  a compatibility path. Global skills use `~/.gemini/config/skills/`; the IDE
-  also supports `~/.gemini/antigravity/skills/`. App/CLI read ancestor
-  `.agents/skills` up to the repository root. Names/descriptions are discovered;
-  full instructions load on relevance. CLI supports `/skills reload` and Skill
-  slash commands; IDE exposes active skills in Customizations.
+  project files and the agent run on the selected SSH/WSL host.
+- [Antigravity Skills](https://antigravity.google/docs/skills): native discovery
+  uses `.agents/skills/`; `.agent/skills` is a compatibility root. Personal roots
+  include `~/.gemini/config/skills/` and the IDE's `~/.gemini/antigravity/skills/`.
+- [Claude Code Skills](https://code.claude.com/docs/en/skills): project Skills use
+  `.claude/skills/<id>/SKILL.md`, personal Skills use `~/.claude/skills`. Individual
+  symlinked directories are supported (documented v2.1.203+). Project/personal
+  command identity is the directory or markdown filename, not the display label.
+  Legacy `.claude/commands` can conflict with a new same-name Skill.
+- [Claude settings](https://code.claude.com/docs/en/settings): `CLAUDE_CONFIG_DIR`
+  relocates user configuration. Veyrix inspects it read-only for collisions.
 
-Antigravity therefore needs **no link**. Do not create `.agent/skills` mirrors.
-ZCode gets `.zcode/skills/<id> -> ../../.agents/skills/<id>` relative directory
-symlinks. Source Skills and all resources remain unchanged. ZCode's documented
-format limits are checked before deployment (a conservative 100,000-byte body
-bound); incompatible content is blocked,
-not silently rewritten. Imported scripts, dependencies and host-specific tools
-remain external, even when their Skill files are discovered.
+Antigravity needs no link; do not create `.agent/skills` mirrors. ZCode gets
+`.zcode/skills/<id> -> ../../.agents/skills/<id>`; Claude Code gets
+`.claude/skills/<id> -> ../../.agents/skills/<id>`. Complete resources remain
+unchanged. ZCode's format limits are checked before deployment, using a
+conservative 100,000-byte body bound; incompatible snapshots are not rewritten.
+
+Claude may act on native `allowed-tools`, hooks, model fields and dynamic commands
+when a Skill is invoked. Veyrix does not execute these during sync, change host
+permissions, or certify their safety. Review each Skill before trusting/invoking
+it. A Skill directory can itself contain plugin metadata with further runtime
+effects. See [Claude-specific setup](CLAUDE_CODE.md).
 
 ## New project
 
-Use the updated CLI installed from a reviewed full Veyrix commit. Work from the
-Git project root:
-
 ```sh
-veyrix init --target skills-only --host zcode --host antigravity \
+veyrix init --target skills-only --host claude-code --host zcode --host antigravity \
   --profile react-vite --ref <FULL_REVIEWED_SOURCE_SHA> --dry-run
-veyrix init --target skills-only --host zcode --host antigravity \
-  --profile react-vite --ref <FULL_REVIEWED_SOURCE_SHA>
-veyrix audit
-veyrix doctor
 ```
 
-Use the existing `--addon` and `--accept-limitations` flags as needed. Source
-pinning, catalog provenance and conditional acceptance rules are unchanged.
-Add `--host pi` or `--host opencode-omo` only when wanted. No-host
-`--target skills-only` deploys only Skills and Veyrix state.
+Choose the actual stack's profile. Review the plan, then repeat without `--dry-run`.
+Use the existing `--addon` and `--accept-limitations` flags as needed. Add `--host pi`
+or `--host opencode-omo` only when wanted. No-host `skills-only` deploys canonical
+Skills and Veyrix state only. Run `veyrix audit` and `veyrix doctor` afterward.
 
 ## Existing project and removal
 
-Do not reinitialize or edit the lock/receipt. Explicitly edit `veyrix.yml`:
+Do not reinitialize or edit the lock/receipt. Update only the desired host fields
+in `veyrix.yml`, preserving all other existing fields:
 
 ```yaml
 target: skills-only
-hosts: [zcode, antigravity]
+hosts: [claude-code, zcode, antigravity, pi]
 ```
 
-Keep the existing repository, profile, add-ons and limitation acceptance. Run
-`veyrix sync --dry-run`, inspect the plan, then `veyrix sync`. To retain Pi prompts,
-include `pi`; to retain OMO commands/grants, include `opencode-omo`. Otherwise
-conversion removes only previously owned wrappers and grants, preserving manual
-OMO configuration and unrelated JSONC comments/values.
+Retain `opencode-omo` too if its commands/grants are still needed. Run
+`veyrix sync --dry-run`, review, then `veyrix sync`. Conversion removes only
+previously owned wrappers/grants and preserves unrelated user config/comments.
 
-Remove `zcode` from `hosts`, preview and sync to unlink only recorded, unchanged
-ZCode links. The canonical Skill trees stay selected. Removing `antigravity`
-changes declared intent only: a host that natively reads `.agents/skills` can
-still discover those files. Veyrix does not disable hosts or rewrite their user
-settings. To return to an old target, remove `hosts` and set `target: pi` or
-`target: opencode-omo` explicitly.
+The adapter belongs to the CLI, not the catalog. After a CLI upgrade, attaching
+Claude does not require changing an otherwise compatible source pin. Update
+catalog content separately only when needed.
 
-New neutral deployments use lock/receipt schema 2 with a separate `links` map.
-Old deployments retain schema 1 and byte-stable normal sync. Older Veyrix CLIs
-must not manage schema 2 projects; they reject them rather than ignore link
-ownership. Conversion back with the new CLI restores schema 1.
+Removing `zcode` or `claude-code` from `hosts` and syncing removes only its recorded,
+unchanged links. Canonical Skills and other selected hosts remain. Removing a
+native-discovery host does not disable that host's ability to read canonical files.
+To return to a legacy target, remove `hosts` and explicitly set `target: pi` or
+`target: opencode-omo`.
 
-## Ownership, audit and failures
+Neutral deployments use lock/receipt schema 2 with a `links` map. Legacy targets
+retain schema 1. Older CLIs reject unknown host IDs instead of ignoring ownership;
+use the updated CLI to remove the adapter before downgrading.
 
-A matching but unowned link is not adopted. Existing directories, files, changed
-links, dangling foreign links, symlink parents and junction parents block writes.
-Managed missing links can be restored. Removal never follows a link or recursively
-deletes its destination. A changed canonical file still blocks even if reached
-through ZCode. The receipt verifies both file hashes and exact relative link
-text (with Windows separator normalization). Audit reports missing links as drift and changed/unowned paths as blocked.
+## Ownership, collision detection and recovery
 
-Collision checks include selected hosts' project/global roots and existing
-legacy roots, plus `--extra-skill-root`. Owned ZCode links are aliases, not second
-owners. Other duplicate selected IDs block, including Antigravity's legacy root.
-No plugin registry, disabled-skill setting or remote runtime is inspected. Open
-both hosts at this Git root; nested/multi-root workspaces and additional roots
-need explicit review. Do not assume host duplicate precedence rules.
+An unowned link is not adopted, even if it already points to the expected target.
+Files, directories, changed links, dangling foreign links, symlink parents and
+junction parents block writes. Missing owned links can be restored. Removal never
+follows a link or recursively deletes its destination. Modified canonical files
+block even when edited through a host alias. Receipts check hashes and exact link
+text, normalizing Windows separators. Missing links report drift; changed or
+unowned paths block.
 
-Dry-run writes no project files and does not probe symlink privileges. Apply
-probes directory symlink creation in the cache before project writes. The actual
-filesystem may still reject a link; caught failures roll back operation-owned
-writes and preserve recovery records. This is not an atomic multi-file transaction.
-Do not run untrusted concurrent writers. Link recovery records store link text,
-not copied destination contents.
+Collision inventory includes selected hosts' project/global roots, existing
+legacy roots and `--extra-skill-root`. Owned aliases are not second owners. Claude
+uses directory/file command identities and includes `CLAUDE_CONFIG_DIR` plus legacy
+commands. This is conservative disk checking, not a complete host inventory:
+enterprise/plugin/account-synced sources, nested workspaces, disabled-Skill
+settings and remote catalogs need separate review. Start hosts at the Git root.
+
+Dry-run writes no project files and does not probe symlink permissions. Apply
+probes link creation in the cache before project writes. The actual project
+filesystem may still reject a link; caught failures roll back owned writes and
+preserve recovery records. This is not a crash-atomic multi-file transaction.
+Do not run untrusted concurrent writers. Recovery records store link text rather
+than copying destination contents.
 
 ## Platforms and fallback policy
 
-Platform references: [Python 3.11 `os.symlink`](https://docs.python.org/3.11/library/os.html#os.symlink)
-and [Microsoft WSL filesystem guidance](https://learn.microsoft.com/en-us/windows/wsl/filesystems).
-These establish API constraints, not proof of a particular host installation.
+References: [Python os.symlink](https://docs.python.org/3.11/library/os.html#os.symlink)
+and [WSL filesystems](https://learn.microsoft.com/en-us/windows/wsl/filesystems).
 
-- Linux/macOS: relative directory symlinks avoid absolute machine paths. A
-  filesystem and host that follow directory symlinks are required.
-- WSL2: deploy inside the same Linux workspace where the agent runs. Prefer the
-  distribution filesystem. Do not assume a Windows host follows WSL links on
-  NTFS, `/mnt/c`, UNC paths or copied worktrees in the same way.
-- Native Windows: Python/Git and directory symlink permissions are required.
-  Developer Mode or an administrator-approved permission may be needed. Veyrix
-  never changes these settings or elevates privileges. Git with symlinks disabled
-  may check a link out as a text file; that is blocked, never overwritten.
-- No automatic copy, hard-link or junction fallback. Copies can drift; hard links
-  do not represent directory trees and interact badly with atomic replacement;
-  junctions have different portability/ownership semantics. If symlinks are not
-  suitable, use Antigravity directly with `hosts: [antigravity]`, or run both
-  hosts in an approved link-capable workspace (for example ZCode's WSL mode).
-  ZCode's manual Copy import is an external independent deployment, not Veyrix
-  shared-version support, and a same-ID copy blocks later shared deployment.
+- Linux/macOS: relative links avoid machine-specific absolute paths. A supporting
+  filesystem and host are still required.
+- WSL2: use the same Linux workspace where the agent runs, preferably the
+  distribution filesystem. Do not assume Windows, NTFS, `/mnt/c`, UNC paths or
+  copied worktrees follow WSL links identically.
+- Native Windows: Python/Git and symlink permission are needed. Developer Mode or
+  administrator-approved permission may be required; Veyrix never changes it or
+  elevates privileges. Git-created text placeholders are blocked.
+- No automatic copies, hard links or junction fallback. Use a native-discovery
+  host or approved link-capable workspace instead. Manual Copy imports remain
+  externally owned and can block later shared deployment.
 
 ## Actual host verification
 
-1. Record the host version, OS, filesystem and workspace root. Run `veyrix audit`
-   and `veyrix doctor`. These check configuration/disk only.
-2. ZCode: open Settings → Skills, Refresh, inspect the project source and enable
-   switch. Confirm each selected ID occurs once and has no format diagnostic.
-   Invoke `$<selected-id>` with a harmless read-only request. Verify the host
-   actually reads that Skill and, when applicable, a relative resource.
-3. Antigravity IDE: inspect Customizations. App: inspect the Skill slash menu.
-   CLI: use `/skills reload`, then `/<selected-id>`. Use a harmless read-only task
-   and inspect actual loading evidence, not only the model's claim.
-4. After changing an add-on at the same pin, sync, refresh both hosts and repeat.
-   Check that both read the same canonical version. A UI listing proves discovery,
-   not activation or instruction compliance.
-5. Remove ZCode from the manifest, sync, refresh and confirm its project entries
-   disappear unless another owner/global/plugin supplies them. Antigravity still
-   reads the canonical trees. Preserve user-owned files throughout.
+1. Record host version, OS, filesystem and root. Run `veyrix audit` and
+   `veyrix doctor`; these check disk/configuration only.
+2. ZCode: Settings → Skills → Refresh; inspect source/enabled state and invoke a
+   reviewed `$<id>` for a harmless read-only task.
+3. Antigravity: inspect Customizations or the Skill menu. CLI users can use
+   `/skills reload` and `/<id>`. Inspect actual loading evidence.
+4. Claude: record `claude --version`, start at the project root and inspect `/skills`
+   or the `/` menu. Invoke a reviewed `/<id>` read-only; confirm the expected
+   SKILL.md and relative resource were read. Restart after first creating a
+   top-level Skill directory that did not exist when the session started.
+5. After add-on changes, sync and recheck each host. A listing proves discovery,
+   not activation, instruction compliance or output quality.
+6. Remove/re-add a link adapter; confirm discovery updates without changing manual
+   Skills, settings, MCPs, CLAUDE.md or AGENTS.md.
 
-Automated CLI fixture tests are separate from host smoke evidence. Real host
-loading and native Windows/macOS/WSL2 behavior are NOT_RUN unless recorded with
-specific versions and results in `docs/VALIDATION.md`.
+Real host sessions and native Windows/macOS/WSL2 smoke are NOT_RUN in the CLI
+fixture suite unless separately recorded with versions in `docs/VALIDATION.md`.

@@ -50,4 +50,4 @@ def probe_links(cache_root: Path) -> None:
                     link.unlink()
     except OSError as exc:
         raise Error("LINK_UNAVAILABLE",
-                    "Cannot create directory symlinks; use a permitted filesystem/WSL workspace or omit the ZCode adapter") from exc
+                    "Cannot create directory symlinks; use a permitted filesystem/WSL workspace or omit the requested symlink adapters (zcode/claude-code)") from exc

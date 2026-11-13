@@ -8,13 +8,14 @@ from .hosts import HOSTS, TARGETS, selected_hosts, skill_links, validate_skill
 def load_catalog(snapshot: Snapshot) -> tuple[dict, str]:
     base_bytes = snapshot.read("catalog/skills.json")
     catalog = load_json(base_bytes)
-    require(catalog.get("schema") == 1 and isinstance(catalog.get("skills"), dict), "CATALOG", "Invalid catalog")
+    require(isinstance(catalog, dict) and catalog.get("schema") == 1 and isinstance(catalog.get("skills"), dict), "CATALOG", "Invalid catalog")
     if "catalog/additions.json" not in snapshot.files:
         return catalog, digest(base_bytes)
     extra_bytes = snapshot.read("catalog/additions.json")
     extra = load_json(extra_bytes)
     require(isinstance(extra, dict) and extra.get("schema") == 1 and isinstance(extra.get("skills"), dict),
             "CATALOG", "Invalid additions catalog")
+    added = []
     for name, entry in extra["skills"].items():
         require(name not in catalog["skills"], "CATALOG", f"Duplicate catalog Skill: {name}")
         require(isinstance(entry, dict) and isinstance(entry.get("files_git_blob"), dict),
@@ -29,7 +30,13 @@ def load_catalog(snapshot: Snapshot) -> tuple[dict, str]:
             safe_rel(rel)
             path = prefix + rel
             require(snapshot.files[path][2] == blob, "HASH", f"Added Skill Git blob differs: {name}/{rel}")
-            normalized["files"][rel] = digest(snapshot.read(path))
+        added.append((name, normalized, prefix))
+    # Verify inventories/blob identities before reading; batch transport does
+    # not skip unselected additions or change the catalog digest contract.
+    snapshot.prefetch(prefix + rel for _, entry, prefix in added for rel in entry["files_git_blob"])
+    for name, normalized, prefix in added:
+        normalized["files"] = {rel: digest(snapshot.read(prefix + rel))
+                               for rel in normalized["files_git_blob"]}
         catalog["skills"][name] = normalized
     return catalog, digest(base_bytes + b"\0" + extra_bytes)
 
@@ -50,7 +57,7 @@ def manifest(data: bytes, allow_local: bool = False) -> dict:
         require(obj.get("target") == "skills-only", "MANIFEST",
                 "hosts requires explicit target: skills-only; legacy targets remain presets")
         obj["hosts"] = sorted(ids(obj["hosts"], "hosts"))
-        require(set(obj["hosts"]) <= HOSTS, "MANIFEST", "Unknown host adapter")
+        require(set(obj["hosts"]) <= HOSTS, "MANIFEST", "Unknown host adapter; run veyrix hosts for supported IDs")
     for key in ("addons", "accept_limitations"):
         obj[key] = sorted(ids(obj.get(key, []), key))
     return obj
@@ -82,6 +89,9 @@ def resolve(snapshot: Snapshot, spec: dict) -> tuple[dict, dict[str, bytes]]:
     for name in skill_ids:
         require(name in catalog["skills"], "CATALOG", f"Unknown Skill: {name}")
         entry = catalog["skills"][name]
+        companions = ids(entry.get("required_skills", []), name + " required_skills")
+        require(set(companions) <= set(skill_ids), "PROFILE",
+                f"Missing required companions for {name}: {sorted(set(companions) - set(skill_ids))}; select an explicit matching add-on")
         require(entry.get("status") in ("available", "conditional"), "HELD", f"Skill unavailable: {name}")
         if entry["status"] == "conditional":
             require(name in spec["accept_limitations"], "LIMITATIONS",
@@ -92,6 +102,7 @@ def resolve(snapshot: Snapshot, spec: dict) -> tuple[dict, dict[str, bytes]]:
         actual = {p[len(prefix):] for p in snapshot.files if p.startswith(prefix)}
         require(isinstance(hashes, dict) and actual == set(hashes) and "SKILL.md" in hashes,
                 "INVENTORY", f"Incomplete Skill inventory: {name}")
+        snapshot.prefetch(prefix + rel for rel in hashes)
         for rel, expected in hashes.items():
             safe_rel(rel)
             require(isinstance(expected, str) and HASH.fullmatch(expected) is not None,

@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.3.0 — Claude Code and CLI review (2026-11-13)
+
+- Add explicit `claude-code` host support with individual owned relative links
+  from `.claude/skills/<id>` to `.agents/skills/<id>`. Reuse link ownership,
+  rollback, audit and removal without changing legacy targets or source pins.
+- Detect Claude directory/file-based command collisions, including legacy
+  commands, missing/malformed frontmatter and `CLAUDE_CONFIG_DIR` roots.
+- Add project-independent, network-free `veyrix hosts`; include CLI version in
+  `info` so CLI installation and project catalog revisions stay distinguishable.
+- Check declared Skill companions in runtime resolution before project writes.
+- Batch Git object reads with size/type/hash/LFS checks and a bounded LRU cache.
+  Preserve all addition inventories and unselected-source integrity checks.
+- Add 28 behavior/protocol tests, including all 32 combinations of five hosts.
+  Real Claude and other host sessions remain NOT_RUN.
+- Preserve all 175 Skill snapshots, 178 add-ons and 14 profiles. No MCP or global
+  configuration installation is performed. See docs/REVIEW_2026_11.md.
+
 ## Unreleased — shared ZCode and Antigravity hosts
 
 - Add opt-in `skills-only` deployment with explicit repeatable `--host` adapters.

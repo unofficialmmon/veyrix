@@ -9,7 +9,7 @@ from .discovery import describe
 from .feedback import failure
 from .provenance import installed_pin, installed_source
 from .resolve import manifest, resolve
-from .hosts import HOSTS, selected_hosts
+from .hosts import HOSTS, describe_hosts, selected_hosts
 from .source import Cache, Snapshot
 
 DEFAULT_REPOSITORY = "https://github.com/unofficialmmon/veyrix.git"
@@ -23,6 +23,7 @@ def parser() -> argparse.ArgumentParser:
     result.add_argument("--allow-local-source",action="store_true",help="Explicit development/test-only file:// source permission")
     result.add_argument("--extra-skill-root",type=Path,action="append",default=[],help="Additional disk discovery root to check for collisions")
     commands=result.add_subparsers(dest="command",required=True)
+    commands.add_parser("hosts",help="List supported host adapters; no project or network required")
     init=commands.add_parser("init",help="Create a manifest, lock and explicit profile deployment")
     init.add_argument("--profile",required=True); init.add_argument("--repository",default=DEFAULT_REPOSITORY)
     init.add_argument("--ref",help="Default: installed Git commit for this repository; named refs are preview-only")
@@ -63,6 +64,8 @@ def browse(args: argparse.Namespace, project: Path) -> tuple[dict,int]:
     return describe(source,group,args.id if args.command=="profile" else None),0
 
 def run(args: argparse.Namespace) -> tuple[dict,int]:
+    if args.command == "hosts":
+        return {**describe_hosts(), "cli_version": __version__}, 0
     project=args.project.expanduser().absolute()
     require(not project.is_symlink() and project.is_dir(),"PROJECT","Use an existing real project directory")
     discovery=args.command in ("profiles","profile","addons")
@@ -102,7 +105,7 @@ def run(args: argparse.Namespace) -> tuple[dict,int]:
     if old is not None and commit==old["commit"]:
         require(locked["catalog_sha256"]==old.get("catalog_sha256"),"LOCK_MODIFIED","Locked catalog digest differs from pinned source")
     if args.command=="info":
-        return {"result":"INFO","commit":commit,"profile":spec["profile"],"target":spec.get("target","opencode-omo"),"skills":locked["skills"],
+        return {"result":"INFO","cli_version":__version__,"commit":commit,"profile":spec["profile"],"target":spec.get("target","opencode-omo"),"skills":locked["skills"],
                 "limitations":locked["limitations"],"hosts":selected_hosts(spec),"host_runtime":"NOT_RUN"},0
     change=plan(project,locked,content,old,receipt,args.extra_skill_root,new_manifest)
     dry=args.command=="audit" or getattr(args,"dry_run",False) or args.command=="update" and not args.apply

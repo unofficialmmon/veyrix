@@ -13,7 +13,7 @@ jobs:
       matrix:
         python: ['3.11', '3.13']
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1, Node 24
         with:
           fetch-depth: 2
           persist-credentials: false
@@ -24,5 +24,25 @@ jobs:
       - run: python tools/check_catalog.py
       - run: python -m unittest discover -s tests -v
       - run: python -m pip wheel --no-deps . -w dist
+      - name: Installed wheel smoke outside source checkout
+        shell: bash
+        run: |
+          python -m venv "$RUNNER_TEMP/veyrix-wheel"
+          "$RUNNER_TEMP/veyrix-wheel/bin/python" -m pip install dist/*.whl
+          cd "$RUNNER_TEMP"
+          "$RUNNER_TEMP/veyrix-wheel/bin/veyrix" --version
+          "$RUNNER_TEMP/veyrix-wheel/bin/veyrix" hosts > veyrix-hosts.json
+          "$RUNNER_TEMP/veyrix-wheel/bin/python" - <<'PY'
+          import json
+          from importlib.metadata import version
+          from pathlib import Path
+          from veyrix import __version__
+          result = json.loads(Path('veyrix-hosts.json').read_text())
+          assert result['cli_version'] == __version__ == version('veyrix-cli')
+          assert result['hosts']['claude-code']['skill_root'] == '.claude/skills'
+          assert result['host_runtime'] == 'NOT_RUN'
+          assert not Path('veyrix.yml').exists()
+          print('Installed wheel entrypoint and host discovery: PASS')
+          PY
       - name: Authored whitespace (vendor bytes are hash-checked separately)
         run: git diff --check HEAD^ -- . ':!skills'
