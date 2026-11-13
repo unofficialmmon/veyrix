@@ -110,6 +110,7 @@
     "baseline-ui",
     "component-canvas",
     "create-design-md",
+    "discover-competitive-analysis",
     "fixing-accessibility",
     "fixing-metadata",
     "fixing-motion-performance",
@@ -120,6 +121,9 @@
     "improve-ui",
     "make-interfaces-feel-better",
     "no-ai-slop",
+    "penpot-anti-slop",
+    "penpot-build-screen",
+    "penpot-foundations",
     "stitch-enhance-prompt",
     "stitch-generate-design",
     "stitch-manage-design-system",
@@ -410,6 +414,20 @@
       "commit": "08d5b470495d242ca0470f4aeae1956c3a074f83",
       "skills": [
         "impeccable"
+      ]
+    },
+    "penpot/penpot-ai-kit": {
+      "commit": "fe4f99e51c7149512d50cd75f0d55204c2458664",
+      "skills": [
+        "penpot-anti-slop",
+        "penpot-build-screen",
+        "penpot-foundations"
+      ]
+    },
+    "product-on-purpose/pm-skills": {
+      "commit": "9b920db418c5bf641edea9afb4915a286e1d42ea",
+      "skills": [
+        "discover-competitive-analysis"
       ]
     },
     "superdesigndev/superdesign-skill": {

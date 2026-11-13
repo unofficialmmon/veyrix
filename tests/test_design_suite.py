@@ -31,12 +31,12 @@ class DesignProvenanceTests(unittest.TestCase):
     def test_requested_inventory_and_namespaces(self):
         suite = read_json(REPO / 'catalog/design-suite.json')
         entries = read_json(REPO / 'catalog/additions.json')['skills']
-        self.assertEqual(len(suite['new_skills']), 119)
+        self.assertEqual(len(suite['new_skills']), 123)
         self.assertEqual(len(suite['reused_skills']), 9)
         self.assertEqual(len(suite['typeui_styles']), 67)
         self.assertEqual(len(suite['sources']['ibelick/ui-skills']['skills']), 8)
         self.assertEqual(len(suite['sources']['educlopez/ui-craft']['skills']), 29)
-        self.assertEqual(len(read_json(REPO / 'catalog/design-workflows.json')['workflows']), 15)
+        self.assertEqual(len(read_json(REPO / 'catalog/design-workflows.json')['workflows']), 16)
         self.assertEqual(entries['typeui-impeccable']['intake']['upstream_name'], 'impeccable')
         self.assertEqual(entries['typeui-shadcn']['intake']['upstream_name'], 'shadcn')
         self.assertEqual(entries['stitch-react-components']['intake']['upstream_name'], 'stitch::react-components')
@@ -46,6 +46,23 @@ class DesignProvenanceTests(unittest.TestCase):
         self.assertTrue((REPO / 'skills/ui-ux-pro-max/scripts/search.py').is_file())
         self.assertTrue((REPO / 'skills/ui-ux-pro-max/data').is_dir())
         self.assertTrue((REPO / 'skills/ui-craft/references/recipe-dashboard.md').is_file())
+
+    def test_curated_penpot_and_competitive_sources_are_complete(self):
+        suite = read_json(REPO / 'catalog/design-suite.json')
+        entries = read_json(REPO / 'catalog/additions.json')['skills']
+        penpot = ('penpot-foundations', 'penpot-build-screen', 'penpot-anti-slop')
+        self.assertEqual(suite['sources']['penpot/penpot-ai-kit']['skills'], sorted(penpot))
+        self.assertEqual(suite['sources']['product-on-purpose/pm-skills']['skills'], ['discover-competitive-analysis'])
+        for name in (*penpot, 'discover-competitive-analysis'):
+            with self.subTest(name=name):
+                entry = entries[name]
+                checker.check_intake(name, entry)
+                self.assertTrue((REPO / entry['path'] / 'LICENSE.source.txt').is_file())
+                if name in penpot:
+                    self.assertEqual(entry['status'], 'conditional')
+                    self.assertIn('shared/penpot-mcp-tool-reference.md', entry['intake']['supplement_sources'])
+        recipe = next(x for x in read_json(REPO / 'catalog/design-workflows.json')['workflows'] if x['id'] == 'design-penpot')
+        self.assertEqual(recipe['steps'], ['penpot-foundations', 'penpot-anti-slop', 'penpot-build-screen', 'penpot-anti-slop'])
 
     def test_each_complete_source_tree_and_wrapper_identity(self):
         entries = read_json(REPO / 'catalog/additions.json')['skills']

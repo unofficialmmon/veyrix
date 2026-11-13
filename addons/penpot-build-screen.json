@@ -1,0 +1,9 @@
+{
+  "roles": {
+    "designer": [
+      "penpot-build-screen",
+      "penpot-foundations"
+    ]
+  },
+  "schema": 1
+}

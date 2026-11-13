@@ -105,3 +105,7 @@ remain recorded in `intake.upstream_files` for source-tree reconstruction. The
 resource bytes are unchanged. This matches Veyrix's existing source-type boundary;
 no CLI runtime or executable-source exception was introduced. Script execution,
 including interpreter invocation, remains a separate reviewed project action.
+
+## Curated free Penpot / competitive analysis (2026-11-13)
+
+The original 119-design Skill intake stays intact. Four pinned upstream additions bring the source-validated suite to 123 newly distributed design/research snapshots (175 total Skills). Penpot's root `shared/` resources are redistributed in each Skill with separate blob provenance and CC BY 4.0 attribution. The product-on-purpose competitive-analysis Skill retains Apache 2.0 licensing. No external MCP, paid provider, model, or browser plugin is installed. See [source references](FREE_DESIGN_RESEARCH_SKILLS.md).

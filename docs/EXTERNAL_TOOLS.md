@@ -31,3 +31,7 @@ A conditional catalog acceptance acknowledges a documented limitation. It does
 not authorize downloads, package installation, cloud transfers, telemetry, tool
 execution or unrelated application changes. Imported allowed-tools declarations
 and setup commands are not Veyrix grants.
+
+## Penpot (free Skill snapshots; external MCP)
+
+The three optional Penpot AI Kit Skills retain CC BY 4.0 originals and source-qualified shared references. Design generation, file access and export require a separately authenticated Penpot MCP and open browser plugin. These are not installed by `veyrix sync`. Scripts remain non-executable guidance, and no runtime test/remote tool call has been performed. See [free design/research](FREE_DESIGN_RESEARCH_SKILLS.md).

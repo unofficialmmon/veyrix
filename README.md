@@ -190,23 +190,23 @@ Skills to test their existence. See [ownership and recovery](docs/ARCHITECTURE.m
 
 ## Catalog and quality
 
-There are **171 available/conditional Skill directories**: the unchanged 44-Skill
+There are **175 available/conditional Skill directories**: the unchanged 44-Skill
 seed, three Veyrix-authored common-quality Skills, five earlier official-source
-snapshots, and 119 explicitly requested design-suite additions. The historical
+snapshots, and 119 original design-suite additions plus four curated Penpot and competitive-analysis Skills. The historical
 95-entry migration inventory remains unchanged. Later additions retain their own
 source records in `catalog/additions.json`.
 
-There are **14 explicit profiles and 173 optional add-ons**. Existing profiles
+There are **14 explicit profiles and 178 optional add-ons**. Existing profiles
 and add-ons keep their previous selections. The two new profiles are
-`frontend-web` and `react-native-expo`. The new design selection includes 15
+`frontend-web` and `react-native-expo`. The new design selection includes 16
 use-case recipes and 67 separately selectable TypeUI styles; these are not an
-automatic pipeline or 171 always-loaded instructions.
+automatic pipeline or 175 always-loaded instructions.
 
 Complete upstream trees and notices are preserved. Where names collide or need
 host adaptation, an explicitly Veyrix-authored `SKILL.md` routes to the unchanged
 `UPSTREAM_SKILL.md`; every original file has a recorded Git blob and tree identity.
-No source body is rewritten to satisfy tests. Twelve new conditional design
-entries join the four historical conditional entries. Read their limitations and
+No source body is rewritten to satisfy tests. Fifteen new conditional design
+entries (including three Penpot Skills) join the four historical conditional entries. Read their limitations and
 accept only selected IDs; acceptance does not authorize runtime installation,
 network transfers, telemetry, or global configuration changes.
 
@@ -222,7 +222,7 @@ remain external. Stitch, Superdesign, UI Skills registry and gstack runtime setu
 also remain external. Vercel React Native has MIT declaration evidence rather
 than a standalone upstream license file; its new entry is conditional.
 
-- [Design suite, all 15 recipes, namespaces, and runtime limits](docs/DESIGN_SKILLS.md)
+- [Design suite, all 16 recipes, namespaces, and runtime limits](docs/DESIGN_SKILLS.md)
 - [Shared hosts: ZCode, Antigravity, ownership and platform limits](docs/HOSTS.md)
 - [Pi support, migration and limitations](docs/PI.md)
 - [Profiles and add-ons](docs/PROFILES.md)
@@ -247,3 +247,7 @@ python3 -m unittest discover -s tests -v
 
 The CLI tests use disposable local Git remotes and projects. They do not modify
 user projects or certify ZCode/Antigravity/Pi/OpenCode/OMO runtime behavior or output quality.
+
+## Curated free Penpot and competitor-research Skills
+
+The additional pinned Skills are `penpot-foundations`, `penpot-build-screen`, `penpot-anti-slop` (Penpot AI Kit, CC BY 4.0), and `discover-competitive-analysis` (product-on-purpose/pm-skills, Apache 2.0). Source trees, original licenses and required Penpot shared references are preserved with source-blob provenance. For editable screen design, select `--addon design-penpot` with explicit limitation acceptance for the three Penpot Skills. For competitive-feature research, select `--addon discover-competitive-analysis` independently. An authenticated Penpot MCP and active browser plugin are external prerequisites, not installed by Veyrix. See [free design and research adoption](docs/FREE_DESIGN_RESEARCH_SKILLS.md).

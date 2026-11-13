@@ -1,0 +1,10 @@
+{
+  "roles": {
+    "designer": [
+      "penpot-anti-slop",
+      "penpot-build-screen",
+      "penpot-foundations"
+    ]
+  },
+  "schema": 1
+}

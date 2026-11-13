@@ -200,6 +200,83 @@
         "upstreamPath": "skills/create-design-md"
       }
     },
+    "discover-competitive-analysis": {
+      "files_git_blob": {
+        "HISTORY.md": "884c17e731e26981ed04e9337782bb11f8e5f8b9",
+        "LICENSE.source.txt": "d4b693421cc16a1b7d55db8b8c2ad647902b090a",
+        "SKILL.md": "c1d301b3a64f3b912ad41575d49c6191233f73a6",
+        "evals/output-scenarios/notetaking-market.md": "69129325387b72b951aafe0e85a47efc9ae4eab4",
+        "evals/trigger-fixtures.json": "f45288cabc1aac59b3b124d2b563e72e13761746",
+        "references/EXAMPLE.md": "9f6376872a40007b68b37a8501ed844c4570398a",
+        "references/TEMPLATE.md": "72b9b57e1d444a50cd70f266c2f295a4a4eb729e"
+      },
+      "host_runtime": "NOT_RUN",
+      "intake": {
+        "distribution_mode": "100644",
+        "kind": "preserved",
+        "local_files": [],
+        "supplement_sources": {
+          "LICENSE.source.txt": {
+            "commit": "9b920db418c5bf641edea9afb4915a286e1d42ea",
+            "git_blob": "d4b693421cc16a1b7d55db8b8c2ad647902b090a",
+            "path": "LICENSE",
+            "repository": "product-on-purpose/pm-skills"
+          }
+        },
+        "upstream_files": {
+          "HISTORY.md": {
+            "git_blob": "884c17e731e26981ed04e9337782bb11f8e5f8b9",
+            "mode": "100644",
+            "path": "HISTORY.md"
+          },
+          "SKILL.md": {
+            "git_blob": "c1d301b3a64f3b912ad41575d49c6191233f73a6",
+            "mode": "100644",
+            "path": "SKILL.md"
+          },
+          "evals/output-scenarios/notetaking-market.md": {
+            "git_blob": "69129325387b72b951aafe0e85a47efc9ae4eab4",
+            "mode": "100644",
+            "path": "evals/output-scenarios/notetaking-market.md"
+          },
+          "evals/trigger-fixtures.json": {
+            "git_blob": "f45288cabc1aac59b3b124d2b563e72e13761746",
+            "mode": "100644",
+            "path": "evals/trigger-fixtures.json"
+          },
+          "references/EXAMPLE.md": {
+            "git_blob": "9f6376872a40007b68b37a8501ed844c4570398a",
+            "mode": "100644",
+            "path": "references/EXAMPLE.md"
+          },
+          "references/TEMPLATE.md": {
+            "git_blob": "72b9b57e1d444a50cd70f266c2f295a4a4eb729e",
+            "mode": "100644",
+            "path": "references/TEMPLATE.md"
+          }
+        },
+        "upstream_name": "discover-competitive-analysis",
+        "upstream_tree": "1a5761da96a70dd02659b9731623c86774d7a9da"
+      },
+      "limitations": [
+        "Current competitive features and app screenshots require independently verified source evidence; this Skill does not grant access to paid or private data."
+      ],
+      "origin": {
+        "commit": "9b920db418c5bf641edea9afb4915a286e1d42ea",
+        "path": "skills/discover-competitive-analysis",
+        "repository": "product-on-purpose/pm-skills"
+      },
+      "path": "skills/discover-competitive-analysis",
+      "required_skills": [],
+      "status": "available",
+      "upstream": {
+        "license": "Apache-2.0",
+        "revision": "9b920db418c5bf641edea9afb4915a286e1d42ea",
+        "source": "https://github.com/product-on-purpose/pm-skills",
+        "sourceType": "external",
+        "upstreamPath": "skills/discover-competitive-analysis"
+      }
+    },
     "engineering-quality": {
       "adapted_from": {
         "commit": "2053b47cd291db5d00d7c9df9932764aca7b3859",
@@ -1208,6 +1285,561 @@
         "source": "https://github.com/claudiusararu/unslop-ui-skill",
         "sourceType": "external",
         "upstreamPath": ".claude/skills/no-ai-slop"
+      }
+    },
+    "penpot-anti-slop": {
+      "files_git_blob": {
+        "LICENSE.source.txt": "da6ab6cc8f333d7e89a99812866df8f24374d47c",
+        "SKILL.md": "a8c930656b2c8f7eda5908024851e89bd991f6bc",
+        "references/01-penpot-mapping.md": "28e402ca57f4b6a01f06fe420658ebd2adef348b",
+        "references/02-direction-playbook.md": "4eb54023e5ba01df39d3b5d5056a3e9e6dcfd167",
+        "references/03-exam-protocol.md": "28c25230d57979ffb50fa3f1d6a71b9624a4fba0",
+        "references/04-deck-tells.md": "e2db8214a5b0a6f678c04ca4a9397193961de4c8",
+        "scripts/antiSlopPrefs.js": "6338a4c742ec39bb17da6707ad3093eb08faa73f",
+        "scripts/listFontCandidates.js": "4e48d6ed0e078812b57bd59514b9857941edbfc2",
+        "scripts/scanSlopProbes.js": "362554fd3ea2648d851b9c9e82b49499f73410a7",
+        "scripts/slopScore.js": "c0d0e99cd48f3d8f5f7b5727d3eda744ce22efd3",
+        "shared/anti-slop.md": "c3cfb3ff59ca8abbd4bbbb8439032aebae29d721",
+        "shared/anti-slop/lists.json": "de082a4c1ec70eff331a0c198a2f709cf297272b",
+        "shared/design-quality.md": "546c82f0a88c0a654a430012f9f0617cb1bdd652",
+        "shared/modes-and-policies.md": "de3215289ee0499ea5815ea92df1fa3b0b67d155",
+        "shared/naming-conventions.md": "0469d7f3912dabd9d9c096fda03e162d20f08562",
+        "shared/penpot-mcp-tool-reference.md": "b8c44f48b7deed9889a03dab6357dcc05d4397ef",
+        "shared/plugin-api-gotchas.md": "3e1838ec2f356a1b3613f1ab60a68cc666a507ca",
+        "shared/report-schemas/slop-report.schema.json": "8268850103d5d5d5f0893461a531a525b117dfee",
+        "shared/state-management.md": "b27df89ebbfafaea1ad4baef21e5c4859bcdead7",
+        "shared/visual-effects.md": "e8e19cd98227f2ce8a03fa9567addce31de43445",
+        "shared/visual-self-review.md": "5dbea319770b0c86195ebe3fbc7e7ace6a66827c"
+      },
+      "host_runtime": "NOT_RUN",
+      "intake": {
+        "distribution_mode": "100644",
+        "kind": "preserved",
+        "local_files": [],
+        "supplement_sources": {
+          "LICENSE.source.txt": {
+            "commit": "fe4f99e51c7149512d50cd75f0d55204c2458664",
+            "git_blob": "da6ab6cc8f333d7e89a99812866df8f24374d47c",
+            "path": "LICENSE",
+            "repository": "penpot/penpot-ai-kit"
+          },
+          "shared/anti-slop.md": {
+            "commit": "fe4f99e51c7149512d50cd75f0d55204c2458664",
+            "git_blob": "c3cfb3ff59ca8abbd4bbbb8439032aebae29d721",
+            "path": "shared/anti-slop.md",
+            "repository": "penpot/penpot-ai-kit"
+          },
+          "shared/anti-slop/lists.json": {
+            "commit": "fe4f99e51c7149512d50cd75f0d55204c2458664",
+            "git_blob": "de082a4c1ec70eff331a0c198a2f709cf297272b",
+            "path": "shared/anti-slop/lists.json",
+            "repository": "penpot/penpot-ai-kit"
+          },
+          "shared/design-quality.md": {
+            "commit": "fe4f99e51c7149512d50cd75f0d55204c2458664",
+            "git_blob": "546c82f0a88c0a654a430012f9f0617cb1bdd652",
+            "path": "shared/design-quality.md",
+            "repository": "penpot/penpot-ai-kit"
+          },
+          "shared/modes-and-policies.md": {
+            "commit": "fe4f99e51c7149512d50cd75f0d55204c2458664",
+            "git_blob": "de3215289ee0499ea5815ea92df1fa3b0b67d155",
+            "path": "shared/modes-and-policies.md",
+            "repository": "penpot/penpot-ai-kit"
+          },
+          "shared/naming-conventions.md": {
+            "commit": "fe4f99e51c7149512d50cd75f0d55204c2458664",
+            "git_blob": "0469d7f3912dabd9d9c096fda03e162d20f08562",
+            "path": "shared/naming-conventions.md",
+            "repository": "penpot/penpot-ai-kit"
+          },
+          "shared/penpot-mcp-tool-reference.md": {
+            "commit": "fe4f99e51c7149512d50cd75f0d55204c2458664",
+            "git_blob": "b8c44f48b7deed9889a03dab6357dcc05d4397ef",
+            "path": "shared/penpot-mcp-tool-reference.md",
+            "repository": "penpot/penpot-ai-kit"
+          },
+          "shared/plugin-api-gotchas.md": {
+            "commit": "fe4f99e51c7149512d50cd75f0d55204c2458664",
+            "git_blob": "3e1838ec2f356a1b3613f1ab60a68cc666a507ca",
+            "path": "shared/plugin-api-gotchas.md",
+            "repository": "penpot/penpot-ai-kit"
+          },
+          "shared/report-schemas/slop-report.schema.json": {
+            "commit": "fe4f99e51c7149512d50cd75f0d55204c2458664",
+            "git_blob": "8268850103d5d5d5f0893461a531a525b117dfee",
+            "path": "shared/report-schemas/slop-report.schema.json",
+            "repository": "penpot/penpot-ai-kit"
+          },
+          "shared/state-management.md": {
+            "commit": "fe4f99e51c7149512d50cd75f0d55204c2458664",
+            "git_blob": "b27df89ebbfafaea1ad4baef21e5c4859bcdead7",
+            "path": "shared/state-management.md",
+            "repository": "penpot/penpot-ai-kit"
+          },
+          "shared/visual-effects.md": {
+            "commit": "fe4f99e51c7149512d50cd75f0d55204c2458664",
+            "git_blob": "e8e19cd98227f2ce8a03fa9567addce31de43445",
+            "path": "shared/visual-effects.md",
+            "repository": "penpot/penpot-ai-kit"
+          },
+          "shared/visual-self-review.md": {
+            "commit": "fe4f99e51c7149512d50cd75f0d55204c2458664",
+            "git_blob": "5dbea319770b0c86195ebe3fbc7e7ace6a66827c",
+            "path": "shared/visual-self-review.md",
+            "repository": "penpot/penpot-ai-kit"
+          }
+        },
+        "upstream_files": {
+          "SKILL.md": {
+            "git_blob": "a8c930656b2c8f7eda5908024851e89bd991f6bc",
+            "mode": "100644",
+            "path": "SKILL.md"
+          },
+          "references/01-penpot-mapping.md": {
+            "git_blob": "28e402ca57f4b6a01f06fe420658ebd2adef348b",
+            "mode": "100644",
+            "path": "references/01-penpot-mapping.md"
+          },
+          "references/02-direction-playbook.md": {
+            "git_blob": "4eb54023e5ba01df39d3b5d5056a3e9e6dcfd167",
+            "mode": "100644",
+            "path": "references/02-direction-playbook.md"
+          },
+          "references/03-exam-protocol.md": {
+            "git_blob": "28c25230d57979ffb50fa3f1d6a71b9624a4fba0",
+            "mode": "100644",
+            "path": "references/03-exam-protocol.md"
+          },
+          "references/04-deck-tells.md": {
+            "git_blob": "e2db8214a5b0a6f678c04ca4a9397193961de4c8",
+            "mode": "100644",
+            "path": "references/04-deck-tells.md"
+          },
+          "scripts/antiSlopPrefs.js": {
+            "git_blob": "6338a4c742ec39bb17da6707ad3093eb08faa73f",
+            "mode": "100644",
+            "path": "scripts/antiSlopPrefs.js"
+          },
+          "scripts/listFontCandidates.js": {
+            "git_blob": "4e48d6ed0e078812b57bd59514b9857941edbfc2",
+            "mode": "100644",
+            "path": "scripts/listFontCandidates.js"
+          },
+          "scripts/scanSlopProbes.js": {
+            "git_blob": "362554fd3ea2648d851b9c9e82b49499f73410a7",
+            "mode": "100644",
+            "path": "scripts/scanSlopProbes.js"
+          },
+          "scripts/slopScore.js": {
+            "git_blob": "c0d0e99cd48f3d8f5f7b5727d3eda744ce22efd3",
+            "mode": "100644",
+            "path": "scripts/slopScore.js"
+          }
+        },
+        "upstream_name": "penpot-anti-slop",
+        "upstream_tree": "37307338f5988c544ccf21451aee0dce6e7ba286"
+      },
+      "limitations": [
+        "Penpot MCP, account/session, an open design file and active browser plugin are separate prerequisites. Veyrix does not install or authenticate them.",
+        "Original upstream scripts and supplementary shared resources are distributed as non-executable guidance; runtime execution, remote design operations and device verification are NOT_RUN.",
+        "MCP tools and visual checks must actually run before claiming functionality; no paid service or provider is bundled."
+      ],
+      "origin": {
+        "commit": "fe4f99e51c7149512d50cd75f0d55204c2458664",
+        "path": "skills/penpot-anti-slop",
+        "repository": "penpot/penpot-ai-kit"
+      },
+      "path": "skills/penpot-anti-slop",
+      "required_skills": [],
+      "status": "conditional",
+      "upstream": {
+        "license": "CC-BY-4.0",
+        "revision": "fe4f99e51c7149512d50cd75f0d55204c2458664",
+        "source": "https://github.com/penpot/penpot-ai-kit",
+        "sourceType": "external",
+        "upstreamPath": "skills/penpot-anti-slop"
+      }
+    },
+    "penpot-build-screen": {
+      "files_git_blob": {
+        "LICENSE.source.txt": "da6ab6cc8f333d7e89a99812866df8f24374d47c",
+        "SKILL.md": "d5f1fd5c6bdabff9b203ff83b62150ca5b5551f5",
+        "references/01-brief-analysis.md": "635302e472e74e3b083e4780a9e7d2b446f15cdf",
+        "references/02-style-profiles.md": "4ad489bdbb2d551f5d646aeb369600ccdc84ecaa",
+        "references/03-layout-composition.md": "3e58bcf0011aed3fdff2d7707dd48afc5cf654d7",
+        "references/04-component-recipes.md": "3658f8cd89f2a25452121c5dff32a42a2883553a",
+        "references/05-critique-framework.md": "22722095c647d53ac09dc1273b111b74d3d1c102",
+        "references/06-anti-rationalization.md": "8e72116d051600d9a6086cfee2ebe382dd925104",
+        "references/07-error-recovery.md": "8d7c1a1730cac6f0d4d203be4a434da2482d41ce",
+        "scripts/assembleScreen.js": "34a3f7fac77232ea3da665ce26ba14bcd63506b2",
+        "scripts/auditScreenQuality.js": "0da3bc553a02ab04f33d824a5c0e8c9e2be7f6a7",
+        "scripts/buildSection.js": "f3c02131a7002fc1a6d4e6e3c481bbac53d50674",
+        "scripts/createScreenFrame.js": "06cdf4670a95464a920a770cfdff5a7b518f45f7",
+        "scripts/setupOrReuseSystem.js": "d434bd38dba5ddb59bc073ee604eb44657d1dbb6",
+        "shared/anti-slop.md": "c3cfb3ff59ca8abbd4bbbb8439032aebae29d721",
+        "shared/design-quality.md": "546c82f0a88c0a654a430012f9f0617cb1bdd652",
+        "shared/modes-and-policies.md": "de3215289ee0499ea5815ea92df1fa3b0b67d155",
+        "shared/naming-conventions.md": "0469d7f3912dabd9d9c096fda03e162d20f08562",
+        "shared/penpot-mcp-tool-reference.md": "b8c44f48b7deed9889a03dab6357dcc05d4397ef",
+        "shared/plugin-api-gotchas.md": "3e1838ec2f356a1b3613f1ab60a68cc666a507ca",
+        "shared/report-schemas/design-quality-report.schema.json": "c858029897abbc14da8cf5be6768417d5f5dc828",
+        "shared/state-management.md": "b27df89ebbfafaea1ad4baef21e5c4859bcdead7",
+        "shared/tokens-schema.json": "c11cfc85c919caafa43a058b53cdac7a771d98b3",
+        "shared/visual-effects.md": "e8e19cd98227f2ce8a03fa9567addce31de43445",
+        "shared/visual-self-review.md": "5dbea319770b0c86195ebe3fbc7e7ace6a66827c"
+      },
+      "host_runtime": "NOT_RUN",
+      "intake": {
+        "distribution_mode": "100644",
+        "kind": "preserved",
+        "local_files": [],
+        "supplement_sources": {
+          "LICENSE.source.txt": {
+            "commit": "fe4f99e51c7149512d50cd75f0d55204c2458664",
+            "git_blob": "da6ab6cc8f333d7e89a99812866df8f24374d47c",
+            "path": "LICENSE",
+            "repository": "penpot/penpot-ai-kit"
+          },
+          "shared/anti-slop.md": {
+            "commit": "fe4f99e51c7149512d50cd75f0d55204c2458664",
+            "git_blob": "c3cfb3ff59ca8abbd4bbbb8439032aebae29d721",
+            "path": "shared/anti-slop.md",
+            "repository": "penpot/penpot-ai-kit"
+          },
+          "shared/design-quality.md": {
+            "commit": "fe4f99e51c7149512d50cd75f0d55204c2458664",
+            "git_blob": "546c82f0a88c0a654a430012f9f0617cb1bdd652",
+            "path": "shared/design-quality.md",
+            "repository": "penpot/penpot-ai-kit"
+          },
+          "shared/modes-and-policies.md": {
+            "commit": "fe4f99e51c7149512d50cd75f0d55204c2458664",
+            "git_blob": "de3215289ee0499ea5815ea92df1fa3b0b67d155",
+            "path": "shared/modes-and-policies.md",
+            "repository": "penpot/penpot-ai-kit"
+          },
+          "shared/naming-conventions.md": {
+            "commit": "fe4f99e51c7149512d50cd75f0d55204c2458664",
+            "git_blob": "0469d7f3912dabd9d9c096fda03e162d20f08562",
+            "path": "shared/naming-conventions.md",
+            "repository": "penpot/penpot-ai-kit"
+          },
+          "shared/penpot-mcp-tool-reference.md": {
+            "commit": "fe4f99e51c7149512d50cd75f0d55204c2458664",
+            "git_blob": "b8c44f48b7deed9889a03dab6357dcc05d4397ef",
+            "path": "shared/penpot-mcp-tool-reference.md",
+            "repository": "penpot/penpot-ai-kit"
+          },
+          "shared/plugin-api-gotchas.md": {
+            "commit": "fe4f99e51c7149512d50cd75f0d55204c2458664",
+            "git_blob": "3e1838ec2f356a1b3613f1ab60a68cc666a507ca",
+            "path": "shared/plugin-api-gotchas.md",
+            "repository": "penpot/penpot-ai-kit"
+          },
+          "shared/report-schemas/design-quality-report.schema.json": {
+            "commit": "fe4f99e51c7149512d50cd75f0d55204c2458664",
+            "git_blob": "c858029897abbc14da8cf5be6768417d5f5dc828",
+            "path": "shared/report-schemas/design-quality-report.schema.json",
+            "repository": "penpot/penpot-ai-kit"
+          },
+          "shared/state-management.md": {
+            "commit": "fe4f99e51c7149512d50cd75f0d55204c2458664",
+            "git_blob": "b27df89ebbfafaea1ad4baef21e5c4859bcdead7",
+            "path": "shared/state-management.md",
+            "repository": "penpot/penpot-ai-kit"
+          },
+          "shared/tokens-schema.json": {
+            "commit": "fe4f99e51c7149512d50cd75f0d55204c2458664",
+            "git_blob": "c11cfc85c919caafa43a058b53cdac7a771d98b3",
+            "path": "shared/tokens-schema.json",
+            "repository": "penpot/penpot-ai-kit"
+          },
+          "shared/visual-effects.md": {
+            "commit": "fe4f99e51c7149512d50cd75f0d55204c2458664",
+            "git_blob": "e8e19cd98227f2ce8a03fa9567addce31de43445",
+            "path": "shared/visual-effects.md",
+            "repository": "penpot/penpot-ai-kit"
+          },
+          "shared/visual-self-review.md": {
+            "commit": "fe4f99e51c7149512d50cd75f0d55204c2458664",
+            "git_blob": "5dbea319770b0c86195ebe3fbc7e7ace6a66827c",
+            "path": "shared/visual-self-review.md",
+            "repository": "penpot/penpot-ai-kit"
+          }
+        },
+        "upstream_files": {
+          "SKILL.md": {
+            "git_blob": "d5f1fd5c6bdabff9b203ff83b62150ca5b5551f5",
+            "mode": "100644",
+            "path": "SKILL.md"
+          },
+          "references/01-brief-analysis.md": {
+            "git_blob": "635302e472e74e3b083e4780a9e7d2b446f15cdf",
+            "mode": "100644",
+            "path": "references/01-brief-analysis.md"
+          },
+          "references/02-style-profiles.md": {
+            "git_blob": "4ad489bdbb2d551f5d646aeb369600ccdc84ecaa",
+            "mode": "100644",
+            "path": "references/02-style-profiles.md"
+          },
+          "references/03-layout-composition.md": {
+            "git_blob": "3e58bcf0011aed3fdff2d7707dd48afc5cf654d7",
+            "mode": "100644",
+            "path": "references/03-layout-composition.md"
+          },
+          "references/04-component-recipes.md": {
+            "git_blob": "3658f8cd89f2a25452121c5dff32a42a2883553a",
+            "mode": "100644",
+            "path": "references/04-component-recipes.md"
+          },
+          "references/05-critique-framework.md": {
+            "git_blob": "22722095c647d53ac09dc1273b111b74d3d1c102",
+            "mode": "100644",
+            "path": "references/05-critique-framework.md"
+          },
+          "references/06-anti-rationalization.md": {
+            "git_blob": "8e72116d051600d9a6086cfee2ebe382dd925104",
+            "mode": "100644",
+            "path": "references/06-anti-rationalization.md"
+          },
+          "references/07-error-recovery.md": {
+            "git_blob": "8d7c1a1730cac6f0d4d203be4a434da2482d41ce",
+            "mode": "100644",
+            "path": "references/07-error-recovery.md"
+          },
+          "scripts/assembleScreen.js": {
+            "git_blob": "34a3f7fac77232ea3da665ce26ba14bcd63506b2",
+            "mode": "100644",
+            "path": "scripts/assembleScreen.js"
+          },
+          "scripts/auditScreenQuality.js": {
+            "git_blob": "0da3bc553a02ab04f33d824a5c0e8c9e2be7f6a7",
+            "mode": "100644",
+            "path": "scripts/auditScreenQuality.js"
+          },
+          "scripts/buildSection.js": {
+            "git_blob": "f3c02131a7002fc1a6d4e6e3c481bbac53d50674",
+            "mode": "100644",
+            "path": "scripts/buildSection.js"
+          },
+          "scripts/createScreenFrame.js": {
+            "git_blob": "06cdf4670a95464a920a770cfdff5a7b518f45f7",
+            "mode": "100644",
+            "path": "scripts/createScreenFrame.js"
+          },
+          "scripts/setupOrReuseSystem.js": {
+            "git_blob": "d434bd38dba5ddb59bc073ee604eb44657d1dbb6",
+            "mode": "100644",
+            "path": "scripts/setupOrReuseSystem.js"
+          }
+        },
+        "upstream_name": "penpot-build-screen",
+        "upstream_tree": "2368e5f44ca956f78bb3672d85fab4de8eafd5d1"
+      },
+      "limitations": [
+        "Penpot MCP, account/session, an open design file and active browser plugin are separate prerequisites. Veyrix does not install or authenticate them.",
+        "Original upstream scripts and supplementary shared resources are distributed as non-executable guidance; runtime execution, remote design operations and device verification are NOT_RUN.",
+        "MCP tools and visual checks must actually run before claiming functionality; no paid service or provider is bundled."
+      ],
+      "origin": {
+        "commit": "fe4f99e51c7149512d50cd75f0d55204c2458664",
+        "path": "skills/penpot-build-screen",
+        "repository": "penpot/penpot-ai-kit"
+      },
+      "path": "skills/penpot-build-screen",
+      "required_skills": [
+        "penpot-foundations"
+      ],
+      "status": "conditional",
+      "upstream": {
+        "license": "CC-BY-4.0",
+        "revision": "fe4f99e51c7149512d50cd75f0d55204c2458664",
+        "source": "https://github.com/penpot/penpot-ai-kit",
+        "sourceType": "external",
+        "upstreamPath": "skills/penpot-build-screen"
+      }
+    },
+    "penpot-foundations": {
+      "files_git_blob": {
+        "LICENSE.source.txt": "da6ab6cc8f333d7e89a99812866df8f24374d47c",
+        "SKILL.md": "517b5f89a517d4a76db21bf2fed2d87429587ad7",
+        "references/01-discovery.md": "4b4773b1434f27f3875a0bda387bd7673c4429c7",
+        "references/02-token-architecture.md": "24f9404f54d48e32c1ed57a2e20c00d5604b0ec2",
+        "references/03-infer-from-design.md": "da0af3563f0c706dd0f8610e30e5e74a255dbd72",
+        "references/04-themes-modes.md": "ce89d81c70ff2e6661adbba3def9d18fc7f8495b",
+        "references/05-naming.md": "3ccbad028a8d4cb2dfd7c460a56c5be403b52c3d",
+        "references/06-anti-rationalization.md": "7e7151ace7e69fe73a5c3f53352bfc8086f1eafa",
+        "references/07-error-recovery.md": "7277a4ff570bb73cba1bf929f913ef5423d542c8",
+        "scripts/applyTokensToShapes.js": "9947b47b190d4036c43d6709a1664298dbfcad35",
+        "scripts/bindTokensToElements.js": "aa97b13bd50e26ce71382482f75504b18f597476",
+        "scripts/createSemanticTokens.js": "cfcd15f61b96d11d1601cd2aa154c48f84b98bc1",
+        "scripts/createThemes.js": "b0ec91425399af8a5934c8b0252c205eda3fb7f2",
+        "scripts/createTokenSet.js": "ad216a8b3831da035e221de658242651b968fd81",
+        "scripts/inferTokensFromShapes.js": "65bab4e5b5ebcdf51d1253fd974ed59823c14663",
+        "scripts/inspectFileStructure.js": "6a9fe9d8d9ffe6a5dc56c9fcf8618c566de396ab",
+        "scripts/validateTokens.js": "98d2309f2fb6b0890042579ec5aebeebd5450462",
+        "shared/modes-and-policies.md": "de3215289ee0499ea5815ea92df1fa3b0b67d155",
+        "shared/naming-conventions.md": "0469d7f3912dabd9d9c096fda03e162d20f08562",
+        "shared/penpot-mcp-tool-reference.md": "b8c44f48b7deed9889a03dab6357dcc05d4397ef",
+        "shared/plugin-api-gotchas.md": "3e1838ec2f356a1b3613f1ab60a68cc666a507ca",
+        "shared/state-management.md": "b27df89ebbfafaea1ad4baef21e5c4859bcdead7",
+        "shared/tokens-schema.json": "c11cfc85c919caafa43a058b53cdac7a771d98b3"
+      },
+      "host_runtime": "NOT_RUN",
+      "intake": {
+        "distribution_mode": "100644",
+        "kind": "preserved",
+        "local_files": [],
+        "supplement_sources": {
+          "LICENSE.source.txt": {
+            "commit": "fe4f99e51c7149512d50cd75f0d55204c2458664",
+            "git_blob": "da6ab6cc8f333d7e89a99812866df8f24374d47c",
+            "path": "LICENSE",
+            "repository": "penpot/penpot-ai-kit"
+          },
+          "shared/modes-and-policies.md": {
+            "commit": "fe4f99e51c7149512d50cd75f0d55204c2458664",
+            "git_blob": "de3215289ee0499ea5815ea92df1fa3b0b67d155",
+            "path": "shared/modes-and-policies.md",
+            "repository": "penpot/penpot-ai-kit"
+          },
+          "shared/naming-conventions.md": {
+            "commit": "fe4f99e51c7149512d50cd75f0d55204c2458664",
+            "git_blob": "0469d7f3912dabd9d9c096fda03e162d20f08562",
+            "path": "shared/naming-conventions.md",
+            "repository": "penpot/penpot-ai-kit"
+          },
+          "shared/penpot-mcp-tool-reference.md": {
+            "commit": "fe4f99e51c7149512d50cd75f0d55204c2458664",
+            "git_blob": "b8c44f48b7deed9889a03dab6357dcc05d4397ef",
+            "path": "shared/penpot-mcp-tool-reference.md",
+            "repository": "penpot/penpot-ai-kit"
+          },
+          "shared/plugin-api-gotchas.md": {
+            "commit": "fe4f99e51c7149512d50cd75f0d55204c2458664",
+            "git_blob": "3e1838ec2f356a1b3613f1ab60a68cc666a507ca",
+            "path": "shared/plugin-api-gotchas.md",
+            "repository": "penpot/penpot-ai-kit"
+          },
+          "shared/state-management.md": {
+            "commit": "fe4f99e51c7149512d50cd75f0d55204c2458664",
+            "git_blob": "b27df89ebbfafaea1ad4baef21e5c4859bcdead7",
+            "path": "shared/state-management.md",
+            "repository": "penpot/penpot-ai-kit"
+          },
+          "shared/tokens-schema.json": {
+            "commit": "fe4f99e51c7149512d50cd75f0d55204c2458664",
+            "git_blob": "c11cfc85c919caafa43a058b53cdac7a771d98b3",
+            "path": "shared/tokens-schema.json",
+            "repository": "penpot/penpot-ai-kit"
+          }
+        },
+        "upstream_files": {
+          "SKILL.md": {
+            "git_blob": "517b5f89a517d4a76db21bf2fed2d87429587ad7",
+            "mode": "100644",
+            "path": "SKILL.md"
+          },
+          "references/01-discovery.md": {
+            "git_blob": "4b4773b1434f27f3875a0bda387bd7673c4429c7",
+            "mode": "100644",
+            "path": "references/01-discovery.md"
+          },
+          "references/02-token-architecture.md": {
+            "git_blob": "24f9404f54d48e32c1ed57a2e20c00d5604b0ec2",
+            "mode": "100644",
+            "path": "references/02-token-architecture.md"
+          },
+          "references/03-infer-from-design.md": {
+            "git_blob": "da0af3563f0c706dd0f8610e30e5e74a255dbd72",
+            "mode": "100644",
+            "path": "references/03-infer-from-design.md"
+          },
+          "references/04-themes-modes.md": {
+            "git_blob": "ce89d81c70ff2e6661adbba3def9d18fc7f8495b",
+            "mode": "100644",
+            "path": "references/04-themes-modes.md"
+          },
+          "references/05-naming.md": {
+            "git_blob": "3ccbad028a8d4cb2dfd7c460a56c5be403b52c3d",
+            "mode": "100644",
+            "path": "references/05-naming.md"
+          },
+          "references/06-anti-rationalization.md": {
+            "git_blob": "7e7151ace7e69fe73a5c3f53352bfc8086f1eafa",
+            "mode": "100644",
+            "path": "references/06-anti-rationalization.md"
+          },
+          "references/07-error-recovery.md": {
+            "git_blob": "7277a4ff570bb73cba1bf929f913ef5423d542c8",
+            "mode": "100644",
+            "path": "references/07-error-recovery.md"
+          },
+          "scripts/applyTokensToShapes.js": {
+            "git_blob": "9947b47b190d4036c43d6709a1664298dbfcad35",
+            "mode": "100644",
+            "path": "scripts/applyTokensToShapes.js"
+          },
+          "scripts/bindTokensToElements.js": {
+            "git_blob": "aa97b13bd50e26ce71382482f75504b18f597476",
+            "mode": "100644",
+            "path": "scripts/bindTokensToElements.js"
+          },
+          "scripts/createSemanticTokens.js": {
+            "git_blob": "cfcd15f61b96d11d1601cd2aa154c48f84b98bc1",
+            "mode": "100644",
+            "path": "scripts/createSemanticTokens.js"
+          },
+          "scripts/createThemes.js": {
+            "git_blob": "b0ec91425399af8a5934c8b0252c205eda3fb7f2",
+            "mode": "100644",
+            "path": "scripts/createThemes.js"
+          },
+          "scripts/createTokenSet.js": {
+            "git_blob": "ad216a8b3831da035e221de658242651b968fd81",
+            "mode": "100644",
+            "path": "scripts/createTokenSet.js"
+          },
+          "scripts/inferTokensFromShapes.js": {
+            "git_blob": "65bab4e5b5ebcdf51d1253fd974ed59823c14663",
+            "mode": "100644",
+            "path": "scripts/inferTokensFromShapes.js"
+          },
+          "scripts/inspectFileStructure.js": {
+            "git_blob": "6a9fe9d8d9ffe6a5dc56c9fcf8618c566de396ab",
+            "mode": "100644",
+            "path": "scripts/inspectFileStructure.js"
+          },
+          "scripts/validateTokens.js": {
+            "git_blob": "98d2309f2fb6b0890042579ec5aebeebd5450462",
+            "mode": "100644",
+            "path": "scripts/validateTokens.js"
+          }
+        },
+        "upstream_name": "penpot-foundations",
+        "upstream_tree": "816e89412b361b81ed10dc5db504063d70d8b44a"
+      },
+      "limitations": [
+        "Penpot MCP, account/session, an open design file and active browser plugin are separate prerequisites. Veyrix does not install or authenticate them.",
+        "Original upstream scripts and supplementary shared resources are distributed as non-executable guidance; runtime execution, remote design operations and device verification are NOT_RUN.",
+        "MCP tools and visual checks must actually run before claiming functionality; no paid service or provider is bundled."
+      ],
+      "origin": {
+        "commit": "fe4f99e51c7149512d50cd75f0d55204c2458664",
+        "path": "skills/penpot-foundations",
+        "repository": "penpot/penpot-ai-kit"
+      },
+      "path": "skills/penpot-foundations",
+      "required_skills": [],
+      "status": "conditional",
+      "upstream": {
+        "license": "CC-BY-4.0",
+        "revision": "fe4f99e51c7149512d50cd75f0d55204c2458664",
+        "source": "https://github.com/penpot/penpot-ai-kit",
+        "sourceType": "external",
+        "upstreamPath": "skills/penpot-foundations"
       }
     },
     "playwright-cli": {

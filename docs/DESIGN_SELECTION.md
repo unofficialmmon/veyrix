@@ -11,8 +11,8 @@ add-on이 `frontend-craft`, `design-landing`, `design-portfolio` 묶음뿐이었
 14개 프로필, 171개 스킬의 내용과 기존 15개 조합은 변경하지 않습니다.
 전체 add-on 수는 173개입니다. 기존 프로젝트의 선택을 자동으로 옮기지 않습니다.
 
-`catalog/design-selectors.json`은 디자인 스킬 128개의 최소 add-on을 기록합니다.
-99개는 스킬 하나만 선택합니다. 나머지 29개는 문서화된 필수 동반 스킬만 함께
+`catalog/design-selectors.json`은 디자인 스킬 132개의 최소 add-on을 기록합니다.
+102개는 스킬 하나만 선택합니다. 나머지 30개는 문서화된 필수 동반 스킬만 함께
 선택합니다. UI Craft lens/테마는 공유 참조를 가진 `ui-craft`가 필요합니다.
 `stitch-generate-design`은 `stitch-manage-design-system`과
 `stitch-enhance-prompt`를 필요로 합니다. 이 의존성을 제거해 불완전한 스킬로
@@ -181,3 +181,7 @@ add-on에 관련 없는 스킬을 넣거나 필수 동반 스킬을 빼면 실�
 삭제된 Taste의 비복원, offline NOOP/audit, 사용자 파일 보존, 조건부 수락과
 수정된 관리 파일 차단을 확인합니다. Pi/OpenCode의 실제 스킬 로딩과 브라우저·모델
 출력 품질은 이 테스트의 검증 범위가 아니며 `host_runtime: NOT_RUN`을 유지합니다.
+
+## 2026-11-13 Penpot/competitive-analysis selectors
+
+추가된 4개 개인별 add-on: `penpot-foundations`, `penpot-build-screen`, `penpot-anti-slop`, `discover-competitive-analysis`. `penpot-build-screen`은 의존하는 `penpot-foundations`를 함께 선택하며 나머지는 최소 단독 선택입니다. 신규 복합 add-on `design-penpot`은 Penpot의 세 스킬을 선택하되 MCP/플러그인 설치나 anti-slop 실행을 자동화하지 않습니다. 현재 소스 pin과 기존 선택은 사용자가 명시적으로 변경할 때만 갱신됩니다. [한계와 출처](FREE_DESIGN_RESEARCH_SKILLS.md).
