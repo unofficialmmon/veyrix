@@ -1,9 +1,14 @@
 """Explicit host adapters; Skill selection and versioning remain host-neutral."""
 from __future__ import annotations
 
+import os
+from pathlib import Path
+
 from .common import require
 
-HOSTS = {"zcode", "antigravity", "pi", "opencode-omo"}
+# The canonical tree always has one owner. Link adapters only expose that tree.
+LINK_ROOTS = {"zcode": ".zcode/skills", "claude-code": ".claude/skills"}
+HOSTS = set(LINK_ROOTS) | {"antigravity", "pi", "opencode-omo"}
 TARGETS = {"skills-only", "pi", "opencode-omo"}
 
 
@@ -12,10 +17,16 @@ def selected_hosts(spec: dict) -> list[str]:
     return spec.get("hosts", []) if target == "skills-only" else [target]
 
 
+def claude_config_home() -> Path:
+    """Read the host's override; never create or edit its configuration."""
+    value = os.environ.get("CLAUDE_CONFIG_DIR")
+    return (Path(value).expanduser() if value else Path.home() / ".claude").absolute()
+
+
 def skill_links(spec: dict, names: list[str]) -> dict[str, str]:
-    if "zcode" not in selected_hosts(spec):
-        return {}
-    return {f".zcode/skills/{name}": f"../../.agents/skills/{name}" for name in names}
+    return {f"{LINK_ROOTS[host]}/{name}": f"../../.agents/skills/{name}"
+            for host in sorted(selected_hosts(spec)) if host in LINK_ROOTS
+            for name in names}
 
 
 def validate_skill(hosts: list[str], name: str, front: dict, entrypoint: str) -> None:
@@ -29,7 +40,16 @@ def validate_skill(hosts: list[str], name: str, front: dict, entrypoint: str) ->
 
 
 def connections(spec: dict) -> dict:
-    return {host: {"skill_root": ".zcode/skills" if host == "zcode" else ".agents/skills",
-                   "mode": "owned-relative-symlinks" if host == "zcode" else "native",
+    return {host: {"skill_root": LINK_ROOTS.get(host, ".agents/skills"),
+                   "mode": "owned-relative-symlinks" if host in LINK_ROOTS else "native",
                    "evidence": "STATIC_DISK_ONLY", "host_runtime": "NOT_RUN"}
             for host in selected_hosts(spec)}
+
+
+def describe_hosts() -> dict:
+    """Report CLI capabilities without requiring a project, cache or network."""
+    adapters = connections({"target": "skills-only", "hosts": sorted(HOSTS)})
+    for item in adapters.values():
+        item["evidence"] = "ADAPTER_DEFINITION_ONLY"
+    return {"result": "HOSTS", "target": "skills-only", "hosts": adapters,
+            "host_runtime": "NOT_RUN"}

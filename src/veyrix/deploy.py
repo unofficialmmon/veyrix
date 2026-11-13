@@ -10,7 +10,7 @@ from pathlib import Path
 from . import jsonc
 from .common import Error, HASH, ID, config_home, digest, encoded, guarded, ids, is_link, load_json, load_yaml, read_regular, require, safe_rel
 from .source import mutex
-from .hosts import connections, selected_hosts, skill_links
+from .hosts import LINK_ROOTS, claude_config_home, connections, selected_hosts, skill_links
 from .links import Link, link_path, probe_links, read_link
 
 OMO = ".opencode/oh-my-opencode-slim.jsonc"
@@ -74,6 +74,9 @@ def roots_for(project: Path, extra: list[Path], hosts=()) -> list[Path]:
               Path.home() / ".pi/agent/skills"]
     if "zcode" in hosts:
         roots += [project / ".zcode/skills", Path.home() / ".zcode/skills"]
+    if "claude-code" in hosts:
+        roots += [claude_config_home() / "skills", project / ".claude/commands",
+                  Path.home() / ".claude/commands", claude_config_home() / "commands"]
     if "antigravity" in hosts:
         roots += [project / ".agent/skills", Path.home() / ".gemini/config/skills",
                   Path.home() / ".gemini/antigravity/skills"]
@@ -87,14 +90,24 @@ def check_collisions(project: Path, names: list[str], previous: dict, extra: lis
     selected = set(names)
     seen = set()
     aliases = {project / p for p in (owned_links or {})}
+    guarded_roots = {project / LINK_ROOTS[h] for h in hosts if h in LINK_ROOTS}
+    guarded_roots.add(project / ".agent/skills")
+    claude_roots = {project / ".claude/skills", Path.home() / ".claude/skills",
+                    claude_config_home() / "skills"} if "claude-code" in hosts else set()
+    claude_commands = {project / ".claude/commands", Path.home() / ".claude/commands",
+                       claude_config_home() / "commands"} if "claude-code" in hosts else set()
+    if "claude-code" in hosts:
+        guarded_roots.add(project / ".claude/commands")
     for root in roots_for(project, extra, hosts):
-        if root in {project / ".zcode/skills", project / ".agent/skills"}:
+        if root in guarded_roots:
             guarded(project, root.relative_to(project).as_posix())
         if not root.exists():
             require(not root.is_symlink(), "DISCOVERY", f"Dangling Skill root: {root}")
             continue
         require(root.is_dir(), "DISCOVERY", f"Skill root is not a directory: {root}")
         actual_root = root.resolve()
+        claude_root = root in claude_roots
+        claude_command_root = root in claude_commands
         if str(actual_root) in seen:
             continue
         seen.add(str(actual_root))
@@ -106,7 +119,7 @@ def check_collisions(project: Path, names: list[str], previous: dict, extra: lis
                     continue
                 require(not is_link(candidate), "DISCOVERY", f"Symlink subtree requires explicit ownership review: {candidate}")
             candidates = ["SKILL.md"] if "SKILL.md" in files else []
-            if Path(directory) == actual_root:
+            if Path(directory) == actual_root or claude_command_root:
                 candidates += [n for n in files if n.endswith(".md") and n != "SKILL.md"]
             for name in candidates:
                 path = Path(directory) / name
@@ -117,13 +130,21 @@ def check_collisions(project: Path, names: list[str], previous: dict, extra: lis
                     text = data.decode()
                     front = load_yaml(text.split("---", 2)[1]) if text.startswith("---\n") else {}
                 except (Error, UnicodeError, IndexError):
-                    continue
+                    if not (claude_root or claude_command_root):
+                        continue
+                    # Claude can fall back to the directory even on malformed
+                    # frontmatter. Do not miss a user-owned shadowing Skill.
+                    front = {}
                 skill = front.get("name") if isinstance(front, dict) else None
-                # Root markdown uses its filename as ID on supported v2 hosts.
+                # Claude project/personal command identity is the directory or
+                # filename; frontmatter name is only a display label. Other
+                # hosts retain their existing identity rules.
                 candidate_id = skill if name == "SKILL.md" else path.stem
-                if name == "SKILL.md" and "antigravity" in hosts and not skill:
+                if name == "SKILL.md" and (
+                        ("antigravity" in hosts and not skill)
+                        or claude_root):
                     candidate_id = path.parent.name
-                if candidate_id in selected and str(path.resolve()) not in own:
+                if isinstance(candidate_id, str) and candidate_id in selected and str(path.resolve()) not in own:
                     raise Error("SKILL_COLLISION", f"Selected ID {candidate_id} already exists at {path}; no automatic removal/adoption")
     typo = project / ".agent/skills"
     if typo.exists() and "antigravity" not in hosts:
@@ -191,7 +212,10 @@ def plan(root: Path, lock: dict, content: dict[str, bytes], old: dict | None,
             require(actual is None, "UNOWNED", f"Existing link has another owner: {path}")
         result.put(path, Link(links[path]) if path in links else None)
     if links:
-        result.notes.append("ZCode requires directory symlinks. Dry-run does not probe permissions; no copy/junction fallback.")
+        adapters = ", ".join(sorted(h for h in hosts if h in LINK_ROOTS))
+        result.notes.append(f"{adapters} require directory symlinks. Dry-run does not probe permissions; no copy/junction fallback.")
+    if "claude-code" in hosts:
+        result.notes.append("Claude Code reads native Skill frontmatter; review allowed-tools, hooks and dynamic commands before trusting/invoking Skills. Veyrix changes no Claude settings or permissions.")
     for watched in (MANIFEST, LOCK, RECEIPT, OMO, LEGACY_OMO):
         result.watch(watched)
     previous = receipt["files"] if receipt else {}
