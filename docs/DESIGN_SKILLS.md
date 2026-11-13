@@ -1,8 +1,8 @@
 # Frontend design skill suite
 
-이 문서는 요청된 12개 디자인 프로젝트와 15개 개발 용도 조합의 Veyrix 배포 범위를 기록합니다.
+이 문서는 요청된 12개 디자인 프로젝트와 16개 개발 용도 조합의 Veyrix 배포 범위를 기록합니다.
 기존 스킬 52개는 변경하지 않았습니다. 새 스킬 119개를 추가했습니다.
-카탈로그에는 총 171개 스킬, 14개 명시적 프로필, 173개 선택형 add-on이 있습니다.
+카탈로그에는 총 175개 스킬, 14개 명시적 프로필, 178개 선택형 add-on이 있습니다.
 최초 스킬 추가에는 add-on 97개가 포함되었습니다. 15개는 용도별 조합이고, 67개는 개별 TypeUI 스타일입니다.
 이후 빠진 개별 선택 add-on 50개를 추가했습니다. [개별 선택과 안전한 전환](DESIGN_SELECTION.md)을 참고합니다.
 기존 프로젝트의 manifest, source pin, 전역 설정, 사용자 AGENTS 또는 애플리케이션은 변경하지 않습니다.
@@ -26,7 +26,7 @@
 | Emil | 1 | `emil-design-eng`, `animate`, `review-animations`, `mobile-web`, `expo-motion` | `animate-expo`를 추가합니다. 기존 Emil 4개는 변경하지 않습니다. |
 | Google Stitch | 5 | `stitch-design`, `design-stitch` | taste, generate, React 변환과 generate의 manage-design-system/enhance-prompt 동반 참조를 포함합니다. |
 
-## 15개 용도별 조합
+## 16개 용도별 조합
 
 화살표는 권장 작업 순서입니다. Veyrix가 스킬을 자동 실행하거나 순서를 강제하지 않습니다.
 add-on은 필요한 스킬을 사용 가능한 상태로 배포합니다. 실제 작업에서는 필요한 본문만 읽습니다.
@@ -49,6 +49,7 @@ add-on은 필요한 스킬을 사용 가능한 상태로 배포합니다. 실제
 | 애니메이션 집중 개선 | `design-motion` | `animate` → `review-animations` → `web-design-guidelines` | 없음 |
 | Google Stitch 활용 | `design-stitch` | `taste-design` → `stitch-generate-design` → `stitch-react-components` → `impeccable` | `impeccable`, `stitch-enhance-prompt`, `stitch-generate-design`, `stitch-manage-design-system`, `stitch-react-components` |
 | 기존 React/Next.js 품질 개선 | `design-react-quality` | `vercel-react-best-practices` → `impeccable audit` → `web-design-guidelines` | `impeccable` |
+| Penpot 편집형 모바일 시안 | `design-penpot` | `penpot-foundations` → `penpot-anti-slop` (옵트인) → `penpot-build-screen` → `penpot-anti-slop` (검토) | `penpot-foundations`, `penpot-build-screen`, `penpot-anti-slop` |
 
 묶음은 선택된 모든 스킬을 배포합니다. "또는"과 "선택"은 작업 시 사용 기준이지 설치 제외 기능이 아닙니다.
 Taste를 배포하지 않으려면 [개별 add-on](DESIGN_SELECTION.md)으로 묶음을 대체합니다.
@@ -232,8 +233,8 @@ python3 tools/check_catalog.py
 PYTHONPATH=src python3 -m unittest discover -s tests -v
 ```
 
-검사는 완전한 파일 inventory, source blob/tree identity, 라이선스/보충 출처, 충돌 방지용 이름, 명시적 동반 선택, 15개 조합의 selection/acceptance 일치를 확인합니다.
-통합 테스트는 폐기 가능한 로컬 Git 저장소에서 15개 조합을 Pi와 legacy 양쪽 대상으로 배포하고, 파일 바이트·offline NOOP·audit·사용자 파일 보존·조건부 차단을 확인합니다.
+검사는 완전한 파일 inventory, source blob/tree identity, 라이선스/보충 출처, 충돌 방지용 이름, 명시적 동반 선택, 16개 조합의 selection/acceptance 일치를 확인합니다.
+통합 테스트는 폐기 가능한 로컬 Git 저장소에서 16개 조합을 Pi와 legacy 양쪽 대상으로 배포하고, 파일 바이트·offline NOOP·audit·사용자 파일 보존·조건부 차단을 확인합니다.
 원본 스크립트와 upstream 테스트는 실행하지 않습니다. 실제 Pi/OpenCode 로딩, 브라우저 QA, cloud generation, 디자인 결과, 모바일 실기기 테스트는 **NOT_RUN**입니다.
 
 ## Non-executable distribution
@@ -243,3 +244,7 @@ remain recorded in `intake.upstream_files` for source-tree reconstruction. The
 resource bytes are unchanged. This matches Veyrix's existing source-type boundary;
 no CLI runtime or executable-source exception was introduced. Script execution,
 including interpreter invocation, remains a separate reviewed project action.
+
+## 2026-11-13 curated incremental intake
+
+원래 119개 디자인 스킬 출처는 그대로 유지했습니다. 신규 추가한 4개는 Penpot AI Kit의 `penpot-foundations`, `penpot-build-screen`, `penpot-anti-slop` (CC BY 4.0), product-on-purpose/pm-skills의 `discover-competitive-analysis` (Apache 2.0)입니다. 공개 저장소 원본 트리와 각 파일 blob을 기록하고, Penpot의 원본 `shared/` 참조 파일을 별도의 출처 증빙과 함께 각 Skill에 보충했습니다. Penpot MCP, 로그인, 브라우저 플러그인과 화면 품질 검증 실행은 Veyrix의 배포 범위에 포함되지 않습니다. [상세 설명](FREE_DESIGN_RESEARCH_SKILLS.md).

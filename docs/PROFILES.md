@@ -88,7 +88,7 @@ Use add-ons only where the project actually uses the relevant technology.
 
 The initial suite added 97 design add-ons without altering the original 26
 add-ons above. The independent selectors below add a further 50. See
-[all 15 ordered recipes, vendor choices and 67 TypeUI style choices](DESIGN_SKILLS.md).
+[all 16 ordered recipes, vendor choices and 67 TypeUI style choices](DESIGN_SKILLS.md).
 `catalog/design-workflows.json` maps every recipe to its exact add-on and required
 limitation acceptance. UI Craft command lenses explicitly select their core
 companion; Stitch generate explicitly selects its design-system/prompt companions.
@@ -101,7 +101,7 @@ and `react-native-expo` does not install Expo or native modules.
 
 ## Independent design add-ons
 
-All 128 design-suite Skills now have a minimal explicit selector in
+All 132 design-suite Skills now have a minimal explicit selector in
 `catalog/design-selectors.json`. Fifty additional add-ons fill the previous gaps;
 the existing 123 add-ons and 14 profiles keep their selections. Of these design
 selectors, 99 select one Skill and 29 include only declared required companions.
@@ -117,3 +117,7 @@ declared prompt/design-system companions. Conditional acceptance still applies.
 See [the complete selector index and existing-project migration](DESIGN_SELECTION.md).
 Replace unwanted bundles in the manifest before applying a source update; adding
 an individual add-on does not subtract Skills selected by other add-ons/profiles.
+
+## Penpot / competitive research
+
+`design-penpot` distributes `penpot-foundations`, `penpot-build-screen` and `penpot-anti-slop` as conditional guidance. Each requires explicit `accept_limitations`. `discover-competitive-analysis` is an independent research add-on. See [FREE_DESIGN_RESEARCH_SKILLS.md](FREE_DESIGN_RESEARCH_SKILLS.md).
