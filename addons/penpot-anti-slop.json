@@ -1,0 +1,8 @@
+{
+  "roles": {
+    "designer": [
+      "penpot-anti-slop"
+    ]
+  },
+  "schema": 1
+}

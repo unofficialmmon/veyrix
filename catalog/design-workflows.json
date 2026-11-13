@@ -299,6 +299,28 @@
         },
         "web-design-guidelines"
       ]
+    },
+    {
+      "accept_limitations": [
+        "penpot-anti-slop",
+        "penpot-build-screen",
+        "penpot-foundations"
+      ],
+      "addon": "design-penpot",
+      "id": "design-penpot",
+      "label": "Penpot 편집형 모바일 시안",
+      "notes": "Needs a separately configured Penpot MCP and connected design file; anti-slop direction is opt-in, and design edits require explicit review.",
+      "selected_skills": [
+        "penpot-anti-slop",
+        "penpot-build-screen",
+        "penpot-foundations"
+      ],
+      "steps": [
+        "penpot-foundations",
+        "penpot-anti-slop",
+        "penpot-build-screen",
+        "penpot-anti-slop"
+      ]
     }
   ]
 }
