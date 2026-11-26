@@ -93,6 +93,9 @@ sections.
 - Project: minimum context needed to understand the purpose and structure.
 - Authority: sources of truth for rules/contracts and when they must be consulted.
 - Architecture: module responsibilities and proven dependency/process boundaries.
+- Structural decisions: If an ADR, contract, or documented maintainer decision
+  explains why related code should stay together or why a boundary must remain,
+  record that project-specific rule and link its source. Otherwise, omit it.
 - Ownership: generated/vendor/external areas and supported modification paths.
 - Contracts: authoritative sources for API/DB/message/schema behavior.
 - Development / Verification: actual commands, execution location, prerequisites, and

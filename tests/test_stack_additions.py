@@ -1,4 +1,4 @@
-"""Android/Kotlin stack add-ons: pinned provenance, negative catalog cases and real CLI outcomes."""
+"""Opt-in engineering add-ons: pinned provenance, negative cases and real CLI outcomes."""
 from __future__ import annotations
 
 import contextlib
@@ -23,6 +23,13 @@ STACK = {
     'compose-ui-testing-patterns': ('chrisbanes/skills', 'kotlin-android'),
     'kotlin-backend-jpa-entity-mapping': ('Kotlin/kotlin-agent-skills', 'java-spring'),
     'kotlin-spring-proxy-compatibility': ('Kotlin/kotlin-backend-agent-skills', 'java-spring'),
+}
+
+
+SIMPLICITY = {
+    'ponytail': 'fixer', 'ponytail-audit': 'oracle', 'ponytail-review': 'oracle',
+    'code-simplification': 'fixer', 'code-simplifier': 'fixer',
+    'codebase-design': 'oracle', 'improve-codebase-architecture': 'oracle',
 }
 
 
@@ -66,10 +73,27 @@ class StackProvenanceTests(unittest.TestCase):
                 for rel, expected in entry['files_git_blob'].items():
                     self.assertEqual(git_blob((folder / rel).read_bytes()), expected, rel)
 
+    def test_simplicity_trees_and_agent_adapter(self):
+        for name in SIMPLICITY:
+            entry = self.additions[name]
+            files = entry['files_git_blob'].copy()
+            files.pop('LICENSE.source.txt')
+            if name == 'code-simplifier':
+                self.assertEqual(entry['upstream']['sourceType'], 'external-wrapped')
+                self.assertEqual(set(files), {'SKILL.md', 'UPSTREAM_AGENT.md'})
+                # The Anthropic agent blob is not the Veyrix-authored Skill entrypoint.
+                self.assertEqual(files['UPSTREAM_AGENT.md'], '05e361b4ef1b688203251989707f8a924a9ed266')
+                self.assertNotEqual(files['SKILL.md'], files['UPSTREAM_AGENT.md'])
+            else:
+                self.assertEqual(entry['upstream']['sourceType'], 'external')
+                tree = checker.upstream_tree_hash({rel: {'mode': '100644', 'git_blob': sha}
+                                                   for rel, sha in files.items()})
+                self.assertEqual(tree, entry['origin']['tree'], name)
+
     def test_base_profiles_do_not_activate_stack_skills(self):
         for path in (REPO / 'profiles').glob('*.json'):
             selected = set().union(*map(set, read_json(path)['roles'].values()))
-            self.assertFalse(selected & set(STACK), path.name)
+            self.assertFalse(selected & (set(STACK) | set(SIMPLICITY)), path.name)
 
     def test_navigation_3_reintroduction_keeps_ledger_and_binds_commit(self):
         self.assertEqual(self.migration['navigation-3']['decision'], 'EXCLUDE')
@@ -167,11 +191,13 @@ class StackCLIIntegrationTests(unittest.TestCase):
                          '--allow-local-source', *args])
         return code, json.loads(out.getvalue())
 
-    def init(self, project, profile, addons=(), target='pi'):
+    def init(self, project, profile, addons=(), target='pi', accept=()):
         args = ['init', '--target', target, '--profile', profile,
                 '--repository', self.source.as_uri(), '--ref', self.pin]
         for addon in addons:
             args.extend(['--addon', addon])
+        for skill in accept:
+            args.extend(['--accept-limitations', skill])
         return self.cli(project, *args)
 
     def base(self, profile):
@@ -201,6 +227,39 @@ class StackCLIIntegrationTests(unittest.TestCase):
                     if target == 'pi':
                         self.assertFalse((project / '.opencode').exists())
         self.assertEqual(list(self.home.iterdir()), [])
+
+    def test_simplicity_addons_deploy_only_the_requested_selection(self):
+        architecture = 'improve-codebase-architecture'
+        for addon, role in SIMPLICITY.items():
+            with self.subTest(addon=addon):
+                project = self.root / addon
+                initialize(project)
+                write(project, 'AGENTS.md', 'User-owned instructions.\n')
+                selected = {addon}
+                accept = ()
+                if addon == architecture:
+                    before = inventory(project)
+                    code, out = self.init(project, 'node', (addon,))
+                    self.assertEqual((code, out['code']), (2, 'LIMITATIONS'), out)
+                    self.assertEqual(inventory(project), before)
+                    selected.add('codebase-design')
+                    accept = (architecture,)
+                code, out = self.init(project, 'node', (addon,), accept=accept)
+                self.assertEqual(code, 0, out)
+                lock = read_json(project / 'veyrix.lock.json')
+                self.assertEqual(set(lock['skills']), self.base('node') | selected)
+                self.assertEqual(set(lock['routes'][role]) & set(SIMPLICITY), selected)
+                for name in selected:
+                    self.assertEqual(inventory(project / '.agents/skills' / name),
+                                     inventory(self.source / 'skills' / name))
+                self.assertEqual((project / 'AGENTS.md').read_text(), 'User-owned instructions.\n')
+                self.assertFalse((project / '.opencode').exists())
+                self.assertFalse((project / '.claude').exists())
+                before = inventory(project)
+                for command, result in [('sync', 'NOOP'), ('audit', 'STATIC_MATCH')]:
+                    code, out = self.cli(project, '--offline', command)
+                    self.assertEqual((code, out['result']), (0, result), out)
+                self.assertEqual(inventory(project), before)
 
     def test_unchanged_profiles_do_not_receive_stack_skills(self):
         for profile in ('kotlin-android', 'java-spring'):

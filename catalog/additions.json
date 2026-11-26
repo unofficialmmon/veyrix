@@ -104,6 +104,90 @@
         "upstreamPath": "skills/baseline-ui"
       }
     },
+    "code-simplification": {
+      "files_git_blob": {
+        "LICENSE.source.txt": "d67778ada6b9cda6227e9130da182c13e73c8b2e",
+        "SKILL.md": "c4f794aa3fc63ea041989b30be7a3887c79c53ed"
+      },
+      "host_runtime": "NOT_RUN",
+      "limitations": [
+        "Numeric examples are review signals, not project limits. Verify equivalence: the object-to-Map example changes the representation."
+      ],
+      "origin": {
+        "commit": "e997ac5b9a74eab332d5e9793bb38a38c8cfdd74",
+        "path": "skills/code-simplification",
+        "repository": "addyosmani/agent-skills",
+        "tree": "957272f55c03d2aacd8292ee6ee8e74ea33692bb"
+      },
+      "path": "skills/code-simplification",
+      "required_skills": [],
+      "status": "available",
+      "upstream": {
+        "license": "MIT",
+        "licenseEvidence": "LICENSE copied unchanged as LICENSE.source.txt",
+        "revision": "e997ac5b9a74eab332d5e9793bb38a38c8cfdd74",
+        "source": "https://github.com/addyosmani/agent-skills",
+        "sourceType": "external",
+        "upstreamPath": "skills/code-simplification"
+      }
+    },
+    "code-simplifier": {
+      "files_git_blob": {
+        "LICENSE.source.txt": "d645695673349e3947e8e5ae42332d0ac3164cd7",
+        "SKILL.md": "e3dd9167ad29606c3955d5ca960836dd291b48ee",
+        "UPSTREAM_AGENT.md": "05e361b4ef1b688203251989707f8a924a9ed266"
+      },
+      "host_runtime": "NOT_RUN",
+      "limitations": [
+        "Veyrix-authored Skill entrypoint for the unchanged Apache-2.0 agent in UPSTREAM_AGENT.md. Not an official Anthropic SKILL.md, Claude Code plugin installation, model selection or agent registration."
+      ],
+      "origin": {
+        "commit": "0fbfda5a91f4adc311daca25acc99132f40f0b6e",
+        "path": "plugins/code-simplifier/agents/code-simplifier.md",
+        "repository": "anthropics/claude-plugins-official"
+      },
+      "path": "skills/code-simplifier",
+      "required_skills": [],
+      "status": "available",
+      "upstream": {
+        "license": "Apache-2.0",
+        "licenseEvidence": "plugins/code-simplifier/LICENSE copied unchanged as LICENSE.source.txt",
+        "revision": "0fbfda5a91f4adc311daca25acc99132f40f0b6e",
+        "source": "https://github.com/anthropics/claude-plugins-official",
+        "sourceType": "external-wrapped",
+        "upstreamPath": "plugins/code-simplifier/agents/code-simplifier.md"
+      }
+    },
+    "codebase-design": {
+      "files_git_blob": {
+        "DEEPENING.md": "cd94075cfd754d147555c5d747a16431ed4c7dd8",
+        "DESIGN-IT-TWICE.md": "aebdc9f8c05b40d7832de38e2fd8380e1e5507ac",
+        "LICENSE.source.txt": "f1dd2c09108dde1a5f56097cee8461b3ea834499",
+        "SKILL.md": "3f63c8146dd2604b419c929e9876b90c30d410e9",
+        "agents/openai.yaml": "3180715edb37f6e96bec42f92f00169faa8886ef"
+      },
+      "host_runtime": "NOT_RUN",
+      "limitations": [
+        "Use project vocabulary where it is authoritative. The optional Design It Twice exercise needs separately authorized delegation."
+      ],
+      "origin": {
+        "commit": "6f7f7831a625f040a8e06a0e7954826b87ce775a",
+        "path": "skills/engineering/codebase-design",
+        "repository": "mattpocock/skills",
+        "tree": "4cbe1c131e1ea54109cb1e4e5f3c505810db6606"
+      },
+      "path": "skills/codebase-design",
+      "required_skills": [],
+      "status": "available",
+      "upstream": {
+        "license": "MIT",
+        "licenseEvidence": "LICENSE copied unchanged as LICENSE.source.txt",
+        "revision": "6f7f7831a625f040a8e06a0e7954826b87ce775a",
+        "source": "https://github.com/mattpocock/skills",
+        "sourceType": "external",
+        "upstreamPath": "skills/engineering/codebase-design"
+      }
+    },
     "component-canvas": {
       "files_git_blob": {
         "LICENSE.source.txt": "cac7c466df604fc44527fd89d9662626bab57354",
@@ -1578,6 +1662,38 @@
         "upstreamPath": ".agents/skills/impeccable"
       }
     },
+    "improve-codebase-architecture": {
+      "files_git_blob": {
+        "HTML-REPORT.md": "e39e8255b8797cf8257d014fb6658fb533f3a399",
+        "LICENSE.source.txt": "f1dd2c09108dde1a5f56097cee8461b3ea834499",
+        "SKILL.md": "f1eabb568464f03ae79a3346fc1918fdde6d8285",
+        "agents/openai.yaml": "706fdca096da5937fe57875a9154017d50668c42"
+      },
+      "host_runtime": "NOT_RUN",
+      "limitations": [
+        "The scan requires authorized delegation. The HTML report uses temporary storage, an external viewer and CDN scripts; do not open it on sensitive material without approval.",
+        "Only the scan/report and codebase-design guidance are supplied. The follow-up calls grilling and domain-modeling, which are not bundled. Stop there unless the companions and requested document edits are separately available and authorized."
+      ],
+      "origin": {
+        "commit": "6f7f7831a625f040a8e06a0e7954826b87ce775a",
+        "path": "skills/engineering/improve-codebase-architecture",
+        "repository": "mattpocock/skills",
+        "tree": "587147dd230da299cc5e84971cb0a33f6676f8a6"
+      },
+      "path": "skills/improve-codebase-architecture",
+      "required_skills": [
+        "codebase-design"
+      ],
+      "status": "conditional",
+      "upstream": {
+        "license": "MIT",
+        "licenseEvidence": "LICENSE copied unchanged as LICENSE.source.txt",
+        "revision": "6f7f7831a625f040a8e06a0e7954826b87ce775a",
+        "source": "https://github.com/mattpocock/skills",
+        "sourceType": "external",
+        "upstreamPath": "skills/engineering/improve-codebase-architecture"
+      }
+    },
     "improve-ui": {
       "files_git_blob": {
         "LICENSE.source.txt": "cac7c466df604fc44527fd89d9662626bab57354",
@@ -2510,6 +2626,87 @@
       },
       "path": "skills/playwright-cli",
       "status": "available"
+    },
+    "ponytail": {
+      "files_git_blob": {
+        "LICENSE.source.txt": "715d483338cea4365f0d91a27799cf61226d6bcf",
+        "SKILL.md": "d64edd32265ba21cbf5270158f04e97d96925f27"
+      },
+      "host_runtime": "NOT_RUN",
+      "limitations": [
+        "The source describes a session-long mode. Selection does not enable persistence or install commands, hooks or a Pi extension."
+      ],
+      "origin": {
+        "commit": "ebd8654c2c627f721eb8f9c0d1bd4090a29f9e10",
+        "path": "skills/ponytail",
+        "repository": "DietrichGebert/ponytail",
+        "tree": "e8d3fa76e7ff9223a784dbd4bcfc9ff46b3fa55d"
+      },
+      "path": "skills/ponytail",
+      "required_skills": [],
+      "status": "available",
+      "upstream": {
+        "license": "MIT",
+        "licenseEvidence": "LICENSE copied unchanged as LICENSE.source.txt",
+        "revision": "ebd8654c2c627f721eb8f9c0d1bd4090a29f9e10",
+        "source": "https://github.com/DietrichGebert/ponytail",
+        "sourceType": "external",
+        "upstreamPath": "skills/ponytail"
+      }
+    },
+    "ponytail-audit": {
+      "files_git_blob": {
+        "LICENSE.source.txt": "715d483338cea4365f0d91a27799cf61226d6bcf",
+        "SKILL.md": "ff9a95480700600fe2664d2d0906a4d750b2da0b"
+      },
+      "host_runtime": "NOT_RUN",
+      "limitations": [
+        "Report-only repository review; not authorization to fix findings."
+      ],
+      "origin": {
+        "commit": "ebd8654c2c627f721eb8f9c0d1bd4090a29f9e10",
+        "path": "skills/ponytail-audit",
+        "repository": "DietrichGebert/ponytail",
+        "tree": "0c1468092a2b011b7acd369becea098f0c17f1c0"
+      },
+      "path": "skills/ponytail-audit",
+      "required_skills": [],
+      "status": "available",
+      "upstream": {
+        "license": "MIT",
+        "licenseEvidence": "LICENSE copied unchanged as LICENSE.source.txt",
+        "revision": "ebd8654c2c627f721eb8f9c0d1bd4090a29f9e10",
+        "source": "https://github.com/DietrichGebert/ponytail",
+        "sourceType": "external",
+        "upstreamPath": "skills/ponytail-audit"
+      }
+    },
+    "ponytail-review": {
+      "files_git_blob": {
+        "LICENSE.source.txt": "715d483338cea4365f0d91a27799cf61226d6bcf",
+        "SKILL.md": "a50e3ac6ded6fccc9edae34ce37877bbce11e3fa"
+      },
+      "host_runtime": "NOT_RUN",
+      "limitations": [
+        "Report-only review of a change and connected code, not a whole-repository audit or authorization to edit."
+      ],
+      "origin": {
+        "commit": "ebd8654c2c627f721eb8f9c0d1bd4090a29f9e10",
+        "path": "skills/ponytail-review",
+        "repository": "DietrichGebert/ponytail",
+        "tree": "8ad8430c42a6f8cd18758dddb70cfee399725de6"
+      },
+      "path": "skills/ponytail-review",
+      "required_skills": [],
+      "status": "available",
+      "upstream": {
+        "license": "MIT",
+        "licenseEvidence": "LICENSE copied unchanged as LICENSE.source.txt",
+        "revision": "ebd8654c2c627f721eb8f9c0d1bd4090a29f9e10",
+        "source": "https://github.com/DietrichGebert/ponytail",
+        "sourceType": "external",
+        "upstreamPath": "skills/ponytail-review"
+      }
     },
     "prisma-client-api": {
       "files_git_blob": {

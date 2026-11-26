@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased — simplicity and architecture add-ons
+
+- Add seven opt-in add-ons without changing any base profile or existing selection.
+- Add simplicity guidance to the global AGENTS template. The project authoring
+  prompt records structural rules only when project evidence supports them.
+  Neither template is installed by sync.
+- Preserve six upstream Skills. Adapt Anthropic's Apache-2.0 Code Simplifier
+  agent as a Veyrix Skill without registering a plugin, agent or model.
+- Document the required companion and conditional workflow for
+  `improve-codebase-architecture` in [Profiles](docs/PROFILES.md#simplicity-and-architecture).
+
 ## Unreleased — overlapping Skill guidance (2026-11-26)
 
 - Add `catalog/conflicts.json` with three documented contradicting pairs:

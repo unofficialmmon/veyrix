@@ -35,6 +35,19 @@ requires another language for a specific project.
 - Treat sibling repositories and shared locations as read-only unless write access to
   them is explicitly authorized.
 
+## Simplicity and structural changes
+
+- Start with the simplest design that satisfies the request and the project's contracts.
+- Keep code together when it serves one responsibility. Add a file, helper, or
+  interface when it makes today's code easier to understand, test, or change.
+  Hypothetical reuse and arbitrary line counts are not reasons to split code.
+- Preserve boundaries that enforce authorization, validation, transactions, or
+  public contracts. A short wrapper can still carry a real responsibility.
+- Before finishing, review the structure introduced by your change. Remove
+  unnecessary indirection or consolidate duplication where doing so makes the
+  result clearer. Leave unrelated cleanup out of scope.
+- Preserve behavior outside the requested change. Verify the affected contracts.
+
 ## Host boundaries and shared instructions
 
 - OpenCode owns its tools, context/Skill discovery, and permissions. OMO Slim,

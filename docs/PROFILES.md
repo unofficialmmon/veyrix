@@ -132,6 +132,37 @@ are opt-in for Compose projects. `kotlin-backend-jpa-entity-mapping` and
 With `jpa`, prefer `kotlin-backend-jpa-entity-mapping` for Kotlin entity shape,
 equality and ID modeling.
 
+## Simplicity and architecture
+
+Each ID below is a separate `--addon`. Pick by task, not popularity. None changes
+`AGENTS.md` or selects a simplification policy for an existing profile.
+
+| Add-on | Task | Pinned source |
+| --- | --- | --- |
+| `ponytail` | Implement the smallest complete change. The source describes a session mode; Veyrix does not enable it or install hooks. | [DietrichGebert/ponytail, MIT][ponytail] |
+| `ponytail-audit` | Report findings across a repository or named area; do not edit it. | [Ponytail][ponytail] |
+| `ponytail-review` | Review a diff and its callers; report findings without editing. | [Ponytail][ponytail] |
+| `code-simplification` | Simplify working code while checking behavior. Numeric examples are signals, not mandatory limits. | [Addy Osmani, MIT][addy] |
+| `code-simplifier` | Refine recently changed code. Veyrix entrypoint, unchanged Anthropic agent reference; no Claude plugin, autonomous agent or Opus selection. | [Anthropic plugin, Apache-2.0][anthropic] |
+| `codebase-design` | Assess module interfaces, seams and testability. Optional parallel design work requires host permission. | [Matt Pocock, MIT][matt] |
+| `improve-codebase-architecture` | Scan for refactoring candidates. Selects `codebase-design` for the required vocabulary. | [Matt Pocock, MIT][matt] |
+
+Choose one of the two simplifiers for a given edit: Addy's process cites the
+Anthropic agent as its inspiration. Audit and review answer different questions;
+neither is an instruction to implement its findings.
+
+Use `--addon improve-codebase-architecture --accept-limitations improve-codebase-architecture`
+only after reviewing its limitations. The upstream workflow calls for delegation,
+writes a temporary HTML report and opens it with remote Tailwind/Mermaid scripts.
+Selection does not authorize those actions. The interactive follow-up needs
+`grilling` and `domain-modeling`, which are not bundled. Stop at the report if the
+companions are unavailable; glossary/ADR edits are not a side effect of installation.
+
+[ponytail]: https://github.com/DietrichGebert/ponytail/tree/ebd8654c2c627f721eb8f9c0d1bd4090a29f9e10/skills
+[addy]: https://github.com/addyosmani/agent-skills/tree/e997ac5b9a74eab332d5e9793bb38a38c8cfdd74/skills/code-simplification
+[matt]: https://github.com/mattpocock/skills/tree/6f7f7831a625f040a8e06a0e7954826b87ce775a/skills/engineering
+[anthropic]: https://github.com/anthropics/claude-plugins-official/tree/0fbfda5a91f4adc311daca25acc99132f40f0b6e/plugins/code-simplifier
+
 ## Overlapping Skills
 
 Pick one primary Skill per role. `catalog/conflicts.json` lists contradicting
