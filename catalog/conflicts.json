@@ -1,0 +1,61 @@
+{
+  "conflicts": [
+    {
+      "evidence": [
+        "skills/impeccable/reference/",
+        "skills/ui-craft-*/"
+      ],
+      "id": "impeccable-vs-ui-craft",
+      "reason": "Both provide a complete design command vocabulary. 16 UI Craft lenses share names with Impeccable commands: adapt, animate, audit, bolder, clarify, colorize, craft, critique, delight, distill, extract, harden, polish, quieter, shape, typeset.",
+      "skills_a": [
+        "impeccable"
+      ],
+      "skills_b": [
+        "ui-craft"
+      ]
+    },
+    {
+      "evidence": [
+        "skills/no-ai-slop/SKILL.md:18",
+        "skills/ui-craft/UPSTREAM_SKILL.md:45",
+        "skills/typeui-*/DESIGN.md (fontFamily: \"Inter\")"
+      ],
+      "id": "no-ai-slop-vs-inter-defaults",
+      "reason": "no-ai-slop forbids shipping Inter or Geist. UI Craft recommends Inter/Geist/DM Sans as fallbacks, and these TypeUI presets specify Inter.",
+      "skills_a": [
+        "no-ai-slop"
+      ],
+      "skills_b": [
+        "typeui-bento",
+        "typeui-colorful",
+        "typeui-flat",
+        "typeui-geometric",
+        "typeui-levels",
+        "typeui-material",
+        "typeui-minimal",
+        "typeui-neobrutalism",
+        "typeui-premium",
+        "typeui-roku",
+        "typeui-sleek",
+        "typeui-storytelling",
+        "ui-craft"
+      ]
+    },
+    {
+      "evidence": [
+        "skills/create-design-md/SKILL.md:3",
+        "skills/taste-design/SKILL.md:3"
+      ],
+      "id": "design-md-generators",
+      "reason": "Both create or update the project DESIGN.md with different structures and rules. Two writers for one file produce competing design sources.",
+      "skills_a": [
+        "create-design-md"
+      ],
+      "skills_b": [
+        "taste-design"
+      ]
+    }
+  ],
+  "schema": 1,
+  "scope": "Warning-only rules for explicitly selected Skills that give contradicting instructions. Not inferred, not blocking, not a quality ranking."
+}

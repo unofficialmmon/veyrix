@@ -1,5 +1,22 @@
 # Changelog
 
+## Unreleased — overlapping Skill guidance (2026-11-26)
+
+- Add `catalog/conflicts.json` with three documented contradicting pairs:
+  `impeccable` vs `ui-craft`, `no-ai-slop` vs Inter defaults, and
+  `create-design-md` vs `taste-design`.
+- Report a selected conflict as a warning in `notes` and `conflicts` for
+  `init`, `sync`, `update`, `audit` and `info`. Do not block, change exit codes
+  or write it to the lock, so normal sync stays `NOOP`. Older pins without the
+  file report nothing.
+- Check that rules name catalog Skills and that no single profile or add-on
+  ships a conflict.
+- Add `design-landing-core` and `design-portfolio-core`, each with one direction
+  Skill plus `emil-design-eng`. Existing bundles are unchanged.
+- Document one-primary-Skill-per-role guidance, 9 TypeUI families and
+  JPA/Compose priority in `docs/SKILL_OVERLAP.md`.
+- Catalog: 182 Skills, 14 profiles, 187 add-ons. Host runtime remains NOT_RUN.
+
 ## Unreleased — Android / Kotlin stack add-ons (2026-11-26)
 
 - Add five opt-in add-ons, each selecting one pinned upstream Skill:

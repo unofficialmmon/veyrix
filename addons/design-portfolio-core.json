@@ -1,0 +1,9 @@
+{
+  "roles": {
+    "designer": [
+      "emil-design-eng",
+      "frontend-design"
+    ]
+  },
+  "schema": 1
+}

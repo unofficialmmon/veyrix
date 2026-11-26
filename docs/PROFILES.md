@@ -129,6 +129,15 @@ are opt-in for Compose projects. `kotlin-backend-jpa-entity-mapping` and
 `kotlin-spring-proxy-compatibility` are opt-in for Kotlin Spring projects.
 `kotlin-android` and the other base profiles are unchanged. See the
 [pins, limits and reviewed exclusions](ANDROID_KOTLIN_SKILLS.md).
+With `jpa`, prefer `kotlin-backend-jpa-entity-mapping` for Kotlin entity shape,
+equality and ID modeling.
+
+## Overlapping Skills
+
+Pick one primary Skill per role. `catalog/conflicts.json` lists contradicting
+pairs; the CLI reports them as warning-only `notes` and `conflicts`. Lean
+`design-landing-core` and `design-portfolio-core` keep one direction Skill each.
+See [overlap guidance and TypeUI families](SKILL_OVERLAP.md).
 
 ## Writing / technical diagrams
 

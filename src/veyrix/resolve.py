@@ -40,6 +40,36 @@ def load_catalog(snapshot: Snapshot) -> tuple[dict, str]:
         catalog["skills"][name] = normalized
     return catalog, digest(base_bytes + b"\0" + extra_bytes)
 
+def selection_conflicts(snapshot: Snapshot, skill_ids: list[str]) -> list[dict]:
+    """Report documented contradicting pairs among explicitly selected Skills.
+
+    Warning-only: the pinned source's catalog/conflicts.json lists the rules.
+    Older pins without the file report nothing. Nothing is inferred or blocked,
+    and the lock is unchanged so normal sync stays idempotent.
+    """
+    path = "catalog/conflicts.json"
+    if path not in snapshot.files:
+        return []
+    data = load_json(snapshot.read(path))
+    require(isinstance(data, dict) and data.get("schema") == 1 and isinstance(data.get("conflicts"), list),
+            "CATALOG", "Invalid conflicts catalog")
+    selected = set(skill_ids)
+    found = []
+    for rule in data["conflicts"]:
+        require(isinstance(rule, dict) and isinstance(rule.get("id"), str) and
+                isinstance(rule.get("reason"), str), "CATALOG", "Invalid conflict rule")
+        left = selected & set(ids(rule.get("skills_a", []), rule["id"] + ":skills_a"))
+        right = selected & set(ids(rule.get("skills_b", []), rule["id"] + ":skills_b"))
+        if left and right:
+            found.append({"id": rule["id"], "skills_a": sorted(left), "skills_b": sorted(right),
+                          "reason": rule["reason"]})
+    return found
+
+def conflict_notes(conflicts: list[dict]) -> list[str]:
+    return [f"Selection conflict {c['id']}: {', '.join(c['skills_a'])} vs {', '.join(c['skills_b'])}. "
+            f"{c['reason']} Keep one side; see docs/SKILL_OVERLAP.md. Warning only; nothing was blocked."
+            for c in conflicts]
+
 MANIFEST_KEYS = {"schema", "repository", "profile", "addons", "accept_limitations", "target", "hosts"}
 
 def manifest(data: bytes, allow_local: bool = False) -> dict:

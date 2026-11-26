@@ -65,3 +65,5 @@ itself is unchanged.
   not runtime approval in any host.
 - The `swift-ios` profile still has no Swift/SwiftUI implementation Skill. See
   the two Swift rows above.
+- With the `jpa` add-on, prefer `kotlin-backend-jpa-entity-mapping` for Kotlin
+  entity shape, equality and ID modeling. See [SKILL_OVERLAP.md](SKILL_OVERLAP.md).

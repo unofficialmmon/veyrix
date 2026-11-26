@@ -24,7 +24,7 @@ class CatalogTests(unittest.TestCase):
     def test_real_catalog_integrity_and_migration(self):
         out=checker.check(REPO)
         self.assertEqual(out['skills'],182)
-        self.assertEqual(out['addons'],185)
+        self.assertEqual(out['addons'],187)
         self.assertEqual(out['migration'],{'KEEP':43,'DEFER':3,'EXCLUDE':49})
         self.assertEqual(out['host_runtime'],'NOT_RUN')
 

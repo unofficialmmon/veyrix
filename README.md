@@ -215,7 +215,7 @@ There are **182 available/conditional Skill directories**. The historical
 `humanizer`, `diagram-design` and the five Android/Kotlin stack add-ons, retain
 source records in `catalog/additions.json`.
 
-There are **14 explicit profiles and 185 optional add-ons**. Existing profiles
+There are **14 explicit profiles and 187 optional add-ons**. Existing profiles
 and add-ons keep their previous selections. The two newer profiles are
 `frontend-web` and `react-native-expo`. Design selection includes 16 use-case
 recipes and 67 separately selectable TypeUI styles; these are not an automatic
@@ -249,6 +249,7 @@ file; its entry is conditional.
 - [Profiles and add-ons](docs/PROFILES.md)
 - [Node SaaS official skill snapshots and scope](docs/NODE_SAAS_SKILLS.md)
 - [Android / Kotlin stack add-ons and reviewed exclusions](docs/ANDROID_KOTLIN_SKILLS.md)
+- [Overlapping Skills, conflict warnings and TypeUI families](docs/SKILL_OVERLAP.md)
 - [Essential UX](docs/UX.md)
 - [Common quality layer](docs/QUALITY.md)
 - [Global AGENTS baseline](docs/agents/GLOBAL_AGENTS.md)

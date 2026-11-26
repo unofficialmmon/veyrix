@@ -8,7 +8,7 @@ from .deploy import MANIFEST, apply, plan, read_state, roots_for
 from .discovery import describe
 from .feedback import failure
 from .provenance import installed_pin, installed_source
-from .resolve import manifest, resolve
+from .resolve import conflict_notes, manifest, resolve, selection_conflicts
 from .hosts import HOSTS, describe_hosts, selected_hosts
 from .source import Cache, Snapshot
 
@@ -104,15 +104,18 @@ def run(args: argparse.Namespace) -> tuple[dict,int]:
     commit=cache.resolve(ref); source=Snapshot(cache,commit); locked,content=resolve(source,spec)
     if old is not None and commit==old["commit"]:
         require(locked["catalog_sha256"]==old.get("catalog_sha256"),"LOCK_MODIFIED","Locked catalog digest differs from pinned source")
+    conflicts=selection_conflicts(source,locked["skills"])
     if args.command=="info":
         return {"result":"INFO","cli_version":__version__,"commit":commit,"profile":spec["profile"],"target":spec.get("target","opencode-omo"),"skills":locked["skills"],
-                "limitations":locked["limitations"],"hosts":selected_hosts(spec),"host_runtime":"NOT_RUN"},0
+                "limitations":locked["limitations"],"conflicts":conflicts,"hosts":selected_hosts(spec),"host_runtime":"NOT_RUN"},0
     change=plan(project,locked,content,old,receipt,args.extra_skill_root,new_manifest)
+    change.notes+=conflict_notes(conflicts)
     dry=args.command=="audit" or getattr(args,"dry_run",False) or args.command=="update" and not args.apply
     result=change.summary() if dry else apply(change,cache.root)
     result.update({"commit":commit,"previous_commit":old["commit"] if old else None,"profile":spec["profile"],
                    "target":spec.get("target","opencode-omo"),"hosts":selected_hosts(spec),
-                   "skills":locked["skills"],"routes":locked["routes"],"limitations":list(locked["limitations"]),"preview":dry})
+                   "skills":locked["skills"],"routes":locked["routes"],"limitations":list(locked["limitations"]),
+                   "conflicts":conflicts,"preview":dry})
     if args.command=="audit":
         result["result"]="DRIFT" if change.after else "STATIC_MATCH"; return result,1 if change.after else 0
     return result,0
