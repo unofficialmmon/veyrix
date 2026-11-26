@@ -1,0 +1,8 @@
+{
+  "roles": {
+    "fixer": [
+      "compose-ui-testing-patterns"
+    ]
+  },
+  "schema": 1
+}

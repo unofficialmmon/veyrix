@@ -1,0 +1,8 @@
+{
+  "roles": {
+    "fixer": [
+      "kotlin-spring-proxy-compatibility"
+    ]
+  },
+  "schema": 1
+}

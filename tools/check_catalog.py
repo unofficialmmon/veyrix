@@ -162,6 +162,40 @@ def check_design_selectors(root: Path, entries: dict) -> None:
                 "Individual design add-on includes unrelated or missing Skills: " + addon)
 
 
+def check_conflicts(root: Path, entries: dict) -> int:
+    """Validate warning-only conflict rules; no single definition may ship a conflict."""
+    path = root / "catalog/conflicts.json"
+    if not path.exists():
+        return 0
+    data = load_json(path.read_bytes())
+    require(isinstance(data, dict) and set(data) == {"schema", "scope", "conflicts"} and
+            data["schema"] == 1 and isinstance(data["conflicts"], list), "SCHEMA", "Invalid conflicts catalog")
+    rules, seen = [], set()
+    for rule in data["conflicts"]:
+        require(isinstance(rule, dict) and set(rule) == {"id", "reason", "evidence", "skills_a", "skills_b"},
+                "CONFLICT", "Invalid conflict rule")
+        name = rule["id"]
+        require(isinstance(name, str) and ID.fullmatch(name) is not None and name not in seen, "CONFLICT", str(name))
+        seen.add(name)
+        require(isinstance(rule["reason"], str) and bool(rule["reason"].strip()) and
+                isinstance(rule["evidence"], list) and bool(rule["evidence"]), "CONFLICT", name)
+        sides = []
+        for key in ("skills_a", "skills_b"):
+            names = rule[key]
+            require(isinstance(names, list) and bool(names) and names == sorted(set(names)) and
+                    set(names) <= set(entries), "CONFLICT", "Unknown or unsorted conflict Skill: " + name)
+            sides.append(set(names))
+        require(not (sides[0] & sides[1]), "CONFLICT", "Overlapping conflict sides: " + name)
+        rules.append((name, *sides))
+    for folder in ("profiles", "addons"):
+        for definition in sorted((root / folder).glob("*.json")):
+            selected = set().union(*(set(v) for v in load_json(definition.read_bytes())["roles"].values()))
+            for name, left, right in rules:
+                require(not (selected & left and selected & right), "CONFLICT",
+                        f"{folder}/{definition.name} ships conflict {name}")
+    return len(rules)
+
+
 def check(root: Path) -> dict:
     catalog=load_json((root/"catalog/skills.json").read_bytes()); entries=dict(catalog["skills"])
     migration=load_json((root/"catalog/migration.json").read_bytes())
@@ -247,6 +281,7 @@ def check(root: Path) -> dict:
     require(reachable==set(entries),"PROFILE","Unreachable catalog entries")
     check_design_recipes(root, entries)
     check_design_selectors(root, entries)
+    conflicts = check_conflicts(root, entries)
     kept={n for n,e in migration["decisions"].items() if e["decision"]=="KEEP"}
     require(kept|{"emil-design-eng"}|set(additions["skills"])==set(entries),"MIGRATION","Historical KEEP plus additions differ from catalog")
     # Keep the historical migration ledger immutable. A later, explicit external
@@ -272,7 +307,7 @@ def check(root: Path) -> dict:
     require(not (root/".apm").exists(),"SCOPE","No APM mirrors in Veyrix")
     return {"result":"PASS","skills":len(entries),"files":count+sum(len(e["files_git_blob"]) for e in additions["skills"].values()),
             "bytes":size+sum((root/e["path"]/rel).stat().st_size for e in additions["skills"].values() for rel in e["files_git_blob"]),"profiles":len(list((root/"profiles").glob("*.json"))),
-            "addons":len(list((root/"addons").glob("*.json"))),
+            "addons":len(list((root/"addons").glob("*.json"))),"conflicts":conflicts,
             "conditional":[n for n,e in entries.items() if e["status"]=="conditional"],
             "origins":dict(Counter(e.get("upstream",{}).get("sourceType","local-derived") for e in entries.values())),
             "migration":dict(Counter(e["decision"] for e in migration["decisions"].values())),

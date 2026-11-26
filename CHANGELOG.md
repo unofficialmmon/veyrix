@@ -1,5 +1,38 @@
 # Changelog
 
+## Unreleased — overlapping Skill guidance (2026-11-26)
+
+- Add `catalog/conflicts.json` with three documented contradicting pairs:
+  `impeccable` vs `ui-craft`, `no-ai-slop` vs Inter defaults, and
+  `create-design-md` vs `taste-design`.
+- Report a selected conflict as a warning in `notes` and `conflicts` for
+  `init`, `sync`, `update`, `audit` and `info`. Do not block, change exit codes
+  or write it to the lock, so normal sync stays `NOOP`. Older pins without the
+  file report nothing.
+- Check that rules name catalog Skills and that no single profile or add-on
+  ships a conflict.
+- Add `design-landing-core` and `design-portfolio-core`, each with one direction
+  Skill plus `emil-design-eng`. Existing bundles are unchanged.
+- Document one-primary-Skill-per-role guidance, 9 TypeUI families and
+  JPA/Compose priority in `docs/SKILL_OVERLAP.md`.
+- Catalog: 182 Skills, 14 profiles, 187 add-ons. Host runtime remains NOT_RUN.
+
+## Unreleased — Android / Kotlin stack add-ons (2026-11-26)
+
+- Add five opt-in add-ons, each selecting one pinned upstream Skill:
+  `navigation-3` and `jetpack-compose-performance` (android/skills),
+  `compose-ui-testing-patterns` (chrisbanes/skills),
+  `kotlin-backend-jpa-entity-mapping` (Kotlin/kotlin-agent-skills) and
+  `kotlin-spring-proxy-compatibility` (Kotlin/kotlin-backend-agent-skills).
+- Preserve complete upstream trees byte for byte with root licenses as
+  `LICENSE.source.txt`. Record `navigation-3` as an explicit reintroduction of a
+  historical `EXCLUDE v0.1` decision.
+- Keep `swift-concurrency` deferred and `swiftui-expert-skill` excluded after
+  re-review. Leave all base profiles and existing add-ons unchanged.
+- Document that five design use-case add-ons deploy the same three Skills.
+  Mark the add-on total in `docs/DESIGN_SELECTION.md` as a historical count.
+- Catalog: 182 Skills, 14 profiles, 185 add-ons. Host runtime remains NOT_RUN.
+
 ## 0.3.0 — Claude Code and CLI review (2026-11-13)
 
 - Add explicit `claude-code` host support with individual owned relative links
