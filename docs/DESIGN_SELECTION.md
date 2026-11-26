@@ -7,9 +7,10 @@ add-on이 `frontend-craft`, `design-landing`, `design-portfolio` 묶음뿐이었
 이제 `--addon emil-design-eng`로 해당 스킬만 추가할 수 있습니다.
 `animate`, `review-animations`, Taste 두 스킬, Vercel 참조도 독립적으로 선택합니다.
 
-이번 변경은 빠진 최소 선택 add-on 50개를 추가합니다. 기존 123개 add-on,
-14개 프로필, 171개 스킬의 내용과 기존 15개 조합은 변경하지 않습니다.
-전체 add-on 수는 173개입니다. 기존 프로젝트의 선택을 자동으로 옮기지 않습니다.
+이 변경은 빠진 최소 선택 add-on 50개를 추가했습니다. 기존 123개 add-on,
+14개 프로필, 171개 스킬의 내용과 기존 15개 조합은 변경하지 않았습니다.
+당시 전체 add-on 수는 173개였습니다. 현재 수는 [README](../README.md#catalog-and-quality)를
+기준으로 합니다. 기존 프로젝트의 선택을 자동으로 옮기지 않습니다.
 
 `catalog/design-selectors.json`은 디자인 스킬 133개의 최소 add-on을 기록합니다.
 103개는 스킬 하나만 선택합니다. 나머지 30개는 문서화된 필수 동반 스킬만 함께

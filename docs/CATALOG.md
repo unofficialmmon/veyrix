@@ -128,3 +128,10 @@ Keep that managed file unchanged. Choose the default style or apply brand tokens
 in the generated project artifact. Templates reference external web fonts;
 onboarding may fetch a site. Veyrix does not install a browser tool, bundle fonts,
 or verify diagram rendering or model behavior.
+
+## Android / Kotlin stack add-ons (2026-11-26)
+
+Five pinned upstream Skills are opt-in add-ons. No base profile selects them.
+`navigation-3` re-enters with a `reintroduced_from_exclusion` record. The
+historical `swift-concurrency` deferral and `swiftui-expert-skill` exclusion
+remain after re-review. See [ANDROID_KOTLIN_SKILLS.md](ANDROID_KOTLIN_SKILLS.md).

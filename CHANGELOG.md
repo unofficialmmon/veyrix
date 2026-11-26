@@ -1,5 +1,21 @@
 # Changelog
 
+## Unreleased — Android / Kotlin stack add-ons (2026-11-26)
+
+- Add five opt-in add-ons, each selecting one pinned upstream Skill:
+  `navigation-3` and `jetpack-compose-performance` (android/skills),
+  `compose-ui-testing-patterns` (chrisbanes/skills),
+  `kotlin-backend-jpa-entity-mapping` (Kotlin/kotlin-agent-skills) and
+  `kotlin-spring-proxy-compatibility` (Kotlin/kotlin-backend-agent-skills).
+- Preserve complete upstream trees byte for byte with root licenses as
+  `LICENSE.source.txt`. Record `navigation-3` as an explicit reintroduction of a
+  historical `EXCLUDE v0.1` decision.
+- Keep `swift-concurrency` deferred and `swiftui-expert-skill` excluded after
+  re-review. Leave all base profiles and existing add-ons unchanged.
+- Document that five design use-case add-ons deploy the same three Skills.
+  Mark the add-on total in `docs/DESIGN_SELECTION.md` as a historical count.
+- Catalog: 182 Skills, 14 profiles, 185 add-ons. Host runtime remains NOT_RUN.
+
 ## 0.3.0 — Claude Code and CLI review (2026-11-13)
 
 - Add explicit `claude-code` host support with individual owned relative links

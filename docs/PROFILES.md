@@ -28,10 +28,14 @@ A profile name alone does not prove runtime or complete language expertise.
 | Add-on | OMO role and selected IDs |
 | --- | --- |
 | `api` | fixer: `api-contract` |
+| `compose-ui-testing-patterns` | fixer: `compose-ui-testing-patterns` |
 | `engineering-quality` | fixer/oracle: `engineering-quality`, `regression-proof`, `security-review` |
 | `frontend-craft` | designer: `animate`, `design-taste-frontend`, `emil-design-eng`, `redesign-existing-projects`, `review-animations`, `web-design-guidelines` |
 | `generated` | fixer: `generated-code` |
+| `jetpack-compose-performance` | fixer: `jetpack-compose-performance` |
 | `jpa` | fixer: `jpa-patterns` |
+| `kotlin-backend-jpa-entity-mapping` | fixer: `kotlin-backend-jpa-entity-mapping` |
+| `kotlin-spring-proxy-compatibility` | fixer: `kotlin-spring-proxy-compatibility` |
 | `mariadb` | fixer: `mariadb-features`, `mariadb-query-optimization` |
 | `maven` | fixer: `maven-build` |
 | `mobile-web` | designer: `mobile-native` |
@@ -39,6 +43,7 @@ A profile name alone does not prove runtime or complete language expertise.
 | `mybatis-dynamic-sql` | fixer: `mybatis`, `mybatis-dynamic-sql` |
 | `mybatis-generator` | fixer: `generated-code`, `mybatis`, `mybatis-generator` |
 | `mybatis` | fixer: `mybatis` |
+| `navigation-3` | fixer: `navigation-3` |
 | `nestjs` | fixer: `nestjs-best-practices` |
 | `pnpm` | fixer: `pnpm` |
 | `turborepo` | fixer: `turborepo` |
@@ -116,6 +121,14 @@ declared prompt/design-system companions. Conditional acceptance still applies.
 See [the complete selector index and existing-project migration](DESIGN_SELECTION.md).
 Replace unwanted bundles in the manifest before applying a source update; adding
 an individual add-on does not subtract Skills selected by other add-ons/profiles.
+
+## Android / Kotlin stack add-ons
+
+`navigation-3`, `jetpack-compose-performance` and `compose-ui-testing-patterns`
+are opt-in for Compose projects. `kotlin-backend-jpa-entity-mapping` and
+`kotlin-spring-proxy-compatibility` are opt-in for Kotlin Spring projects.
+`kotlin-android` and the other base profiles are unchanged. See the
+[pins, limits and reviewed exclusions](ANDROID_KOTLIN_SKILLS.md).
 
 ## Writing / technical diagrams
 

@@ -152,6 +152,34 @@
         "upstreamPath": "skills/component-canvas"
       }
     },
+    "compose-ui-testing-patterns": {
+      "files_git_blob": {
+        "LICENSE.source.txt": "261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64",
+        "SKILL.md": "1794e6dea1a8ff0a9c664a24e47db6a024b55226",
+        "references/interaction-state.md": "4ba1490f29530b79d9f4c34c040991a4f88c1f0c"
+      },
+      "host_runtime": "NOT_RUN",
+      "limitations": [
+        "Compose UI test seam guidance. Its optional link to ../compose-focus-navigation/SKILL.md resolves only if that sibling Skill is installed separately; Veyrix does not bundle it. Screenshot-test tooling and device runs are not installed or executed.",
+        "The repository root LICENSE is preserved as LICENSE.source.txt. Real host loading and outcome evaluation NOT_RUN."
+      ],
+      "origin": {
+        "commit": "9427b3a293dbb1f8c8331099020e0c419dbd1481",
+        "path": "skills/compose-ui-testing-patterns",
+        "repository": "chrisbanes/skills"
+      },
+      "path": "skills/compose-ui-testing-patterns",
+      "required_skills": [],
+      "status": "available",
+      "upstream": {
+        "license": "Apache-2.0",
+        "licenseEvidence": "repository root LICENSE copied unchanged as LICENSE.source.txt",
+        "revision": "9427b3a293dbb1f8c8331099020e0c419dbd1481",
+        "source": "https://github.com/chrisbanes/skills",
+        "sourceType": "external",
+        "upstreamPath": "skills/compose-ui-testing-patterns"
+      }
+    },
     "create-design-md": {
       "files_git_blob": {
         "LICENSE.source.txt": "cac7c466df604fc44527fd89d9662626bab57354",
@@ -1610,6 +1638,97 @@
         "upstreamPath": "skills/improve-ui"
       }
     },
+    "jetpack-compose-performance": {
+      "files_git_blob": {
+        "LICENSE.source.txt": "7a4a3ea2424c09fbe48d455aed1eaa94d9124835",
+        "SKILL.md": "f00b8d1e4783a60e86d6e9b8bf6e672afd7f64fc",
+        "references/android/develop/ui/compose/custom-modifiers.md": "a48df35fd74db29815e382ba5e697ef46b9b9941",
+        "references/android/develop/ui/compose/performance/backwards-write.md": "d878c0ad5ff35dd35e62903cbb36d86721b9272b",
+        "references/android/develop/ui/compose/performance/stability/strongskipping.md": "cd32fb9937a2071a2fa25fa0a39beb2cf9c28fe5",
+        "references/animation.md": "5504025880904e584066a8dfd87ca7a7a04a4665",
+        "references/effects-and-threading.md": "9c96851fac64eddefb6115c1283634fce81e6acd",
+        "references/graphics-performance.md": "7be8d24fc555f28d52136f9e9a8816850dd403bc",
+        "references/layouts.md": "572c1df6a588cb18bb3f1d72518cb141e645bf36",
+        "references/lazy-layouts.md": "50e84625facdfb9a0fd722833cd070b9b662777d",
+        "references/state-and-stability.md": "9df46a7e33aa7c29ac5830046227019b1e014398"
+      },
+      "host_runtime": "NOT_RUN",
+      "limitations": [
+        "Official Compose performance audit guidance. Some rules are version-gated (for example computedStateOf requires Compose 1.13+); keep the project's pinned Compose/Kotlin versions and confirm changes with release-build benchmarks instead of recomposition counts alone.",
+        "The repository root LICENSE.txt is preserved as LICENSE.source.txt. Real host loading and outcome evaluation NOT_RUN."
+      ],
+      "origin": {
+        "commit": "7f7b21730a605d112ca9f79b6e40105ce7b670ee",
+        "path": "jetpack-compose/jetpack-compose-performance",
+        "repository": "android/skills"
+      },
+      "path": "skills/jetpack-compose-performance",
+      "required_skills": [],
+      "status": "available",
+      "upstream": {
+        "license": "Apache-2.0",
+        "licenseEvidence": "repository root LICENSE.txt copied unchanged as LICENSE.source.txt",
+        "revision": "7f7b21730a605d112ca9f79b6e40105ce7b670ee",
+        "source": "https://github.com/android/skills",
+        "sourceType": "external",
+        "upstreamPath": "jetpack-compose/jetpack-compose-performance"
+      }
+    },
+    "kotlin-backend-jpa-entity-mapping": {
+      "files_git_blob": {
+        "LICENSE.source.txt": "261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64",
+        "SKILL.md": "f31e380866a74d4592c490fb78f3ed28c254985d"
+      },
+      "host_runtime": "NOT_RUN",
+      "limitations": [
+        "Kotlin + Spring Data JPA/Hibernate entity guidance from the JetBrains Kotlin organization. Follow an existing project identity/equality convention when one exists; examples assume kotlin(\"plugin.jpa\") or equivalent no-arg support.",
+        "The repository root LICENSE is preserved as LICENSE.source.txt. Real host loading and outcome evaluation NOT_RUN."
+      ],
+      "origin": {
+        "commit": "087f5689c1934135ed58718cdf524525e452b7e9",
+        "path": "skills/kotlin-backend-jpa-entity-mapping",
+        "repository": "Kotlin/kotlin-agent-skills"
+      },
+      "path": "skills/kotlin-backend-jpa-entity-mapping",
+      "required_skills": [],
+      "status": "available",
+      "upstream": {
+        "license": "Apache-2.0",
+        "licenseEvidence": "repository root LICENSE copied unchanged as LICENSE.source.txt",
+        "revision": "087f5689c1934135ed58718cdf524525e452b7e9",
+        "source": "https://github.com/Kotlin/kotlin-agent-skills",
+        "sourceType": "external",
+        "upstreamPath": "skills/kotlin-backend-jpa-entity-mapping"
+      }
+    },
+    "kotlin-spring-proxy-compatibility": {
+      "files_git_blob": {
+        "LICENSE.source.txt": "e530be9fdd5bc0ed13745b80de9685ad244b44e8",
+        "SKILL.md": "7c2efd6b580dc5cb1d25fc36ca26adbcabd82266",
+        "agents/openai.yaml": "73052e30bf95e1046ff5cb985fbfd30ba7fd1d49"
+      },
+      "host_runtime": "NOT_RUN",
+      "limitations": [
+        "Kotlin + Spring proxy/AOP diagnosis guidance. The body cites an upstream pipeline document (Kotlin_Spring_Developer_Pipeline.md) that is not part of the Skill tree or this snapshot. agents/openai.yaml is preserved host metadata and is not configured by Veyrix.",
+        "The repository root LICENSE is preserved as LICENSE.source.txt. Real host loading and outcome evaluation NOT_RUN."
+      ],
+      "origin": {
+        "commit": "fd0ed521d22efd28221d532c9abab97af0b9bf0e",
+        "path": ".agents/skills/kotlin-spring-proxy-compatibility",
+        "repository": "Kotlin/kotlin-backend-agent-skills"
+      },
+      "path": "skills/kotlin-spring-proxy-compatibility",
+      "required_skills": [],
+      "status": "available",
+      "upstream": {
+        "license": "MIT",
+        "licenseEvidence": "repository root LICENSE copied unchanged as LICENSE.source.txt",
+        "revision": "fd0ed521d22efd28221d532c9abab97af0b9bf0e",
+        "source": "https://github.com/Kotlin/kotlin-backend-agent-skills",
+        "sourceType": "external",
+        "upstreamPath": ".agents/skills/kotlin-spring-proxy-compatibility"
+      }
+    },
     "make-interfaces-feel-better": {
       "files_git_blob": {
         "LICENSE.source.txt": "6a067e906e1346e640a0cda6ed37c5fb793104e4",
@@ -1692,6 +1811,65 @@
         "source": "https://github.com/jakubkrehel/make-interfaces-feel-better",
         "sourceType": "external",
         "upstreamPath": "skills/make-interfaces-feel-better"
+      }
+    },
+    "navigation-3": {
+      "files_git_blob": {
+        "LICENSE.source.txt": "7a4a3ea2424c09fbe48d455aed1eaa94d9124835",
+        "SKILL.md": "70552a68db68af3a3be6f1308e9a081cb6bb6cca",
+        "references/android/guide/navigation/navigation-3/index.md": "59ca01fcb2801a323503206fd687f1df5ea55965",
+        "references/android/guide/navigation/navigation-3/migration-guide.md": "4fe270d9c4ad9ddbc74b5769f132d907e085187a",
+        "references/android/guide/navigation/navigation-3/recipes/animations.md": "5e15bd460be3bb897b92275b7abea8e35775ee9d",
+        "references/android/guide/navigation/navigation-3/recipes/basic.md": "087d5cf9f8aa63bc84997c5339e3064388855375",
+        "references/android/guide/navigation/navigation-3/recipes/basicdsl.md": "2067c0863790597598ae070c93ffba6f05037fa9",
+        "references/android/guide/navigation/navigation-3/recipes/basicsaveable.md": "fd2a72d1fff231b6df0269e40f59384be625c205",
+        "references/android/guide/navigation/navigation-3/recipes/bottomsheet.md": "d83409a9bba1900db5d121b3839ecaaa59874394",
+        "references/android/guide/navigation/navigation-3/recipes/common-ui.md": "d49b399e428c47afabf2bf8162130999c8d99fe6",
+        "references/android/guide/navigation/navigation-3/recipes/conditional-transitions.md": "c83cdcac753aa26e6bf48542b81d9a6d12e989fa",
+        "references/android/guide/navigation/navigation-3/recipes/conditional.md": "60848b3e44a28e5d068d133a57333a555286deab",
+        "references/android/guide/navigation/navigation-3/recipes/deeplinks-custommatcher.md": "f30ba274c013639509194dff4d7246d6c4ff0073",
+        "references/android/guide/navigation/navigation-3/recipes/deeplinks-staticuri.md": "0f35b999313ce0b9068a6b09f587b796c2e71913",
+        "references/android/guide/navigation/navigation-3/recipes/deeplinks-syntheticbackstack.md": "5ccc3703dfc755167dde51912400d505d7addfd4",
+        "references/android/guide/navigation/navigation-3/recipes/deeplinks-uriarguments.md": "2a670b8c12e4e48c9c945c10fb5b1c8a71e58a10",
+        "references/android/guide/navigation/navigation-3/recipes/dialog.md": "6ef8efe546da60fecdc72effd40c8415351b1478",
+        "references/android/guide/navigation/navigation-3/recipes/lifecycle-owner.md": "055ed6ee0af74921871e0c5e9d61a16585a6f344",
+        "references/android/guide/navigation/navigation-3/recipes/material-listdetail.md": "fbaae791e78899deb7e28c506043dbcca6aa8df8",
+        "references/android/guide/navigation/navigation-3/recipes/material-supportingpane.md": "58a6a7cc80eb3233a043014dc24f119118f63d55",
+        "references/android/guide/navigation/navigation-3/recipes/modular-hilt.md": "5dd8403571428ec6ff49d41bf6c7a5c07f941cad",
+        "references/android/guide/navigation/navigation-3/recipes/modular-koin.md": "32bbd05ef17bebe3e9f354e0866479c57aa0af1b",
+        "references/android/guide/navigation/navigation-3/recipes/multiple-backstacks.md": "f6c5ccae07c35a68a31130256f7d871a753dca83",
+        "references/android/guide/navigation/navigation-3/recipes/passingarguments.md": "2640a22b349491f270993afe436f7e805bb9498e",
+        "references/android/guide/navigation/navigation-3/recipes/results-event.md": "ea7d27d31403763cbe9bfb2e7a47433725c1372c",
+        "references/android/guide/navigation/navigation-3/recipes/results-state.md": "a73e148e5811fbbd2d781f8848bbad0cb1a2a1a3",
+        "references/android/guide/navigation/navigation-3/recipes/scenes-listdetail.md": "32063b355b5d75be8facab2087760e44cb374281",
+        "references/android/guide/navigation/navigation-3/recipes/scenes-twopane.md": "fed0bf90cfaa31f28fa610eaf3644d524a2f6315",
+        "references/android/guide/navigation/type-safe-destinations.md": "69871220280b07a19a3b5b772c4b54973488d4e5"
+      },
+      "host_runtime": "NOT_RUN",
+      "limitations": [
+        "Official Android Navigation 3 guidance; adopt or migrate only when the project explicitly chooses Navigation 3. Verify recipe APIs against the project's pinned Navigation 3, Compose and Material 3 Adaptive versions.",
+        "The upstream frontmatter names LICENSE.txt; the repository root LICENSE.txt is preserved as LICENSE.source.txt. The `android skills add` command in the migration guide is upstream install text, not a Veyrix action. Real host loading and outcome evaluation NOT_RUN."
+      ],
+      "origin": {
+        "commit": "7f7b21730a605d112ca9f79b6e40105ce7b670ee",
+        "path": "navigation/navigation-3",
+        "repository": "android/skills"
+      },
+      "path": "skills/navigation-3",
+      "reintroduced_from_exclusion": {
+        "historical_decision": "EXCLUDE",
+        "reason": "The v0.1 Android profile intentionally omitted specialized Navigation 3 adoption. This explicit opt-in add-on re-reviews the current official android/skills snapshot: documentation and recipes only, no scripts. kotlin-android remains unchanged.",
+        "source_commit": "7f7b21730a605d112ca9f79b6e40105ce7b670ee"
+      },
+      "required_skills": [],
+      "status": "available",
+      "upstream": {
+        "license": "Apache-2.0",
+        "licenseEvidence": "repository root LICENSE.txt copied unchanged as LICENSE.source.txt",
+        "revision": "7f7b21730a605d112ca9f79b6e40105ce7b670ee",
+        "source": "https://github.com/android/skills",
+        "sourceType": "external",
+        "upstreamPath": "navigation/navigation-3"
       }
     },
     "no-ai-slop": {

@@ -1,0 +1,8 @@
+{
+  "roles": {
+    "fixer": [
+      "kotlin-backend-jpa-entity-mapping"
+    ]
+  },
+  "schema": 1
+}
