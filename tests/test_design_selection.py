@@ -35,7 +35,7 @@ class IndividualDesignCatalogTests(unittest.TestCase):
         entries = catalog()
         checker.check_design_selectors(REPO, entries)
         index = read_json(REPO / 'catalog/design-selectors.json')['selectors']
-        self.assertEqual(len(index), 132)
+        self.assertEqual(len(index), 133)
         self.assertEqual(index['emil-design-eng'], 'emil-design-eng')
         singleton = 0
         for name, addon in index.items():
@@ -43,7 +43,7 @@ class IndividualDesignCatalogTests(unittest.TestCase):
             selected = set().union(*(set(v) for v in roles.values()))
             self.assertEqual(selected, checker.design_selection(name, entries), name)
             singleton += selected == {name}
-        self.assertEqual(singleton, 102)
+        self.assertEqual(singleton, 103)
 
     def test_missing_index_or_selector_is_rejected(self):
         with tempfile.TemporaryDirectory() as td:

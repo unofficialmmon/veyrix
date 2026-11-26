@@ -18,6 +18,7 @@
     "design-saas",
     "design-stitch",
     "design-system",
+    "diagram-design",
     "expo-motion",
     "frontend-design",
     "gstack-design-review",
@@ -110,6 +111,7 @@
     "baseline-ui",
     "component-canvas",
     "create-design-md",
+    "diagram-design",
     "discover-competitive-analysis",
     "fixing-accessibility",
     "fixing-metadata",
@@ -320,6 +322,12 @@
         "typeui-tetris",
         "typeui-vibrant",
         "typeui-vintage"
+      ]
+    },
+    "cathrynlavery/diagram-design": {
+      "commit": "0ab077f2291e9056554d48a90c4ff45f0b7029a5",
+      "skills": [
+        "diagram-design"
       ]
     },
     "claudiusararu/unslop-ui-skill": {

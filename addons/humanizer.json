@@ -1,0 +1,8 @@
+{
+  "roles": {
+    "fixer": [
+      "humanizer"
+    ]
+  },
+  "schema": 1
+}

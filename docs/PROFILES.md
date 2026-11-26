@@ -101,10 +101,9 @@ and `react-native-expo` does not install Expo or native modules.
 
 ## Independent design add-ons
 
-All 132 design-suite Skills now have a minimal explicit selector in
-`catalog/design-selectors.json`. Fifty additional add-ons fill the previous gaps;
-the existing 123 add-ons and 14 profiles keep their selections. Of these design
-selectors, 99 select one Skill and 29 include only declared required companions.
+All 133 design-suite Skills have a minimal explicit selector in
+`catalog/design-selectors.json`. Of these selectors, 103 select one Skill and 30
+include only declared required companions.
 
 Use `--addon emil-design-eng` without Taste, and select `animate`,
 `review-animations`, `design-taste-frontend`, `redesign-existing-projects` or
@@ -117,6 +116,12 @@ declared prompt/design-system companions. Conditional acceptance still applies.
 See [the complete selector index and existing-project migration](DESIGN_SELECTION.md).
 Replace unwanted bundles in the manifest before applying a source update; adding
 an individual add-on does not subtract Skills selected by other add-ons/profiles.
+
+## Writing / technical diagrams
+
+Select `humanizer` for prose editing. Select `diagram-design` for HTML/SVG diagrams;
+it requires `accept_limitations: [diagram-design]`. See the
+[upstream pins and usage limits](CATALOG.md#writing-and-diagram-add-ons).
 
 ## Penpot / competitive research
 

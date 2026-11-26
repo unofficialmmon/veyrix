@@ -108,4 +108,23 @@ including interpreter invocation, remains a separate reviewed project action.
 
 ## Curated free Penpot / competitive analysis (2026-11-13)
 
-The original 119-design Skill intake stays intact. Four pinned upstream additions bring the source-validated suite to 123 newly distributed design/research snapshots (175 total Skills). Penpot's root `shared/` resources are redistributed in each Skill with separate blob provenance and CC BY 4.0 attribution. The product-on-purpose competitive-analysis Skill retains Apache 2.0 licensing. No external MCP, paid provider, model, or browser plugin is installed. See [source references](FREE_DESIGN_RESEARCH_SKILLS.md).
+The original 119-design Skill intake stays intact. Four pinned upstream additions bring the source-validated suite to 123 newly distributed design/research snapshots at that intake. Penpot's root `shared/` resources are redistributed in each Skill with separate blob provenance and CC BY 4.0 attribution. The product-on-purpose competitive-analysis Skill retains Apache 2.0 licensing. No external MCP, paid provider, model, or browser plugin is installed. See [source references](FREE_DESIGN_RESEARCH_SKILLS.md).
+
+## Writing and diagram add-ons
+
+| Add-on | Pinned MIT source | Scope |
+| --- | --- | --- |
+| `humanizer` | [blader/humanizer](https://github.com/blader/humanizer/tree/a32f24407364c74c812b43c15926d638bee1e072) | Prose editing. Preserves the root `SKILL.md` that upstream documents as a standalone install, plus the root `LICENSE` as `LICENSE.source.txt`. Does not install the upstream plugin or Pi package. |
+| `diagram-design` | [cathrynlavery/diagram-design](https://github.com/cathrynlavery/diagram-design/tree/0ab077f2291e9056554d48a90c4ff45f0b7029a5) | HTML/SVG technical and product diagrams. Preserves the complete `skills/diagram-design` tree and the root `LICENSE`. Uses the earlier 1.0 snapshot from before the third-party icon bundle, not the current plugin's import or export tooling. |
+
+Each add-on selects only its named Skill. No base profile or existing add-on
+selects either. On a Veyrix source pin that includes them, use
+`--addon humanizer`, or `--addon diagram-design --accept-limitations diagram-design`.
+For an existing manifest, add the names to `addons` and add `diagram-design` to
+`accept_limitations` only if selected. Normal `sync` does not change the pin.
+
+Diagram Design's upstream onboarding can write `references/style-guide.md`.
+Keep that managed file unchanged. Choose the default style or apply brand tokens
+in the generated project artifact. Templates reference external web fonts;
+onboarding may fetch a site. Veyrix does not install a browser tool, bundle fonts,
+or verify diagram rendering or model behavior.

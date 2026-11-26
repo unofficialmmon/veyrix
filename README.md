@@ -210,23 +210,21 @@ Skills to test their existence. See [ownership and recovery](docs/ARCHITECTURE.m
 
 ## Catalog and quality
 
-There are **175 available/conditional Skill directories**: the unchanged 44-Skill
-seed, three Veyrix-authored common-quality Skills, five earlier official-source
-snapshots, 119 original design-suite additions, and four curated Penpot and
-competitive-analysis Skills. The historical 95-entry migration inventory remains
-unchanged. Later additions retain source records in `catalog/additions.json`.
+There are **177 available/conditional Skill directories**. The historical
+95-entry migration inventory remains unchanged. Later additions, including
+`humanizer` and `diagram-design`, retain source records in `catalog/additions.json`.
 
-There are **14 explicit profiles and 178 optional add-ons**. Existing profiles
+There are **14 explicit profiles and 180 optional add-ons**. Existing profiles
 and add-ons keep their previous selections. The two newer profiles are
 `frontend-web` and `react-native-expo`. Design selection includes 16 use-case
 recipes and 67 separately selectable TypeUI styles; these are not an automatic
-pipeline or 175 always-loaded instructions.
+pipeline or always-loaded instructions.
 
 Complete upstream trees and notices are preserved. Where names collide or need
 host adaptation, an explicitly Veyrix-authored `SKILL.md` routes to the unchanged
 `UPSTREAM_SKILL.md`; every original file has a recorded Git blob and tree identity.
-No source body is rewritten to satisfy tests. Fifteen conditional design entries
-(including three Penpot Skills) join four historical conditional entries. Read
+No source body is rewritten to satisfy tests. Sixteen conditional design entries
+(including Diagram Design and three Penpot Skills) join four historical conditional entries. Read
 their limitations and accept only selected IDs; acceptance does not authorize
 runtime installation, network transfers, telemetry, or global changes.
 
@@ -253,7 +251,7 @@ file; its entry is conditional.
 - [Common quality layer](docs/QUALITY.md)
 - [Global AGENTS baseline](docs/agents/GLOBAL_AGENTS.md)
 - [Project AGENTS authoring prompt](docs/agents/PROJECT_AGENTS_AUTHORING_PROMPT.md)
-- [Catalog quality, provenance and frontend selection](docs/CATALOG.md)
+- [Catalog provenance and the Humanizer / Diagram Design add-ons](docs/CATALOG.md#writing-and-diagram-add-ons)
 - [Migration decisions and existing-project migration](docs/MIGRATION.md)
 - [External tools stay external](docs/EXTERNAL_TOOLS.md)
 - [Tests and unverified host behavior](docs/VALIDATION.md)

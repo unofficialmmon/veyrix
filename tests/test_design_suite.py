@@ -31,7 +31,7 @@ class DesignProvenanceTests(unittest.TestCase):
     def test_requested_inventory_and_namespaces(self):
         suite = read_json(REPO / 'catalog/design-suite.json')
         entries = read_json(REPO / 'catalog/additions.json')['skills']
-        self.assertEqual(len(suite['new_skills']), 123)
+        self.assertEqual(len(suite['new_skills']), 124)
         self.assertEqual(len(suite['reused_skills']), 9)
         self.assertEqual(len(suite['typeui_styles']), 67)
         self.assertEqual(len(suite['sources']['ibelick/ui-skills']['skills']), 8)
@@ -216,6 +216,51 @@ class DesignCLIIntegrationTests(unittest.TestCase):
                     for forbidden in ('.impeccable', '.superdesign', '.claude', '.codex', '.gstack'):
                         self.assertFalse((project / forbidden).exists(), forbidden)
         self.assertEqual(list(self.home.iterdir()), [])
+
+    def test_writing_and_diagram_addons_select_only_the_requested_skill(self):
+        profile = 'frontend-web'
+        roles = read_json(self.source / 'profiles/frontend-web.json')['roles']
+        base_skills = set().union(*roles.values())
+        for target in ('pi', 'opencode-omo'):
+            for addon, accept in [('humanizer', ()), ('diagram-design', ('diagram-design',))]:
+                with self.subTest(target=target, addon=addon):
+                    project = self.root / (target + '-' + addon)
+                    initialize(project)
+                    code, out = self.init(project, addon, target, accept, profile)
+                    self.assertEqual(code, 0, out)
+                    lock = read_json(project / 'veyrix.lock.json')
+                    self.assertEqual(set(lock['skills']), base_skills | {addon})
+                    self.assertEqual(lock['commit'], self.pin)
+                    deployed = project / '.agents/skills' / addon
+                    self.assertEqual(inventory(deployed), inventory(self.source / 'skills' / addon))
+                    before = inventory(project)
+                    code, out = self.cli(project, '--offline', 'sync')
+                    self.assertEqual((code, out['result']), (0, 'NOOP'), out)
+                    code, out = self.cli(project, '--offline', 'audit')
+                    self.assertEqual((code, out['result']), (0, 'STATIC_MATCH'), out)
+                    self.assertEqual(inventory(project), before)
+                    if target == 'pi':
+                        self.assertFalse((project / '.opencode').exists())
+
+    def test_diagram_design_without_acceptance_does_not_write(self):
+        project = self.root / 'project'
+        initialize(project)
+        before = inventory(project)
+        code, out = self.init(project, 'diagram-design')
+        self.assertEqual((code, out['code']), (2, 'LIMITATIONS'), out)
+        self.assertEqual(inventory(project), before)
+
+    def test_diagram_design_does_not_overwrite_customized_managed_guide(self):
+        project = self.root / 'project'
+        initialize(project)
+        code, out = self.init(project, 'diagram-design', accept=('diagram-design',))
+        self.assertEqual(code, 0, out)
+        guide = project / '.agents/skills/diagram-design/references/style-guide.md'
+        guide.write_bytes(guide.read_bytes() + b'\nProject change.\n')
+        before = inventory(project)
+        code, out = self.cli(project, '--offline', 'sync')
+        self.assertEqual((code, out['code']), (2, 'MANAGED_MODIFIED'), out)
+        self.assertEqual(inventory(project), before)
 
     def test_missing_limitation_acceptance_has_no_project_writes(self):
         project = self.root / 'project'; initialize(project)

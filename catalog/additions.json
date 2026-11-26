@@ -200,6 +200,444 @@
         "upstreamPath": "skills/create-design-md"
       }
     },
+    "diagram-design": {
+      "files_git_blob": {
+        "LICENSE.source.txt": "5270ecfc40942fc2da652a7a2f3e687fc6851ba3",
+        "SKILL.md": "11044235b40f7a56e6d5dff938ebe7343aa32350",
+        "assets/example-architecture-dark.html": "f82abf3f47d04e431d597c10d22c326708fc461c",
+        "assets/example-architecture-full.html": "e302710ac24c7d79464a5a31c4dd3bc469f1e676",
+        "assets/example-architecture.html": "e9d32fef7e1e90603b0b44979d0ac964f6b9bf58",
+        "assets/example-er-dark.html": "9df81161cd8fb1bbff1b4a0d63b969d94e38f2c2",
+        "assets/example-er-full.html": "835b9bab93a8ee7aca95f123f1c1cbd1cefc0305",
+        "assets/example-er.html": "71aa48982a56f4d4e26a349da59e08fc67aee208",
+        "assets/example-flowchart-dark.html": "1751a51d7d070ab6d2a66b2ff153db9af330c365",
+        "assets/example-flowchart-full.html": "90e7e0b8722a2c6241abed61ac2f5845ef5dc56a",
+        "assets/example-flowchart.html": "0e3096aefaa7d3d2f7387c2b96c0611dae81d6c4",
+        "assets/example-layers-dark.html": "d42ceadda0652fef992101e809c75040761aeb47",
+        "assets/example-layers-full.html": "959024544d0fb4e88f0b7cc98a2605685d2cd08b",
+        "assets/example-layers.html": "71451d6dc273069a9d3b6729a5b0327d6c78a801",
+        "assets/example-nested-dark.html": "5d0822c3943409a6d1bf5a883e710bb8d09fe6c8",
+        "assets/example-nested-full.html": "668734fc2b93815f9f93c82774f0a21cb1fd3063",
+        "assets/example-nested.html": "def5d0afec1c2551c026f1343507115657f34ec1",
+        "assets/example-org-chart-dark.html": "6fa2cde236223885d760a260f9277188aefb3eba",
+        "assets/example-org-chart-full.html": "6c75250b0de6115d53618208c77a851adb983e36",
+        "assets/example-org-chart.html": "9230e3579e942338d782bc24339962715e222b44",
+        "assets/example-pyramid-dark.html": "43da7d4e58a23bcf7a8f21be9e27f0ef4b9fe43b",
+        "assets/example-pyramid-full.html": "719c78d9de16d99df06bc62b6e43c6805df524c1",
+        "assets/example-pyramid.html": "a63d2348b82fb4c5f10bc4ff5fdd85834a6f379a",
+        "assets/example-quadrant-consultant.html": "c499f03d0d7e04bf14391b642a26f9a9400057bb",
+        "assets/example-quadrant-dark.html": "6ef5035f82ce2e502030a086e51b681fc8fe29d4",
+        "assets/example-quadrant-full.html": "92f7912c116967762ed1b14273c2a49b295c6553",
+        "assets/example-quadrant.html": "adcfac4d1ee96a908dbc788f18de302ac3b7065c",
+        "assets/example-sequence-dark.html": "2cad97b66e144eb9daa82da9a7def475fa44a06b",
+        "assets/example-sequence-full.html": "acbf7c1fd815d8fc62e0e8221043de30c1c537dc",
+        "assets/example-sequence.html": "91c581e5f617f5846b2fc0513b0a55f67bcdb4d2",
+        "assets/example-state-dark.html": "72a9b73ab547f0f68ee9aa3d1b01c4bdc505917d",
+        "assets/example-state-full.html": "fec25be22d5115a2d91a0a9b12768bed7978e3f3",
+        "assets/example-state.html": "f011b706dd3ff34a3f03088f1808877066b13965",
+        "assets/example-swimlane-dark.html": "272203ab65e313e1b06e311d5ed0fca1e9d96d4d",
+        "assets/example-swimlane-full.html": "ccab1f137454242530aaf0a71cefbe92e1882367",
+        "assets/example-swimlane.html": "32ee268e42f0ecfc1b0f24a68feb6da1b9af4ede",
+        "assets/example-timeline-dark.html": "1fd79840fab7e190b4d8830e5d05613334480048",
+        "assets/example-timeline-full.html": "1d783efe45f0e52893074fb3a5821b87c96c4c17",
+        "assets/example-timeline.html": "f3659c69ffd8037a52b7ae000e7fa1aa6180ca05",
+        "assets/example-tree-dark.html": "d0e91a2b496c603f14bcad862d6d4c1b1a5679d9",
+        "assets/example-tree-full.html": "e9ade688e8f02232ae497ea70778d5f2a06f9b58",
+        "assets/example-tree.html": "e391deedcb6a41eb8f893c6b10e5511470446d21",
+        "assets/example-venn-dark.html": "a191deb2f1dafcacf167fb3431d4ee51fa4c5c38",
+        "assets/example-venn-full.html": "24aa5ce7dfa28e7ece0c411e3dd3e2d0d628527b",
+        "assets/example-venn.html": "a9314d0c77bad8c76cba1cbf57ffea3456bb876b",
+        "assets/index.html": "17d51bfae2578b0aa42d12268fea14effc5c7ffd",
+        "assets/template-dark.html": "828693e659cfebd7c4936d69381f09bb14d51dd4",
+        "assets/template-full.html": "887fb4abfd4f8211d56b5cefa42f4403e2f45bc0",
+        "assets/template.html": "4bf463dd9d7bdcbbdb6ae421169ede63e75380bc",
+        "references/onboarding.md": "3fff31136b87ed5fbd578f96d48c2844f97a9f25",
+        "references/primitive-annotation.md": "67d7e9db09ef9abcf0a690feed0f6e1eb04a0533",
+        "references/primitive-sketchy.md": "a279024571497ffb2549f54b0b8941e3fdf2aff7",
+        "references/style-guide.md": "86d34e37a088acd018319cbdcb6c448555d18a4f",
+        "references/type-architecture.md": "d3b70a6098fb8632914aeb091ab491075f9fcb91",
+        "references/type-er.md": "7d91ffe04c0f25bf3eee2e3d8c77dcf0afca89d0",
+        "references/type-flowchart.md": "1042be73817e1196da5106b5ff41766c132ba817",
+        "references/type-layers.md": "98185b168335ad379ca27611232c8b8713bd1d0b",
+        "references/type-nested.md": "e13134f2168c682db38f7797c0f5587ca401bad4",
+        "references/type-org-chart.md": "03b0d18bf4f816b5734e9b9ce394feeace8568f4",
+        "references/type-pyramid.md": "f3f98ef35267bd927a654c08f1e9b1cce5ecf978",
+        "references/type-quadrant.md": "d7c04d4bddb70c7c1a280fb212a48cf7336c5262",
+        "references/type-sequence.md": "b70f7346b0a8d1841ea50bf46d8f3df93c4faff1",
+        "references/type-state.md": "c5fe97a69196d4172d41226a9c5895ef5182c8c0",
+        "references/type-swimlane.md": "93f78e10d1a29cbed762de1693e22b62ed1bf670",
+        "references/type-timeline.md": "29eb92fec07f133a6dfaa84c4937670cf6ab5c2a",
+        "references/type-tree.md": "f03baee9259f7f333d32fd03d26deac2a4c6e584",
+        "references/type-venn.md": "0d3922887cd6736f92faac680ce38c951e80f30b"
+      },
+      "host_runtime": "NOT_RUN",
+      "intake": {
+        "distribution_mode": "100644",
+        "kind": "preserved",
+        "local_files": [],
+        "supplement_sources": {
+          "LICENSE.source.txt": {
+            "commit": "0ab077f2291e9056554d48a90c4ff45f0b7029a5",
+            "git_blob": "5270ecfc40942fc2da652a7a2f3e687fc6851ba3",
+            "path": "LICENSE",
+            "repository": "cathrynlavery/diagram-design"
+          }
+        },
+        "upstream_files": {
+          "SKILL.md": {
+            "git_blob": "11044235b40f7a56e6d5dff938ebe7343aa32350",
+            "mode": "100644",
+            "path": "SKILL.md"
+          },
+          "assets/example-architecture-dark.html": {
+            "git_blob": "f82abf3f47d04e431d597c10d22c326708fc461c",
+            "mode": "100644",
+            "path": "assets/example-architecture-dark.html"
+          },
+          "assets/example-architecture-full.html": {
+            "git_blob": "e302710ac24c7d79464a5a31c4dd3bc469f1e676",
+            "mode": "100644",
+            "path": "assets/example-architecture-full.html"
+          },
+          "assets/example-architecture.html": {
+            "git_blob": "e9d32fef7e1e90603b0b44979d0ac964f6b9bf58",
+            "mode": "100644",
+            "path": "assets/example-architecture.html"
+          },
+          "assets/example-er-dark.html": {
+            "git_blob": "9df81161cd8fb1bbff1b4a0d63b969d94e38f2c2",
+            "mode": "100644",
+            "path": "assets/example-er-dark.html"
+          },
+          "assets/example-er-full.html": {
+            "git_blob": "835b9bab93a8ee7aca95f123f1c1cbd1cefc0305",
+            "mode": "100644",
+            "path": "assets/example-er-full.html"
+          },
+          "assets/example-er.html": {
+            "git_blob": "71aa48982a56f4d4e26a349da59e08fc67aee208",
+            "mode": "100644",
+            "path": "assets/example-er.html"
+          },
+          "assets/example-flowchart-dark.html": {
+            "git_blob": "1751a51d7d070ab6d2a66b2ff153db9af330c365",
+            "mode": "100644",
+            "path": "assets/example-flowchart-dark.html"
+          },
+          "assets/example-flowchart-full.html": {
+            "git_blob": "90e7e0b8722a2c6241abed61ac2f5845ef5dc56a",
+            "mode": "100644",
+            "path": "assets/example-flowchart-full.html"
+          },
+          "assets/example-flowchart.html": {
+            "git_blob": "0e3096aefaa7d3d2f7387c2b96c0611dae81d6c4",
+            "mode": "100644",
+            "path": "assets/example-flowchart.html"
+          },
+          "assets/example-layers-dark.html": {
+            "git_blob": "d42ceadda0652fef992101e809c75040761aeb47",
+            "mode": "100644",
+            "path": "assets/example-layers-dark.html"
+          },
+          "assets/example-layers-full.html": {
+            "git_blob": "959024544d0fb4e88f0b7cc98a2605685d2cd08b",
+            "mode": "100644",
+            "path": "assets/example-layers-full.html"
+          },
+          "assets/example-layers.html": {
+            "git_blob": "71451d6dc273069a9d3b6729a5b0327d6c78a801",
+            "mode": "100644",
+            "path": "assets/example-layers.html"
+          },
+          "assets/example-nested-dark.html": {
+            "git_blob": "5d0822c3943409a6d1bf5a883e710bb8d09fe6c8",
+            "mode": "100644",
+            "path": "assets/example-nested-dark.html"
+          },
+          "assets/example-nested-full.html": {
+            "git_blob": "668734fc2b93815f9f93c82774f0a21cb1fd3063",
+            "mode": "100644",
+            "path": "assets/example-nested-full.html"
+          },
+          "assets/example-nested.html": {
+            "git_blob": "def5d0afec1c2551c026f1343507115657f34ec1",
+            "mode": "100644",
+            "path": "assets/example-nested.html"
+          },
+          "assets/example-org-chart-dark.html": {
+            "git_blob": "6fa2cde236223885d760a260f9277188aefb3eba",
+            "mode": "100644",
+            "path": "assets/example-org-chart-dark.html"
+          },
+          "assets/example-org-chart-full.html": {
+            "git_blob": "6c75250b0de6115d53618208c77a851adb983e36",
+            "mode": "100644",
+            "path": "assets/example-org-chart-full.html"
+          },
+          "assets/example-org-chart.html": {
+            "git_blob": "9230e3579e942338d782bc24339962715e222b44",
+            "mode": "100644",
+            "path": "assets/example-org-chart.html"
+          },
+          "assets/example-pyramid-dark.html": {
+            "git_blob": "43da7d4e58a23bcf7a8f21be9e27f0ef4b9fe43b",
+            "mode": "100644",
+            "path": "assets/example-pyramid-dark.html"
+          },
+          "assets/example-pyramid-full.html": {
+            "git_blob": "719c78d9de16d99df06bc62b6e43c6805df524c1",
+            "mode": "100644",
+            "path": "assets/example-pyramid-full.html"
+          },
+          "assets/example-pyramid.html": {
+            "git_blob": "a63d2348b82fb4c5f10bc4ff5fdd85834a6f379a",
+            "mode": "100644",
+            "path": "assets/example-pyramid.html"
+          },
+          "assets/example-quadrant-consultant.html": {
+            "git_blob": "c499f03d0d7e04bf14391b642a26f9a9400057bb",
+            "mode": "100644",
+            "path": "assets/example-quadrant-consultant.html"
+          },
+          "assets/example-quadrant-dark.html": {
+            "git_blob": "6ef5035f82ce2e502030a086e51b681fc8fe29d4",
+            "mode": "100644",
+            "path": "assets/example-quadrant-dark.html"
+          },
+          "assets/example-quadrant-full.html": {
+            "git_blob": "92f7912c116967762ed1b14273c2a49b295c6553",
+            "mode": "100644",
+            "path": "assets/example-quadrant-full.html"
+          },
+          "assets/example-quadrant.html": {
+            "git_blob": "adcfac4d1ee96a908dbc788f18de302ac3b7065c",
+            "mode": "100644",
+            "path": "assets/example-quadrant.html"
+          },
+          "assets/example-sequence-dark.html": {
+            "git_blob": "2cad97b66e144eb9daa82da9a7def475fa44a06b",
+            "mode": "100644",
+            "path": "assets/example-sequence-dark.html"
+          },
+          "assets/example-sequence-full.html": {
+            "git_blob": "acbf7c1fd815d8fc62e0e8221043de30c1c537dc",
+            "mode": "100644",
+            "path": "assets/example-sequence-full.html"
+          },
+          "assets/example-sequence.html": {
+            "git_blob": "91c581e5f617f5846b2fc0513b0a55f67bcdb4d2",
+            "mode": "100644",
+            "path": "assets/example-sequence.html"
+          },
+          "assets/example-state-dark.html": {
+            "git_blob": "72a9b73ab547f0f68ee9aa3d1b01c4bdc505917d",
+            "mode": "100644",
+            "path": "assets/example-state-dark.html"
+          },
+          "assets/example-state-full.html": {
+            "git_blob": "fec25be22d5115a2d91a0a9b12768bed7978e3f3",
+            "mode": "100644",
+            "path": "assets/example-state-full.html"
+          },
+          "assets/example-state.html": {
+            "git_blob": "f011b706dd3ff34a3f03088f1808877066b13965",
+            "mode": "100644",
+            "path": "assets/example-state.html"
+          },
+          "assets/example-swimlane-dark.html": {
+            "git_blob": "272203ab65e313e1b06e311d5ed0fca1e9d96d4d",
+            "mode": "100644",
+            "path": "assets/example-swimlane-dark.html"
+          },
+          "assets/example-swimlane-full.html": {
+            "git_blob": "ccab1f137454242530aaf0a71cefbe92e1882367",
+            "mode": "100644",
+            "path": "assets/example-swimlane-full.html"
+          },
+          "assets/example-swimlane.html": {
+            "git_blob": "32ee268e42f0ecfc1b0f24a68feb6da1b9af4ede",
+            "mode": "100644",
+            "path": "assets/example-swimlane.html"
+          },
+          "assets/example-timeline-dark.html": {
+            "git_blob": "1fd79840fab7e190b4d8830e5d05613334480048",
+            "mode": "100644",
+            "path": "assets/example-timeline-dark.html"
+          },
+          "assets/example-timeline-full.html": {
+            "git_blob": "1d783efe45f0e52893074fb3a5821b87c96c4c17",
+            "mode": "100644",
+            "path": "assets/example-timeline-full.html"
+          },
+          "assets/example-timeline.html": {
+            "git_blob": "f3659c69ffd8037a52b7ae000e7fa1aa6180ca05",
+            "mode": "100644",
+            "path": "assets/example-timeline.html"
+          },
+          "assets/example-tree-dark.html": {
+            "git_blob": "d0e91a2b496c603f14bcad862d6d4c1b1a5679d9",
+            "mode": "100644",
+            "path": "assets/example-tree-dark.html"
+          },
+          "assets/example-tree-full.html": {
+            "git_blob": "e9ade688e8f02232ae497ea70778d5f2a06f9b58",
+            "mode": "100644",
+            "path": "assets/example-tree-full.html"
+          },
+          "assets/example-tree.html": {
+            "git_blob": "e391deedcb6a41eb8f893c6b10e5511470446d21",
+            "mode": "100644",
+            "path": "assets/example-tree.html"
+          },
+          "assets/example-venn-dark.html": {
+            "git_blob": "a191deb2f1dafcacf167fb3431d4ee51fa4c5c38",
+            "mode": "100644",
+            "path": "assets/example-venn-dark.html"
+          },
+          "assets/example-venn-full.html": {
+            "git_blob": "24aa5ce7dfa28e7ece0c411e3dd3e2d0d628527b",
+            "mode": "100644",
+            "path": "assets/example-venn-full.html"
+          },
+          "assets/example-venn.html": {
+            "git_blob": "a9314d0c77bad8c76cba1cbf57ffea3456bb876b",
+            "mode": "100644",
+            "path": "assets/example-venn.html"
+          },
+          "assets/index.html": {
+            "git_blob": "17d51bfae2578b0aa42d12268fea14effc5c7ffd",
+            "mode": "100644",
+            "path": "assets/index.html"
+          },
+          "assets/template-dark.html": {
+            "git_blob": "828693e659cfebd7c4936d69381f09bb14d51dd4",
+            "mode": "100644",
+            "path": "assets/template-dark.html"
+          },
+          "assets/template-full.html": {
+            "git_blob": "887fb4abfd4f8211d56b5cefa42f4403e2f45bc0",
+            "mode": "100644",
+            "path": "assets/template-full.html"
+          },
+          "assets/template.html": {
+            "git_blob": "4bf463dd9d7bdcbbdb6ae421169ede63e75380bc",
+            "mode": "100644",
+            "path": "assets/template.html"
+          },
+          "references/onboarding.md": {
+            "git_blob": "3fff31136b87ed5fbd578f96d48c2844f97a9f25",
+            "mode": "100644",
+            "path": "references/onboarding.md"
+          },
+          "references/primitive-annotation.md": {
+            "git_blob": "67d7e9db09ef9abcf0a690feed0f6e1eb04a0533",
+            "mode": "100644",
+            "path": "references/primitive-annotation.md"
+          },
+          "references/primitive-sketchy.md": {
+            "git_blob": "a279024571497ffb2549f54b0b8941e3fdf2aff7",
+            "mode": "100644",
+            "path": "references/primitive-sketchy.md"
+          },
+          "references/style-guide.md": {
+            "git_blob": "86d34e37a088acd018319cbdcb6c448555d18a4f",
+            "mode": "100644",
+            "path": "references/style-guide.md"
+          },
+          "references/type-architecture.md": {
+            "git_blob": "d3b70a6098fb8632914aeb091ab491075f9fcb91",
+            "mode": "100644",
+            "path": "references/type-architecture.md"
+          },
+          "references/type-er.md": {
+            "git_blob": "7d91ffe04c0f25bf3eee2e3d8c77dcf0afca89d0",
+            "mode": "100644",
+            "path": "references/type-er.md"
+          },
+          "references/type-flowchart.md": {
+            "git_blob": "1042be73817e1196da5106b5ff41766c132ba817",
+            "mode": "100644",
+            "path": "references/type-flowchart.md"
+          },
+          "references/type-layers.md": {
+            "git_blob": "98185b168335ad379ca27611232c8b8713bd1d0b",
+            "mode": "100644",
+            "path": "references/type-layers.md"
+          },
+          "references/type-nested.md": {
+            "git_blob": "e13134f2168c682db38f7797c0f5587ca401bad4",
+            "mode": "100644",
+            "path": "references/type-nested.md"
+          },
+          "references/type-org-chart.md": {
+            "git_blob": "03b0d18bf4f816b5734e9b9ce394feeace8568f4",
+            "mode": "100644",
+            "path": "references/type-org-chart.md"
+          },
+          "references/type-pyramid.md": {
+            "git_blob": "f3f98ef35267bd927a654c08f1e9b1cce5ecf978",
+            "mode": "100644",
+            "path": "references/type-pyramid.md"
+          },
+          "references/type-quadrant.md": {
+            "git_blob": "d7c04d4bddb70c7c1a280fb212a48cf7336c5262",
+            "mode": "100644",
+            "path": "references/type-quadrant.md"
+          },
+          "references/type-sequence.md": {
+            "git_blob": "b70f7346b0a8d1841ea50bf46d8f3df93c4faff1",
+            "mode": "100644",
+            "path": "references/type-sequence.md"
+          },
+          "references/type-state.md": {
+            "git_blob": "c5fe97a69196d4172d41226a9c5895ef5182c8c0",
+            "mode": "100644",
+            "path": "references/type-state.md"
+          },
+          "references/type-swimlane.md": {
+            "git_blob": "93f78e10d1a29cbed762de1693e22b62ed1bf670",
+            "mode": "100644",
+            "path": "references/type-swimlane.md"
+          },
+          "references/type-timeline.md": {
+            "git_blob": "29eb92fec07f133a6dfaa84c4937670cf6ab5c2a",
+            "mode": "100644",
+            "path": "references/type-timeline.md"
+          },
+          "references/type-tree.md": {
+            "git_blob": "f03baee9259f7f333d32fd03d26deac2a4c6e584",
+            "mode": "100644",
+            "path": "references/type-tree.md"
+          },
+          "references/type-venn.md": {
+            "git_blob": "0d3922887cd6736f92faac680ce38c951e80f30b",
+            "mode": "100644",
+            "path": "references/type-venn.md"
+          }
+        },
+        "upstream_name": "diagram-design",
+        "upstream_tree": "02b72b9871d337af2b645389880ddc33bc4f4896"
+      },
+      "limitations": [
+        "Keep the managed references/style-guide.md unchanged. Choose the default style or apply brand tokens in the generated project artifact, not inside the deployed Skill.",
+        "Onboarding and template web fonts may make external requests. This add-on does not install browser tools, bundle fonts, or verify rendering."
+      ],
+      "origin": {
+        "commit": "0ab077f2291e9056554d48a90c4ff45f0b7029a5",
+        "path": "skills/diagram-design",
+        "repository": "cathrynlavery/diagram-design"
+      },
+      "path": "skills/diagram-design",
+      "required_skills": [],
+      "status": "conditional",
+      "upstream": {
+        "license": "MIT",
+        "revision": "0ab077f2291e9056554d48a90c4ff45f0b7029a5",
+        "source": "https://github.com/cathrynlavery/diagram-design",
+        "sourceType": "external",
+        "upstreamPath": "skills/diagram-design"
+      }
+    },
     "discover-competitive-analysis": {
       "files_git_blob": {
         "HISTORY.md": "884c17e731e26981ed04e9337782bb11f8e5f8b9",
@@ -660,6 +1098,31 @@
         "source": "https://github.com/garrytan/gstack",
         "sourceType": "external-wrapped",
         "upstreamPath": "plan-design-review"
+      }
+    },
+    "humanizer": {
+      "files_git_blob": {
+        "LICENSE.source.txt": "625297fb778f32eb39d3a5b97e3e3b611b7304d6",
+        "SKILL.md": "bc51a89764e96c0178c707a2a7158d8dca4e6920"
+      },
+      "host_runtime": "NOT_RUN",
+      "limitations": [
+        "Prose editing guidance does not verify facts or establish authorship."
+      ],
+      "origin": {
+        "commit": "a32f24407364c74c812b43c15926d638bee1e072",
+        "path": "SKILL.md",
+        "repository": "blader/humanizer"
+      },
+      "path": "skills/humanizer",
+      "required_skills": [],
+      "status": "available",
+      "upstream": {
+        "license": "MIT",
+        "revision": "a32f24407364c74c812b43c15926d638bee1e072",
+        "source": "https://github.com/blader/humanizer",
+        "sourceType": "external",
+        "upstreamPath": "SKILL.md"
       }
     },
     "impeccable": {

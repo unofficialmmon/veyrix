@@ -11,8 +11,8 @@ add-on이 `frontend-craft`, `design-landing`, `design-portfolio` 묶음뿐이었
 14개 프로필, 171개 스킬의 내용과 기존 15개 조합은 변경하지 않습니다.
 전체 add-on 수는 173개입니다. 기존 프로젝트의 선택을 자동으로 옮기지 않습니다.
 
-`catalog/design-selectors.json`은 디자인 스킬 132개의 최소 add-on을 기록합니다.
-102개는 스킬 하나만 선택합니다. 나머지 30개는 문서화된 필수 동반 스킬만 함께
+`catalog/design-selectors.json`은 디자인 스킬 133개의 최소 add-on을 기록합니다.
+103개는 스킬 하나만 선택합니다. 나머지 30개는 문서화된 필수 동반 스킬만 함께
 선택합니다. UI Craft lens/테마는 공유 참조를 가진 `ui-craft`가 필요합니다.
 `stitch-generate-design`은 `stitch-manage-design-system`과
 `stitch-enhance-prompt`를 필요로 합니다. 이 의존성을 제거해 불완전한 스킬로
@@ -108,6 +108,7 @@ veyrix audit
 | `baseline-ui` | `baseline-ui` | 없음 |
 | `component-canvas` | `component-canvas` | 없음 |
 | `create-design-md` | `create-design-md` | 없음 |
+| `diagram-design` | `diagram-design` | 없음 |
 | `design-taste-frontend` | `design-taste-frontend` | 없음 |
 | `emil-design-eng` | `emil-design-eng` | 없음 |
 | `fixing-accessibility` | `fixing-accessibility` | 없음 |
