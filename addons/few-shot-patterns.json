@@ -1,0 +1,8 @@
+{
+  "roles": {
+    "designer": [
+      "few-shot-patterns"
+    ]
+  },
+  "schema": 1
+}

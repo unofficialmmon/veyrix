@@ -84,7 +84,8 @@ def check_design_recipes(root: Path, entries: dict) -> None:
     recipes = load_json(recipes_path.read_bytes())
     require(suite.get("schema") == recipes.get("schema") == 1, "SCHEMA", "Invalid design metadata")
     new = set(suite["new_skills"])
-    require(new == {n for n, e in entries.items() if e.get("intake")}, "ORIGIN", "Design intake inventory differs")
+    # Full intake provenance is shared by independent catalog additions.
+    require(new <= {n for n, e in entries.items() if e.get("intake")}, "ORIGIN", "Design suite Skill missing intake provenance")
     require(set(suite["reused_skills"]) <= set(entries) - new, "ORIGIN", "Invalid preserved design IDs")
     grouped = set()
     for repo, source in suite["sources"].items():

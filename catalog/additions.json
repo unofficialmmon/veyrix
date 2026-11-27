@@ -1,6 +1,183 @@
 {
   "schema": 1,
   "skills": {
+    "aftereffects-motion": {
+      "files_git_blob": {
+        "LICENSE.source.txt": "79f2ec369e3fdf2802adcbf7c625bd1f019972d5",
+        "SKILL.md": "e42c405b810448fc09c9f5edeb1cfe6a880e9038",
+        "UPSTREAM_SKILL.md": "fdda1c0139ba7bff585be4af9d8eee28d66030aa",
+        "references/animation-and-keyframes.md": "8f17f696b6638ff3f8cf492223d2e841c31dca41",
+        "references/effects-catalog.md": "130cfbbb4e470c8a1ff2de5e1d3d7ce7658a6c53",
+        "references/expressions.md": "9a9803709f2b0930a40cc142ca255a310eac8896",
+        "references/higgsfield-bridge.md": "c98f51e745e997e91be25a13286c6d8909ce4468",
+        "references/limits-and-pitfalls.md": "f1f45b3d2e54149e77090ed44b171bfe026b2280",
+        "references/operational-canon.md": "9979de0e55fb1c27720183439f88e5afbfaf30ed",
+        "references/render-output.md": "169b46faecd77013164de44091db7f400e4ebc10",
+        "references/scripting-patterns.md": "6e26d3a72daa5b39d16214bf978f260831ae8689",
+        "references/shape-layers.md": "ea2036d229d47687b9a77128bff7e1bf1c80d64c",
+        "references/text-animators.md": "48f4fe9010cee917a10bd304b0fb165de86b144d"
+      },
+      "host_runtime": "NOT_RUN",
+      "intake": {
+        "distribution_mode": "100644",
+        "kind": "wrapped",
+        "local_files": [
+          "SKILL.md"
+        ],
+        "supplement_sources": {
+          "LICENSE.source.txt": {
+            "commit": "a4d48c55ccb54a3b8bc4e100e34f6dcaca3bbfea",
+            "git_blob": "79f2ec369e3fdf2802adcbf7c625bd1f019972d5",
+            "path": "LICENSE",
+            "repository": "LobzyJay/motion-design-with-claude-and-codex"
+          }
+        },
+        "upstream_files": {
+          "SKILL.md": {
+            "git_blob": "fdda1c0139ba7bff585be4af9d8eee28d66030aa",
+            "mode": "100644",
+            "path": "UPSTREAM_SKILL.md"
+          },
+          "references/animation-and-keyframes.md": {
+            "git_blob": "8f17f696b6638ff3f8cf492223d2e841c31dca41",
+            "mode": "100644",
+            "path": "references/animation-and-keyframes.md"
+          },
+          "references/effects-catalog.md": {
+            "git_blob": "130cfbbb4e470c8a1ff2de5e1d3d7ce7658a6c53",
+            "mode": "100644",
+            "path": "references/effects-catalog.md"
+          },
+          "references/expressions.md": {
+            "git_blob": "9a9803709f2b0930a40cc142ca255a310eac8896",
+            "mode": "100644",
+            "path": "references/expressions.md"
+          },
+          "references/higgsfield-bridge.md": {
+            "git_blob": "c98f51e745e997e91be25a13286c6d8909ce4468",
+            "mode": "100644",
+            "path": "references/higgsfield-bridge.md"
+          },
+          "references/limits-and-pitfalls.md": {
+            "git_blob": "f1f45b3d2e54149e77090ed44b171bfe026b2280",
+            "mode": "100644",
+            "path": "references/limits-and-pitfalls.md"
+          },
+          "references/operational-canon.md": {
+            "git_blob": "9979de0e55fb1c27720183439f88e5afbfaf30ed",
+            "mode": "100644",
+            "path": "references/operational-canon.md"
+          },
+          "references/render-output.md": {
+            "git_blob": "169b46faecd77013164de44091db7f400e4ebc10",
+            "mode": "100644",
+            "path": "references/render-output.md"
+          },
+          "references/scripting-patterns.md": {
+            "git_blob": "6e26d3a72daa5b39d16214bf978f260831ae8689",
+            "mode": "100644",
+            "path": "references/scripting-patterns.md"
+          },
+          "references/shape-layers.md": {
+            "git_blob": "ea2036d229d47687b9a77128bff7e1bf1c80d64c",
+            "mode": "100644",
+            "path": "references/shape-layers.md"
+          },
+          "references/text-animators.md": {
+            "git_blob": "48f4fe9010cee917a10bd304b0fb165de86b144d",
+            "mode": "100644",
+            "path": "references/text-animators.md"
+          }
+        },
+        "upstream_name": "aftereffects-motion",
+        "upstream_tree": "e58fdeb8b96e7357fedefa66cd77841c60ea501f"
+      },
+      "limitations": [
+        "Adobe After Effects, the companion motion-design Skill, MCP/JSX panels, and the Higgsfield bridge are external. Approve scripting and composition changes separately.",
+        "Catalog selection copies source files only. It does not run scripts, install packages or tools, grant access, or verify host behavior or result quality."
+      ],
+      "origin": {
+        "commit": "a4d48c55ccb54a3b8bc4e100e34f6dcaca3bbfea",
+        "path": "skills/aftereffects-motion",
+        "repository": "LobzyJay/motion-design-with-claude-and-codex"
+      },
+      "path": "skills/aftereffects-motion",
+      "required_skills": [],
+      "status": "conditional",
+      "upstream": {
+        "license": "MIT",
+        "revision": "a4d48c55ccb54a3b8bc4e100e34f6dcaca3bbfea",
+        "source": "https://github.com/LobzyJay/motion-design-with-claude-and-codex",
+        "sourceType": "external-wrapped",
+        "upstreamPath": "skills/aftereffects-motion"
+      }
+    },
+    "algorithmic-art": {
+      "files_git_blob": {
+        "LICENSE.txt": "4f881c52d1f72f4cfb720e339e2d35c3058d01a9",
+        "SKILL.md": "634f6fa42e4e697fa6afd293acd7fb8246574876",
+        "THIRD_PARTY_NOTICES.md": "ffef92c48b351a3ed036556ed32dda934e8cf41a",
+        "templates/generator_template.js": "e263fbde985cd4b84b28e6a8eaf07fca3fcd3557",
+        "templates/viewer.html": "630cc1f62df51deac69b3246b2dfeb1e68dae024"
+      },
+      "host_runtime": "NOT_RUN",
+      "intake": {
+        "distribution_mode": "100644",
+        "kind": "preserved",
+        "local_files": [],
+        "supplement_sources": {
+          "THIRD_PARTY_NOTICES.md": {
+            "commit": "e4bb5d960d87126ff3b3a8af1a104b7db67560ba",
+            "git_blob": "ffef92c48b351a3ed036556ed32dda934e8cf41a",
+            "path": "THIRD_PARTY_NOTICES.md",
+            "repository": "anthropics/skills"
+          }
+        },
+        "upstream_files": {
+          "LICENSE.txt": {
+            "git_blob": "4f881c52d1f72f4cfb720e339e2d35c3058d01a9",
+            "mode": "100644",
+            "path": "LICENSE.txt"
+          },
+          "SKILL.md": {
+            "git_blob": "634f6fa42e4e697fa6afd293acd7fb8246574876",
+            "mode": "100644",
+            "path": "SKILL.md"
+          },
+          "templates/generator_template.js": {
+            "git_blob": "e263fbde985cd4b84b28e6a8eaf07fca3fcd3557",
+            "mode": "100644",
+            "path": "templates/generator_template.js"
+          },
+          "templates/viewer.html": {
+            "git_blob": "630cc1f62df51deac69b3246b2dfeb1e68dae024",
+            "mode": "100644",
+            "path": "templates/viewer.html"
+          }
+        },
+        "upstream_name": "algorithmic-art",
+        "upstream_tree": "4aef6bcad51d058ec32b1acb9da436851863e56e"
+      },
+      "limitations": [
+        "The HTML template fetches p5.js and fonts from external CDNs. Review scripts and network use before opening an output or template.",
+        "Catalog selection copies source files only. It does not run scripts, install packages or tools, grant access, or verify host behavior or result quality."
+      ],
+      "origin": {
+        "commit": "e4bb5d960d87126ff3b3a8af1a104b7db67560ba",
+        "path": "skills/algorithmic-art",
+        "repository": "anthropics/skills"
+      },
+      "path": "skills/algorithmic-art",
+      "required_skills": [],
+      "status": "conditional",
+      "upstream": {
+        "license": "Apache-2.0",
+        "revision": "e4bb5d960d87126ff3b3a8af1a104b7db67560ba",
+        "source": "https://github.com/anthropics/skills",
+        "sourceType": "external",
+        "upstreamPath": "skills/algorithmic-art"
+      }
+    },
     "animate-expo": {
       "files_git_blob": {
         "LICENSE.source.txt": "57b46f1fd11dc62351ea548104a88aa3f659c11b",
@@ -56,6 +233,175 @@
         "upstreamPath": "skills/animate-expo"
       }
     },
+    "banana": {
+      "files_git_blob": {
+        "LICENSE.source.txt": "55c79cd6e2dc39b164e0d20d6f867f93f2eaf53f",
+        "SKILL.md": "c6375eef914d45489927f29700f815b965e8a8f7",
+        "references/cost-tracking.md": "356138a20b16d58506d25019f424a6682902efff",
+        "references/gemini-models.md": "5aed397e689e9f794d1b42b4414e79db2c0adb8a",
+        "references/mcp-tools.md": "02b3dae537cdea676ae0d6514e478f1ed4b50490",
+        "references/models.json": "3b60d021d6acdd6272c5dff83f114cf18aa841e5",
+        "references/post-processing.md": "846d2436fc6aa22e601476d92c9e32db157de904",
+        "references/presets.md": "8e33c4510c829e8cabd9773353d6220d7d9e4f08",
+        "references/prompt-engineering.md": "e301d6ef365c304439bd8c4072d938cfd9546ad0",
+        "references/review-and-recovery.md": "f1d03645c783db35b7e6ad8a602feda470db2486",
+        "scripts/approval_store.py": "992fde216d9f290f6f475b86d6774bdb75a2a824",
+        "scripts/banana_core.py": "6abd1d114809e0961bbdd7a5a44c8b5435f08966",
+        "scripts/batch.py": "18789314ce63275382d7efee7783afbcdbf0e3f9",
+        "scripts/cost_tracker.py": "2bfab61e5e384bedee988c9b1da49ada32a2a8cd",
+        "scripts/doctor.py": "0c53585c052e3b42c36953b5353eccd0fe2a051e",
+        "scripts/edit.py": "d29e17920c2f3eeff4f541493c68cdcdb8c8210c",
+        "scripts/generate.py": "dcc79b65c05ab02d812e7b033ca578f83c679b89",
+        "scripts/legacy_cleanup.py": "cc045d6db6ade4bf31a1a467fa62674ed70d64df",
+        "scripts/mcp_server.py": "48a1b157a0ce9dab98bba158ec12fa2d8e17fb2e",
+        "scripts/portfolio.py": "516b9abc17eb5c24fa20211dd0b258b3003d2501",
+        "scripts/presets.py": "cfa6ec97aa2504e2111774499778e86c23d82534",
+        "scripts/typeset.py": "4260b28993ea37225928fd364fd755d332fed6d4"
+      },
+      "host_runtime": "NOT_RUN",
+      "intake": {
+        "distribution_mode": "100644",
+        "kind": "preserved",
+        "local_files": [],
+        "supplement_sources": {
+          "LICENSE.source.txt": {
+            "commit": "08e329b37dae396fc869c10d3494c5950d1d61c2",
+            "git_blob": "55c79cd6e2dc39b164e0d20d6f867f93f2eaf53f",
+            "path": "LICENSE",
+            "repository": "AgriciDaniel/banana-claude"
+          }
+        },
+        "upstream_files": {
+          "SKILL.md": {
+            "git_blob": "c6375eef914d45489927f29700f815b965e8a8f7",
+            "mode": "100644",
+            "path": "SKILL.md"
+          },
+          "references/cost-tracking.md": {
+            "git_blob": "356138a20b16d58506d25019f424a6682902efff",
+            "mode": "100644",
+            "path": "references/cost-tracking.md"
+          },
+          "references/gemini-models.md": {
+            "git_blob": "5aed397e689e9f794d1b42b4414e79db2c0adb8a",
+            "mode": "100644",
+            "path": "references/gemini-models.md"
+          },
+          "references/mcp-tools.md": {
+            "git_blob": "02b3dae537cdea676ae0d6514e478f1ed4b50490",
+            "mode": "100644",
+            "path": "references/mcp-tools.md"
+          },
+          "references/models.json": {
+            "git_blob": "3b60d021d6acdd6272c5dff83f114cf18aa841e5",
+            "mode": "100644",
+            "path": "references/models.json"
+          },
+          "references/post-processing.md": {
+            "git_blob": "846d2436fc6aa22e601476d92c9e32db157de904",
+            "mode": "100644",
+            "path": "references/post-processing.md"
+          },
+          "references/presets.md": {
+            "git_blob": "8e33c4510c829e8cabd9773353d6220d7d9e4f08",
+            "mode": "100644",
+            "path": "references/presets.md"
+          },
+          "references/prompt-engineering.md": {
+            "git_blob": "e301d6ef365c304439bd8c4072d938cfd9546ad0",
+            "mode": "100644",
+            "path": "references/prompt-engineering.md"
+          },
+          "references/review-and-recovery.md": {
+            "git_blob": "f1d03645c783db35b7e6ad8a602feda470db2486",
+            "mode": "100644",
+            "path": "references/review-and-recovery.md"
+          },
+          "scripts/approval_store.py": {
+            "git_blob": "992fde216d9f290f6f475b86d6774bdb75a2a824",
+            "mode": "100755",
+            "path": "scripts/approval_store.py"
+          },
+          "scripts/banana_core.py": {
+            "git_blob": "6abd1d114809e0961bbdd7a5a44c8b5435f08966",
+            "mode": "100755",
+            "path": "scripts/banana_core.py"
+          },
+          "scripts/batch.py": {
+            "git_blob": "18789314ce63275382d7efee7783afbcdbf0e3f9",
+            "mode": "100755",
+            "path": "scripts/batch.py"
+          },
+          "scripts/cost_tracker.py": {
+            "git_blob": "2bfab61e5e384bedee988c9b1da49ada32a2a8cd",
+            "mode": "100755",
+            "path": "scripts/cost_tracker.py"
+          },
+          "scripts/doctor.py": {
+            "git_blob": "0c53585c052e3b42c36953b5353eccd0fe2a051e",
+            "mode": "100755",
+            "path": "scripts/doctor.py"
+          },
+          "scripts/edit.py": {
+            "git_blob": "d29e17920c2f3eeff4f541493c68cdcdb8c8210c",
+            "mode": "100755",
+            "path": "scripts/edit.py"
+          },
+          "scripts/generate.py": {
+            "git_blob": "dcc79b65c05ab02d812e7b033ca578f83c679b89",
+            "mode": "100755",
+            "path": "scripts/generate.py"
+          },
+          "scripts/legacy_cleanup.py": {
+            "git_blob": "cc045d6db6ade4bf31a1a467fa62674ed70d64df",
+            "mode": "100755",
+            "path": "scripts/legacy_cleanup.py"
+          },
+          "scripts/mcp_server.py": {
+            "git_blob": "48a1b157a0ce9dab98bba158ec12fa2d8e17fb2e",
+            "mode": "100755",
+            "path": "scripts/mcp_server.py"
+          },
+          "scripts/portfolio.py": {
+            "git_blob": "516b9abc17eb5c24fa20211dd0b258b3003d2501",
+            "mode": "100755",
+            "path": "scripts/portfolio.py"
+          },
+          "scripts/presets.py": {
+            "git_blob": "cfa6ec97aa2504e2111774499778e86c23d82534",
+            "mode": "100755",
+            "path": "scripts/presets.py"
+          },
+          "scripts/typeset.py": {
+            "git_blob": "4260b28993ea37225928fd364fd755d332fed6d4",
+            "mode": "100755",
+            "path": "scripts/typeset.py"
+          }
+        },
+        "upstream_name": "banana",
+        "upstream_tree": "a6065c0a55076bcfebcda42e704c47000bba1cfe"
+      },
+      "limitations": [
+        "This is the standalone Skill, not the plugin, MCP, or installer. Its scripts can write local state and send inputs to paid Gemini APIs. Review state paths and approve input transfers and each paid attempt separately.",
+        "Catalog selection copies source files only. It does not run scripts, install packages or tools, grant access, or verify host behavior or result quality.",
+        "Executable modes are recorded for tree reconstruction; Veyrix deploys all files as non-executable."
+      ],
+      "origin": {
+        "commit": "08e329b37dae396fc869c10d3494c5950d1d61c2",
+        "path": "skills/banana",
+        "repository": "AgriciDaniel/banana-claude"
+      },
+      "path": "skills/banana",
+      "required_skills": [],
+      "status": "conditional",
+      "upstream": {
+        "license": "MIT",
+        "revision": "08e329b37dae396fc869c10d3494c5950d1d61c2",
+        "source": "https://github.com/AgriciDaniel/banana-claude",
+        "sourceType": "external",
+        "upstreamPath": "skills/banana"
+      }
+    },
     "baseline-ui": {
       "files_git_blob": {
         "LICENSE.source.txt": "cac7c466df604fc44527fd89d9662626bab57354",
@@ -102,6 +448,759 @@
         "source": "https://github.com/ibelick/ui-skills",
         "sourceType": "external",
         "upstreamPath": "skills/baseline-ui"
+      }
+    },
+    "blender-motion": {
+      "files_git_blob": {
+        "LICENSE.source.txt": "79f2ec369e3fdf2802adcbf7c625bd1f019972d5",
+        "SKILL.md": "2da5b2a17b4f5c95f682416fbfa6170fd3675cbc",
+        "UPSTREAM_SKILL.md": "6f174b8eeb4aa489d55cdb451c19bd1da860a9c6",
+        "references/bpy-keyframing.md": "f0fa27913b9ccdf195ae0e294b1c965b0acd4f1d",
+        "references/cameras-and-framing.md": "b673923126a89560a2e9c23ca18c1ebb04bd0c08",
+        "references/drivers.md": "7a8812365fc8dcc8bb629354da4adf152211061d",
+        "references/fcurve-modifiers.md": "b75e0a48733baced4a42befc1ecfdcdfcf2bab16",
+        "references/geometry-nodes-motion.md": "9308f55a41ec933d8c446c492979a78c27598227",
+        "references/higgsfield-bridge.md": "7f1c5a48da98d176f39847fcd2240b6e3b82f91e",
+        "references/lighting-setups.md": "7436e03f1e2f04bc7c9e1c8d8dae4592a6722eed",
+        "references/limits-and-pitfalls.md": "8bb6559222be605ddf7e31af6691591d8ae4b7a1",
+        "references/materials-and-shading.md": "4ba678b797d1e913d50174ce52d4ce1c8971214e",
+        "references/operational-canon.md": "1f65d766473402de94f3dd64877de58bd974b04f",
+        "references/render-and-color.md": "220981d9ccbcaf39116b927c8ed588a371d71655"
+      },
+      "host_runtime": "NOT_RUN",
+      "intake": {
+        "distribution_mode": "100644",
+        "kind": "wrapped",
+        "local_files": [
+          "SKILL.md"
+        ],
+        "supplement_sources": {
+          "LICENSE.source.txt": {
+            "commit": "a4d48c55ccb54a3b8bc4e100e34f6dcaca3bbfea",
+            "git_blob": "79f2ec369e3fdf2802adcbf7c625bd1f019972d5",
+            "path": "LICENSE",
+            "repository": "LobzyJay/motion-design-with-claude-and-codex"
+          }
+        },
+        "upstream_files": {
+          "SKILL.md": {
+            "git_blob": "6f174b8eeb4aa489d55cdb451c19bd1da860a9c6",
+            "mode": "100644",
+            "path": "UPSTREAM_SKILL.md"
+          },
+          "references/bpy-keyframing.md": {
+            "git_blob": "f0fa27913b9ccdf195ae0e294b1c965b0acd4f1d",
+            "mode": "100644",
+            "path": "references/bpy-keyframing.md"
+          },
+          "references/cameras-and-framing.md": {
+            "git_blob": "b673923126a89560a2e9c23ca18c1ebb04bd0c08",
+            "mode": "100644",
+            "path": "references/cameras-and-framing.md"
+          },
+          "references/drivers.md": {
+            "git_blob": "7a8812365fc8dcc8bb629354da4adf152211061d",
+            "mode": "100644",
+            "path": "references/drivers.md"
+          },
+          "references/fcurve-modifiers.md": {
+            "git_blob": "b75e0a48733baced4a42befc1ecfdcdfcf2bab16",
+            "mode": "100644",
+            "path": "references/fcurve-modifiers.md"
+          },
+          "references/geometry-nodes-motion.md": {
+            "git_blob": "9308f55a41ec933d8c446c492979a78c27598227",
+            "mode": "100644",
+            "path": "references/geometry-nodes-motion.md"
+          },
+          "references/higgsfield-bridge.md": {
+            "git_blob": "7f1c5a48da98d176f39847fcd2240b6e3b82f91e",
+            "mode": "100644",
+            "path": "references/higgsfield-bridge.md"
+          },
+          "references/lighting-setups.md": {
+            "git_blob": "7436e03f1e2f04bc7c9e1c8d8dae4592a6722eed",
+            "mode": "100644",
+            "path": "references/lighting-setups.md"
+          },
+          "references/limits-and-pitfalls.md": {
+            "git_blob": "8bb6559222be605ddf7e31af6691591d8ae4b7a1",
+            "mode": "100644",
+            "path": "references/limits-and-pitfalls.md"
+          },
+          "references/materials-and-shading.md": {
+            "git_blob": "4ba678b797d1e913d50174ce52d4ce1c8971214e",
+            "mode": "100644",
+            "path": "references/materials-and-shading.md"
+          },
+          "references/operational-canon.md": {
+            "git_blob": "1f65d766473402de94f3dd64877de58bd974b04f",
+            "mode": "100644",
+            "path": "references/operational-canon.md"
+          },
+          "references/render-and-color.md": {
+            "git_blob": "220981d9ccbcaf39116b927c8ed588a371d71655",
+            "mode": "100644",
+            "path": "references/render-and-color.md"
+          }
+        },
+        "upstream_name": "blender-motion",
+        "upstream_tree": "85bc3c9d4bf91966ffa231f9b74870beaaa9b245"
+      },
+      "limitations": [
+        "Blender, the companion motion-design Skill, and external Blender and Higgsfield bridges are not included. Approve bridge setup and scene writes separately.",
+        "Catalog selection copies source files only. It does not run scripts, install packages or tools, grant access, or verify host behavior or result quality."
+      ],
+      "origin": {
+        "commit": "a4d48c55ccb54a3b8bc4e100e34f6dcaca3bbfea",
+        "path": "skills/blender-motion",
+        "repository": "LobzyJay/motion-design-with-claude-and-codex"
+      },
+      "path": "skills/blender-motion",
+      "required_skills": [],
+      "status": "conditional",
+      "upstream": {
+        "license": "MIT",
+        "revision": "a4d48c55ccb54a3b8bc4e100e34f6dcaca3bbfea",
+        "source": "https://github.com/LobzyJay/motion-design-with-claude-and-codex",
+        "sourceType": "external-wrapped",
+        "upstreamPath": "skills/blender-motion"
+      }
+    },
+    "brandkit": {
+      "files_git_blob": {
+        "LICENSE.source.txt": "cbd4a188b296545b9cb1b99fd91ba6a4c5c1aa3a",
+        "SKILL.md": "dfe02728259f2e03dcdcf44f2467cad12c2f3610"
+      },
+      "host_runtime": "NOT_RUN",
+      "intake": {
+        "distribution_mode": "100644",
+        "kind": "preserved",
+        "local_files": [],
+        "supplement_sources": {
+          "LICENSE.source.txt": {
+            "commit": "21df884d5032bb0f3720d7b02652b16ffb0780a8",
+            "git_blob": "cbd4a188b296545b9cb1b99fd91ba6a4c5c1aa3a",
+            "path": "LICENSE",
+            "repository": "cpo-labs/skills"
+          }
+        },
+        "upstream_files": {
+          "SKILL.md": {
+            "git_blob": "dfe02728259f2e03dcdcf44f2467cad12c2f3610",
+            "mode": "100644",
+            "path": "SKILL.md"
+          }
+        },
+        "upstream_name": "brandkit",
+        "upstream_tree": "039bf3a7e4fd8d03367875f84b73ba9f57fcf2dd"
+      },
+      "limitations": [
+        "Use existing project DESIGN.md and VOICE.md, or create them only with approval. The separate upstream voiceprint Skill is not included. This is not Claude Design brand sync.",
+        "Catalog selection copies source files only. It does not run scripts, install packages or tools, grant access, or verify host behavior or result quality."
+      ],
+      "origin": {
+        "commit": "21df884d5032bb0f3720d7b02652b16ffb0780a8",
+        "path": "skills/brandkit",
+        "repository": "cpo-labs/skills"
+      },
+      "path": "skills/brandkit",
+      "required_skills": [],
+      "status": "available",
+      "upstream": {
+        "license": "MIT",
+        "revision": "21df884d5032bb0f3720d7b02652b16ffb0780a8",
+        "source": "https://github.com/cpo-labs/skills",
+        "sourceType": "external",
+        "upstreamPath": "skills/brandkit"
+      }
+    },
+    "canvas-design": {
+      "files_git_blob": {
+        "LICENSE.txt": "4f881c52d1f72f4cfb720e339e2d35c3058d01a9",
+        "SKILL.md": "9f63fee82de84cd4230e1d0e322247b61eb4c94c",
+        "THIRD_PARTY_NOTICES.md": "ffef92c48b351a3ed036556ed32dda934e8cf41a",
+        "canvas-fonts/ArsenalSC-OFL.txt": "1dad6ca6de2b041ef35c0f5009239ede4567e1f4",
+        "canvas-fonts/ArsenalSC-Regular.ttf": "fe5409b22e6b22a0ce80c65bdbb333d7d96e7a6a",
+        "canvas-fonts/BigShoulders-Bold.ttf": "fc5f8fddee4c9e5810b1ab0e518a69acee3d2c50",
+        "canvas-fonts/BigShoulders-OFL.txt": "b220280e780d0b52a1efb259f44f332cfa9dcab4",
+        "canvas-fonts/BigShoulders-Regular.ttf": "de8308ce32f3d6759e491dcdce37f65f538d6ac7",
+        "canvas-fonts/Boldonse-OFL.txt": "1890cb1c226f32e581a9ca30cb06e01f2d251168",
+        "canvas-fonts/Boldonse-Regular.ttf": "43fa30affce39b3649e6e94122fbe17cc5536dd2",
+        "canvas-fonts/BricolageGrotesque-Bold.ttf": "f3b1deda1c594859a1f5197644142f73e2a85868",
+        "canvas-fonts/BricolageGrotesque-OFL.txt": "fc2b2167c3ccc6fa6f41ab38cb5bde9b3b808769",
+        "canvas-fonts/BricolageGrotesque-Regular.ttf": "0674ae3e4fc8c3f7baa53dbb582dd420ea73f224",
+        "canvas-fonts/CrimsonPro-Bold.ttf": "58730fb4c7b999b46537d613ab629b8e465251ad",
+        "canvas-fonts/CrimsonPro-Italic.ttf": "786a1bd66d38006d94a7cb96db1f93a2f439b08e",
+        "canvas-fonts/CrimsonPro-OFL.txt": "f976fdc910257e3de8f4b24475963edb81b6ba46",
+        "canvas-fonts/CrimsonPro-Regular.ttf": "f5666b9beb8fb808ee56e78726a5b754e67d1ae7",
+        "canvas-fonts/DMMono-OFL.txt": "5b17f0c628c0a76ceb057e1b44d0112ab9a63ad2",
+        "canvas-fonts/DMMono-Regular.ttf": "7efe813da72c7b1c0294cae782e88f262ecb75be",
+        "canvas-fonts/EricaOne-OFL.txt": "490d012017f42bee136a3d3cb0d79ef9c3ba4561",
+        "canvas-fonts/EricaOne-Regular.ttf": "8bd91d11773f5b035a9e6b6d1bab2e59b08051e3",
+        "canvas-fonts/GeistMono-Bold.ttf": "736ff7c3b1483081322cacc7c64e0995b52d8af6",
+        "canvas-fonts/GeistMono-OFL.txt": "679a685a2343079632b0dd836fecb7cefbea6f0d",
+        "canvas-fonts/GeistMono-Regular.ttf": "1a30262ab749ea7a56aedd91410d8be3787db548",
+        "canvas-fonts/Gloock-OFL.txt": "363acd33d9e37e60b9941229448244b6a2d22461",
+        "canvas-fonts/Gloock-Regular.ttf": "3e58c4e455cc143e9b02d05fdcb054fac62ed7ab",
+        "canvas-fonts/IBMPlexMono-Bold.ttf": "247979caeb26c286a33cfd33234188d370c1c0ff",
+        "canvas-fonts/IBMPlexMono-OFL.txt": "e423b74780b16934a073769bd147d46479ceb8b2",
+        "canvas-fonts/IBMPlexMono-Regular.ttf": "601ae945ebe1a717ac3ab7ed393288975da83b32",
+        "canvas-fonts/IBMPlexSerif-Bold.ttf": "78f6e500de7faaec05bbbc60ccfc81083440b1c8",
+        "canvas-fonts/IBMPlexSerif-BoldItalic.ttf": "369b89d261b2d6d186e46b49a5b1959d9e95b5d4",
+        "canvas-fonts/IBMPlexSerif-Italic.ttf": "a4d859a77f0e52e36bf699cf55469c31a4664c18",
+        "canvas-fonts/IBMPlexSerif-Regular.ttf": "35f454ceac6b101ea3f9bed9f57a68a61519b401",
+        "canvas-fonts/InstrumentSans-Bold.ttf": "f602dcef23bb96d8d2f5c74c595ecf400c5ec722",
+        "canvas-fonts/InstrumentSans-BoldItalic.ttf": "122b27305b6de88f6946bb171c055bd428124fc3",
+        "canvas-fonts/InstrumentSans-Italic.ttf": "4b98fb8dd753453f6e355a6dd1d4f483961c4017",
+        "canvas-fonts/InstrumentSans-OFL.txt": "4bb99142f612dfaa0053377934b47e466800b20e",
+        "canvas-fonts/InstrumentSans-Regular.ttf": "14c6113cdd3abcfa360f8d27bb42034aa91accc0",
+        "canvas-fonts/InstrumentSerif-Italic.ttf": "8fa958d9baf94bdf86c45d5340dc2ba171e2eb2c",
+        "canvas-fonts/InstrumentSerif-Regular.ttf": "976303184a522174d92bc8d1a82d7960850a94b0",
+        "canvas-fonts/Italiana-OFL.txt": "ba8af215bb486cc7f3f9acfa5df895d5ba2d89ae",
+        "canvas-fonts/Italiana-Regular.ttf": "a9b828c0f308eaf07a172cbf2aae823e0f762210",
+        "canvas-fonts/JetBrainsMono-Bold.ttf": "1926c804b95bcd44835689b0ddf1ac10d0b7a805",
+        "canvas-fonts/JetBrainsMono-OFL.txt": "5ceee0025da23d2cd5fd14b28569708a8db4db2b",
+        "canvas-fonts/JetBrainsMono-Regular.ttf": "436c982ff3209357305892181e61565d1e01d439",
+        "canvas-fonts/Jura-Light.ttf": "dffbb3397409ebc91d53f4c4b29b7988c26a49f6",
+        "canvas-fonts/Jura-Medium.ttf": "4bf91a33951b960e4d579eb2e57cce624e4aec0a",
+        "canvas-fonts/Jura-OFL.txt": "64ad4c67d29fb44d037a400881c3c7a3d227cacf",
+        "canvas-fonts/LibreBaskerville-OFL.txt": "8c531fa56848a48577f9aa3b3e8051f3682e87f4",
+        "canvas-fonts/LibreBaskerville-Regular.ttf": "c1abc2645f623b8ab8d71724df32746b1aa627aa",
+        "canvas-fonts/Lora-Bold.ttf": "edae21eb689cda1c1a7b7b1a69277b3c01112a4c",
+        "canvas-fonts/Lora-BoldItalic.ttf": "12dea8c6f5f3af6c7e066b9c6ae5c8b33741e45e",
+        "canvas-fonts/Lora-Italic.ttf": "e24b69b26b0e14a48fdbb65fd29db51ce1e95aad",
+        "canvas-fonts/Lora-OFL.txt": "4cf1b950d308edaee72401989e45410ea99e76a4",
+        "canvas-fonts/Lora-Regular.ttf": "dc751db00dc171fc19737d9da800d7a583bb2c6d",
+        "canvas-fonts/NationalPark-Bold.ttf": "f4d7c021b6e0edd88bb152d8cee73154efa086c1",
+        "canvas-fonts/NationalPark-OFL.txt": "f4ec3fba915df6e072b72fed691f1032d440544d",
+        "canvas-fonts/NationalPark-Regular.ttf": "e4cbfbf5eb9569b2f0bcfe2f55ea1625123fc14c",
+        "canvas-fonts/NothingYouCouldDo-OFL.txt": "c81eccdee9a75cebdd400cc39ff5a0bb7bd1eaa3",
+        "canvas-fonts/NothingYouCouldDo-Regular.ttf": "b086bced91e7b587e8cbe5d7e13e3363e18bc812",
+        "canvas-fonts/Outfit-Bold.ttf": "f9f2f72afdee8011d61048072576ceee2f95ea60",
+        "canvas-fonts/Outfit-OFL.txt": "fd0cb995c0cadfa28394e7f9b88b7e43c783b453",
+        "canvas-fonts/Outfit-Regular.ttf": "3939ab246e0736f7283a571a458db274088ed7b6",
+        "canvas-fonts/PixelifySans-Medium.ttf": "95cd372534b533c9cb7ce35b782f0623ecb4de00",
+        "canvas-fonts/PixelifySans-OFL.txt": "b02d1b6767c0cd44a3a3afeddef03778f10e6ad2",
+        "canvas-fonts/PoiretOne-OFL.txt": "607bdad3fd41bf7915b74271cd4c67f3319c00e6",
+        "canvas-fonts/PoiretOne-Regular.ttf": "b339511b02ea2c25722c8c975e7018e8efcaa217",
+        "canvas-fonts/RedHatMono-Bold.ttf": "a6e3cf157ad71c0620620c9da48a8c8d0ca26cdf",
+        "canvas-fonts/RedHatMono-OFL.txt": "16cf394bb1bd5100686703ebc4a3772a568e0e6a",
+        "canvas-fonts/RedHatMono-Regular.ttf": "3bf6a698bbb3ab2caefdd2cd0456fc08b35ecf1d",
+        "canvas-fonts/Silkscreen-OFL.txt": "a1fe7d5fbe4182d1071a23f8a8c46b9766eec81c",
+        "canvas-fonts/Silkscreen-Regular.ttf": "8abaa7c500d4555073f9e303ec2e5e343d3b8f3f",
+        "canvas-fonts/SmoochSans-Medium.ttf": "0af9ead07bc2b95a691a63c72d328595b93183a0",
+        "canvas-fonts/SmoochSans-OFL.txt": "4c2f033ac0e041f61d88d255c4bb02ee28b6f3cb",
+        "canvas-fonts/Tektur-Medium.ttf": "34fc797195169923bad8e76181d60ae02019fef0",
+        "canvas-fonts/Tektur-OFL.txt": "2cad55f1b2d239571560773c92801166cb2be635",
+        "canvas-fonts/Tektur-Regular.ttf": "f280fba407441453779b16f7021a286219421486",
+        "canvas-fonts/WorkSans-Bold.ttf": "5c97989292020632435b96e6622c74b1f1c6e5cd",
+        "canvas-fonts/WorkSans-BoldItalic.ttf": "54418b8a6303d1b0cd6b6a206ca3014eba71bc3a",
+        "canvas-fonts/WorkSans-Italic.ttf": "40529b68f7784c96872fa7ed9bfb46d72bf699e2",
+        "canvas-fonts/WorkSans-OFL.txt": "070f3416c4767c3396120b5942627f6d3d5bab10",
+        "canvas-fonts/WorkSans-Regular.ttf": "d24586cc0336949d49a1c2bf3fb3b306c47b431e",
+        "canvas-fonts/YoungSerif-OFL.txt": "f09443cbe4dfca41153edf6f9dd8fd63138a24b3",
+        "canvas-fonts/YoungSerif-Regular.ttf": "f454fbedd4c8b00833d17fffa1f89acb5149b02c"
+      },
+      "host_runtime": "NOT_RUN",
+      "intake": {
+        "distribution_mode": "100644",
+        "kind": "preserved",
+        "local_files": [],
+        "supplement_sources": {
+          "THIRD_PARTY_NOTICES.md": {
+            "commit": "e4bb5d960d87126ff3b3a8af1a104b7db67560ba",
+            "git_blob": "ffef92c48b351a3ed036556ed32dda934e8cf41a",
+            "path": "THIRD_PARTY_NOTICES.md",
+            "repository": "anthropics/skills"
+          }
+        },
+        "upstream_files": {
+          "LICENSE.txt": {
+            "git_blob": "4f881c52d1f72f4cfb720e339e2d35c3058d01a9",
+            "mode": "100644",
+            "path": "LICENSE.txt"
+          },
+          "SKILL.md": {
+            "git_blob": "9f63fee82de84cd4230e1d0e322247b61eb4c94c",
+            "mode": "100644",
+            "path": "SKILL.md"
+          },
+          "canvas-fonts/ArsenalSC-OFL.txt": {
+            "git_blob": "1dad6ca6de2b041ef35c0f5009239ede4567e1f4",
+            "mode": "100644",
+            "path": "canvas-fonts/ArsenalSC-OFL.txt"
+          },
+          "canvas-fonts/ArsenalSC-Regular.ttf": {
+            "git_blob": "fe5409b22e6b22a0ce80c65bdbb333d7d96e7a6a",
+            "mode": "100644",
+            "path": "canvas-fonts/ArsenalSC-Regular.ttf"
+          },
+          "canvas-fonts/BigShoulders-Bold.ttf": {
+            "git_blob": "fc5f8fddee4c9e5810b1ab0e518a69acee3d2c50",
+            "mode": "100644",
+            "path": "canvas-fonts/BigShoulders-Bold.ttf"
+          },
+          "canvas-fonts/BigShoulders-OFL.txt": {
+            "git_blob": "b220280e780d0b52a1efb259f44f332cfa9dcab4",
+            "mode": "100644",
+            "path": "canvas-fonts/BigShoulders-OFL.txt"
+          },
+          "canvas-fonts/BigShoulders-Regular.ttf": {
+            "git_blob": "de8308ce32f3d6759e491dcdce37f65f538d6ac7",
+            "mode": "100644",
+            "path": "canvas-fonts/BigShoulders-Regular.ttf"
+          },
+          "canvas-fonts/Boldonse-OFL.txt": {
+            "git_blob": "1890cb1c226f32e581a9ca30cb06e01f2d251168",
+            "mode": "100644",
+            "path": "canvas-fonts/Boldonse-OFL.txt"
+          },
+          "canvas-fonts/Boldonse-Regular.ttf": {
+            "git_blob": "43fa30affce39b3649e6e94122fbe17cc5536dd2",
+            "mode": "100644",
+            "path": "canvas-fonts/Boldonse-Regular.ttf"
+          },
+          "canvas-fonts/BricolageGrotesque-Bold.ttf": {
+            "git_blob": "f3b1deda1c594859a1f5197644142f73e2a85868",
+            "mode": "100644",
+            "path": "canvas-fonts/BricolageGrotesque-Bold.ttf"
+          },
+          "canvas-fonts/BricolageGrotesque-OFL.txt": {
+            "git_blob": "fc2b2167c3ccc6fa6f41ab38cb5bde9b3b808769",
+            "mode": "100644",
+            "path": "canvas-fonts/BricolageGrotesque-OFL.txt"
+          },
+          "canvas-fonts/BricolageGrotesque-Regular.ttf": {
+            "git_blob": "0674ae3e4fc8c3f7baa53dbb582dd420ea73f224",
+            "mode": "100644",
+            "path": "canvas-fonts/BricolageGrotesque-Regular.ttf"
+          },
+          "canvas-fonts/CrimsonPro-Bold.ttf": {
+            "git_blob": "58730fb4c7b999b46537d613ab629b8e465251ad",
+            "mode": "100644",
+            "path": "canvas-fonts/CrimsonPro-Bold.ttf"
+          },
+          "canvas-fonts/CrimsonPro-Italic.ttf": {
+            "git_blob": "786a1bd66d38006d94a7cb96db1f93a2f439b08e",
+            "mode": "100644",
+            "path": "canvas-fonts/CrimsonPro-Italic.ttf"
+          },
+          "canvas-fonts/CrimsonPro-OFL.txt": {
+            "git_blob": "f976fdc910257e3de8f4b24475963edb81b6ba46",
+            "mode": "100644",
+            "path": "canvas-fonts/CrimsonPro-OFL.txt"
+          },
+          "canvas-fonts/CrimsonPro-Regular.ttf": {
+            "git_blob": "f5666b9beb8fb808ee56e78726a5b754e67d1ae7",
+            "mode": "100644",
+            "path": "canvas-fonts/CrimsonPro-Regular.ttf"
+          },
+          "canvas-fonts/DMMono-OFL.txt": {
+            "git_blob": "5b17f0c628c0a76ceb057e1b44d0112ab9a63ad2",
+            "mode": "100644",
+            "path": "canvas-fonts/DMMono-OFL.txt"
+          },
+          "canvas-fonts/DMMono-Regular.ttf": {
+            "git_blob": "7efe813da72c7b1c0294cae782e88f262ecb75be",
+            "mode": "100644",
+            "path": "canvas-fonts/DMMono-Regular.ttf"
+          },
+          "canvas-fonts/EricaOne-OFL.txt": {
+            "git_blob": "490d012017f42bee136a3d3cb0d79ef9c3ba4561",
+            "mode": "100644",
+            "path": "canvas-fonts/EricaOne-OFL.txt"
+          },
+          "canvas-fonts/EricaOne-Regular.ttf": {
+            "git_blob": "8bd91d11773f5b035a9e6b6d1bab2e59b08051e3",
+            "mode": "100644",
+            "path": "canvas-fonts/EricaOne-Regular.ttf"
+          },
+          "canvas-fonts/GeistMono-Bold.ttf": {
+            "git_blob": "736ff7c3b1483081322cacc7c64e0995b52d8af6",
+            "mode": "100644",
+            "path": "canvas-fonts/GeistMono-Bold.ttf"
+          },
+          "canvas-fonts/GeistMono-OFL.txt": {
+            "git_blob": "679a685a2343079632b0dd836fecb7cefbea6f0d",
+            "mode": "100644",
+            "path": "canvas-fonts/GeistMono-OFL.txt"
+          },
+          "canvas-fonts/GeistMono-Regular.ttf": {
+            "git_blob": "1a30262ab749ea7a56aedd91410d8be3787db548",
+            "mode": "100644",
+            "path": "canvas-fonts/GeistMono-Regular.ttf"
+          },
+          "canvas-fonts/Gloock-OFL.txt": {
+            "git_blob": "363acd33d9e37e60b9941229448244b6a2d22461",
+            "mode": "100644",
+            "path": "canvas-fonts/Gloock-OFL.txt"
+          },
+          "canvas-fonts/Gloock-Regular.ttf": {
+            "git_blob": "3e58c4e455cc143e9b02d05fdcb054fac62ed7ab",
+            "mode": "100644",
+            "path": "canvas-fonts/Gloock-Regular.ttf"
+          },
+          "canvas-fonts/IBMPlexMono-Bold.ttf": {
+            "git_blob": "247979caeb26c286a33cfd33234188d370c1c0ff",
+            "mode": "100644",
+            "path": "canvas-fonts/IBMPlexMono-Bold.ttf"
+          },
+          "canvas-fonts/IBMPlexMono-OFL.txt": {
+            "git_blob": "e423b74780b16934a073769bd147d46479ceb8b2",
+            "mode": "100644",
+            "path": "canvas-fonts/IBMPlexMono-OFL.txt"
+          },
+          "canvas-fonts/IBMPlexMono-Regular.ttf": {
+            "git_blob": "601ae945ebe1a717ac3ab7ed393288975da83b32",
+            "mode": "100644",
+            "path": "canvas-fonts/IBMPlexMono-Regular.ttf"
+          },
+          "canvas-fonts/IBMPlexSerif-Bold.ttf": {
+            "git_blob": "78f6e500de7faaec05bbbc60ccfc81083440b1c8",
+            "mode": "100644",
+            "path": "canvas-fonts/IBMPlexSerif-Bold.ttf"
+          },
+          "canvas-fonts/IBMPlexSerif-BoldItalic.ttf": {
+            "git_blob": "369b89d261b2d6d186e46b49a5b1959d9e95b5d4",
+            "mode": "100644",
+            "path": "canvas-fonts/IBMPlexSerif-BoldItalic.ttf"
+          },
+          "canvas-fonts/IBMPlexSerif-Italic.ttf": {
+            "git_blob": "a4d859a77f0e52e36bf699cf55469c31a4664c18",
+            "mode": "100644",
+            "path": "canvas-fonts/IBMPlexSerif-Italic.ttf"
+          },
+          "canvas-fonts/IBMPlexSerif-Regular.ttf": {
+            "git_blob": "35f454ceac6b101ea3f9bed9f57a68a61519b401",
+            "mode": "100644",
+            "path": "canvas-fonts/IBMPlexSerif-Regular.ttf"
+          },
+          "canvas-fonts/InstrumentSans-Bold.ttf": {
+            "git_blob": "f602dcef23bb96d8d2f5c74c595ecf400c5ec722",
+            "mode": "100644",
+            "path": "canvas-fonts/InstrumentSans-Bold.ttf"
+          },
+          "canvas-fonts/InstrumentSans-BoldItalic.ttf": {
+            "git_blob": "122b27305b6de88f6946bb171c055bd428124fc3",
+            "mode": "100644",
+            "path": "canvas-fonts/InstrumentSans-BoldItalic.ttf"
+          },
+          "canvas-fonts/InstrumentSans-Italic.ttf": {
+            "git_blob": "4b98fb8dd753453f6e355a6dd1d4f483961c4017",
+            "mode": "100644",
+            "path": "canvas-fonts/InstrumentSans-Italic.ttf"
+          },
+          "canvas-fonts/InstrumentSans-OFL.txt": {
+            "git_blob": "4bb99142f612dfaa0053377934b47e466800b20e",
+            "mode": "100644",
+            "path": "canvas-fonts/InstrumentSans-OFL.txt"
+          },
+          "canvas-fonts/InstrumentSans-Regular.ttf": {
+            "git_blob": "14c6113cdd3abcfa360f8d27bb42034aa91accc0",
+            "mode": "100644",
+            "path": "canvas-fonts/InstrumentSans-Regular.ttf"
+          },
+          "canvas-fonts/InstrumentSerif-Italic.ttf": {
+            "git_blob": "8fa958d9baf94bdf86c45d5340dc2ba171e2eb2c",
+            "mode": "100644",
+            "path": "canvas-fonts/InstrumentSerif-Italic.ttf"
+          },
+          "canvas-fonts/InstrumentSerif-Regular.ttf": {
+            "git_blob": "976303184a522174d92bc8d1a82d7960850a94b0",
+            "mode": "100644",
+            "path": "canvas-fonts/InstrumentSerif-Regular.ttf"
+          },
+          "canvas-fonts/Italiana-OFL.txt": {
+            "git_blob": "ba8af215bb486cc7f3f9acfa5df895d5ba2d89ae",
+            "mode": "100644",
+            "path": "canvas-fonts/Italiana-OFL.txt"
+          },
+          "canvas-fonts/Italiana-Regular.ttf": {
+            "git_blob": "a9b828c0f308eaf07a172cbf2aae823e0f762210",
+            "mode": "100644",
+            "path": "canvas-fonts/Italiana-Regular.ttf"
+          },
+          "canvas-fonts/JetBrainsMono-Bold.ttf": {
+            "git_blob": "1926c804b95bcd44835689b0ddf1ac10d0b7a805",
+            "mode": "100644",
+            "path": "canvas-fonts/JetBrainsMono-Bold.ttf"
+          },
+          "canvas-fonts/JetBrainsMono-OFL.txt": {
+            "git_blob": "5ceee0025da23d2cd5fd14b28569708a8db4db2b",
+            "mode": "100644",
+            "path": "canvas-fonts/JetBrainsMono-OFL.txt"
+          },
+          "canvas-fonts/JetBrainsMono-Regular.ttf": {
+            "git_blob": "436c982ff3209357305892181e61565d1e01d439",
+            "mode": "100644",
+            "path": "canvas-fonts/JetBrainsMono-Regular.ttf"
+          },
+          "canvas-fonts/Jura-Light.ttf": {
+            "git_blob": "dffbb3397409ebc91d53f4c4b29b7988c26a49f6",
+            "mode": "100644",
+            "path": "canvas-fonts/Jura-Light.ttf"
+          },
+          "canvas-fonts/Jura-Medium.ttf": {
+            "git_blob": "4bf91a33951b960e4d579eb2e57cce624e4aec0a",
+            "mode": "100644",
+            "path": "canvas-fonts/Jura-Medium.ttf"
+          },
+          "canvas-fonts/Jura-OFL.txt": {
+            "git_blob": "64ad4c67d29fb44d037a400881c3c7a3d227cacf",
+            "mode": "100644",
+            "path": "canvas-fonts/Jura-OFL.txt"
+          },
+          "canvas-fonts/LibreBaskerville-OFL.txt": {
+            "git_blob": "8c531fa56848a48577f9aa3b3e8051f3682e87f4",
+            "mode": "100644",
+            "path": "canvas-fonts/LibreBaskerville-OFL.txt"
+          },
+          "canvas-fonts/LibreBaskerville-Regular.ttf": {
+            "git_blob": "c1abc2645f623b8ab8d71724df32746b1aa627aa",
+            "mode": "100644",
+            "path": "canvas-fonts/LibreBaskerville-Regular.ttf"
+          },
+          "canvas-fonts/Lora-Bold.ttf": {
+            "git_blob": "edae21eb689cda1c1a7b7b1a69277b3c01112a4c",
+            "mode": "100644",
+            "path": "canvas-fonts/Lora-Bold.ttf"
+          },
+          "canvas-fonts/Lora-BoldItalic.ttf": {
+            "git_blob": "12dea8c6f5f3af6c7e066b9c6ae5c8b33741e45e",
+            "mode": "100644",
+            "path": "canvas-fonts/Lora-BoldItalic.ttf"
+          },
+          "canvas-fonts/Lora-Italic.ttf": {
+            "git_blob": "e24b69b26b0e14a48fdbb65fd29db51ce1e95aad",
+            "mode": "100644",
+            "path": "canvas-fonts/Lora-Italic.ttf"
+          },
+          "canvas-fonts/Lora-OFL.txt": {
+            "git_blob": "4cf1b950d308edaee72401989e45410ea99e76a4",
+            "mode": "100644",
+            "path": "canvas-fonts/Lora-OFL.txt"
+          },
+          "canvas-fonts/Lora-Regular.ttf": {
+            "git_blob": "dc751db00dc171fc19737d9da800d7a583bb2c6d",
+            "mode": "100644",
+            "path": "canvas-fonts/Lora-Regular.ttf"
+          },
+          "canvas-fonts/NationalPark-Bold.ttf": {
+            "git_blob": "f4d7c021b6e0edd88bb152d8cee73154efa086c1",
+            "mode": "100644",
+            "path": "canvas-fonts/NationalPark-Bold.ttf"
+          },
+          "canvas-fonts/NationalPark-OFL.txt": {
+            "git_blob": "f4ec3fba915df6e072b72fed691f1032d440544d",
+            "mode": "100644",
+            "path": "canvas-fonts/NationalPark-OFL.txt"
+          },
+          "canvas-fonts/NationalPark-Regular.ttf": {
+            "git_blob": "e4cbfbf5eb9569b2f0bcfe2f55ea1625123fc14c",
+            "mode": "100644",
+            "path": "canvas-fonts/NationalPark-Regular.ttf"
+          },
+          "canvas-fonts/NothingYouCouldDo-OFL.txt": {
+            "git_blob": "c81eccdee9a75cebdd400cc39ff5a0bb7bd1eaa3",
+            "mode": "100644",
+            "path": "canvas-fonts/NothingYouCouldDo-OFL.txt"
+          },
+          "canvas-fonts/NothingYouCouldDo-Regular.ttf": {
+            "git_blob": "b086bced91e7b587e8cbe5d7e13e3363e18bc812",
+            "mode": "100644",
+            "path": "canvas-fonts/NothingYouCouldDo-Regular.ttf"
+          },
+          "canvas-fonts/Outfit-Bold.ttf": {
+            "git_blob": "f9f2f72afdee8011d61048072576ceee2f95ea60",
+            "mode": "100644",
+            "path": "canvas-fonts/Outfit-Bold.ttf"
+          },
+          "canvas-fonts/Outfit-OFL.txt": {
+            "git_blob": "fd0cb995c0cadfa28394e7f9b88b7e43c783b453",
+            "mode": "100644",
+            "path": "canvas-fonts/Outfit-OFL.txt"
+          },
+          "canvas-fonts/Outfit-Regular.ttf": {
+            "git_blob": "3939ab246e0736f7283a571a458db274088ed7b6",
+            "mode": "100644",
+            "path": "canvas-fonts/Outfit-Regular.ttf"
+          },
+          "canvas-fonts/PixelifySans-Medium.ttf": {
+            "git_blob": "95cd372534b533c9cb7ce35b782f0623ecb4de00",
+            "mode": "100644",
+            "path": "canvas-fonts/PixelifySans-Medium.ttf"
+          },
+          "canvas-fonts/PixelifySans-OFL.txt": {
+            "git_blob": "b02d1b6767c0cd44a3a3afeddef03778f10e6ad2",
+            "mode": "100644",
+            "path": "canvas-fonts/PixelifySans-OFL.txt"
+          },
+          "canvas-fonts/PoiretOne-OFL.txt": {
+            "git_blob": "607bdad3fd41bf7915b74271cd4c67f3319c00e6",
+            "mode": "100644",
+            "path": "canvas-fonts/PoiretOne-OFL.txt"
+          },
+          "canvas-fonts/PoiretOne-Regular.ttf": {
+            "git_blob": "b339511b02ea2c25722c8c975e7018e8efcaa217",
+            "mode": "100644",
+            "path": "canvas-fonts/PoiretOne-Regular.ttf"
+          },
+          "canvas-fonts/RedHatMono-Bold.ttf": {
+            "git_blob": "a6e3cf157ad71c0620620c9da48a8c8d0ca26cdf",
+            "mode": "100644",
+            "path": "canvas-fonts/RedHatMono-Bold.ttf"
+          },
+          "canvas-fonts/RedHatMono-OFL.txt": {
+            "git_blob": "16cf394bb1bd5100686703ebc4a3772a568e0e6a",
+            "mode": "100644",
+            "path": "canvas-fonts/RedHatMono-OFL.txt"
+          },
+          "canvas-fonts/RedHatMono-Regular.ttf": {
+            "git_blob": "3bf6a698bbb3ab2caefdd2cd0456fc08b35ecf1d",
+            "mode": "100644",
+            "path": "canvas-fonts/RedHatMono-Regular.ttf"
+          },
+          "canvas-fonts/Silkscreen-OFL.txt": {
+            "git_blob": "a1fe7d5fbe4182d1071a23f8a8c46b9766eec81c",
+            "mode": "100644",
+            "path": "canvas-fonts/Silkscreen-OFL.txt"
+          },
+          "canvas-fonts/Silkscreen-Regular.ttf": {
+            "git_blob": "8abaa7c500d4555073f9e303ec2e5e343d3b8f3f",
+            "mode": "100644",
+            "path": "canvas-fonts/Silkscreen-Regular.ttf"
+          },
+          "canvas-fonts/SmoochSans-Medium.ttf": {
+            "git_blob": "0af9ead07bc2b95a691a63c72d328595b93183a0",
+            "mode": "100644",
+            "path": "canvas-fonts/SmoochSans-Medium.ttf"
+          },
+          "canvas-fonts/SmoochSans-OFL.txt": {
+            "git_blob": "4c2f033ac0e041f61d88d255c4bb02ee28b6f3cb",
+            "mode": "100644",
+            "path": "canvas-fonts/SmoochSans-OFL.txt"
+          },
+          "canvas-fonts/Tektur-Medium.ttf": {
+            "git_blob": "34fc797195169923bad8e76181d60ae02019fef0",
+            "mode": "100644",
+            "path": "canvas-fonts/Tektur-Medium.ttf"
+          },
+          "canvas-fonts/Tektur-OFL.txt": {
+            "git_blob": "2cad55f1b2d239571560773c92801166cb2be635",
+            "mode": "100644",
+            "path": "canvas-fonts/Tektur-OFL.txt"
+          },
+          "canvas-fonts/Tektur-Regular.ttf": {
+            "git_blob": "f280fba407441453779b16f7021a286219421486",
+            "mode": "100644",
+            "path": "canvas-fonts/Tektur-Regular.ttf"
+          },
+          "canvas-fonts/WorkSans-Bold.ttf": {
+            "git_blob": "5c97989292020632435b96e6622c74b1f1c6e5cd",
+            "mode": "100644",
+            "path": "canvas-fonts/WorkSans-Bold.ttf"
+          },
+          "canvas-fonts/WorkSans-BoldItalic.ttf": {
+            "git_blob": "54418b8a6303d1b0cd6b6a206ca3014eba71bc3a",
+            "mode": "100644",
+            "path": "canvas-fonts/WorkSans-BoldItalic.ttf"
+          },
+          "canvas-fonts/WorkSans-Italic.ttf": {
+            "git_blob": "40529b68f7784c96872fa7ed9bfb46d72bf699e2",
+            "mode": "100644",
+            "path": "canvas-fonts/WorkSans-Italic.ttf"
+          },
+          "canvas-fonts/WorkSans-OFL.txt": {
+            "git_blob": "070f3416c4767c3396120b5942627f6d3d5bab10",
+            "mode": "100644",
+            "path": "canvas-fonts/WorkSans-OFL.txt"
+          },
+          "canvas-fonts/WorkSans-Regular.ttf": {
+            "git_blob": "d24586cc0336949d49a1c2bf3fb3b306c47b431e",
+            "mode": "100644",
+            "path": "canvas-fonts/WorkSans-Regular.ttf"
+          },
+          "canvas-fonts/YoungSerif-OFL.txt": {
+            "git_blob": "f09443cbe4dfca41153edf6f9dd8fd63138a24b3",
+            "mode": "100644",
+            "path": "canvas-fonts/YoungSerif-OFL.txt"
+          },
+          "canvas-fonts/YoungSerif-Regular.ttf": {
+            "git_blob": "f454fbedd4c8b00833d17fffa1f89acb5149b02c",
+            "mode": "100644",
+            "path": "canvas-fonts/YoungSerif-Regular.ttf"
+          }
+        },
+        "upstream_name": "canvas-design",
+        "upstream_tree": "95095faaee2ea943e85a5d1d562fde06841e835e"
+      },
+      "limitations": [
+        "Preserves the complete bundled font tree and OFL terms. Generates static PNG/PDF rather than a vector editor; image/PDF rendering is external.",
+        "Catalog selection copies source files only. It does not run scripts, install packages or tools, grant access, or verify host behavior or result quality."
+      ],
+      "origin": {
+        "commit": "e4bb5d960d87126ff3b3a8af1a104b7db67560ba",
+        "path": "skills/canvas-design",
+        "repository": "anthropics/skills"
+      },
+      "path": "skills/canvas-design",
+      "required_skills": [],
+      "status": "available",
+      "upstream": {
+        "license": "Apache-2.0; bundled fonts OFL-1.1",
+        "revision": "e4bb5d960d87126ff3b3a8af1a104b7db67560ba",
+        "source": "https://github.com/anthropics/skills",
+        "sourceType": "external",
+        "upstreamPath": "skills/canvas-design"
+      }
+    },
+    "chain-of-thought-design": {
+      "files_git_blob": {
+        "LICENSE.source.txt": "2f3f2b283f2116cf6927b85262269a1960bbff8a",
+        "SKILL.md": "96dd6fe8f64e589984c5326783ecab2fd6bd7f79"
+      },
+      "host_runtime": "NOT_RUN",
+      "intake": {
+        "distribution_mode": "100644",
+        "kind": "preserved",
+        "local_files": [],
+        "supplement_sources": {
+          "LICENSE.source.txt": {
+            "commit": "f41b650435b62dec6d5b1dc3598ac4679f8b7ae7",
+            "git_blob": "2f3f2b283f2116cf6927b85262269a1960bbff8a",
+            "path": "LICENSE",
+            "repository": "Owl-Listener/ai-design-skills"
+          }
+        },
+        "upstream_files": {
+          "SKILL.md": {
+            "git_blob": "96dd6fe8f64e589984c5326783ecab2fd6bd7f79",
+            "mode": "100644",
+            "path": "SKILL.md"
+          }
+        },
+        "upstream_name": "chain-of-thought-design",
+        "upstream_tree": "d6e92491525695b4aac1bfecc4f05798475a471b"
+      },
+      "limitations": [
+        "Use only for designing reviewable task stages, explicit assumptions and concise evidence summaries. Do not rely on or request hidden model reasoning; a rationale is not proof of correctness.",
+        "Catalog selection copies source files only. It does not run scripts, install packages or tools, grant access, or verify host behavior or result quality."
+      ],
+      "origin": {
+        "commit": "f41b650435b62dec6d5b1dc3598ac4679f8b7ae7",
+        "path": "skills/prompt-architecture/chain-of-thought-design",
+        "repository": "Owl-Listener/ai-design-skills"
+      },
+      "path": "skills/chain-of-thought-design",
+      "required_skills": [],
+      "status": "conditional",
+      "upstream": {
+        "license": "MIT",
+        "revision": "f41b650435b62dec6d5b1dc3598ac4679f8b7ae7",
+        "source": "https://github.com/Owl-Listener/ai-design-skills",
+        "sourceType": "external",
+        "upstreamPath": "skills/prompt-architecture/chain-of-thought-design"
       }
     },
     "code-simplification": {
@@ -236,6 +1335,54 @@
         "upstreamPath": "skills/component-canvas"
       }
     },
+    "component-spec": {
+      "files_git_blob": {
+        "LICENSE.source.txt": "2f3f2b283f2116cf6927b85262269a1960bbff8a",
+        "SKILL.md": "c1a77172bb39751712ac6c280df7836d82f3cb9b"
+      },
+      "host_runtime": "NOT_RUN",
+      "intake": {
+        "distribution_mode": "100644",
+        "kind": "preserved",
+        "local_files": [],
+        "supplement_sources": {
+          "LICENSE.source.txt": {
+            "commit": "9a6930cf84a822eb458624bd11c61aac5bbdf224",
+            "git_blob": "2f3f2b283f2116cf6927b85262269a1960bbff8a",
+            "path": "LICENSE",
+            "repository": "Owl-Listener/designer-skills"
+          }
+        },
+        "upstream_files": {
+          "SKILL.md": {
+            "git_blob": "c1a77172bb39751712ac6c280df7836d82f3cb9b",
+            "mode": "100644",
+            "path": "SKILL.md"
+          }
+        },
+        "upstream_name": "component-spec",
+        "upstream_tree": "d4f8dd4999ced8628a1c671c83b63b950107e23b"
+      },
+      "limitations": [
+        "Defines one component specification. Other Designer Skills, plugin commands and companion documentation Skills are not included.",
+        "Catalog selection copies source files only. It does not run scripts, install packages or tools, grant access, or verify host behavior or result quality."
+      ],
+      "origin": {
+        "commit": "9a6930cf84a822eb458624bd11c61aac5bbdf224",
+        "path": "design-systems/skills/component-spec",
+        "repository": "Owl-Listener/designer-skills"
+      },
+      "path": "skills/component-spec",
+      "required_skills": [],
+      "status": "available",
+      "upstream": {
+        "license": "MIT",
+        "revision": "9a6930cf84a822eb458624bd11c61aac5bbdf224",
+        "source": "https://github.com/Owl-Listener/designer-skills",
+        "sourceType": "external",
+        "upstreamPath": "design-systems/skills/component-spec"
+      }
+    },
     "compose-ui-testing-patterns": {
       "files_git_blob": {
         "LICENSE.source.txt": "261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64",
@@ -262,6 +1409,150 @@
         "source": "https://github.com/chrisbanes/skills",
         "sourceType": "external",
         "upstreamPath": "skills/compose-ui-testing-patterns"
+      }
+    },
+    "constraint-specification": {
+      "files_git_blob": {
+        "LICENSE.source.txt": "2f3f2b283f2116cf6927b85262269a1960bbff8a",
+        "SKILL.md": "9ac0b757d624524e213ce71d00323d5d000b25bc"
+      },
+      "host_runtime": "NOT_RUN",
+      "intake": {
+        "distribution_mode": "100644",
+        "kind": "preserved",
+        "local_files": [],
+        "supplement_sources": {
+          "LICENSE.source.txt": {
+            "commit": "f41b650435b62dec6d5b1dc3598ac4679f8b7ae7",
+            "git_blob": "2f3f2b283f2116cf6927b85262269a1960bbff8a",
+            "path": "LICENSE",
+            "repository": "Owl-Listener/ai-design-skills"
+          }
+        },
+        "upstream_files": {
+          "SKILL.md": {
+            "git_blob": "9ac0b757d624524e213ce71d00323d5d000b25bc",
+            "mode": "100644",
+            "path": "SKILL.md"
+          }
+        },
+        "upstream_name": "constraint-specification",
+        "upstream_tree": "ceab29fde1ba82766f2dd6bde5523c2860b24b07"
+      },
+      "limitations": [
+        "Prompt-design reference for the target application. Validate with the actual model and API; do not overwrite host instructions.",
+        "Catalog selection copies source files only. It does not run scripts, install packages or tools, grant access, or verify host behavior or result quality."
+      ],
+      "origin": {
+        "commit": "f41b650435b62dec6d5b1dc3598ac4679f8b7ae7",
+        "path": "skills/prompt-architecture/constraint-specification",
+        "repository": "Owl-Listener/ai-design-skills"
+      },
+      "path": "skills/constraint-specification",
+      "required_skills": [],
+      "status": "available",
+      "upstream": {
+        "license": "MIT",
+        "revision": "f41b650435b62dec6d5b1dc3598ac4679f8b7ae7",
+        "source": "https://github.com/Owl-Listener/ai-design-skills",
+        "sourceType": "external",
+        "upstreamPath": "skills/prompt-architecture/constraint-specification"
+      }
+    },
+    "context-window-design": {
+      "files_git_blob": {
+        "LICENSE.source.txt": "2f3f2b283f2116cf6927b85262269a1960bbff8a",
+        "SKILL.md": "1929e768cf3a1a00ae647500d81d58340c25e9c2"
+      },
+      "host_runtime": "NOT_RUN",
+      "intake": {
+        "distribution_mode": "100644",
+        "kind": "preserved",
+        "local_files": [],
+        "supplement_sources": {
+          "LICENSE.source.txt": {
+            "commit": "f41b650435b62dec6d5b1dc3598ac4679f8b7ae7",
+            "git_blob": "2f3f2b283f2116cf6927b85262269a1960bbff8a",
+            "path": "LICENSE",
+            "repository": "Owl-Listener/ai-design-skills"
+          }
+        },
+        "upstream_files": {
+          "SKILL.md": {
+            "git_blob": "1929e768cf3a1a00ae647500d81d58340c25e9c2",
+            "mode": "100644",
+            "path": "SKILL.md"
+          }
+        },
+        "upstream_name": "context-window-design",
+        "upstream_tree": "d2a7536e51da041380531ce07a55736e4e2a01e4"
+      },
+      "limitations": [
+        "AI product-design guidance, not a context manager or runtime feature. Review accessibility, data handling, and interaction behavior in the target product.",
+        "Catalog selection copies source files only. It does not run scripts, install packages or tools, grant access, or verify host behavior or result quality."
+      ],
+      "origin": {
+        "commit": "f41b650435b62dec6d5b1dc3598ac4679f8b7ae7",
+        "path": "skills/model-interaction-design/context-window-design",
+        "repository": "Owl-Listener/ai-design-skills"
+      },
+      "path": "skills/context-window-design",
+      "required_skills": [],
+      "status": "available",
+      "upstream": {
+        "license": "MIT",
+        "revision": "f41b650435b62dec6d5b1dc3598ac4679f8b7ae7",
+        "source": "https://github.com/Owl-Listener/ai-design-skills",
+        "sourceType": "external",
+        "upstreamPath": "skills/model-interaction-design/context-window-design"
+      }
+    },
+    "conversation-patterns": {
+      "files_git_blob": {
+        "LICENSE.source.txt": "2f3f2b283f2116cf6927b85262269a1960bbff8a",
+        "SKILL.md": "f93eff6a483181d9484c17bb52c52ffd38a10ee5"
+      },
+      "host_runtime": "NOT_RUN",
+      "intake": {
+        "distribution_mode": "100644",
+        "kind": "preserved",
+        "local_files": [],
+        "supplement_sources": {
+          "LICENSE.source.txt": {
+            "commit": "f41b650435b62dec6d5b1dc3598ac4679f8b7ae7",
+            "git_blob": "2f3f2b283f2116cf6927b85262269a1960bbff8a",
+            "path": "LICENSE",
+            "repository": "Owl-Listener/ai-design-skills"
+          }
+        },
+        "upstream_files": {
+          "SKILL.md": {
+            "git_blob": "f93eff6a483181d9484c17bb52c52ffd38a10ee5",
+            "mode": "100644",
+            "path": "SKILL.md"
+          }
+        },
+        "upstream_name": "conversation-patterns",
+        "upstream_tree": "5eb7e6ce082b5cb741c8acf90792f7bbf349ef9a"
+      },
+      "limitations": [
+        "AI product-design guidance, not a context manager or runtime feature. Review accessibility, data handling, and interaction behavior in the target product.",
+        "Catalog selection copies source files only. It does not run scripts, install packages or tools, grant access, or verify host behavior or result quality."
+      ],
+      "origin": {
+        "commit": "f41b650435b62dec6d5b1dc3598ac4679f8b7ae7",
+        "path": "skills/model-interaction-design/conversation-patterns",
+        "repository": "Owl-Listener/ai-design-skills"
+      },
+      "path": "skills/conversation-patterns",
+      "required_skills": [],
+      "status": "available",
+      "upstream": {
+        "license": "MIT",
+        "revision": "f41b650435b62dec6d5b1dc3598ac4679f8b7ae7",
+        "source": "https://github.com/Owl-Listener/ai-design-skills",
+        "sourceType": "external",
+        "upstreamPath": "skills/model-interaction-design/conversation-patterns"
       }
     },
     "create-design-md": {
@@ -310,6 +1601,138 @@
         "source": "https://github.com/ibelick/ui-skills",
         "sourceType": "external",
         "upstreamPath": "skills/create-design-md"
+      }
+    },
+    "design-motion-principles": {
+      "files_git_blob": {
+        "LICENSE.source.txt": "adbcec5552ebeb9745b0850b29b81478395da655",
+        "SKILL.md": "e4cf1c7825756157872d241e1d349331403226d5",
+        "references/accessibility.md": "d70bf277383085ce903187d44a1b8976fac3fef9",
+        "references/anti-checklist.md": "3612dbefb8110ae3dcbc8dce7b04ecaff006383c",
+        "references/audit-checklist.md": "c08a9d2c2fb9335927e73edaa3c130d635cc3412",
+        "references/creation-gotchas.md": "cc605074f7a568e89804953b95dd648e1a554533",
+        "references/demo-shell.html": "0914dd7554af36152f13a9129e1d4fdc85d3f0e0",
+        "references/emil-kowalski.md": "c913ae4a29b8b5f7c6bd991bbb7d9d61f29a2901",
+        "references/jakub-krehel.md": "ccd4e56fc7bc67a1b474a5d29fd68b450abe6985",
+        "references/jhey-tompkins.md": "3a9d93fd6bac0daf095bfffb2b31100a2a8f76e9",
+        "references/motion-cookbook.md": "01acea69d783bf9632257f54ecf9aa0eea1cd8f7",
+        "references/output-format.md": "f0ea8c9a8434eefa50d96c1fe8217a3b0bfff074",
+        "references/performance.md": "da675deeb2cfa115938d286dd5e021421adcb889",
+        "references/report-template.html": "d10fc2c3ba3c11a08a3fad234620030b1c4cfcaa",
+        "workflows/audit.md": "3e9a480324d7202ac84c4d4d4ff7b092293d8100",
+        "workflows/create.md": "1dd971f91822fe90631719be72c061851e5ab026"
+      },
+      "host_runtime": "NOT_RUN",
+      "intake": {
+        "distribution_mode": "100644",
+        "kind": "preserved",
+        "local_files": [],
+        "supplement_sources": {
+          "LICENSE.source.txt": {
+            "commit": "4a9ca879f24a361f4dca4174fe2da0f67b5ddee3",
+            "git_blob": "adbcec5552ebeb9745b0850b29b81478395da655",
+            "path": "LICENSE",
+            "repository": "kylezantos/design-motion-principles"
+          }
+        },
+        "upstream_files": {
+          "SKILL.md": {
+            "git_blob": "e4cf1c7825756157872d241e1d349331403226d5",
+            "mode": "100644",
+            "path": "SKILL.md"
+          },
+          "references/accessibility.md": {
+            "git_blob": "d70bf277383085ce903187d44a1b8976fac3fef9",
+            "mode": "100644",
+            "path": "references/accessibility.md"
+          },
+          "references/anti-checklist.md": {
+            "git_blob": "3612dbefb8110ae3dcbc8dce7b04ecaff006383c",
+            "mode": "100644",
+            "path": "references/anti-checklist.md"
+          },
+          "references/audit-checklist.md": {
+            "git_blob": "c08a9d2c2fb9335927e73edaa3c130d635cc3412",
+            "mode": "100644",
+            "path": "references/audit-checklist.md"
+          },
+          "references/creation-gotchas.md": {
+            "git_blob": "cc605074f7a568e89804953b95dd648e1a554533",
+            "mode": "100644",
+            "path": "references/creation-gotchas.md"
+          },
+          "references/demo-shell.html": {
+            "git_blob": "0914dd7554af36152f13a9129e1d4fdc85d3f0e0",
+            "mode": "100644",
+            "path": "references/demo-shell.html"
+          },
+          "references/emil-kowalski.md": {
+            "git_blob": "c913ae4a29b8b5f7c6bd991bbb7d9d61f29a2901",
+            "mode": "100644",
+            "path": "references/emil-kowalski.md"
+          },
+          "references/jakub-krehel.md": {
+            "git_blob": "ccd4e56fc7bc67a1b474a5d29fd68b450abe6985",
+            "mode": "100644",
+            "path": "references/jakub-krehel.md"
+          },
+          "references/jhey-tompkins.md": {
+            "git_blob": "3a9d93fd6bac0daf095bfffb2b31100a2a8f76e9",
+            "mode": "100644",
+            "path": "references/jhey-tompkins.md"
+          },
+          "references/motion-cookbook.md": {
+            "git_blob": "01acea69d783bf9632257f54ecf9aa0eea1cd8f7",
+            "mode": "100644",
+            "path": "references/motion-cookbook.md"
+          },
+          "references/output-format.md": {
+            "git_blob": "f0ea8c9a8434eefa50d96c1fe8217a3b0bfff074",
+            "mode": "100644",
+            "path": "references/output-format.md"
+          },
+          "references/performance.md": {
+            "git_blob": "da675deeb2cfa115938d286dd5e021421adcb889",
+            "mode": "100644",
+            "path": "references/performance.md"
+          },
+          "references/report-template.html": {
+            "git_blob": "d10fc2c3ba3c11a08a3fad234620030b1c4cfcaa",
+            "mode": "100644",
+            "path": "references/report-template.html"
+          },
+          "workflows/audit.md": {
+            "git_blob": "3e9a480324d7202ac84c4d4d4ff7b092293d8100",
+            "mode": "100644",
+            "path": "workflows/audit.md"
+          },
+          "workflows/create.md": {
+            "git_blob": "1dd971f91822fe90631719be72c061851e5ab026",
+            "mode": "100644",
+            "path": "workflows/create.md"
+          }
+        },
+        "upstream_name": "design-motion-principles",
+        "upstream_tree": "9336a907e3296588f30f9f46eceb132f47d962eb"
+      },
+      "limitations": [
+        "The HTML report and demo templates reference external Google Fonts. Review network use before rendering. Select as an alternative motion reference when other motion guidance is already selected.",
+        "Catalog selection copies source files only. It does not run scripts, install packages or tools, grant access, or verify host behavior or result quality."
+      ],
+      "origin": {
+        "commit": "4a9ca879f24a361f4dca4174fe2da0f67b5ddee3",
+        "path": "skills/design-motion-principles",
+        "repository": "kylezantos/design-motion-principles"
+      },
+      "path": "skills/design-motion-principles",
+      "required_skills": [],
+      "status": "conditional",
+      "upstream": {
+        "license": "MIT",
+        "revision": "4a9ca879f24a361f4dca4174fe2da0f67b5ddee3",
+        "source": "https://github.com/kylezantos/design-motion-principles",
+        "sourceType": "external",
+        "upstreamPath": "skills/design-motion-principles"
       }
     },
     "diagram-design": {
@@ -827,6 +2250,54 @@
         "upstreamPath": "skills/discover-competitive-analysis"
       }
     },
+    "emotional-design": {
+      "files_git_blob": {
+        "LICENSE.source.txt": "2f3f2b283f2116cf6927b85262269a1960bbff8a",
+        "SKILL.md": "4830adfc9aa1e05b22dca660987a67bfdd69e80a"
+      },
+      "host_runtime": "NOT_RUN",
+      "intake": {
+        "distribution_mode": "100644",
+        "kind": "preserved",
+        "local_files": [],
+        "supplement_sources": {
+          "LICENSE.source.txt": {
+            "commit": "f41b650435b62dec6d5b1dc3598ac4679f8b7ae7",
+            "git_blob": "2f3f2b283f2116cf6927b85262269a1960bbff8a",
+            "path": "LICENSE",
+            "repository": "Owl-Listener/ai-design-skills"
+          }
+        },
+        "upstream_files": {
+          "SKILL.md": {
+            "git_blob": "4830adfc9aa1e05b22dca660987a67bfdd69e80a",
+            "mode": "100644",
+            "path": "SKILL.md"
+          }
+        },
+        "upstream_name": "emotional-design",
+        "upstream_tree": "abd85229cca21fb3984c9c88c37c87234250e112"
+      },
+      "limitations": [
+        "Design guidance for an application assistant. Do not treat it as host-level behavior configuration or a replacement for safety or user requirements.",
+        "Catalog selection copies source files only. It does not run scripts, install packages or tools, grant access, or verify host behavior or result quality."
+      ],
+      "origin": {
+        "commit": "f41b650435b62dec6d5b1dc3598ac4679f8b7ae7",
+        "path": "skills/system-behavior-shaping/emotional-design",
+        "repository": "Owl-Listener/ai-design-skills"
+      },
+      "path": "skills/emotional-design",
+      "required_skills": [],
+      "status": "available",
+      "upstream": {
+        "license": "MIT",
+        "revision": "f41b650435b62dec6d5b1dc3598ac4679f8b7ae7",
+        "source": "https://github.com/Owl-Listener/ai-design-skills",
+        "sourceType": "external",
+        "upstreamPath": "skills/system-behavior-shaping/emotional-design"
+      }
+    },
     "engineering-quality": {
       "adapted_from": {
         "commit": "2053b47cd291db5d00d7c9df9932764aca7b3859",
@@ -856,6 +2327,102 @@
       },
       "path": "skills/engineering-quality",
       "status": "available"
+    },
+    "feedback-loops": {
+      "files_git_blob": {
+        "LICENSE.source.txt": "2f3f2b283f2116cf6927b85262269a1960bbff8a",
+        "SKILL.md": "d6207b32e6f62d338258f0cbe0bf523c831cd5a6"
+      },
+      "host_runtime": "NOT_RUN",
+      "intake": {
+        "distribution_mode": "100644",
+        "kind": "preserved",
+        "local_files": [],
+        "supplement_sources": {
+          "LICENSE.source.txt": {
+            "commit": "f41b650435b62dec6d5b1dc3598ac4679f8b7ae7",
+            "git_blob": "2f3f2b283f2116cf6927b85262269a1960bbff8a",
+            "path": "LICENSE",
+            "repository": "Owl-Listener/ai-design-skills"
+          }
+        },
+        "upstream_files": {
+          "SKILL.md": {
+            "git_blob": "d6207b32e6f62d338258f0cbe0bf523c831cd5a6",
+            "mode": "100644",
+            "path": "SKILL.md"
+          }
+        },
+        "upstream_name": "feedback-loops",
+        "upstream_tree": "aeb184a8a1f57b1ef20fa30c19796bd8aafa8d49"
+      },
+      "limitations": [
+        "AI product-design guidance, not a context manager or runtime feature. Review accessibility, data handling, and interaction behavior in the target product.",
+        "Catalog selection copies source files only. It does not run scripts, install packages or tools, grant access, or verify host behavior or result quality."
+      ],
+      "origin": {
+        "commit": "f41b650435b62dec6d5b1dc3598ac4679f8b7ae7",
+        "path": "skills/model-interaction-design/feedback-loops",
+        "repository": "Owl-Listener/ai-design-skills"
+      },
+      "path": "skills/feedback-loops",
+      "required_skills": [],
+      "status": "available",
+      "upstream": {
+        "license": "MIT",
+        "revision": "f41b650435b62dec6d5b1dc3598ac4679f8b7ae7",
+        "source": "https://github.com/Owl-Listener/ai-design-skills",
+        "sourceType": "external",
+        "upstreamPath": "skills/model-interaction-design/feedback-loops"
+      }
+    },
+    "few-shot-patterns": {
+      "files_git_blob": {
+        "LICENSE.source.txt": "2f3f2b283f2116cf6927b85262269a1960bbff8a",
+        "SKILL.md": "d33473f609abf6e85841067bd90c52c26a5706e1"
+      },
+      "host_runtime": "NOT_RUN",
+      "intake": {
+        "distribution_mode": "100644",
+        "kind": "preserved",
+        "local_files": [],
+        "supplement_sources": {
+          "LICENSE.source.txt": {
+            "commit": "f41b650435b62dec6d5b1dc3598ac4679f8b7ae7",
+            "git_blob": "2f3f2b283f2116cf6927b85262269a1960bbff8a",
+            "path": "LICENSE",
+            "repository": "Owl-Listener/ai-design-skills"
+          }
+        },
+        "upstream_files": {
+          "SKILL.md": {
+            "git_blob": "d33473f609abf6e85841067bd90c52c26a5706e1",
+            "mode": "100644",
+            "path": "SKILL.md"
+          }
+        },
+        "upstream_name": "few-shot-patterns",
+        "upstream_tree": "b0a5b0f46b01c44d05ca21f9af6b85ed55abb76d"
+      },
+      "limitations": [
+        "Prompt-design reference for the target application. Validate with the actual model and API; do not overwrite host instructions.",
+        "Catalog selection copies source files only. It does not run scripts, install packages or tools, grant access, or verify host behavior or result quality."
+      ],
+      "origin": {
+        "commit": "f41b650435b62dec6d5b1dc3598ac4679f8b7ae7",
+        "path": "skills/prompt-architecture/few-shot-patterns",
+        "repository": "Owl-Listener/ai-design-skills"
+      },
+      "path": "skills/few-shot-patterns",
+      "required_skills": [],
+      "status": "available",
+      "upstream": {
+        "license": "MIT",
+        "revision": "f41b650435b62dec6d5b1dc3598ac4679f8b7ae7",
+        "source": "https://github.com/Owl-Listener/ai-design-skills",
+        "sourceType": "external",
+        "upstreamPath": "skills/prompt-architecture/few-shot-patterns"
+      }
     },
     "fixing-accessibility": {
       "files_git_blob": {
@@ -1052,6 +2619,102 @@
         "upstreamPath": "skills/frontend-design"
       }
     },
+    "frustration-detection": {
+      "files_git_blob": {
+        "LICENSE.source.txt": "2f3f2b283f2116cf6927b85262269a1960bbff8a",
+        "SKILL.md": "c0d79f8b4bcc54f7cade4585857a92be73705dd8"
+      },
+      "host_runtime": "NOT_RUN",
+      "intake": {
+        "distribution_mode": "100644",
+        "kind": "preserved",
+        "local_files": [],
+        "supplement_sources": {
+          "LICENSE.source.txt": {
+            "commit": "f41b650435b62dec6d5b1dc3598ac4679f8b7ae7",
+            "git_blob": "2f3f2b283f2116cf6927b85262269a1960bbff8a",
+            "path": "LICENSE",
+            "repository": "Owl-Listener/ai-design-skills"
+          }
+        },
+        "upstream_files": {
+          "SKILL.md": {
+            "git_blob": "c0d79f8b4bcc54f7cade4585857a92be73705dd8",
+            "mode": "100644",
+            "path": "SKILL.md"
+          }
+        },
+        "upstream_name": "frustration-detection",
+        "upstream_tree": "c2c95750e6fe42c370e617454067ababfb616ea2"
+      },
+      "limitations": [
+        "AI product-design guidance, not a context manager or runtime feature. Review accessibility, data handling, and interaction behavior in the target product.",
+        "Catalog selection copies source files only. It does not run scripts, install packages or tools, grant access, or verify host behavior or result quality."
+      ],
+      "origin": {
+        "commit": "f41b650435b62dec6d5b1dc3598ac4679f8b7ae7",
+        "path": "skills/model-interaction-design/frustration-detection",
+        "repository": "Owl-Listener/ai-design-skills"
+      },
+      "path": "skills/frustration-detection",
+      "required_skills": [],
+      "status": "available",
+      "upstream": {
+        "license": "MIT",
+        "revision": "f41b650435b62dec6d5b1dc3598ac4679f8b7ae7",
+        "source": "https://github.com/Owl-Listener/ai-design-skills",
+        "sourceType": "external",
+        "upstreamPath": "skills/model-interaction-design/frustration-detection"
+      }
+    },
+    "generative-ui": {
+      "files_git_blob": {
+        "LICENSE.source.txt": "2f3f2b283f2116cf6927b85262269a1960bbff8a",
+        "SKILL.md": "6d3ccc8e0c68c73b4344ea27b09ed0e6716faa9d"
+      },
+      "host_runtime": "NOT_RUN",
+      "intake": {
+        "distribution_mode": "100644",
+        "kind": "preserved",
+        "local_files": [],
+        "supplement_sources": {
+          "LICENSE.source.txt": {
+            "commit": "f41b650435b62dec6d5b1dc3598ac4679f8b7ae7",
+            "git_blob": "2f3f2b283f2116cf6927b85262269a1960bbff8a",
+            "path": "LICENSE",
+            "repository": "Owl-Listener/ai-design-skills"
+          }
+        },
+        "upstream_files": {
+          "SKILL.md": {
+            "git_blob": "6d3ccc8e0c68c73b4344ea27b09ed0e6716faa9d",
+            "mode": "100644",
+            "path": "SKILL.md"
+          }
+        },
+        "upstream_name": "generative-ui",
+        "upstream_tree": "aa2d69d24432b3477e45c405cfe89c3fb90dfb1e"
+      },
+      "limitations": [
+        "AI product-design guidance, not a context manager or runtime feature. Review accessibility, data handling, and interaction behavior in the target product.",
+        "Catalog selection copies source files only. It does not run scripts, install packages or tools, grant access, or verify host behavior or result quality."
+      ],
+      "origin": {
+        "commit": "f41b650435b62dec6d5b1dc3598ac4679f8b7ae7",
+        "path": "skills/model-interaction-design/generative-ui",
+        "repository": "Owl-Listener/ai-design-skills"
+      },
+      "path": "skills/generative-ui",
+      "required_skills": [],
+      "status": "available",
+      "upstream": {
+        "license": "MIT",
+        "revision": "f41b650435b62dec6d5b1dc3598ac4679f8b7ae7",
+        "source": "https://github.com/Owl-Listener/ai-design-skills",
+        "sourceType": "external",
+        "upstreamPath": "skills/model-interaction-design/generative-ui"
+      }
+    },
     "gstack-design-review": {
       "files_git_blob": {
         "LICENSE.source.txt": "35029511144443297cad2d26e4bac17d0e352f93",
@@ -1210,6 +2873,102 @@
         "source": "https://github.com/garrytan/gstack",
         "sourceType": "external-wrapped",
         "upstreamPath": "plan-design-review"
+      }
+    },
+    "guardrail-design": {
+      "files_git_blob": {
+        "LICENSE.source.txt": "2f3f2b283f2116cf6927b85262269a1960bbff8a",
+        "SKILL.md": "0c9d6e3187f28ea2a3ef4c6e7b81cc064ea70250"
+      },
+      "host_runtime": "NOT_RUN",
+      "intake": {
+        "distribution_mode": "100644",
+        "kind": "preserved",
+        "local_files": [],
+        "supplement_sources": {
+          "LICENSE.source.txt": {
+            "commit": "f41b650435b62dec6d5b1dc3598ac4679f8b7ae7",
+            "git_blob": "2f3f2b283f2116cf6927b85262269a1960bbff8a",
+            "path": "LICENSE",
+            "repository": "Owl-Listener/ai-design-skills"
+          }
+        },
+        "upstream_files": {
+          "SKILL.md": {
+            "git_blob": "0c9d6e3187f28ea2a3ef4c6e7b81cc064ea70250",
+            "mode": "100644",
+            "path": "SKILL.md"
+          }
+        },
+        "upstream_name": "guardrail-design",
+        "upstream_tree": "e88999b83439bee27c33d1ecda66b15bf8706457"
+      },
+      "limitations": [
+        "Design and review guidance only. It does not enforce safety, verify factual accuracy, or certify compliance.",
+        "Catalog selection copies source files only. It does not run scripts, install packages or tools, grant access, or verify host behavior or result quality."
+      ],
+      "origin": {
+        "commit": "f41b650435b62dec6d5b1dc3598ac4679f8b7ae7",
+        "path": "skills/ai-alignment-reasoning/guardrail-design",
+        "repository": "Owl-Listener/ai-design-skills"
+      },
+      "path": "skills/guardrail-design",
+      "required_skills": [],
+      "status": "available",
+      "upstream": {
+        "license": "MIT",
+        "revision": "f41b650435b62dec6d5b1dc3598ac4679f8b7ae7",
+        "source": "https://github.com/Owl-Listener/ai-design-skills",
+        "sourceType": "external",
+        "upstreamPath": "skills/ai-alignment-reasoning/guardrail-design"
+      }
+    },
+    "handoff-protocols": {
+      "files_git_blob": {
+        "LICENSE.source.txt": "2f3f2b283f2116cf6927b85262269a1960bbff8a",
+        "SKILL.md": "f30152c46657011ba263e17d6370dce4aac66672"
+      },
+      "host_runtime": "NOT_RUN",
+      "intake": {
+        "distribution_mode": "100644",
+        "kind": "preserved",
+        "local_files": [],
+        "supplement_sources": {
+          "LICENSE.source.txt": {
+            "commit": "f41b650435b62dec6d5b1dc3598ac4679f8b7ae7",
+            "git_blob": "2f3f2b283f2116cf6927b85262269a1960bbff8a",
+            "path": "LICENSE",
+            "repository": "Owl-Listener/ai-design-skills"
+          }
+        },
+        "upstream_files": {
+          "SKILL.md": {
+            "git_blob": "f30152c46657011ba263e17d6370dce4aac66672",
+            "mode": "100644",
+            "path": "SKILL.md"
+          }
+        },
+        "upstream_name": "handoff-protocols",
+        "upstream_tree": "78edaf1d9225aab2ad7fb9d493b1b3f0c2fd9a19"
+      },
+      "limitations": [
+        "Design documentation only. This does not register agents, permit delegation, or automate handoffs.",
+        "Catalog selection copies source files only. It does not run scripts, install packages or tools, grant access, or verify host behavior or result quality."
+      ],
+      "origin": {
+        "commit": "f41b650435b62dec6d5b1dc3598ac4679f8b7ae7",
+        "path": "skills/design-agent-orchestration/handoff-protocols",
+        "repository": "Owl-Listener/ai-design-skills"
+      },
+      "path": "skills/handoff-protocols",
+      "required_skills": [],
+      "status": "available",
+      "upstream": {
+        "license": "MIT",
+        "revision": "f41b650435b62dec6d5b1dc3598ac4679f8b7ae7",
+        "source": "https://github.com/Owl-Listener/ai-design-skills",
+        "sourceType": "external",
+        "upstreamPath": "skills/design-agent-orchestration/handoff-protocols"
       }
     },
     "humanizer": {
@@ -1929,6 +3688,91 @@
         "upstreamPath": "skills/make-interfaces-feel-better"
       }
     },
+    "nano-banana": {
+      "files_git_blob": {
+        "LICENSE.source.txt": "6443b627396412dafdf8fcef1b6d85cfe355b9a9",
+        "SKILL.md": "a1647698af4b4722dd103ef0dc893f8b91ff4a41",
+        "requirements.txt": "41c8d27c7df8dfd22033e09df6437ccc12d4fac6",
+        "scripts/chat_image.py": "36fd6b2b590f5eae5343d9e18dcf311857cf4b37",
+        "scripts/compose_images.py": "3e93e8464ecfd32cb04cdb53239594000b739bd6",
+        "scripts/edit_image.py": "30441530d5003b375b6fcf1788e1d49b2420e862",
+        "scripts/generate_image.py": "b5774b305359624c8699b7d1e426165da0bd7f8f",
+        "scripts/search_grounded_image.py": "d3fcd610e28ea48680fe8d8fd7b1ff4261d34d04"
+      },
+      "host_runtime": "NOT_RUN",
+      "intake": {
+        "distribution_mode": "100644",
+        "kind": "preserved",
+        "local_files": [],
+        "supplement_sources": {
+          "LICENSE.source.txt": {
+            "commit": "9fced98fb7c539f0e6de21f62404163a4e5979cc",
+            "git_blob": "6443b627396412dafdf8fcef1b6d85cfe355b9a9",
+            "path": "LICENSE",
+            "repository": "devonjones/devon-claude-skills"
+          }
+        },
+        "upstream_files": {
+          "SKILL.md": {
+            "git_blob": "a1647698af4b4722dd103ef0dc893f8b91ff4a41",
+            "mode": "100644",
+            "path": "SKILL.md"
+          },
+          "requirements.txt": {
+            "git_blob": "41c8d27c7df8dfd22033e09df6437ccc12d4fac6",
+            "mode": "100644",
+            "path": "requirements.txt"
+          },
+          "scripts/chat_image.py": {
+            "git_blob": "36fd6b2b590f5eae5343d9e18dcf311857cf4b37",
+            "mode": "100755",
+            "path": "scripts/chat_image.py"
+          },
+          "scripts/compose_images.py": {
+            "git_blob": "3e93e8464ecfd32cb04cdb53239594000b739bd6",
+            "mode": "100755",
+            "path": "scripts/compose_images.py"
+          },
+          "scripts/edit_image.py": {
+            "git_blob": "30441530d5003b375b6fcf1788e1d49b2420e862",
+            "mode": "100755",
+            "path": "scripts/edit_image.py"
+          },
+          "scripts/generate_image.py": {
+            "git_blob": "b5774b305359624c8699b7d1e426165da0bd7f8f",
+            "mode": "100755",
+            "path": "scripts/generate_image.py"
+          },
+          "scripts/search_grounded_image.py": {
+            "git_blob": "d3fcd610e28ea48680fe8d8fd7b1ff4261d34d04",
+            "mode": "100755",
+            "path": "scripts/search_grounded_image.py"
+          }
+        },
+        "upstream_name": "nano-banana",
+        "upstream_tree": "b5a8e6099c6fb486598355fd55e6639ad83d963f"
+      },
+      "limitations": [
+        "Scripts need the Google Gen AI SDK and GEMINI_API_KEY. Separately approve costs and sending any input images or prompts to Gemini.",
+        "Catalog selection copies source files only. It does not run scripts, install packages or tools, grant access, or verify host behavior or result quality.",
+        "Executable modes are recorded for tree reconstruction; Veyrix deploys all files as non-executable."
+      ],
+      "origin": {
+        "commit": "9fced98fb7c539f0e6de21f62404163a4e5979cc",
+        "path": "plugins/nano-banana/skills/nano-banana",
+        "repository": "devonjones/devon-claude-skills"
+      },
+      "path": "skills/nano-banana",
+      "required_skills": [],
+      "status": "conditional",
+      "upstream": {
+        "license": "MIT",
+        "revision": "9fced98fb7c539f0e6de21f62404163a4e5979cc",
+        "source": "https://github.com/devonjones/devon-claude-skills",
+        "sourceType": "external",
+        "upstreamPath": "plugins/nano-banana/skills/nano-banana"
+      }
+    },
     "navigation-3": {
       "files_git_blob": {
         "LICENSE.source.txt": "7a4a3ea2424c09fbe48d455aed1eaa94d9124835",
@@ -2042,6 +3886,54 @@
         "source": "https://github.com/claudiusararu/unslop-ui-skill",
         "sourceType": "external",
         "upstreamPath": ".claude/skills/no-ai-slop"
+      }
+    },
+    "output-quality-rubrics": {
+      "files_git_blob": {
+        "LICENSE.source.txt": "2f3f2b283f2116cf6927b85262269a1960bbff8a",
+        "SKILL.md": "c1752a84e24996bfa734c42d52f4b37a105bc0aa"
+      },
+      "host_runtime": "NOT_RUN",
+      "intake": {
+        "distribution_mode": "100644",
+        "kind": "preserved",
+        "local_files": [],
+        "supplement_sources": {
+          "LICENSE.source.txt": {
+            "commit": "f41b650435b62dec6d5b1dc3598ac4679f8b7ae7",
+            "git_blob": "2f3f2b283f2116cf6927b85262269a1960bbff8a",
+            "path": "LICENSE",
+            "repository": "Owl-Listener/ai-design-skills"
+          }
+        },
+        "upstream_files": {
+          "SKILL.md": {
+            "git_blob": "c1752a84e24996bfa734c42d52f4b37a105bc0aa",
+            "mode": "100644",
+            "path": "SKILL.md"
+          }
+        },
+        "upstream_name": "output-quality-rubrics",
+        "upstream_tree": "9e2c5cf521f07fdf243c76c89a36670f7187a1ed"
+      },
+      "limitations": [
+        "Rubric examples do not validate output quality. Calibrate scoring against real samples with independent review.",
+        "Catalog selection copies source files only. It does not run scripts, install packages or tools, grant access, or verify host behavior or result quality."
+      ],
+      "origin": {
+        "commit": "f41b650435b62dec6d5b1dc3598ac4679f8b7ae7",
+        "path": "skills/evaluation/output-quality-rubrics",
+        "repository": "Owl-Listener/ai-design-skills"
+      },
+      "path": "skills/output-quality-rubrics",
+      "required_skills": [],
+      "status": "available",
+      "upstream": {
+        "license": "MIT",
+        "revision": "f41b650435b62dec6d5b1dc3598ac4679f8b7ae7",
+        "source": "https://github.com/Owl-Listener/ai-design-skills",
+        "sourceType": "external",
+        "upstreamPath": "skills/evaluation/output-quality-rubrics"
       }
     },
     "penpot-anti-slop": {
@@ -2599,6 +4491,54 @@
         "upstreamPath": "skills/penpot-foundations"
       }
     },
+    "persona-architecture": {
+      "files_git_blob": {
+        "LICENSE.source.txt": "2f3f2b283f2116cf6927b85262269a1960bbff8a",
+        "SKILL.md": "92c11ce51dce51a8e275f68a9246d7ce7f0bd16f"
+      },
+      "host_runtime": "NOT_RUN",
+      "intake": {
+        "distribution_mode": "100644",
+        "kind": "preserved",
+        "local_files": [],
+        "supplement_sources": {
+          "LICENSE.source.txt": {
+            "commit": "f41b650435b62dec6d5b1dc3598ac4679f8b7ae7",
+            "git_blob": "2f3f2b283f2116cf6927b85262269a1960bbff8a",
+            "path": "LICENSE",
+            "repository": "Owl-Listener/ai-design-skills"
+          }
+        },
+        "upstream_files": {
+          "SKILL.md": {
+            "git_blob": "92c11ce51dce51a8e275f68a9246d7ce7f0bd16f",
+            "mode": "100644",
+            "path": "SKILL.md"
+          }
+        },
+        "upstream_name": "persona-architecture",
+        "upstream_tree": "16f89e8a8cdf9b37f51c1d669580748eeb1da323"
+      },
+      "limitations": [
+        "Design guidance for an application assistant. Do not treat it as host-level behavior configuration or a replacement for safety or user requirements.",
+        "Catalog selection copies source files only. It does not run scripts, install packages or tools, grant access, or verify host behavior or result quality."
+      ],
+      "origin": {
+        "commit": "f41b650435b62dec6d5b1dc3598ac4679f8b7ae7",
+        "path": "skills/system-behavior-shaping/persona-architecture",
+        "repository": "Owl-Listener/ai-design-skills"
+      },
+      "path": "skills/persona-architecture",
+      "required_skills": [],
+      "status": "available",
+      "upstream": {
+        "license": "MIT",
+        "revision": "f41b650435b62dec6d5b1dc3598ac4679f8b7ae7",
+        "source": "https://github.com/Owl-Listener/ai-design-skills",
+        "sourceType": "external",
+        "upstreamPath": "skills/system-behavior-shaping/persona-architecture"
+      }
+    },
     "plain-code": {
       "files_git_blob": {
         "LICENSE": "e1bbc714f4150d16b9990d69ea29d85337873eda",
@@ -2751,6 +4691,54 @@
       "path": "skills/prisma-client-api",
       "status": "available"
     },
+    "progressive-disclosure": {
+      "files_git_blob": {
+        "LICENSE.source.txt": "2f3f2b283f2116cf6927b85262269a1960bbff8a",
+        "SKILL.md": "05aa5948d7464f6e1c50406bd1a203c912f006ce"
+      },
+      "host_runtime": "NOT_RUN",
+      "intake": {
+        "distribution_mode": "100644",
+        "kind": "preserved",
+        "local_files": [],
+        "supplement_sources": {
+          "LICENSE.source.txt": {
+            "commit": "f41b650435b62dec6d5b1dc3598ac4679f8b7ae7",
+            "git_blob": "2f3f2b283f2116cf6927b85262269a1960bbff8a",
+            "path": "LICENSE",
+            "repository": "Owl-Listener/ai-design-skills"
+          }
+        },
+        "upstream_files": {
+          "SKILL.md": {
+            "git_blob": "05aa5948d7464f6e1c50406bd1a203c912f006ce",
+            "mode": "100644",
+            "path": "SKILL.md"
+          }
+        },
+        "upstream_name": "progressive-disclosure",
+        "upstream_tree": "80dba069436d500f55dd234a8d31e5570089500f"
+      },
+      "limitations": [
+        "AI product-design guidance, not a context manager or runtime feature. Review accessibility, data handling, and interaction behavior in the target product.",
+        "Catalog selection copies source files only. It does not run scripts, install packages or tools, grant access, or verify host behavior or result quality."
+      ],
+      "origin": {
+        "commit": "f41b650435b62dec6d5b1dc3598ac4679f8b7ae7",
+        "path": "skills/model-interaction-design/progressive-disclosure",
+        "repository": "Owl-Listener/ai-design-skills"
+      },
+      "path": "skills/progressive-disclosure",
+      "required_skills": [],
+      "status": "available",
+      "upstream": {
+        "license": "MIT",
+        "revision": "f41b650435b62dec6d5b1dc3598ac4679f8b7ae7",
+        "source": "https://github.com/Owl-Listener/ai-design-skills",
+        "sourceType": "external",
+        "upstreamPath": "skills/model-interaction-design/progressive-disclosure"
+      }
+    },
     "regression-proof": {
       "adapted_from": {
         "commit": "2053b47cd291db5d00d7c9df9932764aca7b3859",
@@ -2776,6 +4764,222 @@
       },
       "path": "skills/regression-proof",
       "status": "available"
+    },
+    "remotion-motion-graphics": {
+      "files_git_blob": {
+        "LICENSE.source.txt": "656eca77b5aedacdbcd0d9ea3452a3cfd2a5f544",
+        "SKILL.md": "3f2477f574c2908d3c755d4e6638b86e7b09492a",
+        "assets/theme.ts": "742162fad3a987d14a9c56c9a7ab448244dcaa0c",
+        "references/design-rules.md": "bc5de01dbfd3af0bc358ec61c062f1da4db74b2c",
+        "references/motion-patterns.md": "f9735d51bc9df5dcfefb9ace41eccfbf9b0e545a"
+      },
+      "host_runtime": "NOT_RUN",
+      "intake": {
+        "distribution_mode": "100644",
+        "kind": "preserved",
+        "local_files": [],
+        "supplement_sources": {
+          "LICENSE.source.txt": {
+            "commit": "1dcbe5e3fc6cf970bd10d3cc05f0a8a5d19d0383",
+            "git_blob": "656eca77b5aedacdbcd0d9ea3452a3cfd2a5f544",
+            "path": "LICENSE",
+            "repository": "haidrrrry/claude-remotion-skill"
+          }
+        },
+        "upstream_files": {
+          "SKILL.md": {
+            "git_blob": "3f2477f574c2908d3c755d4e6638b86e7b09492a",
+            "mode": "100644",
+            "path": "SKILL.md"
+          },
+          "assets/theme.ts": {
+            "git_blob": "742162fad3a987d14a9c56c9a7ab448244dcaa0c",
+            "mode": "100644",
+            "path": "assets/theme.ts"
+          },
+          "references/design-rules.md": {
+            "git_blob": "bc5de01dbfd3af0bc358ec61c062f1da4db74b2c",
+            "mode": "100644",
+            "path": "references/design-rules.md"
+          },
+          "references/motion-patterns.md": {
+            "git_blob": "f9735d51bc9df5dcfefb9ace41eccfbf9b0e545a",
+            "mode": "100644",
+            "path": "references/motion-patterns.md"
+          }
+        },
+        "upstream_name": "remotion-motion-graphics",
+        "upstream_tree": "4d2faadcbd1e74c5c6c138f47e120dafbe9b61ab"
+      },
+      "limitations": [
+        "Remotion, React, and the render browser are external. The upstream root demo and example scripts are not part of the Skill tree.",
+        "Catalog selection copies source files only. It does not run scripts, install packages or tools, grant access, or verify host behavior or result quality."
+      ],
+      "origin": {
+        "commit": "1dcbe5e3fc6cf970bd10d3cc05f0a8a5d19d0383",
+        "path": "remotion-motion-graphics",
+        "repository": "haidrrrry/claude-remotion-skill"
+      },
+      "path": "skills/remotion-motion-graphics",
+      "required_skills": [],
+      "status": "conditional",
+      "upstream": {
+        "license": "MIT",
+        "revision": "1dcbe5e3fc6cf970bd10d3cc05f0a8a5d19d0383",
+        "source": "https://github.com/haidrrrry/claude-remotion-skill",
+        "sourceType": "external",
+        "upstreamPath": "remotion-motion-graphics"
+      }
+    },
+    "remotion-production": {
+      "files_git_blob": {
+        "LICENSE.source.txt": "914f6aea20a00a4da7a218e6c58b577334ca3a0a",
+        "SKILL.md": "f7eeb3d0112238fc98bacfd0a174a56f0dfeb5a9",
+        "rules/animation-presets.md": "0c80c3769143fabe6864d784dc93e741ec2e18ff",
+        "rules/asset-management.md": "c94c36f4983a10e20667dc3f3871fb037b0a13ff",
+        "rules/audio-integration.md": "561962be1e893ce62c190e429dbdde8bfbe29fff",
+        "rules/captions-workflow.md": "58afc6e1c599d37da2e82e1b080aca9d06d2a408",
+        "rules/ci-rendering.md": "99a93f9f8197c1bf08019ada3fecd72d97944875",
+        "rules/data-visualization.md": "78abb3eaafd836ce42e4a70b2e4143018ec3b44d",
+        "rules/elevenlabs-advanced.md": "74b4ce00516f2ad04e206f5d3d70fa0def980dfa",
+        "rules/image-generation.md": "85d0f4376a255fa122fd0fb9e71d09dc505382df",
+        "rules/music-scoring.md": "f13475ce5dd7c5764540c5541233ffe36b6401c9",
+        "rules/production-pipeline.md": "34240a20ad9e7fc0612e1e02504349f775d4f5eb",
+        "rules/replicate-models.md": "7fa8ef174d4b72f83d2a5d937746f7989a61ae16",
+        "rules/sound-effects.md": "d42014cafd6225660c2718da61f9d3d57736e353",
+        "rules/stock-footage-workflow.md": "f8f7af678a737981eea2e8bc86e712030ee43175",
+        "rules/video-analysis.md": "95d6f5b898430cbe6b406bdedc9fd71d258574ac",
+        "rules/video-generation.md": "182e85c82ca8749050272b51a82c26a998073232",
+        "rules/visual-effects.md": "744d06cc109b28cc7578a657bdef1656120d682a",
+        "rules/voiceover-sync.md": "d71a2024fe3d4c4bbeaf153c79c663dddebdd57c"
+      },
+      "host_runtime": "NOT_RUN",
+      "intake": {
+        "distribution_mode": "100644",
+        "kind": "preserved",
+        "local_files": [],
+        "supplement_sources": {
+          "LICENSE.source.txt": {
+            "commit": "970efd2d2f4ce2492231a31ee684c2ead883f4bc",
+            "git_blob": "914f6aea20a00a4da7a218e6c58b577334ca3a0a",
+            "path": "LICENSE",
+            "repository": "DojoCodingLabs/remotion-superpowers"
+          }
+        },
+        "upstream_files": {
+          "SKILL.md": {
+            "git_blob": "f7eeb3d0112238fc98bacfd0a174a56f0dfeb5a9",
+            "mode": "100644",
+            "path": "SKILL.md"
+          },
+          "rules/animation-presets.md": {
+            "git_blob": "0c80c3769143fabe6864d784dc93e741ec2e18ff",
+            "mode": "100644",
+            "path": "rules/animation-presets.md"
+          },
+          "rules/asset-management.md": {
+            "git_blob": "c94c36f4983a10e20667dc3f3871fb037b0a13ff",
+            "mode": "100644",
+            "path": "rules/asset-management.md"
+          },
+          "rules/audio-integration.md": {
+            "git_blob": "561962be1e893ce62c190e429dbdde8bfbe29fff",
+            "mode": "100644",
+            "path": "rules/audio-integration.md"
+          },
+          "rules/captions-workflow.md": {
+            "git_blob": "58afc6e1c599d37da2e82e1b080aca9d06d2a408",
+            "mode": "100644",
+            "path": "rules/captions-workflow.md"
+          },
+          "rules/ci-rendering.md": {
+            "git_blob": "99a93f9f8197c1bf08019ada3fecd72d97944875",
+            "mode": "100644",
+            "path": "rules/ci-rendering.md"
+          },
+          "rules/data-visualization.md": {
+            "git_blob": "78abb3eaafd836ce42e4a70b2e4143018ec3b44d",
+            "mode": "100644",
+            "path": "rules/data-visualization.md"
+          },
+          "rules/elevenlabs-advanced.md": {
+            "git_blob": "74b4ce00516f2ad04e206f5d3d70fa0def980dfa",
+            "mode": "100644",
+            "path": "rules/elevenlabs-advanced.md"
+          },
+          "rules/image-generation.md": {
+            "git_blob": "85d0f4376a255fa122fd0fb9e71d09dc505382df",
+            "mode": "100644",
+            "path": "rules/image-generation.md"
+          },
+          "rules/music-scoring.md": {
+            "git_blob": "f13475ce5dd7c5764540c5541233ffe36b6401c9",
+            "mode": "100644",
+            "path": "rules/music-scoring.md"
+          },
+          "rules/production-pipeline.md": {
+            "git_blob": "34240a20ad9e7fc0612e1e02504349f775d4f5eb",
+            "mode": "100644",
+            "path": "rules/production-pipeline.md"
+          },
+          "rules/replicate-models.md": {
+            "git_blob": "7fa8ef174d4b72f83d2a5d937746f7989a61ae16",
+            "mode": "100644",
+            "path": "rules/replicate-models.md"
+          },
+          "rules/sound-effects.md": {
+            "git_blob": "d42014cafd6225660c2718da61f9d3d57736e353",
+            "mode": "100644",
+            "path": "rules/sound-effects.md"
+          },
+          "rules/stock-footage-workflow.md": {
+            "git_blob": "f8f7af678a737981eea2e8bc86e712030ee43175",
+            "mode": "100644",
+            "path": "rules/stock-footage-workflow.md"
+          },
+          "rules/video-analysis.md": {
+            "git_blob": "95d6f5b898430cbe6b406bdedc9fd71d258574ac",
+            "mode": "100644",
+            "path": "rules/video-analysis.md"
+          },
+          "rules/video-generation.md": {
+            "git_blob": "182e85c82ca8749050272b51a82c26a998073232",
+            "mode": "100644",
+            "path": "rules/video-generation.md"
+          },
+          "rules/visual-effects.md": {
+            "git_blob": "744d06cc109b28cc7578a657bdef1656120d682a",
+            "mode": "100644",
+            "path": "rules/visual-effects.md"
+          },
+          "rules/voiceover-sync.md": {
+            "git_blob": "d71a2024fe3d4c4bbeaf153c79c663dddebdd57c",
+            "mode": "100644",
+            "path": "rules/voiceover-sync.md"
+          }
+        },
+        "upstream_name": "remotion-production",
+        "upstream_tree": "e1fee7d25b792855484155b269ad529501e33add"
+      },
+      "limitations": [
+        "This is the media orchestration Skill only, not the full Superpowers plugin. Remotion and provider Skills, setup, MCP servers, credentials, and assets are external. Review input uploads, provider costs, and media rights before use.",
+        "Catalog selection copies source files only. It does not run scripts, install packages or tools, grant access, or verify host behavior or result quality."
+      ],
+      "origin": {
+        "commit": "970efd2d2f4ce2492231a31ee684c2ead883f4bc",
+        "path": "skills/remotion-production",
+        "repository": "DojoCodingLabs/remotion-superpowers"
+      },
+      "path": "skills/remotion-production",
+      "required_skills": [],
+      "status": "conditional",
+      "upstream": {
+        "license": "MIT",
+        "revision": "970efd2d2f4ce2492231a31ee684c2ead883f4bc",
+        "source": "https://github.com/DojoCodingLabs/remotion-superpowers",
+        "sourceType": "external",
+        "upstreamPath": "skills/remotion-production"
+      }
     },
     "security-review": {
       "adapted_from": {
@@ -3331,6 +5535,102 @@
         "upstreamPath": "skills/superdesign"
       }
     },
+    "system-prompt-structure": {
+      "files_git_blob": {
+        "LICENSE.source.txt": "2f3f2b283f2116cf6927b85262269a1960bbff8a",
+        "SKILL.md": "affadba29585ae7e3a62022d4155701ce6f33fe2"
+      },
+      "host_runtime": "NOT_RUN",
+      "intake": {
+        "distribution_mode": "100644",
+        "kind": "preserved",
+        "local_files": [],
+        "supplement_sources": {
+          "LICENSE.source.txt": {
+            "commit": "f41b650435b62dec6d5b1dc3598ac4679f8b7ae7",
+            "git_blob": "2f3f2b283f2116cf6927b85262269a1960bbff8a",
+            "path": "LICENSE",
+            "repository": "Owl-Listener/ai-design-skills"
+          }
+        },
+        "upstream_files": {
+          "SKILL.md": {
+            "git_blob": "affadba29585ae7e3a62022d4155701ce6f33fe2",
+            "mode": "100644",
+            "path": "SKILL.md"
+          }
+        },
+        "upstream_name": "system-prompt-structure",
+        "upstream_tree": "87392d19a9852a31d9a09cf448b6dd2a3875d89a"
+      },
+      "limitations": [
+        "Prompt-design reference for the target application. Validate with the actual model and API; do not overwrite host instructions.",
+        "Catalog selection copies source files only. It does not run scripts, install packages or tools, grant access, or verify host behavior or result quality."
+      ],
+      "origin": {
+        "commit": "f41b650435b62dec6d5b1dc3598ac4679f8b7ae7",
+        "path": "skills/prompt-architecture/system-prompt-structure",
+        "repository": "Owl-Listener/ai-design-skills"
+      },
+      "path": "skills/system-prompt-structure",
+      "required_skills": [],
+      "status": "available",
+      "upstream": {
+        "license": "MIT",
+        "revision": "f41b650435b62dec6d5b1dc3598ac4679f8b7ae7",
+        "source": "https://github.com/Owl-Listener/ai-design-skills",
+        "sourceType": "external",
+        "upstreamPath": "skills/prompt-architecture/system-prompt-structure"
+      }
+    },
+    "task-decomposition": {
+      "files_git_blob": {
+        "LICENSE.source.txt": "2f3f2b283f2116cf6927b85262269a1960bbff8a",
+        "SKILL.md": "8caf98ee1c46e3918d94698cbf8f669f13c6d263"
+      },
+      "host_runtime": "NOT_RUN",
+      "intake": {
+        "distribution_mode": "100644",
+        "kind": "preserved",
+        "local_files": [],
+        "supplement_sources": {
+          "LICENSE.source.txt": {
+            "commit": "f41b650435b62dec6d5b1dc3598ac4679f8b7ae7",
+            "git_blob": "2f3f2b283f2116cf6927b85262269a1960bbff8a",
+            "path": "LICENSE",
+            "repository": "Owl-Listener/ai-design-skills"
+          }
+        },
+        "upstream_files": {
+          "SKILL.md": {
+            "git_blob": "8caf98ee1c46e3918d94698cbf8f669f13c6d263",
+            "mode": "100644",
+            "path": "SKILL.md"
+          }
+        },
+        "upstream_name": "task-decomposition",
+        "upstream_tree": "030a3bb98558220c37da5112a2b00f90d5679aeb"
+      },
+      "limitations": [
+        "Design documentation only. This does not register agents, permit delegation, or automate handoffs.",
+        "Catalog selection copies source files only. It does not run scripts, install packages or tools, grant access, or verify host behavior or result quality."
+      ],
+      "origin": {
+        "commit": "f41b650435b62dec6d5b1dc3598ac4679f8b7ae7",
+        "path": "skills/design-agent-orchestration/task-decomposition",
+        "repository": "Owl-Listener/ai-design-skills"
+      },
+      "path": "skills/task-decomposition",
+      "required_skills": [],
+      "status": "available",
+      "upstream": {
+        "license": "MIT",
+        "revision": "f41b650435b62dec6d5b1dc3598ac4679f8b7ae7",
+        "source": "https://github.com/Owl-Listener/ai-design-skills",
+        "sourceType": "external",
+        "upstreamPath": "skills/design-agent-orchestration/task-decomposition"
+      }
+    },
     "taste-design": {
       "files_git_blob": {
         "LICENSE.source.txt": "b31ddffd7a087dcdf4d780019f9b6b8c6db7f7b1",
@@ -3387,6 +5687,318 @@
         "source": "https://github.com/google-labs-code/stitch-skills",
         "sourceType": "external-wrapped",
         "upstreamPath": "plugins/stitch-utilities/skills/taste-design"
+      }
+    },
+    "template-design": {
+      "files_git_blob": {
+        "LICENSE.source.txt": "2f3f2b283f2116cf6927b85262269a1960bbff8a",
+        "SKILL.md": "33c65897311d185aec88d07ae67ca556b3c8881b"
+      },
+      "host_runtime": "NOT_RUN",
+      "intake": {
+        "distribution_mode": "100644",
+        "kind": "preserved",
+        "local_files": [],
+        "supplement_sources": {
+          "LICENSE.source.txt": {
+            "commit": "f41b650435b62dec6d5b1dc3598ac4679f8b7ae7",
+            "git_blob": "2f3f2b283f2116cf6927b85262269a1960bbff8a",
+            "path": "LICENSE",
+            "repository": "Owl-Listener/ai-design-skills"
+          }
+        },
+        "upstream_files": {
+          "SKILL.md": {
+            "git_blob": "33c65897311d185aec88d07ae67ca556b3c8881b",
+            "mode": "100644",
+            "path": "SKILL.md"
+          }
+        },
+        "upstream_name": "template-design",
+        "upstream_tree": "6bdf5ab43e349e2e7aef0279a36e07598eb3ebf4"
+      },
+      "limitations": [
+        "Prompt-design reference for the target application. Validate with the actual model and API; do not overwrite host instructions.",
+        "Catalog selection copies source files only. It does not run scripts, install packages or tools, grant access, or verify host behavior or result quality."
+      ],
+      "origin": {
+        "commit": "f41b650435b62dec6d5b1dc3598ac4679f8b7ae7",
+        "path": "skills/prompt-architecture/template-design",
+        "repository": "Owl-Listener/ai-design-skills"
+      },
+      "path": "skills/template-design",
+      "required_skills": [],
+      "status": "available",
+      "upstream": {
+        "license": "MIT",
+        "revision": "f41b650435b62dec6d5b1dc3598ac4679f8b7ae7",
+        "source": "https://github.com/Owl-Listener/ai-design-skills",
+        "sourceType": "external",
+        "upstreamPath": "skills/prompt-architecture/template-design"
+      }
+    },
+    "theme-factory": {
+      "files_git_blob": {
+        "LICENSE.txt": "4f881c52d1f72f4cfb720e339e2d35c3058d01a9",
+        "SKILL.md": "90dfceaf2ecdc191a4dcfb0069768a9560638998",
+        "THIRD_PARTY_NOTICES.md": "ffef92c48b351a3ed036556ed32dda934e8cf41a",
+        "theme-showcase.pdf": "24495d145c95917aba3a3445f7105444b6f7cfcc",
+        "themes/arctic-frost.md": "e9f1eb0574e377ec8be59a71a1c206958f8b253e",
+        "themes/botanical-garden.md": "0c95bf7349c26996c7d43d6c0276a285287a9ffe",
+        "themes/desert-rose.md": "ea7c74eb80794fe15f870e12c5588b2a988f77a1",
+        "themes/forest-canopy.md": "90c2b26518d8d7ff1d58981def5e93e2eca01780",
+        "themes/golden-hour.md": "ed8fc256f4e9b2dfffd46e82fdc451c32f87dbb1",
+        "themes/midnight-galaxy.md": "97e1c5f380eba51cd8956ec96114629c6540b76e",
+        "themes/modern-minimalist.md": "6bd26a29beb09e663a1c049f5f8ec86189ae2db2",
+        "themes/ocean-depths.md": "b675126f53c49af7b6c3e00793a6d4773fb77af6",
+        "themes/sunset-boulevard.md": "df799a0cc0e61c9226e52725afb45a1c6388f242",
+        "themes/tech-innovation.md": "e029a435fb02647e6fd0b440618ae21f326d35e1"
+      },
+      "host_runtime": "NOT_RUN",
+      "intake": {
+        "distribution_mode": "100644",
+        "kind": "preserved",
+        "local_files": [],
+        "supplement_sources": {
+          "THIRD_PARTY_NOTICES.md": {
+            "commit": "e4bb5d960d87126ff3b3a8af1a104b7db67560ba",
+            "git_blob": "ffef92c48b351a3ed036556ed32dda934e8cf41a",
+            "path": "THIRD_PARTY_NOTICES.md",
+            "repository": "anthropics/skills"
+          }
+        },
+        "upstream_files": {
+          "LICENSE.txt": {
+            "git_blob": "4f881c52d1f72f4cfb720e339e2d35c3058d01a9",
+            "mode": "100644",
+            "path": "LICENSE.txt"
+          },
+          "SKILL.md": {
+            "git_blob": "90dfceaf2ecdc191a4dcfb0069768a9560638998",
+            "mode": "100644",
+            "path": "SKILL.md"
+          },
+          "theme-showcase.pdf": {
+            "git_blob": "24495d145c95917aba3a3445f7105444b6f7cfcc",
+            "mode": "100644",
+            "path": "theme-showcase.pdf"
+          },
+          "themes/arctic-frost.md": {
+            "git_blob": "e9f1eb0574e377ec8be59a71a1c206958f8b253e",
+            "mode": "100644",
+            "path": "themes/arctic-frost.md"
+          },
+          "themes/botanical-garden.md": {
+            "git_blob": "0c95bf7349c26996c7d43d6c0276a285287a9ffe",
+            "mode": "100644",
+            "path": "themes/botanical-garden.md"
+          },
+          "themes/desert-rose.md": {
+            "git_blob": "ea7c74eb80794fe15f870e12c5588b2a988f77a1",
+            "mode": "100644",
+            "path": "themes/desert-rose.md"
+          },
+          "themes/forest-canopy.md": {
+            "git_blob": "90c2b26518d8d7ff1d58981def5e93e2eca01780",
+            "mode": "100644",
+            "path": "themes/forest-canopy.md"
+          },
+          "themes/golden-hour.md": {
+            "git_blob": "ed8fc256f4e9b2dfffd46e82fdc451c32f87dbb1",
+            "mode": "100644",
+            "path": "themes/golden-hour.md"
+          },
+          "themes/midnight-galaxy.md": {
+            "git_blob": "97e1c5f380eba51cd8956ec96114629c6540b76e",
+            "mode": "100644",
+            "path": "themes/midnight-galaxy.md"
+          },
+          "themes/modern-minimalist.md": {
+            "git_blob": "6bd26a29beb09e663a1c049f5f8ec86189ae2db2",
+            "mode": "100644",
+            "path": "themes/modern-minimalist.md"
+          },
+          "themes/ocean-depths.md": {
+            "git_blob": "b675126f53c49af7b6c3e00793a6d4773fb77af6",
+            "mode": "100644",
+            "path": "themes/ocean-depths.md"
+          },
+          "themes/sunset-boulevard.md": {
+            "git_blob": "df799a0cc0e61c9226e52725afb45a1c6388f242",
+            "mode": "100644",
+            "path": "themes/sunset-boulevard.md"
+          },
+          "themes/tech-innovation.md": {
+            "git_blob": "e029a435fb02647e6fd0b440618ae21f326d35e1",
+            "mode": "100644",
+            "path": "themes/tech-innovation.md"
+          }
+        },
+        "upstream_name": "theme-factory",
+        "upstream_tree": "e05534d132fb1b21f9917840874758e30f0a9b1a"
+      },
+      "limitations": [
+        "The ten preset themes are design options, not authority to replace project brand tokens or assume fonts are installed.",
+        "Catalog selection copies source files only. It does not run scripts, install packages or tools, grant access, or verify host behavior or result quality."
+      ],
+      "origin": {
+        "commit": "e4bb5d960d87126ff3b3a8af1a104b7db67560ba",
+        "path": "skills/theme-factory",
+        "repository": "anthropics/skills"
+      },
+      "path": "skills/theme-factory",
+      "required_skills": [],
+      "status": "available",
+      "upstream": {
+        "license": "Apache-2.0",
+        "revision": "e4bb5d960d87126ff3b3a8af1a104b7db67560ba",
+        "source": "https://github.com/anthropics/skills",
+        "sourceType": "external",
+        "upstreamPath": "skills/theme-factory"
+      }
+    },
+    "tone-calibration": {
+      "files_git_blob": {
+        "LICENSE.source.txt": "2f3f2b283f2116cf6927b85262269a1960bbff8a",
+        "SKILL.md": "bcf3b124494088121d9ebabf457a3be09d564600"
+      },
+      "host_runtime": "NOT_RUN",
+      "intake": {
+        "distribution_mode": "100644",
+        "kind": "preserved",
+        "local_files": [],
+        "supplement_sources": {
+          "LICENSE.source.txt": {
+            "commit": "f41b650435b62dec6d5b1dc3598ac4679f8b7ae7",
+            "git_blob": "2f3f2b283f2116cf6927b85262269a1960bbff8a",
+            "path": "LICENSE",
+            "repository": "Owl-Listener/ai-design-skills"
+          }
+        },
+        "upstream_files": {
+          "SKILL.md": {
+            "git_blob": "bcf3b124494088121d9ebabf457a3be09d564600",
+            "mode": "100644",
+            "path": "SKILL.md"
+          }
+        },
+        "upstream_name": "tone-calibration",
+        "upstream_tree": "bf81f6fd30cd0601c4661e6e107d0770383219c4"
+      },
+      "limitations": [
+        "Design guidance for an application assistant. Do not treat it as host-level behavior configuration or a replacement for safety or user requirements.",
+        "Catalog selection copies source files only. It does not run scripts, install packages or tools, grant access, or verify host behavior or result quality."
+      ],
+      "origin": {
+        "commit": "f41b650435b62dec6d5b1dc3598ac4679f8b7ae7",
+        "path": "skills/system-behavior-shaping/tone-calibration",
+        "repository": "Owl-Listener/ai-design-skills"
+      },
+      "path": "skills/tone-calibration",
+      "required_skills": [],
+      "status": "available",
+      "upstream": {
+        "license": "MIT",
+        "revision": "f41b650435b62dec6d5b1dc3598ac4679f8b7ae7",
+        "source": "https://github.com/Owl-Listener/ai-design-skills",
+        "sourceType": "external",
+        "upstreamPath": "skills/system-behavior-shaping/tone-calibration"
+      }
+    },
+    "transparency-patterns": {
+      "files_git_blob": {
+        "LICENSE.source.txt": "2f3f2b283f2116cf6927b85262269a1960bbff8a",
+        "SKILL.md": "62712380b09a19aedab3bb7756d81850e813fecd"
+      },
+      "host_runtime": "NOT_RUN",
+      "intake": {
+        "distribution_mode": "100644",
+        "kind": "preserved",
+        "local_files": [],
+        "supplement_sources": {
+          "LICENSE.source.txt": {
+            "commit": "f41b650435b62dec6d5b1dc3598ac4679f8b7ae7",
+            "git_blob": "2f3f2b283f2116cf6927b85262269a1960bbff8a",
+            "path": "LICENSE",
+            "repository": "Owl-Listener/ai-design-skills"
+          }
+        },
+        "upstream_files": {
+          "SKILL.md": {
+            "git_blob": "62712380b09a19aedab3bb7756d81850e813fecd",
+            "mode": "100644",
+            "path": "SKILL.md"
+          }
+        },
+        "upstream_name": "transparency-patterns",
+        "upstream_tree": "5ce8ae748b6bce215c4de109b07589ee8f66ecc3"
+      },
+      "limitations": [
+        "Design and review guidance only. It does not enforce safety, verify factual accuracy, or certify compliance.",
+        "Catalog selection copies source files only. It does not run scripts, install packages or tools, grant access, or verify host behavior or result quality."
+      ],
+      "origin": {
+        "commit": "f41b650435b62dec6d5b1dc3598ac4679f8b7ae7",
+        "path": "skills/ai-alignment-reasoning/transparency-patterns",
+        "repository": "Owl-Listener/ai-design-skills"
+      },
+      "path": "skills/transparency-patterns",
+      "required_skills": [],
+      "status": "available",
+      "upstream": {
+        "license": "MIT",
+        "revision": "f41b650435b62dec6d5b1dc3598ac4679f8b7ae7",
+        "source": "https://github.com/Owl-Listener/ai-design-skills",
+        "sourceType": "external",
+        "upstreamPath": "skills/ai-alignment-reasoning/transparency-patterns"
+      }
+    },
+    "trust-calibration": {
+      "files_git_blob": {
+        "LICENSE.source.txt": "2f3f2b283f2116cf6927b85262269a1960bbff8a",
+        "SKILL.md": "e679cbc5d82c2e55f52fcdfb70abfcd93f45e620"
+      },
+      "host_runtime": "NOT_RUN",
+      "intake": {
+        "distribution_mode": "100644",
+        "kind": "preserved",
+        "local_files": [],
+        "supplement_sources": {
+          "LICENSE.source.txt": {
+            "commit": "f41b650435b62dec6d5b1dc3598ac4679f8b7ae7",
+            "git_blob": "2f3f2b283f2116cf6927b85262269a1960bbff8a",
+            "path": "LICENSE",
+            "repository": "Owl-Listener/ai-design-skills"
+          }
+        },
+        "upstream_files": {
+          "SKILL.md": {
+            "git_blob": "e679cbc5d82c2e55f52fcdfb70abfcd93f45e620",
+            "mode": "100644",
+            "path": "SKILL.md"
+          }
+        },
+        "upstream_name": "trust-calibration",
+        "upstream_tree": "da09cb0f4f9018fb59080556ceaaa417a61074c2"
+      },
+      "limitations": [
+        "Design and review guidance only. It does not enforce safety, verify factual accuracy, or certify compliance.",
+        "Catalog selection copies source files only. It does not run scripts, install packages or tools, grant access, or verify host behavior or result quality."
+      ],
+      "origin": {
+        "commit": "f41b650435b62dec6d5b1dc3598ac4679f8b7ae7",
+        "path": "skills/ai-alignment-reasoning/trust-calibration",
+        "repository": "Owl-Listener/ai-design-skills"
+      },
+      "path": "skills/trust-calibration",
+      "required_skills": [],
+      "status": "available",
+      "upstream": {
+        "license": "MIT",
+        "revision": "f41b650435b62dec6d5b1dc3598ac4679f8b7ae7",
+        "source": "https://github.com/Owl-Listener/ai-design-skills",
+        "sourceType": "external",
+        "upstreamPath": "skills/ai-alignment-reasoning/trust-calibration"
       }
     },
     "turborepo": {

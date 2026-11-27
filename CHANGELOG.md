@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased — Worpsense design add-ons
+
+- Add 32 opt-in Skills with pinned upstream files and licenses. Keep every
+  existing profile and add-on unchanged.
+- Preserve the malformed upstream Blender and After Effects entrypoints as
+  `UPSTREAM_SKILL.md` and add separate Veyrix discovery wrappers.
+- Record all 42 article entries, including existing Skills and external or
+  hosted features not redistributed, in [the intake notes](docs/WORPSENSE_DESIGN_SKILLS.md).
+
 ## Unreleased — implementation-time simplicity pilot
 
 - Project AGENTS authoring prompt: structural rules state the responsibility they

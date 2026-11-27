@@ -1,0 +1,8 @@
+{
+  "roles": {
+    "designer": [
+      "generative-ui"
+    ]
+  },
+  "schema": 1
+}

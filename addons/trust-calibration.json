@@ -1,0 +1,8 @@
+{
+  "roles": {
+    "oracle": [
+      "trust-calibration"
+    ]
+  },
+  "schema": 1
+}

@@ -1,0 +1,8 @@
+{
+  "roles": {
+    "oracle": [
+      "output-quality-rubrics"
+    ]
+  },
+  "schema": 1
+}

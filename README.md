@@ -210,12 +210,13 @@ Skills to test their existence. See [ownership and recovery](docs/ARCHITECTURE.m
 
 ## Catalog and quality
 
-There are **190 available/conditional Skill directories**. The historical
+There are **222 available/conditional Skill directories**. The historical
 95-entry migration inventory remains unchanged. Later additions retain source
 records in `catalog/additions.json`. The seven [simplicity and architecture
-add-ons](docs/PROFILES.md#simplicity-and-architecture) are opt-in.
+add-ons](docs/PROFILES.md#simplicity-and-architecture) and the 32 [Worpsense design
+add-ons](docs/WORPSENSE_DESIGN_SKILLS.md) are opt-in.
 
-There are **14 explicit profiles and 194 optional add-ons**. Existing profiles
+There are **14 explicit profiles and 226 optional add-ons**. Existing profiles
 and add-ons keep their previous selections, except that `java-spring-maven` adds
 the [`plain-code` pilot](docs/PLAIN_CODE_PILOT.md). Existing pins are unchanged
 until an explicit update. The two newer profiles are
@@ -226,9 +227,8 @@ pipeline or always-loaded instructions.
 Complete upstream trees and notices are preserved. Where names collide or need
 host adaptation, an explicitly Veyrix-authored `SKILL.md` routes to the unchanged
 `UPSTREAM_SKILL.md`; every original file has a recorded Git blob and tree identity.
-No source body is rewritten to satisfy tests. Sixteen conditional design entries
-(including Diagram Design and three Penpot Skills) join four historical conditional entries. Read
-their limitations and accept only selected IDs; acceptance does not authorize
+No source body is rewritten to satisfy tests. Read the limitations of
+conditional entries and accept only selected IDs. Acceptance does not authorize
 runtime installation, network transfers, telemetry, or global changes.
 
 For a new Pi landing-page project, using a reviewed full Veyrix source commit:

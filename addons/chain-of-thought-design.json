@@ -1,0 +1,8 @@
+{
+  "roles": {
+    "designer": [
+      "chain-of-thought-design"
+    ]
+  },
+  "schema": 1
+}
