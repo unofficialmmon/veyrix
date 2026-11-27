@@ -95,7 +95,17 @@ sections.
 - Architecture: module responsibilities and proven dependency/process boundaries.
 - Structural decisions: If an ADR, contract, or documented maintainer decision
   explains why related code should stay together or why a boundary must remain,
-  record that project-specific rule and link its source. Otherwise, omit it.
+  record that project-specific rule and link its source. State the responsibility
+  the structure holds, such as authorization, a transaction or a public contract,
+  and when the structure is not needed. Do not write an unconditional rule such as
+  "every feature goes through a service method" unless the source requires it.
+  Otherwise, omit it.
+- Reference implementations: If the repository contains special-purpose code that
+  ordinary features could imitate, such as a relay, signature check or security
+  filter, name the implementation that demonstrates the ordinary contract. State
+  which contract it demonstrates, such as JSON binding and validation, and which
+  cases must not follow it. A reference explains a contract; it is not a template
+  to copy whole. Omit this when no such ambiguity exists.
 - Ownership: generated/vendor/external areas and supported modification paths.
 - Contracts: authoritative sources for API/DB/message/schema behavior.
 - Development / Verification: actual commands, execution location, prerequisites, and

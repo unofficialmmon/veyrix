@@ -1,5 +1,18 @@
 # Changelog
 
+## Unreleased — implementation-time simplicity pilot
+
+- Project AGENTS authoring prompt: structural rules state the responsibility they
+  hold and when they are not needed. Name a reference implementation for the
+  ordinary contract when special-purpose code could be imitated.
+- Global AGENTS template: prefer the framework's standard mechanism for ordinary
+  features, and name the responsibility of each added layer, type or file.
+- Add locally authored `plain-code` to the `java-spring-maven` base profile only.
+  Existing pins are unchanged; projects receive it after an explicit update.
+- Limit `codebase-design` vocabulary to design discussion in its limitation.
+- Add the [plain-code pilot evaluation design](docs/PLAIN_CODE_PILOT.md).
+  Model-output effect remains NOT_RUN.
+
 ## Unreleased — simplicity and architecture add-ons
 
 - Add seven opt-in add-ons without changing any base profile or existing selection.

@@ -84,6 +84,16 @@ TypeUI add-on 67개는 각각 스타일 하나의 짧은 DESIGN.md(약 1.5KB)를
 | Android Compose 성능 | `kotlin-kmp` 프로필 + `jetpack-compose-performance` | Android 대상 성능 판단은 `jetpack-compose-performance` |
 | Android 화면 이동 | `navigation-3` | Navigation 3을 채택한 프로젝트에서 `compose-multiplatform-patterns`의 일반 navigation 설명보다 우선 |
 
+단순함 관련 스킬은 쓰는 시점이 다릅니다.
+
+| 스킬 | 쓰는 시점 | 켜는 방법 |
+| --- | --- | --- |
+| `plain-code` | 구현 전 구조 선택 | `java-spring-maven` 기본 선택(파일럿) |
+| `ponytail` | 세션 전체(말투 포함) | 사용자가 세션 모드로 켬 |
+| `code-simplification`, `code-simplifier` | 동작하는 코드 정리 | add-on |
+
+`plain-code`와 `ponytail`을 함께 고르면 구현 지침이 겹칩니다. 둘 중 하나를 주 지침으로 정합니다.
+
 MyBatis 3개, Redis 2개, MariaDB 2개는 층이 달라서 함께 씁니다.
 `vitest`, `react-testing`, `playwright-cli`는 단위·컴포넌트·브라우저로 경계가 나뉩니다.
 Penpot 스킬 3개의 같은 `shared/` 파일은 스킬마다 완전한 사본을 두려는 의도된 중복입니다.
