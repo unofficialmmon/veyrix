@@ -11,7 +11,7 @@ A profile name alone does not prove runtime or complete language expertise.
 | `frontend-web` | designer: `frontend-design`, `web-design-guidelines` |
 | `react-native-expo` | designer: `animate-expo`, `ui-ux-pro-max`; Vercel native reference is an explicit conditional add-on |
 | `flutter` | fixer: `flutter-add-widget-test`, `flutter-build-responsive-layout`, `flutter-setup-declarative-routing` |
-| `java-spring-maven` | fixer: `java-style`, `maven-build`, `spring-boot` |
+| `java-spring-maven` | fixer: `java-style`, `maven-build`, `plain-code`, `spring-boot` |
 | `java-spring` | fixer: `java-style`, `spring-boot` |
 | `java` | fixer: `java-style` |
 | `kotlin-android` | fixer: `android-clean-architecture`, `edge-to-edge`, `kotlin-patterns`; designer: `mobile-android-design` |
@@ -22,6 +22,11 @@ A profile name alone does not prove runtime or complete language expertise.
 | `python` | fixer: `python-code-style`, `python-type-safety` |
 | `react-vite` | fixer: `vercel-composition-patterns`, `vercel-react-best-practices`, `vite` |
 | `swift-ios` | designer: `mobile-ios-design` |
+
+`plain-code` is a pilot in `java-spring-maven` only. It selects the framework's
+standard implementation path before structure is added. Projects receive it only
+after they explicitly adopt a pin that contains it; existing pins are unchanged.
+Other profiles are decided after the [pilot evaluation](PLAIN_CODE_PILOT.md).
 
 ## Optional add-ons
 
@@ -150,6 +155,11 @@ Each ID below is a separate `--addon`. Pick by task, not popularity. None change
 Choose one of the two simplifiers for a given edit: Addy's process cites the
 Anthropic agent as its inspiration. Audit and review answer different questions;
 neither is an instruction to implement its findings.
+
+`plain-code` is not an add-on in this table. It is the base-profile pilot
+described above: a short implementation-time default without a session mode or
+response style. `ponytail` is a session mode that the user turns on; the two
+simplifiers clean up code that already works.
 
 Use `--addon improve-codebase-architecture --accept-limitations improve-codebase-architecture`
 only after reviewing its limitations. The upstream workflow calls for delegation,

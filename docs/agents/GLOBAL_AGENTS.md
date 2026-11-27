@@ -38,6 +38,10 @@ requires another language for a specific project.
 ## Simplicity and structural changes
 
 - Start with the simplest design that satisfies the request and the project's contracts.
+- Use the framework's standard mechanism for ordinary features. Do not model them
+  on special-purpose code such as relays, signature checks or security filters.
+- Name the responsibility each added layer, type or file owns today. Forwarding a
+  call or copying fields is not a responsibility.
 - Keep code together when it serves one responsibility. Add a file, helper, or
   interface when it makes today's code easier to understand, test, or change.
   Hypothetical reuse and arbitrary line counts are not reasons to split code.

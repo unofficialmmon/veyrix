@@ -4,6 +4,7 @@
     "fixer": [
       "java-style",
       "maven-build",
+      "plain-code",
       "spring-boot"
     ]
   }

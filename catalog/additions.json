@@ -168,7 +168,7 @@
       },
       "host_runtime": "NOT_RUN",
       "limitations": [
-        "Use project vocabulary where it is authoritative. The optional Design It Twice exercise needs separately authorized delegation."
+        "Use project vocabulary where it is authoritative. Keep this Skill's design terms in design discussion; do not impose them as naming for code or comments. The optional Design It Twice exercise needs separately authorized delegation."
       ],
       "origin": {
         "commit": "6f7f7831a625f040a8e06a0e7954826b87ce775a",
@@ -2598,6 +2598,23 @@
         "sourceType": "external",
         "upstreamPath": "skills/penpot-foundations"
       }
+    },
+    "plain-code": {
+      "files_git_blob": {
+        "LICENSE": "e1bbc714f4150d16b9990d69ea29d85337873eda",
+        "SKILL.md": "9e244cd9789a7766f5e9bf8ab04e790410109d76"
+      },
+      "host_runtime": "NOT_RUN",
+      "limitations": [
+        "Locally authored pilot guidance selected by the java-spring-maven base profile only. It does not override project contracts or AGENTS.md. Model-output effect is NOT_RUN; see docs/PLAIN_CODE_PILOT.md."
+      ],
+      "origin": {
+        "commit": "cd67ca2b243648755cad2785fc4b876a08236ea5",
+        "path": "skills/plain-code",
+        "repository": "unofficialmmon/veyrix"
+      },
+      "path": "skills/plain-code",
+      "status": "available"
     },
     "playwright-cli": {
       "files_git_blob": {
