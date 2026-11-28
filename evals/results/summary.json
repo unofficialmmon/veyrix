@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "skills": {
+    "regression-proof": {
+      "behavior": "NO_CLEAR_GAIN",
+      "evidence": "evals/results/2026-11-29-round1.md"
+    },
+    "verification-before-completion": {
+      "behavior": "NO_CLEAR_GAIN",
+      "evidence": "evals/results/2026-11-29-round1.md"
+    }
+  }
+}

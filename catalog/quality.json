@@ -896,7 +896,8 @@
       "warnings": []
     },
     "regression-proof": {
-      "behavior": "NOT_RUN",
+      "behavior": "NO_CLEAR_GAIN",
+      "behavior_evidence": "evals/results/2026-11-29-round1.md",
       "metrics": {
         "body_lines": 43,
         "body_tokens_estimate": 637,
@@ -2168,7 +2169,8 @@
       "warnings": []
     },
     "verification-before-completion": {
-      "behavior": "NOT_RUN",
+      "behavior": "NO_CLEAR_GAIN",
+      "behavior_evidence": "evals/results/2026-11-29-round1.md",
       "metrics": {
         "body_lines": 117,
         "body_tokens_estimate": 828,

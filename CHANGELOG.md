@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased — behavioral evaluation round 1
+
+- Run T2 round 1 with approval: `verification-before-completion` and `regression-proof`, 3 scenarios,
+  with/without the Skill, Codex CLI and Pi (24 runs). Verdict for both: `NO_CLEAR_GAIN`. Codex already
+  behaved as the Skills ask; Pi improved in one scenario. `global-core` stays empty. See
+  [round 1 results](evals/results/2026-11-29-round1.md).
+- Add `evals/fixtures/`, `tools/run_evals.py` and `evals/results/summary.json`; recorded verdicts
+  feed `catalog/quality.json` `behavior`.
+
 ## 0.7.0 — quality signals
 
 - `catalog/quality.json`: static (T1) results for every Skill against the Agent Skills spec and
