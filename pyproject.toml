@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "veyrix-cli"
-version = "0.6.0"
+version = "0.7.0"
 description = "Explicit, pinned Skill profiles shared by Claude Code, ZCode, Antigravity, Pi and OpenCode/OMO"
 requires-python = ">=3.11"
 dependencies = ["PyYAML==6.0.3"]

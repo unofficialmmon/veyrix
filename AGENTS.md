@@ -62,6 +62,9 @@ Veyrix is a CLI configurator and curated source catalog, not a second harness.
 ## Verification
 
 - Run `python3 tools/check_catalog.py` and `python3 -m unittest discover -s tests -v`.
+  After adding, replacing or removing a Skill snapshot, regenerate
+  `catalog/quality.json` with `python3 tools/check_catalog.py --write-quality` and
+  review its diff; after editing `instructions/`, update `catalog/instructions.json`.
   Tests import `veyrix`: install with `python3 -m pip install -e .` (as CI does) or
   set `PYTHONPATH=src`. Without either, every test module fails to import.
 - A global Git `core.autocrlf` setting can break unrelated tests. Use
