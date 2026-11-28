@@ -167,12 +167,13 @@ P0 결과는 [GLOBAL_SCOPE_P0.md](GLOBAL_SCOPE_P0.md)에 기록합니다.
 
 ### 5.4 배포 경로
 
-| 호스트 | 전역 Skill 경로 | Veyrix 동작 | 확인 |
-| --- | --- | --- | --- |
-| Pi, Codex, OpenCode | `~/.agents/skills` 직접 읽음 | 원본만 씀 | 공식 문서(STATIC), 실제 세션 NOT_RUN |
-| Claude Code | `~/.claude/skills/<id>` | 원본으로 링크 | 이 세션에서 `~/.agents/skills` 미로드 관찰 |
-| ZCode | `~/.zcode/skills/<id>` | 원본으로 링크 | NOT_RUN |
-| Antigravity | `~/.gemini/config/skills/<id>` | 원본으로 링크 | NOT_RUN |
+| 호스트 | 전역 Skill 경로 | Veyrix 동작 | P0 관찰 | P0 추론 |
+| --- | --- | --- | --- | --- |
+| OpenCode, Codex | `~/.agents/skills` | 원본만 씀 | 모델 답변에 탐침 6개 모두(ACTUAL) | 직접 읽음 |
+| Pi | `~/.agents/skills` | 원본만 씀 | 설치된 코드가 `$HOME/.agents/skills` 수집, 프로젝트 `.agents/skills`는 신뢰 시만(STATIC) | 직접 읽음. 실제 세션 미확인 |
+| Claude Code | `~/.claude/skills/<id>` | 원본으로 링크 | 세션 목록에 탐침 없음(ACTUAL, 1회) | `~/.agents/skills` 안 읽음 → 링크 필요 |
+| Antigravity | IDE `~/.gemini/config/skills/<id>`, CLI `~/.gemini/antigravity-cli/skills` 또는 `~/.gemini/skills`(문서) | 원본으로 링크 | CLI 모델 답변에 탐침 0개(ACTUAL). IDE NOT_RUN | CLI는 안 읽음 → 링크 필요. 대상 경로는 P1에서 결정 |
+| ZCode | `~/.zcode/skills/<id>` | 원본으로 링크 | NOT_RUN (WSL CLI 없음) | 판단 없음 |
 
 ### 5.5 Claude Code Superpowers 플러그인
 
@@ -344,9 +345,9 @@ veyrix/
 | --- | --- | --- |
 | Claude 링크가 모든 프로젝트를 막음 | 실측(P0) | P1 링크 예외 + 구 CLI 경고 |
 | 다른 도구의 symlink 설치(`npx skills add -g` 기본값) | 같은 차단 경로(P0 특성 테스트) | 문서화. P1 이후에도 Veyrix 소유가 아니면 차단 유지 |
-| 미선택 호스트의 공용 루트 읽기 | Pi·OpenCode·Codex는 `~/.agents/skills`를 읽음(공식 문서) | "쓰지 않음"과 "보이지 않음"을 구분해 표기 |
+| 미선택 호스트의 공용 루트 읽기 | OpenCode·Codex는 `~/.agents/skills`를 읽음(P0 ACTUAL), Pi는 코드상 읽음 | "쓰지 않음"과 "보이지 않음"을 구분해 표기 |
 | CodeGraph와 링크 | 실측: 블록이 없으면 링크를 일반 파일로 교체, 원본 불변 | 링크 이탈 감지, 덮어쓰지 않음 |
-| Antigravity·ZCode 전역 Skill 경로 | NOT_RUN | P0 실제 세션 확인 |
+| Antigravity·ZCode 전역 Skill 경로 | Antigravity CLI는 `~/.agents/skills` 안 읽음(P0). IDE와 CLI 경로가 다를 수 있음. ZCode NOT_RUN | P1에서 Antigravity 대상 경로 결정, ZCode는 앱에서 확인 |
 | 같은 ID 전역·프로젝트 우선순위 | 호스트마다 다름(Pi는 먼저 발견한 것) | 중복 처리 규칙을 P1에서 결정 |
 | 평가 비용 | 1차 24회 | 2개 후보부터 |
 
@@ -363,7 +364,7 @@ veyrix/
 | 5. 기존 Pi·OpenCode 파일 | 차단 + 수동 이관, 호스트별 제외 가능 |
 | 6. `local_skills` | 보류, 링크 전용 관리로 축소해 별도 제안 |
 | 7. T2 | 전역 기본값 승격 시 필수 |
-| 남은 결정 | 같은 ID 전역·프로젝트 중복 처리 규칙(P1), 호스트 실측에 드는 모델 호출 비용 승인(P0) |
+| 남은 결정 | 같은 ID 전역·프로젝트 중복 처리 규칙(P1), Antigravity 전역 Skill 대상 경로(P1), Pi `--tools read` 재실행 1회 여부, ZCode 앱 확인 |
 
 ## 13. 리뷰 반영 기록 (2026-11-29)
 
