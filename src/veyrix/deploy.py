@@ -234,7 +234,8 @@ class Plan:
 
 def plan(root: Path, lock: dict, content: dict[str, bytes], old: dict | None,
          receipt: dict | None, extra: list[Path], init_manifest: bytes | None = None,
-         layout: Layout = PROJECT, foreign: ForeignOwnership | None = None) -> Plan:
+         layout: Layout = PROJECT, foreign: ForeignOwnership | None = None,
+         manifest_update: bytes | None = None) -> Plan:
     hosts = selected_hosts(lock["manifest"])
     old_hosts = selected_hosts(old["manifest"]) if old else []
     if "opencode-omo" in hosts:
@@ -310,6 +311,9 @@ def plan(root: Path, lock: dict, content: dict[str, bytes], old: dict | None,
     if init_manifest is not None:
         require(result.before[layout.manifest] is None, "EXISTS", f"{layout.manifest} already exists")
         result.put(layout.manifest, init_manifest)
+    if manifest_update is not None:
+        # add/remove: the manifest changes in the same reviewed, rollback-protected apply.
+        result.put(layout.manifest, manifest_update)
     if lock["limitations"]:
         result.notes.append("Selected Skills retain upstream limitations; read veyrix.lock.json limitations.")
     return result

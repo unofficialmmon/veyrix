@@ -107,16 +107,20 @@ def profile(snapshot: Snapshot, path: str) -> dict[str, list[str]]:
             "PROFILE", f"Unsupported roles in {path}")
     return {name: ids(values, path + ":" + name) for name, values in roles.items()}
 
-def resolve(snapshot: Snapshot, spec: dict) -> tuple[dict, dict[str, bytes]]:
-    catalog, catalog_digest = load_catalog(snapshot)
-    hosts = selected_hosts(spec)
+def selection(snapshot: Snapshot, spec: dict) -> tuple[dict[str, set[str]], dict[str, str]]:
+    """Role routes and definition digests of the explicit profile plus add-ons."""
     routes: dict[str, set[str]] = {}
-    selected = ["profiles/" + spec["profile"] + ".json"] + ["addons/" + x + ".json" for x in spec["addons"]]
     definition_hashes = {}
-    for path in selected:
+    for path in ["profiles/" + spec["profile"] + ".json"] + ["addons/" + x + ".json" for x in spec["addons"]]:
         definition_hashes[path] = digest(snapshot.read(path))
         for role, values in profile(snapshot, path).items():
             routes.setdefault(role, set()).update(values)
+    return routes, definition_hashes
+
+def resolve(snapshot: Snapshot, spec: dict) -> tuple[dict, dict[str, bytes]]:
+    catalog, catalog_digest = load_catalog(snapshot)
+    hosts = selected_hosts(spec)
+    routes, definition_hashes = selection(snapshot, spec)
     skill_ids = sorted(set().union(*routes.values())) if routes else []
     # Only the global scope accepts instruction_hosts; it may deploy instructions without Skills.
     require(bool(skill_ids) or bool(spec.get("instruction_hosts")), "PROFILE", "Profile resolves to no Skills")
