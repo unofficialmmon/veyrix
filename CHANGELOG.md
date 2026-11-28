@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.6.0 — selection management commands
+
+- `veyrix add <addon>` and `veyrix remove <addon>` edit only the manifest's `addons` (and, for
+  `add`, explicit `--accept-limitations`) at the existing pin. Preview by default; `--apply` writes
+  the manifest and owned files in one rollback-protected apply. `remove` drops acceptances that no
+  longer match a selected Skill, refuses profile Skills and unselected IDs (`SELECTION`), and both
+  refuse a hand-formatted manifest (`MANIFEST_FORMAT`). Works with `--global`.
+- `veyrix search <term>...` matches add-on IDs, selected Skill IDs and descriptions at a pin.
+- `veyrix outdated <path>... --ref <ref>` compares several pins with one reference, read-only.
+  `DIFFERENT` does not claim older: shallow caches cannot prove ancestry.
+
 ## 0.5.0 — global instructions
 
 - Add `--instruction-host` (global scope only): render the pinned

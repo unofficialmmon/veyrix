@@ -110,9 +110,9 @@ commits; check `veyrix --version` reports 0.4.0 or later.
 
 ## Limits
 
-- No `add/remove/search/outdated` commands yet (plan P3). Edit `~/.agents/veyrix/veyrix.yml` and run
-  `veyrix --global sync` to change the selection or `instruction_hosts`.
-- As in projects, a selection must resolve to at least one Skill, and there is no uninstall command.
+- Change global add-ons with `veyrix --global add/remove <id>` (CLI 0.6.0+, preview first). Change
+  hosts or `instruction_hosts` by editing `~/.agents/veyrix/veyrix.yml`, then `veyrix --global sync`.
+- A global selection needs at least one Skill or one instruction host. There is no uninstall command.
   Removing a Skill from the selection deletes its owned files, its empty directories and its links.
 - Verification: fake-HOME CLI tests in `tests/test_global_scope.py` and the P0 baseline in
   `tests/test_global_scope_baseline.py`. Actual host loading remains NOT_RUN.

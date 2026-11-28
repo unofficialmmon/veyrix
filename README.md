@@ -168,6 +168,10 @@ veyrix hosts                       # installed CLI adapters; no project/network 
 veyrix profiles                    # list profiles at the current/installed pin
 veyrix profile show <PROFILE_ID>   # inspect one profile
 veyrix addons                      # list add-ons and limitations
+veyrix search <TERM>...            # find add-ons by ID, Skill IDs and descriptions
+veyrix add <ADDON_ID>              # preview adding an add-on; --apply writes manifest + Skills
+veyrix remove <ADDON_ID>           # preview removing an add-on; --apply deletes its owned files
+veyrix outdated <PATH>... --ref <REF>  # compare several project pins with one ref; read-only
 veyrix doctor                      # cache-only static diagnostics; never repairs
 veyrix sync --dry-run              # current manifest, existing commit
 veyrix sync                        # materialize only planned owned changes
@@ -179,8 +183,11 @@ veyrix update --ref <FULL_SHA> --apply
 ```
 
 Apply requires a full SHA; named refs are supported only in previews. `sync`
-never chooses a newer commit. Edit add-ons/profile in `veyrix.yml`, preview, then
-sync at the same pin. Updating source and changing selection are distinct actions.
+never chooses a newer commit. Change add-ons with `add`/`remove` (CLI 0.6.0+; preview
+first, `--apply` to write) or edit `veyrix.yml` and sync at the same pin. `add`/`remove`
+refuse a hand-formatted `veyrix.yml` (`MANIFEST_FORMAT`) instead of rewriting your comments.
+They never change the pin or the profile. Updating source and changing selection are
+distinct actions. All of these accept `--global` for user-level Skills.
 
 CLI results are JSON. Exit codes: `0` success/preview, `1` audit/doctor drift,
 `2` blocked/error. `NOOP` means no project content changed, not that a host
