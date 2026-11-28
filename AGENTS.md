@@ -43,8 +43,14 @@ Veyrix is a CLI configurator and curated source catalog, not a second harness.
 - Preserve comments and all unrelated JSONC values.
 - Block ambiguous `.json`/`.jsonc` ownership, unowned files, modified managed files
   and duplicate Skill owners before writes.
+- The explicit global scope (`--global`) may write only `~/.agents/veyrix/`
+  state, selected complete Skill copies under `~/.agents/skills/<id>`, and owned
+  links `~/.claude/skills/<id>` and `~/.zcode/skills/<id>`. HOME is never a
+  project, and one HOME cannot hold both scopes. Projects accept a global link only
+  when it matches the global lock; the same ID in both scopes is diagnosed, never
+  replaced. See `docs/GLOBAL_SCOPE.md`.
 - Not Veyrix-owned: global settings, memory, providers, MCPs, user
-  `AGENTS.md`/`CLAUDE.md`, and application code.
+  `AGENTS.md`/`CLAUDE.md`, Skills installed by other tools, and application code.
 - Claude native frontmatter can affect invocation permissions and hooks. Preserve
   source bytes, report that boundary, and never claim deployment is runtime approval.
 
@@ -60,6 +66,9 @@ Veyrix is a CLI configurator and curated source catalog, not a second harness.
 - Verify Pi target init, sync, audit and target conversion with isolated Git
   fixtures, including duplicate roots and manual OMO config.
 - Verify link ownership, removal and rollback separately.
+- Verify the global scope with a fake HOME: the same project pin in a clean HOME
+  and a HOME with global Skills, link verification against the global lock,
+  duplicate IDs, and rollback.
 - Keep source/packaging checks separate from host and model evidence.
 - Record design decisions and limitations in docs instead of accumulating commands.
 

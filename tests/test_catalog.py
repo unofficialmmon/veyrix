@@ -115,7 +115,8 @@ class CatalogTests(unittest.TestCase):
             initialize(source);pin=commit(source)
             home=root/'home';home.mkdir();cache=root/'cache'
             with patch.dict(os.environ,{'HOME':str(home),'XDG_CONFIG_HOME':str(home/'.config'),'OPENCODE_CONFIG_DIR':str(home/'.config/opencode')}):
-                for file in sorted((REPO/'profiles').glob('*.json')):
+                # global-* profiles are refused for projects; tests/test_global_scope.py covers them.
+                for file in sorted(p for p in (REPO/'profiles').glob('*.json') if not p.stem.startswith('global-')):
                     project=root/file.stem;initialize(project)
                     base=['--project',str(project),'--cache-dir',str(cache),'--allow-local-source']
                     with self.subTest(profile=file.stem),contextlib.redirect_stdout(io.StringIO()) as out:

@@ -25,7 +25,8 @@ ACTIONS = {
  "BUSY":"Check whether the owning operation is still running. Review abandoned locks manually.",
  "CONCURRENT_CHANGE":"Re-read current files and retry the preview after coordinating concurrent writers.",
  "APPLY_FAILED":"Inspect the recovery directory and rollback conflicts before retrying; do not overwrite concurrent changes.",
- "SYMLINK":"Inspect the symlink and owner. Use an explicitly approved real path; do not follow or replace it automatically."
+ "SYMLINK":"Inspect the symlink and owner. Use an explicitly approved real path; do not follow or replace it automatically.",
+ "SCOPE":"Use veyrix --global with a global-* profile, target skills-only and the claude-code/zcode adapters for user-level Skills; use --project <GIT_ROOT> for everything else. HOME cannot hold both scopes."
 }
 def failure(exc: Error) -> dict:
     return {"result":"BLOCKED","code":exc.code,"message":str(exc),

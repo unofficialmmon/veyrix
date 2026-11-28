@@ -202,6 +202,11 @@ configuration/disk results, not runtime or security certification.
 | `.opencode/commands/veyrix-{setup,sync,audit}.md` | Legacy OpenCode commands, only for OpenCode/OMO target/adapter |
 | `AGENTS.md`, `CLAUDE.md`, application files, global host settings, MCPs, plugins, memory | User / existing tools; never rewritten by sync |
 
+With `veyrix --global` (CLI 0.4.0+), the same rules apply to user-level Skills: state in
+`~/.agents/veyrix/`, Skill trees in `~/.agents/skills/<id>`, and owned links in
+`~/.claude/skills/<id>` or `~/.zcode/skills/<id>` only for explicit hosts. Projects keep the
+Skills they need in their own pin. See [Global scope](docs/GLOBAL_SCOPE.md).
+
 Existing `.json` OMO files, APM deployments, duplicate same-ID Skills and unknown
 files are **not automatically migrated or adopted**. An explicit ownership
 migration must happen first. Repeated setup must not "fix" this by deleting copies.
@@ -218,7 +223,8 @@ add-ons](docs/PROFILES.md#simplicity-and-architecture), [Worpsense design
 add-ons](docs/WORPSENSE_DESIGN_SKILLS.md), and [Superpowers
 add-ons](docs/SUPERPOWERS_SKILLS.md) are opt-in.
 
-There are **14 explicit profiles and 220 optional add-ons**. Existing profiles
+There are **15 explicit profiles (14 project profiles and the intentionally empty
+global `global-core`) and 220 optional add-ons**. Existing profiles
 and add-ons keep their previous selections, except that `java-spring-maven` adds
 the [`plain-code` pilot](docs/PLAIN_CODE_PILOT.md). Existing pins are unchanged
 until an explicit update. The two newer profiles are
@@ -258,6 +264,7 @@ file; its entry is conditional.
 - [Common quality layer](docs/QUALITY.md)
 - [Global AGENTS baseline](docs/agents/GLOBAL_AGENTS.md)
 - [Global Claude Code baseline](docs/agents/GLOBAL_CLAUDE.md)
+- [Global scope for user-level Skills](docs/GLOBAL_SCOPE.md)
 - [Project AGENTS authoring prompt](docs/agents/PROJECT_AGENTS_AUTHORING_PROMPT.md)
 - [Catalog provenance and the Humanizer / Diagram Design add-ons](docs/CATALOG.md#writing-and-diagram-add-ons)
 - [Migration decisions and existing-project migration](docs/MIGRATION.md)
