@@ -6,6 +6,8 @@
   entries (Worpsense items #23–42). Existing pins keep working; `update` to a newer
   pin blocks with `SOURCE_MISSING` until the ID is dropped from `veyrix.yml`.
   See [the removal policy](docs/CATALOG.md#removed-skills-2026-11-28).
+- Removing a Skill now also deletes the directories its owned files leave empty
+  under `.agents/skills/`. The Skill root and directories with unowned files stay.
 - Add warning-only conflict rules `code-simplifier-pair`,
   `completion-verification-criteria` and `plain-code-vs-ponytail`.
 - Record the profile composition review; no profile selection changes.

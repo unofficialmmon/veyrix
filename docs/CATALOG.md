@@ -151,7 +151,7 @@ Removal policy:
 - `update` to a pin without a selected add-on blocks with `SOURCE_MISSING`
   (`Source file missing: addons/<id>.json`) and writes nothing. Drop the ID from
   `addons` and `accept_limitations` in `veyrix.yml`, then run the update again.
-  The update deletes the owned Skill files.
+  The update deletes the owned Skill files and the directories they leave empty.
 - Provenance stays in Git history: the last commit containing an entry holds its
   repository, commit, tree and blob records.
 

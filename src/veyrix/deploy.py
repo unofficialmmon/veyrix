@@ -300,6 +300,24 @@ def _replace(path: Path, data: bytes | Link | None, mode: int) -> None:
             temp.unlink()
 
 
+def _prune_empty_skill_dirs(root: Path, deleted: list[str]) -> None:
+    """Remove directories that deleted Skill files left empty, up to but not including .agents/skills."""
+    skill_root = guarded(root, ".agents/skills")
+    for path in deleted:
+        if not path.startswith(".agents/skills/"):
+            continue
+        try:
+            folder = guarded(root, path).parent
+        except Error:
+            continue  # cleanup is best effort; the owned files are already applied
+        while folder != skill_root and skill_root in folder.parents:
+            try:
+                folder.rmdir()  # fails on a non-empty directory, e.g. one holding a user file
+            except OSError:
+                break
+            folder = folder.parent
+
+
 def apply(change: Plan, cache_root: Path) -> dict:
     if not change.after:
         return change.summary()
@@ -351,6 +369,7 @@ def apply(change: Plan, cache_root: Path) -> dict:
                 except (Error, OSError):
                     conflicts.append(path)
             raise Error("APPLY_FAILED", f"Apply stopped; recovery at {backup}; rollback conflicts: {conflicts}") from exc
+        _prune_empty_skill_dirs(root, [p for p in change.after if change.after[p] is None])
     result = change.summary()
     result["result"] = "UPDATED"
     result["recovery"] = str(backup)
