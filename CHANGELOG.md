@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased — Superpowers add-ons
+
+- Add 14 individually selectable Skills from the pinned Superpowers 7.0.2
+  source. Do not install its plugin, hooks, or companion tools.
+- Warn without blocking when both Superpowers plan execution modes are selected.
+  No existing profile or add-on is changed.
+- Defer `writing-skills` pending redistribution evidence for its bundled
+  third-party guide. See [the intake notes](docs/SUPERPOWERS_SKILLS.md).
+
 ## Unreleased — Worpsense design add-ons
 
 - Add 32 opt-in Skills with pinned upstream files and licenses. Keep every

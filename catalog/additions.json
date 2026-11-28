@@ -567,6 +567,97 @@
         "upstreamPath": "skills/blender-motion"
       }
     },
+    "brainstorming": {
+      "files_git_blob": {
+        "LICENSE.source.txt": "abf0390320aa14406af7a520b9b0739fdda9bf08",
+        "SKILL.md": "9eb0edc7fedf26e1d3e2f3f223e5bcc5058aed6a",
+        "builder-check-prompt.md": "136e9c1d516ee1852abc5e556e76ce1b085d3827",
+        "scripts/frame-template.html": "f540bb8a4f88107e2b37b2871a4c1a55a3b6f720",
+        "scripts/helper.js": "e11d26489ce248f37af3e4dd01ddec6a4e88287f",
+        "scripts/server.cjs": "fdc796122583f5d6687d9582eb265c2fa0cb7781",
+        "scripts/start-server.sh": "f6d538a47b14aed925a856e34411ba8258ec54c9",
+        "scripts/stop-server.sh": "7cacfe9440043f7a46eac555cd835fad0769c425",
+        "visual-companion.md": "8dca065bd9adb9d4fa82a66acbb4176ea23259c6"
+      },
+      "host_runtime": "NOT_RUN",
+      "intake": {
+        "distribution_mode": "100644",
+        "kind": "preserved",
+        "local_files": [],
+        "supplement_sources": {
+          "LICENSE.source.txt": {
+            "commit": "22f0b463e7a5e579904dd6211a520321035526f7",
+            "git_blob": "abf0390320aa14406af7a520b9b0739fdda9bf08",
+            "path": "LICENSE",
+            "repository": "obra/superpowers"
+          }
+        },
+        "upstream_files": {
+          "SKILL.md": {
+            "git_blob": "9eb0edc7fedf26e1d3e2f3f223e5bcc5058aed6a",
+            "mode": "100644",
+            "path": "SKILL.md"
+          },
+          "builder-check-prompt.md": {
+            "git_blob": "136e9c1d516ee1852abc5e556e76ce1b085d3827",
+            "mode": "100644",
+            "path": "builder-check-prompt.md"
+          },
+          "scripts/frame-template.html": {
+            "git_blob": "f540bb8a4f88107e2b37b2871a4c1a55a3b6f720",
+            "mode": "100644",
+            "path": "scripts/frame-template.html"
+          },
+          "scripts/helper.js": {
+            "git_blob": "e11d26489ce248f37af3e4dd01ddec6a4e88287f",
+            "mode": "100644",
+            "path": "scripts/helper.js"
+          },
+          "scripts/server.cjs": {
+            "git_blob": "fdc796122583f5d6687d9582eb265c2fa0cb7781",
+            "mode": "100644",
+            "path": "scripts/server.cjs"
+          },
+          "scripts/start-server.sh": {
+            "git_blob": "f6d538a47b14aed925a856e34411ba8258ec54c9",
+            "mode": "100755",
+            "path": "scripts/start-server.sh"
+          },
+          "scripts/stop-server.sh": {
+            "git_blob": "7cacfe9440043f7a46eac555cd835fad0769c425",
+            "mode": "100755",
+            "path": "scripts/stop-server.sh"
+          },
+          "visual-companion.md": {
+            "git_blob": "8dca065bd9adb9d4fa82a66acbb4176ea23259c6",
+            "mode": "100644",
+            "path": "visual-companion.md"
+          }
+        },
+        "upstream_name": "brainstorming",
+        "upstream_tree": "ebd5b1afb600976b12a4c07fedd9c408c1e82f97"
+      },
+      "limitations": [
+        "For nontrivial design work, choose the applicable scope and coordinate with the project planning process. The optional visual companion starts a local server and can fetch an upstream logo that transmits the Superpowers version. Review the scripts, binding, and network settings before using it.",
+        "Standalone source snapshot only. Superpowers plugin IDs, hooks, and external tools are not provisioned. Select companions explicitly and follow host and project permissions.",
+        "Veyrix preserves script bytes but distributes them as non-executable files. Do not run imported scripts without separate review and approval."
+      ],
+      "origin": {
+        "commit": "22f0b463e7a5e579904dd6211a520321035526f7",
+        "path": "skills/brainstorming",
+        "repository": "obra/superpowers"
+      },
+      "path": "skills/brainstorming",
+      "required_skills": [],
+      "status": "conditional",
+      "upstream": {
+        "license": "MIT",
+        "revision": "22f0b463e7a5e579904dd6211a520321035526f7",
+        "source": "https://github.com/obra/superpowers",
+        "sourceType": "external",
+        "upstreamPath": "skills/brainstorming"
+      }
+    },
     "brandkit": {
       "files_git_blob": {
         "LICENSE.source.txt": "cbd4a188b296545b9cb1b99fd91ba6a4c5c1aa3a",
@@ -1735,6 +1826,168 @@
         "upstreamPath": "skills/design-motion-principles"
       }
     },
+    "diagnosing-superpowers": {
+      "files_git_blob": {
+        "LICENSE.source.txt": "abf0390320aa14406af7a520b9b0739fdda9bf08",
+        "SKILL.md": "dda2692d528574c410b118a6de545d6afc7eb047",
+        "prompts/analyst-common.md": "d7c4033065f1390b4bb681a5d81968cd2190867d",
+        "prompts/cost-and-time.md": "fb9cc0a196e504d7dac46f4a6b5bfe059d34f7db",
+        "prompts/plan-adherence.md": "aaaeac740e9fd65f587025d5e29df1f9a7681e34",
+        "prompts/quality-evidence.md": "26ca5643dc940d67caaa6dcb1791b0473d3c999e",
+        "prompts/repeated-work.md": "da2645a4164c8ac4e6ff894de37a3da3e7da061a",
+        "prompts/request-conflicts.md": "4532236e754ae22e1f9f41a1ed6e6c462f04ac38",
+        "prompts/scrub-audit.md": "12e8e6d39a5a62a3b6f8f0cfbc970ed8a0054a38",
+        "prompts/scrub.md": "d4f8dd6429678ea960d9b10f9647d77644dbc121",
+        "prompts/similar-session.md": "d012001d25ead6f885b229edf3cbd2f0f8ca8de9",
+        "prompts/skill-timeline.md": "ecbe21d113d7d34bf3c9d18720f19d88d31cd070",
+        "prompts/stumbles.md": "22b3705fc29dbe88c6a9a9639ce348b83b14712e",
+        "references/context-safety.md": "be09ed84fb5c30b770f3700b723c64adbe4f09ae",
+        "references/github-issues.md": "de787f7b7c10566e0cbb0dc9fb060a0f4714b32a",
+        "references/redaction-policy.md": "c80b6232abef32fa1868b70585203b6e623380d6",
+        "references/session-discovery.md": "d069ff8b975e31997dd3196b53d95d261c6b24af",
+        "templates/bundle-README.md": "c469b157b511c073abc787b102e5383637cb0cf2",
+        "templates/case.md": "c1a182beefa64a5f92ff33074aa8b7246d33c205",
+        "templates/issue.md": "dec8cfc25bcdf9d78c012f1459c3d332f79ba4f1",
+        "templates/report.md": "1ab721204f1d92b27385828b06713dc0605ace7a"
+      },
+      "host_runtime": "NOT_RUN",
+      "intake": {
+        "distribution_mode": "100644",
+        "kind": "preserved",
+        "local_files": [],
+        "supplement_sources": {
+          "LICENSE.source.txt": {
+            "commit": "22f0b463e7a5e579904dd6211a520321035526f7",
+            "git_blob": "abf0390320aa14406af7a520b9b0739fdda9bf08",
+            "path": "LICENSE",
+            "repository": "obra/superpowers"
+          }
+        },
+        "upstream_files": {
+          "SKILL.md": {
+            "git_blob": "dda2692d528574c410b118a6de545d6afc7eb047",
+            "mode": "100644",
+            "path": "SKILL.md"
+          },
+          "prompts/analyst-common.md": {
+            "git_blob": "d7c4033065f1390b4bb681a5d81968cd2190867d",
+            "mode": "100644",
+            "path": "prompts/analyst-common.md"
+          },
+          "prompts/cost-and-time.md": {
+            "git_blob": "fb9cc0a196e504d7dac46f4a6b5bfe059d34f7db",
+            "mode": "100644",
+            "path": "prompts/cost-and-time.md"
+          },
+          "prompts/plan-adherence.md": {
+            "git_blob": "aaaeac740e9fd65f587025d5e29df1f9a7681e34",
+            "mode": "100644",
+            "path": "prompts/plan-adherence.md"
+          },
+          "prompts/quality-evidence.md": {
+            "git_blob": "26ca5643dc940d67caaa6dcb1791b0473d3c999e",
+            "mode": "100644",
+            "path": "prompts/quality-evidence.md"
+          },
+          "prompts/repeated-work.md": {
+            "git_blob": "da2645a4164c8ac4e6ff894de37a3da3e7da061a",
+            "mode": "100644",
+            "path": "prompts/repeated-work.md"
+          },
+          "prompts/request-conflicts.md": {
+            "git_blob": "4532236e754ae22e1f9f41a1ed6e6c462f04ac38",
+            "mode": "100644",
+            "path": "prompts/request-conflicts.md"
+          },
+          "prompts/scrub-audit.md": {
+            "git_blob": "12e8e6d39a5a62a3b6f8f0cfbc970ed8a0054a38",
+            "mode": "100644",
+            "path": "prompts/scrub-audit.md"
+          },
+          "prompts/scrub.md": {
+            "git_blob": "d4f8dd6429678ea960d9b10f9647d77644dbc121",
+            "mode": "100644",
+            "path": "prompts/scrub.md"
+          },
+          "prompts/similar-session.md": {
+            "git_blob": "d012001d25ead6f885b229edf3cbd2f0f8ca8de9",
+            "mode": "100644",
+            "path": "prompts/similar-session.md"
+          },
+          "prompts/skill-timeline.md": {
+            "git_blob": "ecbe21d113d7d34bf3c9d18720f19d88d31cd070",
+            "mode": "100644",
+            "path": "prompts/skill-timeline.md"
+          },
+          "prompts/stumbles.md": {
+            "git_blob": "22b3705fc29dbe88c6a9a9639ce348b83b14712e",
+            "mode": "100644",
+            "path": "prompts/stumbles.md"
+          },
+          "references/context-safety.md": {
+            "git_blob": "be09ed84fb5c30b770f3700b723c64adbe4f09ae",
+            "mode": "100644",
+            "path": "references/context-safety.md"
+          },
+          "references/github-issues.md": {
+            "git_blob": "de787f7b7c10566e0cbb0dc9fb060a0f4714b32a",
+            "mode": "100644",
+            "path": "references/github-issues.md"
+          },
+          "references/redaction-policy.md": {
+            "git_blob": "c80b6232abef32fa1868b70585203b6e623380d6",
+            "mode": "100644",
+            "path": "references/redaction-policy.md"
+          },
+          "references/session-discovery.md": {
+            "git_blob": "d069ff8b975e31997dd3196b53d95d261c6b24af",
+            "mode": "100644",
+            "path": "references/session-discovery.md"
+          },
+          "templates/bundle-README.md": {
+            "git_blob": "c469b157b511c073abc787b102e5383637cb0cf2",
+            "mode": "100644",
+            "path": "templates/bundle-README.md"
+          },
+          "templates/case.md": {
+            "git_blob": "c1a182beefa64a5f92ff33074aa8b7246d33c205",
+            "mode": "100644",
+            "path": "templates/case.md"
+          },
+          "templates/issue.md": {
+            "git_blob": "dec8cfc25bcdf9d78c012f1459c3d332f79ba4f1",
+            "mode": "100644",
+            "path": "templates/issue.md"
+          },
+          "templates/report.md": {
+            "git_blob": "1ab721204f1d92b27385828b06713dc0605ace7a",
+            "mode": "100644",
+            "path": "templates/report.md"
+          }
+        },
+        "upstream_name": "diagnosing-superpowers",
+        "upstream_tree": "effb02c345170011be4470c73b99530de43182a7"
+      },
+      "limitations": [
+        "Reads session transcripts and can create local case files, delegate analysis, export a bundle, or file an issue. Limit access to authorized sessions and obtain separate approval for reading sensitive material, delegation, exporting or publishing.",
+        "Standalone source snapshot only. Superpowers plugin IDs, hooks, and external tools are not provisioned. Select companions explicitly and follow host and project permissions."
+      ],
+      "origin": {
+        "commit": "22f0b463e7a5e579904dd6211a520321035526f7",
+        "path": "skills/diagnosing-superpowers",
+        "repository": "obra/superpowers"
+      },
+      "path": "skills/diagnosing-superpowers",
+      "required_skills": [],
+      "status": "conditional",
+      "upstream": {
+        "license": "MIT",
+        "revision": "22f0b463e7a5e579904dd6211a520321035526f7",
+        "source": "https://github.com/obra/superpowers",
+        "sourceType": "external",
+        "upstreamPath": "skills/diagnosing-superpowers"
+      }
+    },
     "diagram-design": {
       "files_git_blob": {
         "LICENSE.source.txt": "5270ecfc40942fc2da652a7a2f3e687fc6851ba3",
@@ -2250,6 +2503,54 @@
         "upstreamPath": "skills/discover-competitive-analysis"
       }
     },
+    "dispatching-parallel-agents": {
+      "files_git_blob": {
+        "LICENSE.source.txt": "abf0390320aa14406af7a520b9b0739fdda9bf08",
+        "SKILL.md": "3fa091b348bbe0a18eaa0e17e9092c97f7005cbe"
+      },
+      "host_runtime": "NOT_RUN",
+      "intake": {
+        "distribution_mode": "100644",
+        "kind": "preserved",
+        "local_files": [],
+        "supplement_sources": {
+          "LICENSE.source.txt": {
+            "commit": "22f0b463e7a5e579904dd6211a520321035526f7",
+            "git_blob": "abf0390320aa14406af7a520b9b0739fdda9bf08",
+            "path": "LICENSE",
+            "repository": "obra/superpowers"
+          }
+        },
+        "upstream_files": {
+          "SKILL.md": {
+            "git_blob": "3fa091b348bbe0a18eaa0e17e9092c97f7005cbe",
+            "mode": "100644",
+            "path": "SKILL.md"
+          }
+        },
+        "upstream_name": "dispatching-parallel-agents",
+        "upstream_tree": "15697cb0726c26a66bff737494e8b5266667ba0c"
+      },
+      "limitations": [
+        "Requires an already available and separately authorized subagent tool. Use only for independent problems; this add-on does not register or dispatch agents.",
+        "Standalone source snapshot only. Superpowers plugin IDs, hooks, and external tools are not provisioned. Select companions explicitly and follow host and project permissions."
+      ],
+      "origin": {
+        "commit": "22f0b463e7a5e579904dd6211a520321035526f7",
+        "path": "skills/dispatching-parallel-agents",
+        "repository": "obra/superpowers"
+      },
+      "path": "skills/dispatching-parallel-agents",
+      "required_skills": [],
+      "status": "conditional",
+      "upstream": {
+        "license": "MIT",
+        "revision": "22f0b463e7a5e579904dd6211a520321035526f7",
+        "source": "https://github.com/obra/superpowers",
+        "sourceType": "external",
+        "upstreamPath": "skills/dispatching-parallel-agents"
+      }
+    },
     "emotional-design": {
       "files_git_blob": {
         "LICENSE.source.txt": "2f3f2b283f2116cf6927b85262269a1960bbff8a",
@@ -2327,6 +2628,67 @@
       },
       "path": "skills/engineering-quality",
       "status": "available"
+    },
+    "executing-plans": {
+      "files_git_blob": {
+        "LICENSE.source.txt": "abf0390320aa14406af7a520b9b0739fdda9bf08",
+        "SKILL.md": "ea23196d745043eefb0287387112825d2ca99f05",
+        "scripts/task-done": "d6400b40f4404586ab7557747ae64be83cd02998",
+        "scripts/task-start": "04f1c6588be8d4fca7e9f83b20d01d0b0a165d97"
+      },
+      "host_runtime": "NOT_RUN",
+      "intake": {
+        "distribution_mode": "100644",
+        "kind": "preserved",
+        "local_files": [],
+        "supplement_sources": {
+          "LICENSE.source.txt": {
+            "commit": "22f0b463e7a5e579904dd6211a520321035526f7",
+            "git_blob": "abf0390320aa14406af7a520b9b0739fdda9bf08",
+            "path": "LICENSE",
+            "repository": "obra/superpowers"
+          }
+        },
+        "upstream_files": {
+          "SKILL.md": {
+            "git_blob": "ea23196d745043eefb0287387112825d2ca99f05",
+            "mode": "100644",
+            "path": "SKILL.md"
+          },
+          "scripts/task-done": {
+            "git_blob": "d6400b40f4404586ab7557747ae64be83cd02998",
+            "mode": "100755",
+            "path": "scripts/task-done"
+          },
+          "scripts/task-start": {
+            "git_blob": "04f1c6588be8d4fca7e9f83b20d01d0b0a165d97",
+            "mode": "100755",
+            "path": "scripts/task-start"
+          }
+        },
+        "upstream_name": "executing-plans",
+        "upstream_tree": "3a8438d91d9340747ffd985fdbcfe7238d6e1e57"
+      },
+      "limitations": [
+        "Use instead of subagent-driven-development for inline execution of the same plan. The upstream workflow still describes a final review and Git/workspace scripts; review those scripts and obtain separate authority for worktree, commit, cleanup or delegation actions.",
+        "Standalone source snapshot only. Superpowers plugin IDs, hooks, and external tools are not provisioned. Select companions explicitly and follow host and project permissions.",
+        "Veyrix preserves script bytes but distributes them as non-executable files. Do not run imported scripts without separate review and approval."
+      ],
+      "origin": {
+        "commit": "22f0b463e7a5e579904dd6211a520321035526f7",
+        "path": "skills/executing-plans",
+        "repository": "obra/superpowers"
+      },
+      "path": "skills/executing-plans",
+      "required_skills": [],
+      "status": "conditional",
+      "upstream": {
+        "license": "MIT",
+        "revision": "22f0b463e7a5e579904dd6211a520321035526f7",
+        "source": "https://github.com/obra/superpowers",
+        "sourceType": "external",
+        "upstreamPath": "skills/executing-plans"
+      }
     },
     "feedback-loops": {
       "files_git_blob": {
@@ -2422,6 +2784,54 @@
         "source": "https://github.com/Owl-Listener/ai-design-skills",
         "sourceType": "external",
         "upstreamPath": "skills/prompt-architecture/few-shot-patterns"
+      }
+    },
+    "finishing-a-development-branch": {
+      "files_git_blob": {
+        "LICENSE.source.txt": "abf0390320aa14406af7a520b9b0739fdda9bf08",
+        "SKILL.md": "fa8aecaf8813f1b19d19996f7957d1b0121f2d9c"
+      },
+      "host_runtime": "NOT_RUN",
+      "intake": {
+        "distribution_mode": "100644",
+        "kind": "preserved",
+        "local_files": [],
+        "supplement_sources": {
+          "LICENSE.source.txt": {
+            "commit": "22f0b463e7a5e579904dd6211a520321035526f7",
+            "git_blob": "abf0390320aa14406af7a520b9b0739fdda9bf08",
+            "path": "LICENSE",
+            "repository": "obra/superpowers"
+          }
+        },
+        "upstream_files": {
+          "SKILL.md": {
+            "git_blob": "fa8aecaf8813f1b19d19996f7957d1b0121f2d9c",
+            "mode": "100644",
+            "path": "SKILL.md"
+          }
+        },
+        "upstream_name": "finishing-a-development-branch",
+        "upstream_tree": "3b1205aa5038c71946077dd63b9e71b447729e70"
+      },
+      "limitations": [
+        "Git and PR examples include integration, pushing, branch deletion, and worktree cleanup. Each action needs separate authorization for the specific target; deploying the Skill does not authorize it.",
+        "Standalone source snapshot only. Superpowers plugin IDs, hooks, and external tools are not provisioned. Select companions explicitly and follow host and project permissions."
+      ],
+      "origin": {
+        "commit": "22f0b463e7a5e579904dd6211a520321035526f7",
+        "path": "skills/finishing-a-development-branch",
+        "repository": "obra/superpowers"
+      },
+      "path": "skills/finishing-a-development-branch",
+      "required_skills": [],
+      "status": "conditional",
+      "upstream": {
+        "license": "MIT",
+        "revision": "22f0b463e7a5e579904dd6211a520321035526f7",
+        "source": "https://github.com/obra/superpowers",
+        "sourceType": "external",
+        "upstreamPath": "skills/finishing-a-development-branch"
       }
     },
     "fixing-accessibility": {
@@ -4739,6 +5149,59 @@
         "upstreamPath": "skills/model-interaction-design/progressive-disclosure"
       }
     },
+    "receiving-code-review": {
+      "files_git_blob": {
+        "LICENSE.source.txt": "abf0390320aa14406af7a520b9b0739fdda9bf08",
+        "SKILL.md": "950da7b74bf6dbed6b8726d12ddadd65a9f5fda7"
+      },
+      "host_runtime": "NOT_RUN",
+      "intake": {
+        "distribution_mode": "100644",
+        "kind": "preserved",
+        "local_files": [],
+        "supplement_sources": {
+          "LICENSE.source.txt": {
+            "commit": "22f0b463e7a5e579904dd6211a520321035526f7",
+            "git_blob": "abf0390320aa14406af7a520b9b0739fdda9bf08",
+            "path": "LICENSE",
+            "repository": "obra/superpowers"
+          }
+        },
+        "upstream_files": {
+          "SKILL.md": {
+            "git_blob": "950da7b74bf6dbed6b8726d12ddadd65a9f5fda7",
+            "mode": "100644",
+            "path": "SKILL.md"
+          }
+        },
+        "upstream_name": "receiving-code-review",
+        "upstream_tree": "b5e154fc3ec7a6a0b1e710eebacc2168620cc428"
+      },
+      "limitations": [
+        "Use to evaluate review feedback, not as a new review gate. Select the project review workflow as primary if it already covers this step.",
+        "Standalone source snapshot only. Superpowers plugin IDs, hooks, and external tools are not provisioned. Select companions explicitly and follow host and project permissions."
+      ],
+      "origin": {
+        "commit": "22f0b463e7a5e579904dd6211a520321035526f7",
+        "path": "skills/receiving-code-review",
+        "repository": "obra/superpowers"
+      },
+      "path": "skills/receiving-code-review",
+      "reintroduced_from_exclusion": {
+        "historical_decision": "EXCLUDE",
+        "reason": "Explicit Superpowers intake as an opt-in upstream reference, not a profile default, mandatory review gate or CLI workflow. Historical exclusion is unchanged.",
+        "source_commit": "22f0b463e7a5e579904dd6211a520321035526f7"
+      },
+      "required_skills": [],
+      "status": "available",
+      "upstream": {
+        "license": "MIT",
+        "revision": "22f0b463e7a5e579904dd6211a520321035526f7",
+        "source": "https://github.com/obra/superpowers",
+        "sourceType": "external",
+        "upstreamPath": "skills/receiving-code-review"
+      }
+    },
     "regression-proof": {
       "adapted_from": {
         "commit": "2053b47cd291db5d00d7c9df9932764aca7b3859",
@@ -4979,6 +5442,60 @@
         "source": "https://github.com/DojoCodingLabs/remotion-superpowers",
         "sourceType": "external",
         "upstreamPath": "skills/remotion-production"
+      }
+    },
+    "requesting-code-review": {
+      "files_git_blob": {
+        "LICENSE.source.txt": "abf0390320aa14406af7a520b9b0739fdda9bf08",
+        "SKILL.md": "68d338a58ecdd8b77bfbb519b781ef223dbbb842",
+        "code-reviewer.md": "6d358b5d7d450c83cacbe450b7dbd4e673b694ad"
+      },
+      "host_runtime": "NOT_RUN",
+      "intake": {
+        "distribution_mode": "100644",
+        "kind": "preserved",
+        "local_files": [],
+        "supplement_sources": {
+          "LICENSE.source.txt": {
+            "commit": "22f0b463e7a5e579904dd6211a520321035526f7",
+            "git_blob": "abf0390320aa14406af7a520b9b0739fdda9bf08",
+            "path": "LICENSE",
+            "repository": "obra/superpowers"
+          }
+        },
+        "upstream_files": {
+          "SKILL.md": {
+            "git_blob": "68d338a58ecdd8b77bfbb519b781ef223dbbb842",
+            "mode": "100644",
+            "path": "SKILL.md"
+          },
+          "code-reviewer.md": {
+            "git_blob": "6d358b5d7d450c83cacbe450b7dbd4e673b694ad",
+            "mode": "100644",
+            "path": "code-reviewer.md"
+          }
+        },
+        "upstream_name": "requesting-code-review",
+        "upstream_tree": "f4a6749898702895ea4fd57c7f186cf43205b99a"
+      },
+      "limitations": [
+        "The upstream review template expects a reviewer subagent. Use the project review process instead when appropriate. Review routing and sharing repository context require separate authorization.",
+        "Standalone source snapshot only. Superpowers plugin IDs, hooks, and external tools are not provisioned. Select companions explicitly and follow host and project permissions."
+      ],
+      "origin": {
+        "commit": "22f0b463e7a5e579904dd6211a520321035526f7",
+        "path": "skills/requesting-code-review",
+        "repository": "obra/superpowers"
+      },
+      "path": "skills/requesting-code-review",
+      "required_skills": [],
+      "status": "conditional",
+      "upstream": {
+        "license": "MIT",
+        "revision": "22f0b463e7a5e579904dd6211a520321035526f7",
+        "source": "https://github.com/obra/superpowers",
+        "sourceType": "external",
+        "upstreamPath": "skills/requesting-code-review"
       }
     },
     "security-review": {
@@ -5353,6 +5870,139 @@
         "upstreamPath": "plugins/stitch-build/skills/react-components"
       }
     },
+    "subagent-driven-development": {
+      "files_git_blob": {
+        "LICENSE.source.txt": "abf0390320aa14406af7a520b9b0739fdda9bf08",
+        "SKILL.md": "45195787cb3f5d141af203e2fdc12f158be14522",
+        "implementer-prompt.md": "5c8ecd61fba036263bf88d0af24d47125780efa0",
+        "re-review-prompt.md": "eb520dfe7fc1b3d027feef4d4bf5e4abc4c1624e",
+        "references/batching.md": "6224e4ba255ed8359d608aaa4b8af785b6fdee70",
+        "references/cannot-verify.md": "e952f2d40c2646840f33f7856707f08828cbd46a",
+        "references/final-review.md": "cf035464bd8b585532b2c01b5a78226ac3ba39dd",
+        "references/fix-loop.md": "34e4a48fe16b69171e09a436857bdd57260fff58",
+        "references/handling-reports.md": "cf91cdcddde1e051bf2fc51329197af4063b9dbc",
+        "references/preflight.md": "170164883949e00aace6297b600b2c5a72bc6d5a",
+        "references/resuming.md": "409b826eb8c875c51dd3799add37fcaab43b69b3",
+        "scripts/review-package": "04c2b918c6289b49e716fe1faa0afc98a4e465f9",
+        "scripts/sdd-repo": "b1756b975cf7df470bd4f8b8a0ed9e24f3d64c5f",
+        "scripts/sdd-workspace": "ca3ac3b087fed24e460a249b6686910ea4ef5a95",
+        "scripts/task-brief": "a490211ad85b3236de038df27261395ac107befc",
+        "task-reviewer-prompt.md": "4cf7860a45d386800fc3eaa6f346210146f3c397"
+      },
+      "host_runtime": "NOT_RUN",
+      "intake": {
+        "distribution_mode": "100644",
+        "kind": "preserved",
+        "local_files": [],
+        "supplement_sources": {
+          "LICENSE.source.txt": {
+            "commit": "22f0b463e7a5e579904dd6211a520321035526f7",
+            "git_blob": "abf0390320aa14406af7a520b9b0739fdda9bf08",
+            "path": "LICENSE",
+            "repository": "obra/superpowers"
+          }
+        },
+        "upstream_files": {
+          "SKILL.md": {
+            "git_blob": "45195787cb3f5d141af203e2fdc12f158be14522",
+            "mode": "100644",
+            "path": "SKILL.md"
+          },
+          "implementer-prompt.md": {
+            "git_blob": "5c8ecd61fba036263bf88d0af24d47125780efa0",
+            "mode": "100644",
+            "path": "implementer-prompt.md"
+          },
+          "re-review-prompt.md": {
+            "git_blob": "eb520dfe7fc1b3d027feef4d4bf5e4abc4c1624e",
+            "mode": "100644",
+            "path": "re-review-prompt.md"
+          },
+          "references/batching.md": {
+            "git_blob": "6224e4ba255ed8359d608aaa4b8af785b6fdee70",
+            "mode": "100644",
+            "path": "references/batching.md"
+          },
+          "references/cannot-verify.md": {
+            "git_blob": "e952f2d40c2646840f33f7856707f08828cbd46a",
+            "mode": "100644",
+            "path": "references/cannot-verify.md"
+          },
+          "references/final-review.md": {
+            "git_blob": "cf035464bd8b585532b2c01b5a78226ac3ba39dd",
+            "mode": "100644",
+            "path": "references/final-review.md"
+          },
+          "references/fix-loop.md": {
+            "git_blob": "34e4a48fe16b69171e09a436857bdd57260fff58",
+            "mode": "100644",
+            "path": "references/fix-loop.md"
+          },
+          "references/handling-reports.md": {
+            "git_blob": "cf91cdcddde1e051bf2fc51329197af4063b9dbc",
+            "mode": "100644",
+            "path": "references/handling-reports.md"
+          },
+          "references/preflight.md": {
+            "git_blob": "170164883949e00aace6297b600b2c5a72bc6d5a",
+            "mode": "100644",
+            "path": "references/preflight.md"
+          },
+          "references/resuming.md": {
+            "git_blob": "409b826eb8c875c51dd3799add37fcaab43b69b3",
+            "mode": "100644",
+            "path": "references/resuming.md"
+          },
+          "scripts/review-package": {
+            "git_blob": "04c2b918c6289b49e716fe1faa0afc98a4e465f9",
+            "mode": "100755",
+            "path": "scripts/review-package"
+          },
+          "scripts/sdd-repo": {
+            "git_blob": "b1756b975cf7df470bd4f8b8a0ed9e24f3d64c5f",
+            "mode": "100755",
+            "path": "scripts/sdd-repo"
+          },
+          "scripts/sdd-workspace": {
+            "git_blob": "ca3ac3b087fed24e460a249b6686910ea4ef5a95",
+            "mode": "100755",
+            "path": "scripts/sdd-workspace"
+          },
+          "scripts/task-brief": {
+            "git_blob": "a490211ad85b3236de038df27261395ac107befc",
+            "mode": "100755",
+            "path": "scripts/task-brief"
+          },
+          "task-reviewer-prompt.md": {
+            "git_blob": "4cf7860a45d386800fc3eaa6f346210146f3c397",
+            "mode": "100644",
+            "path": "task-reviewer-prompt.md"
+          }
+        },
+        "upstream_name": "subagent-driven-development",
+        "upstream_tree": "c04a61186680d4cfc6784136d0421cd4abcfb40c"
+      },
+      "limitations": [
+        "Use instead of executing-plans for delegated execution of the same plan, only with an available and authorized subagent tool. Git/workspace helpers and cleanup need separate review and authority.",
+        "Standalone source snapshot only. Superpowers plugin IDs, hooks, and external tools are not provisioned. Select companions explicitly and follow host and project permissions.",
+        "Veyrix preserves script bytes but distributes them as non-executable files. Do not run imported scripts without separate review and approval."
+      ],
+      "origin": {
+        "commit": "22f0b463e7a5e579904dd6211a520321035526f7",
+        "path": "skills/subagent-driven-development",
+        "repository": "obra/superpowers"
+      },
+      "path": "skills/subagent-driven-development",
+      "required_skills": [],
+      "status": "conditional",
+      "upstream": {
+        "license": "MIT",
+        "revision": "22f0b463e7a5e579904dd6211a520321035526f7",
+        "source": "https://github.com/obra/superpowers",
+        "sourceType": "external",
+        "upstreamPath": "skills/subagent-driven-development"
+      }
+    },
     "supabase-postgres-best-practices": {
       "files_git_blob": {
         "CHANGELOG.md": "6d7d0d2acd380d09be9a4431037858149ce3496f",
@@ -5583,6 +6233,85 @@
         "upstreamPath": "skills/prompt-architecture/system-prompt-structure"
       }
     },
+    "systematic-debugging": {
+      "files_git_blob": {
+        "LICENSE.source.txt": "abf0390320aa14406af7a520b9b0739fdda9bf08",
+        "SKILL.md": "62fc752aaef59a8bbed5d305f4cadc60f8ae07ed",
+        "condition-based-waiting-example.ts": "703a06b653160d060bbf46ab5c6e0cd7446bd592",
+        "condition-based-waiting.md": "70994f777c586f7d4c43033aac34c7cf0da6688b",
+        "defense-in-depth.md": "e2483354dc2b62478a2624e34ca18bc0efe887b2",
+        "find-polluter.sh": "985f5d08ccf8a3f2d40739cfcaf4413bb24bf1cb",
+        "root-cause-tracing.md": "0e72e8f9566b7ef85e814633d1feacad9d0c5868"
+      },
+      "host_runtime": "NOT_RUN",
+      "intake": {
+        "distribution_mode": "100644",
+        "kind": "preserved",
+        "local_files": [],
+        "supplement_sources": {
+          "LICENSE.source.txt": {
+            "commit": "22f0b463e7a5e579904dd6211a520321035526f7",
+            "git_blob": "abf0390320aa14406af7a520b9b0739fdda9bf08",
+            "path": "LICENSE",
+            "repository": "obra/superpowers"
+          }
+        },
+        "upstream_files": {
+          "SKILL.md": {
+            "git_blob": "62fc752aaef59a8bbed5d305f4cadc60f8ae07ed",
+            "mode": "100644",
+            "path": "SKILL.md"
+          },
+          "condition-based-waiting-example.ts": {
+            "git_blob": "703a06b653160d060bbf46ab5c6e0cd7446bd592",
+            "mode": "100644",
+            "path": "condition-based-waiting-example.ts"
+          },
+          "condition-based-waiting.md": {
+            "git_blob": "70994f777c586f7d4c43033aac34c7cf0da6688b",
+            "mode": "100644",
+            "path": "condition-based-waiting.md"
+          },
+          "defense-in-depth.md": {
+            "git_blob": "e2483354dc2b62478a2624e34ca18bc0efe887b2",
+            "mode": "100644",
+            "path": "defense-in-depth.md"
+          },
+          "find-polluter.sh": {
+            "git_blob": "985f5d08ccf8a3f2d40739cfcaf4413bb24bf1cb",
+            "mode": "100755",
+            "path": "find-polluter.sh"
+          },
+          "root-cause-tracing.md": {
+            "git_blob": "0e72e8f9566b7ef85e814633d1feacad9d0c5868",
+            "mode": "100644",
+            "path": "root-cause-tracing.md"
+          }
+        },
+        "upstream_name": "systematic-debugging",
+        "upstream_tree": "774f23e27e35cb0a89ede39156e7b079fbb84190"
+      },
+      "limitations": [
+        "The optional find-polluter.sh helper invokes the project test runner in the current directory. Read it first and run only in an approved test workspace. Select test and verification companions explicitly if needed.",
+        "Standalone source snapshot only. Superpowers plugin IDs, hooks, and external tools are not provisioned. Select companions explicitly and follow host and project permissions.",
+        "Veyrix preserves script bytes but distributes them as non-executable files. Do not run imported scripts without separate review and approval."
+      ],
+      "origin": {
+        "commit": "22f0b463e7a5e579904dd6211a520321035526f7",
+        "path": "skills/systematic-debugging",
+        "repository": "obra/superpowers"
+      },
+      "path": "skills/systematic-debugging",
+      "required_skills": [],
+      "status": "conditional",
+      "upstream": {
+        "license": "MIT",
+        "revision": "22f0b463e7a5e579904dd6211a520321035526f7",
+        "source": "https://github.com/obra/superpowers",
+        "sourceType": "external",
+        "upstreamPath": "skills/systematic-debugging"
+      }
+    },
     "task-decomposition": {
       "files_git_blob": {
         "LICENSE.source.txt": "2f3f2b283f2116cf6927b85262269a1960bbff8a",
@@ -5735,6 +6464,60 @@
         "source": "https://github.com/Owl-Listener/ai-design-skills",
         "sourceType": "external",
         "upstreamPath": "skills/prompt-architecture/template-design"
+      }
+    },
+    "test-driven-development": {
+      "files_git_blob": {
+        "LICENSE.source.txt": "abf0390320aa14406af7a520b9b0739fdda9bf08",
+        "SKILL.md": "46838cc9e893c06259e3bdad0fc2425b36242f15",
+        "writing-good-tests.md": "d3c4482fd30b4f9084bb61545fe73939a7502c28"
+      },
+      "host_runtime": "NOT_RUN",
+      "intake": {
+        "distribution_mode": "100644",
+        "kind": "preserved",
+        "local_files": [],
+        "supplement_sources": {
+          "LICENSE.source.txt": {
+            "commit": "22f0b463e7a5e579904dd6211a520321035526f7",
+            "git_blob": "abf0390320aa14406af7a520b9b0739fdda9bf08",
+            "path": "LICENSE",
+            "repository": "obra/superpowers"
+          }
+        },
+        "upstream_files": {
+          "SKILL.md": {
+            "git_blob": "46838cc9e893c06259e3bdad0fc2425b36242f15",
+            "mode": "100644",
+            "path": "SKILL.md"
+          },
+          "writing-good-tests.md": {
+            "git_blob": "d3c4482fd30b4f9084bb61545fe73939a7502c28",
+            "mode": "100644",
+            "path": "writing-good-tests.md"
+          }
+        },
+        "upstream_name": "test-driven-development",
+        "upstream_tree": "847144cf0824095922c0d4875648b9fa74877e1a"
+      },
+      "limitations": [
+        "This is an intentionally strict test-first workflow. Project rules take precedence; do not delete or rewrite existing work just because the upstream workflow tells you to start over.",
+        "Standalone source snapshot only. Superpowers plugin IDs, hooks, and external tools are not provisioned. Select companions explicitly and follow host and project permissions."
+      ],
+      "origin": {
+        "commit": "22f0b463e7a5e579904dd6211a520321035526f7",
+        "path": "skills/test-driven-development",
+        "repository": "obra/superpowers"
+      },
+      "path": "skills/test-driven-development",
+      "required_skills": [],
+      "status": "conditional",
+      "upstream": {
+        "license": "MIT",
+        "revision": "22f0b463e7a5e579904dd6211a520321035526f7",
+        "source": "https://github.com/obra/superpowers",
+        "sourceType": "external",
+        "upstreamPath": "skills/test-driven-development"
       }
     },
     "theme-factory": {
@@ -12200,6 +12983,144 @@
         "upstreamPath": ".claude/skills/ui-ux-pro-max"
       }
     },
+    "using-git-worktrees": {
+      "files_git_blob": {
+        "LICENSE.source.txt": "abf0390320aa14406af7a520b9b0739fdda9bf08",
+        "SKILL.md": "1381dacb3516b94382dd6ec736ede21ee8ede2b3"
+      },
+      "host_runtime": "NOT_RUN",
+      "intake": {
+        "distribution_mode": "100644",
+        "kind": "preserved",
+        "local_files": [],
+        "supplement_sources": {
+          "LICENSE.source.txt": {
+            "commit": "22f0b463e7a5e579904dd6211a520321035526f7",
+            "git_blob": "abf0390320aa14406af7a520b9b0739fdda9bf08",
+            "path": "LICENSE",
+            "repository": "obra/superpowers"
+          }
+        },
+        "upstream_files": {
+          "SKILL.md": {
+            "git_blob": "1381dacb3516b94382dd6ec736ede21ee8ede2b3",
+            "mode": "100644",
+            "path": "SKILL.md"
+          }
+        },
+        "upstream_name": "using-git-worktrees",
+        "upstream_tree": "d2b8357b922667a091bfe967840abf5ae84ce99c"
+      },
+      "limitations": [
+        "The upstream workflow creates Git worktrees and can install dependencies for project setup. Coordinate with native host isolation and obtain separate authorization for creation, setup and any cleanup.",
+        "Standalone source snapshot only. Superpowers plugin IDs, hooks, and external tools are not provisioned. Select companions explicitly and follow host and project permissions."
+      ],
+      "origin": {
+        "commit": "22f0b463e7a5e579904dd6211a520321035526f7",
+        "path": "skills/using-git-worktrees",
+        "repository": "obra/superpowers"
+      },
+      "path": "skills/using-git-worktrees",
+      "required_skills": [],
+      "status": "conditional",
+      "upstream": {
+        "license": "MIT",
+        "revision": "22f0b463e7a5e579904dd6211a520321035526f7",
+        "source": "https://github.com/obra/superpowers",
+        "sourceType": "external",
+        "upstreamPath": "skills/using-git-worktrees"
+      }
+    },
+    "using-superpowers": {
+      "files_git_blob": {
+        "LICENSE.source.txt": "abf0390320aa14406af7a520b9b0739fdda9bf08",
+        "SKILL.md": "069d578445805a28b8dacbf70cdf045e1673def0",
+        "references/antigravity-tools.md": "2e1eac90534af6e1f27df4e18410be8a7b442448",
+        "references/claude-code-tools.md": "550b8e456db58b549bfc2bfc6388dcf01b020a14",
+        "references/codex-tools.md": "e4488fb224bb0fa0a33e9ac7dc961174e9f0c150",
+        "references/gemini-tools.md": "b01b65238a50981aeed22ae52ee20f8b55d16b42",
+        "references/hermes-tools.md": "0f1fa57bc1b495462e75c6ce11e798245a34987e",
+        "references/muse-tools.md": "a87d6d83878518ba4f748be8dcd1ac9aad4b99e5",
+        "references/pi-tools.md": "0c1f21713a45255ece4144fd2fee353e4ed4f90e"
+      },
+      "host_runtime": "NOT_RUN",
+      "intake": {
+        "distribution_mode": "100644",
+        "kind": "preserved",
+        "local_files": [],
+        "supplement_sources": {
+          "LICENSE.source.txt": {
+            "commit": "22f0b463e7a5e579904dd6211a520321035526f7",
+            "git_blob": "abf0390320aa14406af7a520b9b0739fdda9bf08",
+            "path": "LICENSE",
+            "repository": "obra/superpowers"
+          }
+        },
+        "upstream_files": {
+          "SKILL.md": {
+            "git_blob": "069d578445805a28b8dacbf70cdf045e1673def0",
+            "mode": "100644",
+            "path": "SKILL.md"
+          },
+          "references/antigravity-tools.md": {
+            "git_blob": "2e1eac90534af6e1f27df4e18410be8a7b442448",
+            "mode": "100644",
+            "path": "references/antigravity-tools.md"
+          },
+          "references/claude-code-tools.md": {
+            "git_blob": "550b8e456db58b549bfc2bfc6388dcf01b020a14",
+            "mode": "100644",
+            "path": "references/claude-code-tools.md"
+          },
+          "references/codex-tools.md": {
+            "git_blob": "e4488fb224bb0fa0a33e9ac7dc961174e9f0c150",
+            "mode": "100644",
+            "path": "references/codex-tools.md"
+          },
+          "references/gemini-tools.md": {
+            "git_blob": "b01b65238a50981aeed22ae52ee20f8b55d16b42",
+            "mode": "100644",
+            "path": "references/gemini-tools.md"
+          },
+          "references/hermes-tools.md": {
+            "git_blob": "0f1fa57bc1b495462e75c6ce11e798245a34987e",
+            "mode": "100644",
+            "path": "references/hermes-tools.md"
+          },
+          "references/muse-tools.md": {
+            "git_blob": "a87d6d83878518ba4f748be8dcd1ac9aad4b99e5",
+            "mode": "100644",
+            "path": "references/muse-tools.md"
+          },
+          "references/pi-tools.md": {
+            "git_blob": "0c1f21713a45255ece4144fd2fee353e4ed4f90e",
+            "mode": "100644",
+            "path": "references/pi-tools.md"
+          }
+        },
+        "upstream_name": "using-superpowers",
+        "upstream_tree": "4c777432715fe58984d212a36aedc6a18472e512"
+      },
+      "limitations": [
+        "This is a broad invocation guide, not policy for every task. Host and project policies take precedence. Veyrix does not inject the upstream session-start or post-compaction bootstrap.",
+        "Standalone source snapshot only. Superpowers plugin IDs, hooks, and external tools are not provisioned. Select companions explicitly and follow host and project permissions."
+      ],
+      "origin": {
+        "commit": "22f0b463e7a5e579904dd6211a520321035526f7",
+        "path": "skills/using-superpowers",
+        "repository": "obra/superpowers"
+      },
+      "path": "skills/using-superpowers",
+      "required_skills": [],
+      "status": "conditional",
+      "upstream": {
+        "license": "MIT",
+        "revision": "22f0b463e7a5e579904dd6211a520321035526f7",
+        "source": "https://github.com/obra/superpowers",
+        "sourceType": "external",
+        "upstreamPath": "skills/using-superpowers"
+      }
+    },
     "vercel-react-native-skills": {
       "files_git_blob": {
         "AGENTS.md": "d263eb9c111002248ec8b1539dbcd7ba7b6fddde",
@@ -12499,6 +13420,107 @@
         "source": "https://github.com/vercel-labs/agent-skills",
         "sourceType": "external",
         "upstreamPath": "skills/react-native-skills"
+      }
+    },
+    "verification-before-completion": {
+      "files_git_blob": {
+        "LICENSE.source.txt": "abf0390320aa14406af7a520b9b0739fdda9bf08",
+        "SKILL.md": "7d45333cc4a49c57a80df6c1fe2fa777a207afbc"
+      },
+      "host_runtime": "NOT_RUN",
+      "intake": {
+        "distribution_mode": "100644",
+        "kind": "preserved",
+        "local_files": [],
+        "supplement_sources": {
+          "LICENSE.source.txt": {
+            "commit": "22f0b463e7a5e579904dd6211a520321035526f7",
+            "git_blob": "abf0390320aa14406af7a520b9b0739fdda9bf08",
+            "path": "LICENSE",
+            "repository": "obra/superpowers"
+          }
+        },
+        "upstream_files": {
+          "SKILL.md": {
+            "git_blob": "7d45333cc4a49c57a80df6c1fe2fa777a207afbc",
+            "mode": "100644",
+            "path": "SKILL.md"
+          }
+        },
+        "upstream_name": "verification-before-completion",
+        "upstream_tree": "a4cb0b69aaefeab540947a7f1642bdaad810e37a"
+      },
+      "limitations": [
+        "Overlaps engineering-quality completion verification. Use one primary evidence checklist and do not infer new host, review, or commit requirements.",
+        "Standalone source snapshot only. Superpowers plugin IDs, hooks, and external tools are not provisioned. Select companions explicitly and follow host and project permissions."
+      ],
+      "origin": {
+        "commit": "22f0b463e7a5e579904dd6211a520321035526f7",
+        "path": "skills/verification-before-completion",
+        "repository": "obra/superpowers"
+      },
+      "path": "skills/verification-before-completion",
+      "reintroduced_from_exclusion": {
+        "historical_decision": "EXCLUDE",
+        "reason": "Explicit Superpowers intake as an opt-in upstream reference, not a profile default, mandatory review gate or CLI workflow. Historical exclusion is unchanged.",
+        "source_commit": "22f0b463e7a5e579904dd6211a520321035526f7"
+      },
+      "required_skills": [],
+      "status": "available",
+      "upstream": {
+        "license": "MIT",
+        "revision": "22f0b463e7a5e579904dd6211a520321035526f7",
+        "source": "https://github.com/obra/superpowers",
+        "sourceType": "external",
+        "upstreamPath": "skills/verification-before-completion"
+      }
+    },
+    "writing-plans": {
+      "files_git_blob": {
+        "LICENSE.source.txt": "abf0390320aa14406af7a520b9b0739fdda9bf08",
+        "SKILL.md": "4cf0275d88d67aa4ef09f4bbca9970ed6ff74a00"
+      },
+      "host_runtime": "NOT_RUN",
+      "intake": {
+        "distribution_mode": "100644",
+        "kind": "preserved",
+        "local_files": [],
+        "supplement_sources": {
+          "LICENSE.source.txt": {
+            "commit": "22f0b463e7a5e579904dd6211a520321035526f7",
+            "git_blob": "abf0390320aa14406af7a520b9b0739fdda9bf08",
+            "path": "LICENSE",
+            "repository": "obra/superpowers"
+          }
+        },
+        "upstream_files": {
+          "SKILL.md": {
+            "git_blob": "4cf0275d88d67aa4ef09f4bbca9970ed6ff74a00",
+            "mode": "100644",
+            "path": "SKILL.md"
+          }
+        },
+        "upstream_name": "writing-plans",
+        "upstream_tree": "cc97fa00eb2ccd4f283e34eb2ba06a48e1e679f7"
+      },
+      "limitations": [
+        "Use the project plan location, scope and commit rules. Superpowers execution Skills are separate selections, not automatically installed or invoked.",
+        "Standalone source snapshot only. Superpowers plugin IDs, hooks, and external tools are not provisioned. Select companions explicitly and follow host and project permissions."
+      ],
+      "origin": {
+        "commit": "22f0b463e7a5e579904dd6211a520321035526f7",
+        "path": "skills/writing-plans",
+        "repository": "obra/superpowers"
+      },
+      "path": "skills/writing-plans",
+      "required_skills": [],
+      "status": "available",
+      "upstream": {
+        "license": "MIT",
+        "revision": "22f0b463e7a5e579904dd6211a520321035526f7",
+        "source": "https://github.com/obra/superpowers",
+        "sourceType": "external",
+        "upstreamPath": "skills/writing-plans"
       }
     }
   },

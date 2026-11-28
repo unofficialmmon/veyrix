@@ -1,0 +1,8 @@
+{
+  "roles": {
+    "fixer": [
+      "test-driven-development"
+    ]
+  },
+  "schema": 1
+}

@@ -1,0 +1,8 @@
+{
+  "roles": {
+    "oracle": [
+      "requesting-code-review"
+    ]
+  },
+  "schema": 1
+}

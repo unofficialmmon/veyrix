@@ -1,0 +1,8 @@
+{
+  "roles": {
+    "fixer": [
+      "receiving-code-review"
+    ]
+  },
+  "schema": 1
+}

@@ -54,6 +54,20 @@
       "skills_b": [
         "taste-design"
       ]
+    },
+    {
+      "evidence": [
+        "skills/executing-plans/SKILL.md",
+        "skills/subagent-driven-development/SKILL.md"
+      ],
+      "id": "superpowers-plan-execution-modes",
+      "reason": "Executing Plans implements tasks in the current session; Subagent-Driven Development delegates each task. Choose one execution mode for the same plan.",
+      "skills_a": [
+        "executing-plans"
+      ],
+      "skills_b": [
+        "subagent-driven-development"
+      ]
     }
   ],
   "schema": 1,

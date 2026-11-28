@@ -1,0 +1,8 @@
+{
+  "roles": {
+    "oracle": [
+      "verification-before-completion"
+    ]
+  },
+  "schema": 1
+}

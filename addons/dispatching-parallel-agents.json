@@ -1,0 +1,8 @@
+{
+  "roles": {
+    "oracle": [
+      "dispatching-parallel-agents"
+    ]
+  },
+  "schema": 1
+}

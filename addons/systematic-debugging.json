@@ -1,0 +1,8 @@
+{
+  "roles": {
+    "fixer": [
+      "systematic-debugging"
+    ]
+  },
+  "schema": 1
+}

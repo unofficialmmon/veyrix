@@ -30,6 +30,7 @@
 | `impeccable-vs-ui-craft` | `impeccable` | `ui-craft` | 두 스킬 모두 디자인 명령 체계 전체를 제공합니다. UI Craft 렌즈 16개가 Impeccable 명령과 이름이 같습니다. |
 | `no-ai-slop-vs-inter-defaults` | `no-ai-slop` | `ui-craft`, Inter를 지정한 TypeUI 12개 | `no-ai-slop`은 Inter·Geist를 금지합니다. 다른 쪽은 Inter를 권하거나 지정합니다. |
 | `design-md-generators` | `create-design-md` | `taste-design` | 같은 DESIGN.md를 서로 다른 구조로 작성합니다. |
+| `superpowers-plan-execution-modes` | `executing-plans` | `subagent-driven-development` | 같은 계획에 현재 세션 실행과 태스크별 위임을 섞지 않습니다. 둘을 선택해도 배포는 막지 않습니다. |
 
 양쪽에서 하나 이상씩 선택되면 `init`, `sync`, `update`, `audit`가 경고합니다.
 경고는 출력의 `notes`와 `conflicts` 필드에 나옵니다. `info`도 `conflicts`를 보여줍니다.
@@ -39,6 +40,8 @@
 - 규칙은 고정된 source pin의 파일에서 읽습니다. 이 파일이 없는 예전 pin에서는 경고가 없습니다.
 - Veyrix는 스택이나 의도를 추정하지 않습니다. 기록된 조합만 확인합니다.
 - `tools/check_catalog.py`는 어떤 프로필이나 add-on 하나도 충돌 조합을 포함하지 않는지 검사합니다.
+
+Superpowers의 검토·완료 확인·테스트 지침이 프로젝트 규칙과 겹칠 때의 선택 기준은 [도입 문서](SUPERPOWERS_SKILLS.md#겹칠-때-선택하는-기준)를 참고합니다.
 
 ## 방향 스킬이 둘인 기존 묶음
 

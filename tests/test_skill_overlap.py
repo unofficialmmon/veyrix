@@ -48,7 +48,7 @@ class ConflictCatalogTests(unittest.TestCase):
         self.assertIn(message, str(exc.exception))
 
     def test_real_rules_pass_and_are_counted(self):
-        self.assertEqual(checker.check(REPO)['conflicts'], 3)
+        self.assertEqual(checker.check(REPO)['conflicts'], 4)
 
     def test_unknown_skill_in_rule_fails(self):
         data = read_json(self.path)
@@ -161,6 +161,60 @@ class ConflictCLITests(unittest.TestCase):
         self.assertEqual(code, 0, out)
         self.assertEqual([c['id'] for c in out['conflicts']], ['impeccable-vs-ui-craft'])
         self.assertEqual(inventory(project), before)
+
+    def test_superpowers_snapshots_are_opt_in_and_conflict_only_warns(self):
+        entries = read_json(self.source / 'catalog/additions.json')['skills']
+        names = sorted(name for name, entry in entries.items()
+                       if entry['origin']['repository'] == 'obra/superpowers')
+        self.assertEqual(len(names), 14)
+        self.assertNotIn('writing-skills', names)
+        for name in names:
+            addon = read_json(self.source / 'addons' / (name + '.json'))
+            self.assertEqual(list(addon['roles'].values()), [[name]])
+            self.assertEqual(entries[name]['intake']['kind'], 'preserved')
+        for path in (self.source / 'profiles').glob('*.json'):
+            self.assertTrue(set(names).isdisjoint(set().union(*read_json(path)['roles'].values())), path.name)
+
+        project = self.root / 'project'
+        initialize(project)
+        write(project, 'AGENTS.md', 'User-owned project instructions.\n')
+        write(project, '.opencode/oh-my-opencode-slim.jsonc', '{// leave untouched\n"mcps": ["manual"]\n}\n')
+        initial = inventory(project)
+        code, out = self.init(project, ('executing-plans',))
+        self.assertEqual((code, out['code']), (2, 'LIMITATIONS'), out)
+        self.assertEqual(inventory(project), initial)
+
+        # A user can choose either execution mode alone without a conflict.
+        solo = self.root / 'solo'
+        initialize(solo)
+        code, out = self.init(solo, ('executing-plans',), ('executing-plans',))
+        self.assertEqual(code, 0, out)
+        self.assertEqual(out['conflicts'], [])
+        self.assertFalse((solo / '.agents/skills/subagent-driven-development').exists())
+
+        accept = [name for name in names if entries[name]['status'] == 'conditional']
+        code, out = self.init(project, names, accept)
+        self.assertEqual(code, 0, out)
+        self.assertEqual([c['id'] for c in out['conflicts']], ['superpowers-plan-execution-modes'])
+        lock = read_json(project / 'veyrix.lock.json')
+        base = read_json(self.source / 'profiles/frontend-web.json')['roles']
+        self.assertEqual(set(lock['skills']), set(names).union(*base.values()))
+        self.assertEqual(lock['commit'], self.pin)
+        self.assertNotIn('conflicts', lock)
+        for name in names:
+            installed = project / '.agents/skills' / name
+            self.assertEqual(inventory(installed), inventory(self.source / 'skills' / name))
+            self.assertFalse(any(p.stat().st_mode & 0o111 for p in installed.rglob('*') if p.is_file()))
+        after = inventory(project)
+        self.assertEqual({name: after[name] for name in initial}, initial)
+        self.assertFalse((project / '.pi/extensions').exists())
+        self.assertEqual(list(self.home.iterdir()), [])
+        code, out = self.cli(project, '--offline', 'sync')
+        self.assertEqual((code, out['result']), (0, 'NOOP'), out)
+        self.assertEqual([c['id'] for c in out['conflicts']], ['superpowers-plan-execution-modes'])
+        code, out = self.cli(project, '--offline', 'audit')
+        self.assertEqual((code, out['result']), (0, 'STATIC_MATCH'), out)
+        self.assertEqual(inventory(project), after)
 
     def test_only_selected_members_are_reported(self):
         project = self.root / 'project'

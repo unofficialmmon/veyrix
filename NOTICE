@@ -41,3 +41,9 @@ license and notice files. Anthropic's canvas-design includes unmodified fonts
 and their SIL Open Font License notices. The Blender and After Effects
 UPSTREAM_SKILL.md files retain their original bytes and MIT license; the
 separate Veyrix discovery entrypoints are local.
+
+Superpowers additions
+---------------------
+The 14 distributed Skills from obra/superpowers are attributed to Jesse Vincent.
+Each complete upstream Skill tree is preserved with the upstream MIT license.
+See docs/SUPERPOWERS_SKILLS.md for the pinned source and the held snapshot.
