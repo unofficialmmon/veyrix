@@ -53,6 +53,7 @@ def connections(spec: dict) -> dict:
 
 def describe_hosts() -> dict:
     """Report CLI capabilities without requiring a project, cache or network."""
+    from .instructions import TARGETS as INSTRUCTION_TARGETS
     adapters = connections({"target": "skills-only", "hosts": sorted(HOSTS)})
     for item in adapters.values():
         item["evidence"] = "ADAPTER_DEFINITION_ONLY"
@@ -60,5 +61,6 @@ def describe_hosts() -> dict:
             "global": {"skill_root": "~/.agents/skills",
                        "adapters": {h: {"skill_root": "~/" + LINK_ROOTS[h], "mode": "owned-relative-symlinks"}
                                     for h in sorted(GLOBAL_HOSTS)},
-                       "native_readers": list(NATIVE_GLOBAL_READERS), "unsupported": ["antigravity"]},
+                       "native_readers": list(NATIVE_GLOBAL_READERS), "unsupported": ["antigravity"],
+                       "instruction_targets": {h: "~/" + rel for h, rel in sorted(INSTRUCTION_TARGETS.items())}},
             "host_runtime": "NOT_RUN"}

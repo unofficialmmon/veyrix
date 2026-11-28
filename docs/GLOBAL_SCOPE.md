@@ -1,6 +1,6 @@
 # Global scope (user-level Skills)
 
-CLI 0.4.0 adds an explicit `--global` scope. It deploys user-level Skills under HOME with the same
+CLI 0.4.0 adds an explicit `--global` scope; 0.5.0 adds global instructions. It deploys user-level Skills under HOME with the same
 pin, lock, ownership receipt, preview and rollback rules as a project. It is optional: projects keep
 the Skills they need in their own pin, so a clean HOME (CI, another machine) still works.
 
@@ -33,7 +33,8 @@ global Skills explicitly with `--addon`. Conditional Skills still need `--accept
 | `~/.claude/skills/<id>` | Owned relative symlink, only with `--host claude-code` |
 | `~/.zcode/skills/<id>` | Owned relative symlink, only with `--host zcode` |
 
-Nothing else under HOME is written. The CLI refuses any other planned path (`SCOPE`). Skills that other
+With `--instruction-host`, the rendered instruction copies in [Global instructions](#global-instructions)
+are also owned. Nothing else under HOME is written. The CLI refuses any other planned path (`SCOPE`). Skills that other
 tools installed in `~/.agents/skills` or `~/.claude/skills` stay untouched; selecting one of their IDs
 blocks (`UNOWNED` or `SKILL_COLLISION`) instead of adopting it.
 
@@ -48,6 +49,44 @@ blocks (`UNOWNED` or `SKILL_COLLISION`) instead of adopting it.
 
 Host discovery evidence is in [GLOBAL_SCOPE_P0.md §6](GLOBAL_SCOPE_P0.md#6-호스트-발견). Disk state
 does not prove that a host loaded or used a Skill.
+
+## Global instructions
+
+CLI 0.5.0 renders the global instruction baseline for the hosts you list. The global scope may
+deploy instructions without any Skill.
+
+```sh
+veyrix --global init --profile global-core \
+  --instruction-host claude-code --instruction-host zcode --instruction-host pi \
+  --ref <FULL_SHA>
+```
+
+| Part | Path | Owner |
+| --- | --- | --- |
+| Template | `instructions/global/AGENTS.md` at the pinned commit, hash in `catalog/instructions.json` | Veyrix catalog |
+| Overlay | `~/.agents/AGENTS.local.md` (optional; read, never written) | You |
+| Rendered source | `~/.agents/AGENTS.md` | Veyrix |
+| `claude-code` | `~/.claude/rules/veyrix-global.md` | Veyrix |
+| `zcode` | `~/.zcode/AGENTS.md` | Veyrix |
+| `pi` | `~/.pi/agent/AGENTS.md` | Veyrix |
+| `opencode` | `~/.config/opencode/AGENTS.md` | Veyrix |
+| `antigravity` | `~/.gemini/config/rules/veyrix-global.md`, with `trigger: always_on` frontmatter | Veyrix |
+
+- Each target is an owned **copy**, not a link. P0 showed another tool can silently replace a
+  linked instruction file, and copies are tracked by hash like other owned files.
+- Edit the overlay, then `veyrix --global sync` re-renders every copy. Editing a rendered copy, or
+  another tool appending to it, is drift: sync stops with `MANAGED_MODIFIED` and keeps the file.
+- An existing file at a target that Veyrix does not own stops the whole apply before any write
+  (`HOST_INSTRUCTIONS_EXIST`). Move what you need into the overlay and delete the file, or leave that
+  host out of `instruction_hosts`.
+- A host whose configuration is relocated (`CLAUDE_CONFIG_DIR`, `PI_CODING_AGENT_DIR`,
+  `OPENCODE_CONFIG_DIR`/`XDG_CONFIG_HOME`) is refused (`SCOPE`).
+- Rendered copies over 32 KiB, or over 24,000 bytes for Antigravity, are refused
+  (`HOST_INSTRUCTION_FORMAT`).
+- Veyrix never writes `~/.claude/CLAUDE.md`, `~/.gemini/GEMINI.md` or `~/.codex/AGENTS.md`. If you
+  enable `claude-code`, remove the same baseline from `~/.claude/CLAUDE.md` to avoid duplicates.
+- Codex is not an instruction target in this version.
+- Project `AGENTS.md` stays project-owned; projects cannot request `instruction_hosts`.
 
 ## Rules between scopes
 
@@ -71,7 +110,8 @@ commits; check `veyrix --version` reports 0.4.0 or later.
 
 ## Limits
 
-- No global instruction files yet (plan P2). No `add/remove/search/outdated` commands yet (P3).
+- No `add/remove/search/outdated` commands yet (plan P3). Edit `~/.agents/veyrix/veyrix.yml` and run
+  `veyrix --global sync` to change the selection or `instruction_hosts`.
 - As in projects, a selection must resolve to at least one Skill, and there is no uninstall command.
   Removing a Skill from the selection deletes its owned files, its empty directories and its links.
 - Verification: fake-HOME CLI tests in `tests/test_global_scope.py` and the P0 baseline in

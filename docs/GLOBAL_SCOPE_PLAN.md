@@ -1,6 +1,6 @@
 # Veyrix 전역 범위 설계 계획 (초안)
 
-작성: 2026-11-29. 상태: **P0 완료, P1 구현(CLI 0.4.0)**. P2 이후는 미구현입니다.
+작성: 2026-11-29. 상태: **P0 완료, P1 구현(CLI 0.4.0), P2 구현(CLI 0.5.0)**. P3 이후는 미구현입니다.
 이 문서는 Veyrix가 프로젝트 범위에 더해 **전역(사용자) 범위**의 지침과 Skill을 관리하는 설계입니다(B안).
 P1은 [GLOBAL_SCOPE.md](GLOBAL_SCOPE.md)에 사용법과 규칙을 기록했습니다. 전역 기본 설치(`global-core`는 비어 있음)와 기존 프로젝트 이관은 계속 보류합니다.
 P0 결과는 [GLOBAL_SCOPE_P0.md](GLOBAL_SCOPE_P0.md)에 기록합니다.
@@ -109,6 +109,8 @@ P0 결과는 [GLOBAL_SCOPE_P0.md](GLOBAL_SCOPE_P0.md)에 기록합니다.
 ### 4.3 호스트별 배포
 
 `instruction_hosts`에 명시한 호스트에만 배포합니다. 원본을 유지하고 특정 호스트를 빼는 것도 정상 구성입니다.
+
+**P2 구현 결정(0.5.0):** 아래 표의 "원본 링크"는 구현에서 **소유 사본**으로 바꿨습니다. 이유: P0에서 CodeGraph가 링크를 일반 파일로 교체함을 확인했고, Claude Code가 외부를 가리키는 링크에 승인을 요구하는지 확인되지 않았으며, 사본은 다른 소유 파일과 같은 해시 추적을 씁니다. Codex는 대상에서 제외했습니다. 실제 경로와 규칙은 [GLOBAL_SCOPE.md](GLOBAL_SCOPE.md#global-instructions)를 따릅니다.
 
 | 호스트 | 배포 방식 | 비고 |
 | --- | --- | --- |
@@ -324,7 +326,7 @@ veyrix/
 | --- | --- | --- |
 | **P0 실측** | 현행 CLI 차단 동작 특성 테스트, 홈 디렉터리·CLI·호스트 실측 기록 | 파일 생성이 아니라 **실제 호스트의 발견 여부**. 설정 경로 재지정, 미선택 호스트의 공용 루트 읽기, CodeGraph의 링크 처리 포함. 확인하지 못한 호스트는 `NOT_RUN` |
 | P1 전역 Skill 범위 (**구현, 0.4.0**) | `scope.py`, `--global`, 전역 상태, 링크 소유, 범위 인식 충돌 검사 | 아래 승인 조건 전부. 검증: `tests/test_global_scope.py` |
-| P2 전역 지침 | `instructions/`, 오버레이, `instruction_hosts`, `HOST_INSTRUCTIONS_EXIST`, 링크 이탈 audit | 기존 파일 차단(쓰기 없음), 오버레이 변경 재렌더링, 링크 이탈 감지 |
+| P2 전역 지침 (**구현, 0.5.0**) | `instructions/`, 오버레이, `instruction_hosts`, `HOST_INSTRUCTIONS_EXIST`, 소유 사본의 드리프트 감지 | 기존 파일 차단(쓰기 없음), 오버레이 변경 재렌더링, 드리프트 감지. 검증: `tests/test_global_instructions.py` |
 | P3 관리 명령 | `add/remove/search/outdated`, `categories.json` | 전후 내용 비교, 미리보기 무쓰기, 음성 케이스 |
 | P4 품질 | T1 정적 검사, `quality.json`, `audit --instructions`, `evals/` 형식 | 음성 fixture로 위반 검출 확인 |
 | P5 1차 평가 | 2개 후보 T2 | 평가 기록. 통과분만 `global-core` 후보 |
@@ -366,7 +368,8 @@ veyrix/
 | 7. T2 | 전역 기본값 승격 시 필수 |
 | 같은 ID 중복 (P1 결정) | 프로젝트가 `SKILL_COLLISION`으로 멈추고 전역 범위를 지목. 자동 대체 없음. 되돌릴 수 있는 기본값 |
 | Antigravity 전역 (P1 결정) | 0.4.0에서는 어댑터 없음. CLI·IDE 개인 경로 확인 후 추가 |
-| 남은 결정 | Pi `--tools read` 재실행 1회 여부, ZCode 앱 확인, P2(전역 지침) 착수 시점 |
+| 전역 지침 배포 방식 (P2 결정) | 링크 대신 소유 사본. 기존 사용자 파일은 차단 + 수동 이관 |
+| 남은 결정 | Pi `--tools read` 재실행 1회 여부, ZCode 앱 확인 |
 
 ### P1 승인 조건 충족 현황 (0.4.0)
 
