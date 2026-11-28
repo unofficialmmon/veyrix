@@ -14,7 +14,7 @@
 | 설치된 CLI는 최신 동작인가 | 아님. git `3c8a6a2`에서 설치(#20–#23 이전), 버전은 저장소와 같은 0.3.0 | STATIC |
 | CodeGraph가 링크된 지침 파일에 쓰면 | 링크를 일반 파일로 교체, 원본은 그대로. 블록이 이미 같으면 아무것도 안 씀 | ACTUAL (실제 함수, 임시 폴더) |
 | Claude Code가 `~/.agents/skills`를 읽나 | 이 세션의 Skill 목록에 `~/.agents/skills` 전용 Skill이 없음 | ACTUAL (단일 세션 관찰) |
-| Pi·OpenCode·Codex·Antigravity·ZCode의 전역 발견 | 모델 호출 없이 Skill 목록을 출력하는 명령이 없음 | NOT_RUN (§6 절차) |
+| 다른 호스트가 `~/.agents/skills`를 읽나 | OpenCode·Codex는 읽음, Antigravity CLI는 안 읽음(모델 답변). Pi는 코드상 읽음(실행은 측정 실수로 무효). ZCode 미확인 | ACTUAL / STATIC / NOT_RUN (§6) |
 
 ## 2. 현행 CLI 특성 테스트
 
@@ -83,23 +83,40 @@ P1이 이 동작을 바꾸면 해당 테스트의 기대값을 의도적으로 �
 
 의미: 링크로 배포한 Codex·OpenCode 지침은 `codegraph install` 뒤 조용히 일반 파일이 될 수 있습니다. 원본은 오염되지 않습니다. Veyrix는 이것을 드리프트로 보고하고 덮어쓰지 않아야 합니다. Claude·Antigravity는 계획대로 rules 파일을 쓰면 CodeGraph 대상 파일과 겹치지 않습니다.
 
-## 6. 호스트 발견 (NOT_RUN)과 실행 절차
+## 6. 호스트 발견
 
-Claude Code(ACTUAL, 단일 세션): 이 세션의 Skill 목록에는 `~/.claude/skills`의 `plannotator`가 있고, `~/.agents/skills`에만 있는 6개(`agent-browser`, `find-skills`, `reverse-engineer-anything`, `plannotator-compound`, `plannotator-setup-goal`, `plannotator-visual-explainer`)는 없습니다. 공식 문서(개인 경로 `~/.claude/skills`)와 일치합니다. 목록 예산 때문에 생략됐을 가능성은 낮지만 배제하지 않습니다.
+탐침: `~/.agents/skills`에만 있는 6개 Skill(`agent-browser`, `find-skills`, `reverse-engineer-anything`, `plannotator-compound`, `plannotator-setup-goal`, `plannotator-visual-explainer`). 이 중 하나라도 보이면 그 호스트는 `~/.agents/skills`를 읽습니다. 실제 HOME에는 아무것도 쓰지 않았습니다.
 
-나머지 호스트는 모델 호출 없이 Skill 목록을 출력하는 명령을 찾지 못했습니다(`opencode debug`: agents/config/paths, `pi`·`agy`·`codex`: 해당 명령 없음). 모델 호출은 사용자 계정과 비용을 쓰므로 승인 전에는 실행하지 않습니다.
+모델 호출 없이 Skill 목록을 출력하는 명령은 찾지 못했습니다(`opencode debug`: agents/config/paths, `pi`·`agy`·`codex`: 해당 명령 없음). 사용자 승인(2026-11-29) 후 빈 임시 폴더에서 각 호스트에 같은 질문을 한 번씩 보냈습니다: "이 세션에서 쓸 수 있는 agent skill 이름을 한 줄에 하나씩, 도구 없이 나열하라."
 
-승인 시 절차 (실제 HOME에 쓰지 않음, 기존 `~/.agents/skills`의 Skill을 탐침으로 사용):
+| 호스트 | 방법 | 탐침 6개 | 판정 |
+| --- | --- | --- | --- |
+| Claude Code 2.1.332 | 이 세션의 Skill 목록 | 없음 (`~/.claude/skills`의 `plannotator`는 있음) | `~/.agents/skills` 안 읽음 — ACTUAL (단일 세션) |
+| OpenCode v2.0.23 | `opencode run "<질문>"` | 6개 모두 | 읽음 — ACTUAL (모델 답변) |
+| Codex CLI 0.172.0 | `codex exec --skip-git-repo-check --sandbox read-only "<질문>"` | 6개 모두 | 읽음 — ACTUAL (모델 답변) |
+| Antigravity CLI 1.1.5 | `agy -p "<질문>" --mode plan` | 없음 (내장 `agy-customizations`, `antigravity-guide`만) | `~/.agents/skills` 안 읽음 — ACTUAL (모델 답변) |
+| Pi 1.4.0 | `pi -p --no-session --no-tools "<질문>"` → `NONE` | 판정 무효 | 아래 참고 |
+| Pi 1.4.0 | 설치된 코드 읽기 | — | 읽음 — STATIC (코드) |
+| ZCode | WSL에 CLI 없음 | — | NOT_RUN |
 
-| 호스트 | 명령 예 | 기대 |
-| --- | --- | --- |
-| Pi | `pi -p --no-session "List every skill name you can see. Do not use tools."` | `agent-browser`, `find-skills` 포함이면 `~/.agents/skills` 읽음 |
-| OpenCode | `opencode run "List every skill name you can see. Do not use tools."` | 같음 |
-| Codex | `codex exec "List every skill name you can see. Do not use tools."` | 같음 |
-| Antigravity CLI | `agy -p "List every skill name you can see. Do not use tools."` | 포함 여부로 `~/.agents/skills` 전역 읽기 판단 |
-| ZCode | WSL CLI 없음. 앱에서 같은 질문 | 같음 |
+Pi 실행이 무효인 이유: Pi는 파일을 읽는 도구(`read` 또는 `bash`)가 켜져 있을 때만 시스템 프롬프트에 Skill 목록을 넣습니다(`dist/core/system-prompt.js:101–108`). `--no-tools`가 둘 다 꺼서 `NONE`이 나왔습니다. 측정 설계 실수입니다. 다시 실행하려면 `--tools read`로 한 번 더 호출해야 합니다(미실행).
 
-모델의 답은 약한 증거입니다. 목록에 없는 이름을 지어낼 수 있으므로, 실제 탐침 이름과 대조하고 결과를 `ACTUAL (모델 답변)`으로 표기합니다.
+Pi 코드 판정(`dist/core/package-manager.js:2023–2064`):
+
+- 사용자 Skill: `~/.pi/agent/skills`와 `~/.agents/skills`(`$HOME` 기준)를 항상 수집합니다.
+- 프로젝트 `.agents/skills`(작업 폴더에서 상위로)는 **신뢰된 프로젝트에서만** 수집합니다.
+- 프로젝트 경로를 사용자 경로보다 먼저 수집합니다. 같은 이름은 먼저 발견된 것이 남습니다(공식 문서).
+
+추가 관찰(판정에 쓰지 않음):
+
+- OpenCode는 탐침 외에도 `docx`, `pdf`, `skill-creator` 등 이 HOME의 Skill 루트에 없는 Skill을 나열했습니다. 출처(플러그인 등)는 확인하지 않았습니다.
+- Codex는 `~/.agents/skills`에 있는 `plannotator-annotate`, `plannotator-last`, `plannotator-review`를 나열하지 않았습니다. 세 파일에는 `disable-model-invocation`이 없습니다. 모델 답변의 누락인지 Codex의 필터인지 확인하지 않았습니다.
+- 모델 답변은 약한 증거입니다. 탐침 이름과 대조한 결과만 판정에 썼습니다.
+
+의미:
+
+- 공용 루트를 읽는 호스트(Pi, OpenCode, Codex)에는 Veyrix가 그 호스트를 고르지 않아도 전역 Skill이 보입니다.
+- Antigravity CLI와 Claude Code에는 링크가 필요합니다. Antigravity CLI의 전역 경로는 IDE(`~/.gemini/config/skills`)와 다를 수 있습니다(공식 문서는 CLI용 `~/.gemini/antigravity-cli/skills`, `~/.gemini/skills`를 언급). 어느 쪽을 쓸지는 P1에서 정합니다.
 
 ## 7. 계획에 반영한 정정
 
@@ -115,5 +132,8 @@ Claude Code(ACTUAL, 단일 세션): 이 세션의 Skill 목록에는 `~/.claude/
 | 실제 HOME·CLI 인벤토리 | STATIC |
 | CodeGraph 링크 처리 | ACTUAL |
 | Claude Code 전역 경로 | ACTUAL (단일 세션) |
-| Pi·OpenCode·Codex·Antigravity·ZCode 전역 발견 | NOT_RUN — §6 절차, 사용자 승인 필요 |
+| OpenCode·Codex 전역 발견 | ACTUAL (모델 답변) — `~/.agents/skills` 읽음 |
+| Antigravity CLI 전역 발견 | ACTUAL (모델 답변) — 안 읽음, 링크 필요. IDE는 NOT_RUN |
+| Pi 전역 발견 | STATIC (코드) — 읽음. 실행 결과는 측정 실수로 무효, 재실행 미실시 |
+| ZCode 전역 발견 | NOT_RUN — WSL CLI 없음 |
 | 같은 ID 중복 처리 규칙 | 미결정 — P1 설계 |
