@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.4.0 — explicit global scope for user-level Skills
+
+- Add `veyrix --global init/sync/update/audit/info/doctor/profiles`. State lives in
+  `~/.agents/veyrix/`; Skill trees in `~/.agents/skills/<id>`; owned links in
+  `~/.claude/skills/<id>` and `~/.zcode/skills/<id>` only for explicit hosts. HOME is never a
+  project; one HOME cannot hold both scopes. See [Global scope](docs/GLOBAL_SCOPE.md).
+- Project syncs accept a global link only when it matches the global lock's path and target;
+  other links in HOME Skill roots keep blocking. Unreadable global state fails closed.
+- The same Skill ID in both scopes stops the project with a `SKILL_COLLISION` that names the
+  global scope; nothing is replaced automatically.
+- Add the intentionally empty `global-core` profile; `global-*` profiles are refused for projects.
+- `veyrix hosts` reports global adapters and native readers. Antigravity has no global adapter yet.
+- Projects synced by a CLI older than 0.4.0 still block on global links (`DISCOVERY`).
+
 ## Unreleased — catalog pruning and engineering overlap rules
 
 - Remove the 20 `Owl-Listener/ai-design-skills` Skills, their add-ons and catalog

@@ -3,6 +3,9 @@
 Characterization tests for docs/GLOBAL_SCOPE_P0.md. They pin today's behavior so that a later
 global-scope change (P1) alters it deliberately, not by accident. Every case also checks that
 neither the project nor HOME was written.
+
+P1 (CLI 0.4.0) left all of these unchanged: they use links and copies that no global lock owns.
+Owned global links are covered in tests/test_global_scope.py.
 """
 from __future__ import annotations
 

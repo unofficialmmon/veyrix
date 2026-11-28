@@ -4,6 +4,12 @@ Profiles are explicit, versioned inputs. No stack is inferred. All IDs below
 are availability/routing contributions, not instructions to eagerly load them.
 A profile name alone does not prove runtime or complete language expertise.
 
+## Global profile
+
+`global-core` is for `veyrix --global` only and is refused for projects. It is intentionally
+empty until candidate Skills pass behavioral evaluation; select global Skills with `--addon`.
+See [Global scope](GLOBAL_SCOPE.md).
+
 ## Base profiles
 
 | Profile | OMO role and selected IDs |

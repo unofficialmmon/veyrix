@@ -10,6 +10,11 @@ from .common import require
 LINK_ROOTS = {"zcode": ".zcode/skills", "claude-code": ".claude/skills"}
 HOSTS = set(LINK_ROOTS) | {"antigravity", "pi", "opencode-omo"}
 TARGETS = {"skills-only", "pi", "opencode-omo"}
+# Global (user-level) scope: links only where a host does not read ~/.agents/skills itself.
+# Native readers were observed or read from code in docs/GLOBAL_SCOPE_P0.md. Antigravity has no
+# global adapter until its personal Skill path is verified.
+GLOBAL_HOSTS = frozenset({"claude-code", "zcode"})
+NATIVE_GLOBAL_READERS = ("pi", "opencode", "codex")
 
 
 def selected_hosts(spec: dict) -> list[str]:
@@ -52,4 +57,8 @@ def describe_hosts() -> dict:
     for item in adapters.values():
         item["evidence"] = "ADAPTER_DEFINITION_ONLY"
     return {"result": "HOSTS", "target": "skills-only", "hosts": adapters,
+            "global": {"skill_root": "~/.agents/skills",
+                       "adapters": {h: {"skill_root": "~/" + LINK_ROOTS[h], "mode": "owned-relative-symlinks"}
+                                    for h in sorted(GLOBAL_HOSTS)},
+                       "native_readers": list(NATIVE_GLOBAL_READERS), "unsupported": ["antigravity"]},
             "host_runtime": "NOT_RUN"}

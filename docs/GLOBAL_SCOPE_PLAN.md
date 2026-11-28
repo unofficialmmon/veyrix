@@ -1,8 +1,8 @@
 # Veyrix 전역 범위 설계 계획 (초안)
 
-작성: 2026-11-29. 상태: **제안, 외부 리뷰 반영**. 구현하지 않았습니다.
+작성: 2026-11-29. 상태: **P0 완료, P1 구현(CLI 0.4.0)**. P2 이후는 미구현입니다.
 이 문서는 Veyrix가 프로젝트 범위에 더해 **전역(사용자) 범위**의 지침과 Skill을 관리하는 설계입니다(B안).
-다음 단계는 **P0(실측과 호환성 확인)뿐**입니다. 전역 기본 설치와 기존 프로젝트 이관은 보류합니다.
+P1은 [GLOBAL_SCOPE.md](GLOBAL_SCOPE.md)에 사용법과 규칙을 기록했습니다. 전역 기본 설치(`global-core`는 비어 있음)와 기존 프로젝트 이관은 계속 보류합니다.
 P0 결과는 [GLOBAL_SCOPE_P0.md](GLOBAL_SCOPE_P0.md)에 기록합니다.
 
 ---
@@ -323,7 +323,7 @@ veyrix/
 | 단계 | 산출물 | 완료 기준 |
 | --- | --- | --- |
 | **P0 실측** | 현행 CLI 차단 동작 특성 테스트, 홈 디렉터리·CLI·호스트 실측 기록 | 파일 생성이 아니라 **실제 호스트의 발견 여부**. 설정 경로 재지정, 미선택 호스트의 공용 루트 읽기, CodeGraph의 링크 처리 포함. 확인하지 못한 호스트는 `NOT_RUN` |
-| P1 전역 Skill 범위 | `scope.py`, `--global`, 전역 상태, 링크 소유, 범위 인식 충돌 검사 | 아래 승인 조건 전부 |
+| P1 전역 Skill 범위 (**구현, 0.4.0**) | `scope.py`, `--global`, 전역 상태, 링크 소유, 범위 인식 충돌 검사 | 아래 승인 조건 전부. 검증: `tests/test_global_scope.py` |
 | P2 전역 지침 | `instructions/`, 오버레이, `instruction_hosts`, `HOST_INSTRUCTIONS_EXIST`, 링크 이탈 audit | 기존 파일 차단(쓰기 없음), 오버레이 변경 재렌더링, 링크 이탈 감지 |
 | P3 관리 명령 | `add/remove/search/outdated`, `categories.json` | 전후 내용 비교, 미리보기 무쓰기, 음성 케이스 |
 | P4 품질 | T1 정적 검사, `quality.json`, `audit --instructions`, `evals/` 형식 | 음성 fixture로 위반 검출 확인 |
@@ -364,7 +364,18 @@ veyrix/
 | 5. 기존 Pi·OpenCode 파일 | 차단 + 수동 이관, 호스트별 제외 가능 |
 | 6. `local_skills` | 보류, 링크 전용 관리로 축소해 별도 제안 |
 | 7. T2 | 전역 기본값 승격 시 필수 |
-| 남은 결정 | 같은 ID 전역·프로젝트 중복 처리 규칙(P1), Antigravity 전역 Skill 대상 경로(P1), Pi `--tools read` 재실행 1회 여부, ZCode 앱 확인 |
+| 같은 ID 중복 (P1 결정) | 프로젝트가 `SKILL_COLLISION`으로 멈추고 전역 범위를 지목. 자동 대체 없음. 되돌릴 수 있는 기본값 |
+| Antigravity 전역 (P1 결정) | 0.4.0에서는 어댑터 없음. CLI·IDE 개인 경로 확인 후 추가 |
+| 남은 결정 | Pi `--tools read` 재실행 1회 여부, ZCode 앱 확인, P2(전역 지침) 착수 시점 |
+
+### P1 승인 조건 충족 현황 (0.4.0)
+
+| 조건 | 구현 | 검증 |
+| --- | --- | --- |
+| 1. 두 HOME 검증 | 같은 프로젝트 pin을 전역 설치 전후로 실행 | `test_projects_stay_noop_before_and_after_global_install` 등 (ACTUAL, 가짜 HOME) |
+| 2. 구 CLI와 구 pin 구분 | 버전 0.4.0, 링크가 있는 전역 적용 결과에 구 CLI 경고 노트, 문서 명시 | 노트 확인 테스트. 구 CLI 자체 실행은 NOT_RUN(동작은 P0 특성 테스트와 같음) |
+| 3. 홈은 프로젝트 루트가 아님 | `.git` 불요, 캐시는 `~/.agents` 밖, 쓰기 허용 경로 강제(`check_global_writes`), HOME에 두 범위 공존 금지 | `test_home_cannot_hold_*`, `test_invalid_global_requests_block_before_writes` |
+| 4. 링크 예외는 lock 일치 시에만 | 전역 lock·receipt 검증 후 기대 대상과 같은 링크만 예외. 상태 오류 시 예외 없음 | `test_retargeted_global_link_is_not_trusted`, `test_unowned_link_next_to_global_state_still_blocks`, `test_modified_global_state_fails_closed` |
 
 ## 13. 리뷰 반영 기록 (2026-11-29)
 

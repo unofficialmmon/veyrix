@@ -12,13 +12,12 @@ from .common import Error, HASH, ID, config_home, digest, encoded, guarded, ids,
 from .source import mutex
 from .hosts import LINK_ROOTS, claude_config_home, connections, selected_hosts, skill_links
 from .links import Link, link_path, probe_links, read_link
+from .scope import GLOBAL, PROJECT, RECEIPT, STATE_DIR, Layout, home
 
 OMO = ".opencode/oh-my-opencode-slim.jsonc"
 LEGACY_OMO = ".opencode/oh-my-opencode-slim.json"
-STATE_DIR = ".agents/veyrix"
-RECEIPT = STATE_DIR + "/managed.json"
-LOCK = "veyrix.lock.json"
-MANIFEST = "veyrix.yml"
+LOCK = PROJECT.lock
+MANIFEST = PROJECT.manifest
 
 
 def managed_path(path: str) -> bool:
@@ -29,8 +28,8 @@ def managed_path(path: str) -> bool:
                         for x in ("setup", "sync", "audit")})
 
 
-def read_state(root: Path) -> tuple[dict | None, dict | None]:
-    lock_raw = read_regular(guarded(root, LOCK))
+def read_state(root: Path, layout: Layout = PROJECT) -> tuple[dict | None, dict | None]:
+    lock_raw = read_regular(guarded(root, layout.lock))
     raw = read_regular(guarded(root, RECEIPT))
     require((raw is None) == (lock_raw is None), "STATE", "Lock and ownership receipt must both exist")
     if raw is None:
@@ -84,12 +83,47 @@ def roots_for(project: Path, extra: list[Path], hosts=()) -> list[Path]:
     return list(dict.fromkeys(p.expanduser().absolute() for p in roots))
 
 
+@dataclass
+class ForeignOwnership:
+    """Links and Skill copies owned by the other scope (global, seen from a project)."""
+    links: dict[Path, str] = field(default_factory=dict)
+    skills: dict[str, Path] = field(default_factory=dict)
+
+
+def _normal(path: Path) -> Path:
+    return Path(os.path.realpath(path.parent)) / path.name
+
+
+def global_ownership(notes: list[str]) -> ForeignOwnership:
+    """Read the global scope's lock and receipt; any doubt keeps its links unowned (fail closed)."""
+    root = home()
+    try:
+        # No global lock means no global scope (a project at HOME may own the shared receipt path).
+        if read_regular(guarded(root, GLOBAL.lock)) is None:
+            return ForeignOwnership()
+        lock, receipt = read_state(root, GLOBAL)
+    except Error as exc:
+        notes.append(f"Global Veyrix state is unreadable ({exc.code}); its links are treated as unowned.")
+        return ForeignOwnership()
+    if lock is None:
+        return ForeignOwnership()
+    return ForeignOwnership(
+        links={root / rel: target for rel, target in receipt.get("links", {}).items()},
+        skills={name: root / ".agents/skills" / name for name in lock.get("skills", [])})
+
+
 def check_collisions(project: Path, names: list[str], previous: dict, extra: list[Path],
-                     hosts=(), owned_links: dict | None = None) -> list[str]:
+                     hosts=(), owned_links: dict | None = None,
+                     foreign: ForeignOwnership | None = None) -> list[str]:
     own = {str((project / p).resolve()) for p in previous if p.endswith("/SKILL.md")}
     selected = set(names)
     seen = set()
     aliases = {project / p for p in (owned_links or {})}
+    foreign = foreign or ForeignOwnership()
+    # A global link is accepted only while it still matches the target its lock expects.
+    aliases |= {_normal(path) for path, target in foreign.links.items()
+                if path.is_symlink() and os.readlink(path) == target}
+    foreign_skill_roots = {str(_normal(path)): name for name, path in foreign.skills.items()}
     guarded_roots = {project / LINK_ROOTS[h] for h in hosts if h in LINK_ROOTS}
     guarded_roots.add(project / ".agent/skills")
     claude_roots = {project / ".claude/skills", Path.home() / ".claude/skills",
@@ -145,6 +179,10 @@ def check_collisions(project: Path, names: list[str], previous: dict, extra: lis
                         or claude_root):
                     candidate_id = path.parent.name
                 if isinstance(candidate_id, str) and candidate_id in selected and str(path.resolve()) not in own:
+                    if foreign_skill_roots.get(str(_normal(path.parent))) == candidate_id:
+                        raise Error("SKILL_COLLISION",
+                                    f"Selected ID {candidate_id} is installed by the Veyrix global scope at {path.parent}; "
+                                    "keep it in either the global or the project selection. Nothing is replaced automatically")
                     raise Error("SKILL_COLLISION", f"Selected ID {candidate_id} already exists at {path}; no automatic removal/adoption")
     typo = project / ".agent/skills"
     if typo.exists() and "antigravity" not in hosts:
@@ -193,7 +231,8 @@ class Plan:
 
 
 def plan(root: Path, lock: dict, content: dict[str, bytes], old: dict | None,
-         receipt: dict | None, extra: list[Path], init_manifest: bytes | None = None) -> Plan:
+         receipt: dict | None, extra: list[Path], init_manifest: bytes | None = None,
+         layout: Layout = PROJECT, foreign: ForeignOwnership | None = None) -> Plan:
     hosts = selected_hosts(lock["manifest"])
     old_hosts = selected_hosts(old["manifest"]) if old else []
     if "opencode-omo" in hosts:
@@ -216,7 +255,7 @@ def plan(root: Path, lock: dict, content: dict[str, bytes], old: dict | None,
         result.notes.append(f"{adapters} require directory symlinks. Dry-run does not probe permissions; no copy/junction fallback.")
     if "claude-code" in hosts:
         result.notes.append("Claude Code reads native Skill frontmatter; review allowed-tools, hooks and dynamic commands before trusting/invoking Skills. Veyrix changes no Claude settings or permissions.")
-    for watched in (MANIFEST, LOCK, RECEIPT, OMO, LEGACY_OMO):
+    for watched in (layout.manifest, layout.lock, RECEIPT, OMO, LEGACY_OMO):
         result.watch(watched)
     previous = receipt["files"] if receipt else {}
     # Existing owned bytes must remain unchanged. A missing file may be restored.
@@ -237,7 +276,7 @@ def plan(root: Path, lock: dict, content: dict[str, bytes], old: dict | None,
                     rel = (Path(directory) / child).relative_to(root).as_posix()
                     require(rel in previous, "UNOWNED", f"Unowned file in managed Skill directory: {rel}")
     result.notes += check_collisions(root, lock["skills"], previous, extra,
-                                     set(hosts) | set(old_hosts), previous_links)
+                                     set(hosts) | set(old_hosts), previous_links, foreign)
     original_omo = result.before[OMO]
     routes = {}
     if "opencode-omo" in hosts:
@@ -260,15 +299,15 @@ def plan(root: Path, lock: dict, content: dict[str, bytes], old: dict | None,
     for path in sorted(set(previous) | set(content)):
         result.put(path, content.get(path))
     lock_bytes = encoded(lock)
-    result.put(LOCK, lock_bytes)
+    result.put(layout.lock, lock_bytes)
     new_receipt = {"schema": lock["schema"], "lock_sha256": digest(lock_bytes),
                    "files": lock["files"], "routes": routes}
     if lock["schema"] == 2:
         new_receipt["links"] = links
     result.put(RECEIPT, encoded(new_receipt))
     if init_manifest is not None:
-        require(result.before[MANIFEST] is None, "EXISTS", "veyrix.yml already exists")
-        result.put(MANIFEST, init_manifest)
+        require(result.before[layout.manifest] is None, "EXISTS", f"{layout.manifest} already exists")
+        result.put(layout.manifest, init_manifest)
     if lock["limitations"]:
         result.notes.append("Selected Skills retain upstream limitations; read veyrix.lock.json limitations.")
     return result
@@ -351,7 +390,7 @@ def apply(change: Plan, cache_root: Path) -> dict:
         written = []
         try:
             # Receipt last; it never certifies a partially applied file set.
-            paths = sorted(change.after, key=lambda p: (p == RECEIPT, p == LOCK, p))
+            paths = sorted(change.after, key=lambda p: (p == RECEIPT, p in (PROJECT.lock, GLOBAL.lock), p))
             for path in paths:
                 target = change.target(path)
                 require(change.current(path) == change.before[path], "CONCURRENT_CHANGE", f"Concurrent target change: {path}")

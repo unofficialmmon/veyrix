@@ -4,12 +4,14 @@ import argparse, os, sys
 from pathlib import Path
 from . import __version__
 from .common import Error, SHA, digest, encoded, guarded, read_regular, require
-from .deploy import MANIFEST, apply, plan, read_state, roots_for
+from .deploy import apply, global_ownership, plan, read_state, roots_for
 from .discovery import describe
 from .feedback import failure
 from .provenance import installed_pin, installed_source
 from .resolve import conflict_notes, manifest, resolve, selection_conflicts
 from .hosts import HOSTS, describe_hosts, selected_hosts
+from .scope import (GLOBAL, PROJECT, Layout, check_global_spec, check_global_writes, check_project_spec,
+                    global_notes, home)
 from .source import Cache, Snapshot
 
 DEFAULT_REPOSITORY = "https://github.com/unofficialmmon/veyrix.git"
@@ -17,7 +19,9 @@ DEFAULT_REPOSITORY = "https://github.com/unofficialmmon/veyrix.git"
 def parser() -> argparse.ArgumentParser:
     result=argparse.ArgumentParser(prog="veyrix",description=__doc__)
     result.add_argument("--version",action="version",version=__version__)
-    result.add_argument("--project",type=Path,default=Path.cwd())
+    result.add_argument("--project",type=Path,default=None,help="Git project root (default: current directory)")
+    result.add_argument("--global",dest="global_scope",action="store_true",
+                        help="Manage user-level Skills under HOME (~/.agents/skills); state in ~/.agents/veyrix")
     result.add_argument("--cache-dir",type=Path,default=Path(os.environ.get("XDG_CACHE_HOME",str(Path.home()/".cache")))/"veyrix")
     result.add_argument("--offline",action="store_true",help="Use cached exact commits only")
     result.add_argument("--allow-local-source",action="store_true",help="Explicit development/test-only file:// source permission")
@@ -27,8 +31,8 @@ def parser() -> argparse.ArgumentParser:
     init=commands.add_parser("init",help="Create a manifest, lock and explicit profile deployment")
     init.add_argument("--profile",required=True); init.add_argument("--repository",default=DEFAULT_REPOSITORY)
     init.add_argument("--ref",help="Default: installed Git commit for this repository; named refs are preview-only")
-    init.add_argument("--target",choices=("pi", "opencode-omo", "skills-only"),default="opencode-omo",
-                      help="Existing host preset or neutral Skill deployment")
+    init.add_argument("--target",choices=("pi", "opencode-omo", "skills-only"),default=None,
+                      help="Existing host preset or neutral Skill deployment (default: opencode-omo; --global: skills-only)")
     init.add_argument("--host",choices=sorted(HOSTS),action="append",default=None,
                       help="Explicit adapter; repeat for multiple hosts (requires --target skills-only)")
     init.add_argument("--addon",action="append",default=[]); init.add_argument("--accept-limitations",action="append",default=[],metavar="SKILL_ID")
@@ -48,8 +52,8 @@ def parser() -> argparse.ArgumentParser:
         command.add_argument("--ref",help="Explicit source ref override; no automatic latest lookup")
     return result
 
-def browse(args: argparse.Namespace, project: Path) -> tuple[dict,int]:
-    old,_=read_state(project); raw=read_regular(guarded(project,MANIFEST))
+def browse(args: argparse.Namespace, project: Path, layout: Layout) -> tuple[dict,int]:
+    old,_=read_state(project,layout); raw=read_regular(guarded(project,layout.manifest))
     require((old is None)==(raw is None),"NOT_INITIALIZED","Incomplete project state; review before source selection")
     spec=manifest(raw,args.allow_local_source) if raw is not None else None
     if old is not None: require(spec["repository"]==old["repository"],"SOURCE_CHANGED","Manifest and pinned source differ")
@@ -66,28 +70,46 @@ def browse(args: argparse.Namespace, project: Path) -> tuple[dict,int]:
 def run(args: argparse.Namespace) -> tuple[dict,int]:
     if args.command == "hosts":
         return {**describe_hosts(), "cli_version": __version__}, 0
-    project=args.project.expanduser().absolute()
+    global_scope=args.global_scope
+    require(not (global_scope and args.project is not None),"SCOPE","--global and --project are exclusive")
+    layout=GLOBAL if global_scope else PROJECT
+    project=home() if global_scope else (args.project or Path.cwd()).expanduser().absolute()
     require(not project.is_symlink() and project.is_dir(),"PROJECT","Use an existing real project directory")
     discovery=args.command in ("profiles","profile","addons")
-    project_scope=not discovery or any((project/p).exists() or (project/p).is_symlink() for p in (".git",MANIFEST,"veyrix.lock.json",".veyrix"))
+    project_scope=not discovery or any((project/p).exists() or (project/p).is_symlink() for p in (".git",layout.manifest,layout.lock,".veyrix"))
     cache_path=args.cache_dir.expanduser().absolute()
-    require(not project_scope or not cache_path.resolve().is_relative_to(project.resolve()),"CACHE_SCOPE","Cache must be outside the project")
+    if global_scope:
+        # HOME is not a project: only the global state and Skill roots must stay free of the cache.
+        require(not cache_path.resolve().is_relative_to((project/".agents").resolve()),"CACHE_SCOPE","Cache must be outside ~/.agents")
+    else:
+        require(not project_scope or not cache_path.resolve().is_relative_to(project.resolve()),"CACHE_SCOPE","Cache must be outside the project")
     require(not any(cache_path.resolve().is_relative_to(p.resolve()) for p in roots_for(project,args.extra_skill_root,HOSTS)),
             "CACHE_SCOPE","Cache must be outside active disk Skill roots")
-    if discovery: return browse(args,project)
+    if discovery: return browse(args,project,layout)
     if args.command=="doctor":
         probe=argparse.Namespace(**vars(args)); probe.command,probe.offline="audit",True
         result,status=run(probe); result["result"]="HEALTHY" if status==0 else "DRIFT"
         if status: result["next_action"]="Review veyrix sync --dry-run before applying any repair. Doctor made no project changes."
         return result,status
-    require((project/".git").exists(),"PROJECT","Run at a Git project root (.git directory or worktree file)")
-    old,receipt=read_state(project); current_manifest=read_regular(guarded(project,MANIFEST)); new_manifest=None
+    if global_scope:
+        # Project state at HOME would share the ownership receipt with the global scope.
+        require(all(read_regular(guarded(project,p)) is None for p in (PROJECT.manifest,PROJECT.lock)),"SCOPE",
+                "HOME already holds project Veyrix state (veyrix.yml/veyrix.lock.json); the global scope cannot share it")
+    else:
+        require((project/".git").exists(),"PROJECT","Run at a Git project root (.git directory or worktree file)")
+        if project.resolve()==home().resolve():
+            require(all(read_regular(guarded(project,p)) is None for p in (GLOBAL.manifest,GLOBAL.lock)),"SCOPE",
+                    "HOME holds global Veyrix state; manage it with veyrix --global and run project commands below HOME")
+    old,receipt=read_state(project,layout); current_manifest=read_regular(guarded(project,layout.manifest)); new_manifest=None
     if args.command=="init":
-        require(old is None and current_manifest is None,"EXISTS","Project already has Veyrix state; use sync")
+        require(old is None and current_manifest is None,"EXISTS","Veyrix state already exists here; use sync")
+        if global_scope:
+            require(args.target in (None,"skills-only"),"SCOPE","The global scope deploys Skills only (target skills-only)")
+        target=args.target or ("skills-only" if global_scope else "opencode-omo")
         selection={"schema":1,"repository":args.repository,"profile":args.profile,
                    "addons":args.addon,"accept_limitations":args.accept_limitations}
-        if args.target != "opencode-omo":
-            selection["target"] = args.target
+        if target != "opencode-omo":
+            selection["target"] = target
         if args.host is not None:
             selection["hosts"] = args.host
         new_manifest=encoded(selection)
@@ -98,6 +120,7 @@ def run(args: argparse.Namespace) -> tuple[dict,int]:
         spec=manifest(current_manifest,args.allow_local_source)
         require(spec["repository"]==old["repository"],"SOURCE_CHANGED","Repository migration is not an ordinary sync/update")
         ref=args.ref if args.command=="update" else old["commit"]
+    (check_global_spec if global_scope else check_project_spec)(spec)
     if (args.command=="init" and not args.dry_run) or (args.command=="update" and args.apply):
         require(SHA.fullmatch(ref) is not None,"PIN_REQUIRED","Apply requires a full commit SHA; preview named refs first")
     cache=Cache(args.cache_dir,spec["repository"],args.offline,args.allow_local_source)
@@ -106,13 +129,17 @@ def run(args: argparse.Namespace) -> tuple[dict,int]:
         require(locked["catalog_sha256"]==old.get("catalog_sha256"),"LOCK_MODIFIED","Locked catalog digest differs from pinned source")
     conflicts=selection_conflicts(source,locked["skills"])
     if args.command=="info":
-        return {"result":"INFO","cli_version":__version__,"commit":commit,"profile":spec["profile"],"target":spec.get("target","opencode-omo"),"skills":locked["skills"],
+        return {"result":"INFO","cli_version":__version__,"scope":layout.name,"commit":commit,"profile":spec["profile"],"target":spec.get("target","opencode-omo"),"skills":locked["skills"],
                 "limitations":locked["limitations"],"conflicts":conflicts,"hosts":selected_hosts(spec),"host_runtime":"NOT_RUN"},0
-    change=plan(project,locked,content,old,receipt,args.extra_skill_root,new_manifest)
-    change.notes+=conflict_notes(conflicts)
+    scope_notes=[]
+    foreign=None if global_scope else global_ownership(scope_notes)
+    change=plan(project,locked,content,old,receipt,args.extra_skill_root,new_manifest,layout,foreign)
+    if global_scope:
+        check_global_writes(change.after); scope_notes+=global_notes(spec)
+    change.notes+=scope_notes+conflict_notes(conflicts)
     dry=args.command=="audit" or getattr(args,"dry_run",False) or args.command=="update" and not args.apply
     result=change.summary() if dry else apply(change,cache.root)
-    result.update({"commit":commit,"previous_commit":old["commit"] if old else None,"profile":spec["profile"],
+    result.update({"scope":layout.name,"commit":commit,"previous_commit":old["commit"] if old else None,"profile":spec["profile"],
                    "target":spec.get("target","opencode-omo"),"hosts":selected_hosts(spec),
                    "skills":locked["skills"],"routes":locked["routes"],"limitations":list(locked["limitations"]),
                    "conflicts":conflicts,"preview":dry})
