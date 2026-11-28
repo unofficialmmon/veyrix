@@ -68,6 +68,48 @@
       "skills_b": [
         "subagent-driven-development"
       ]
+    },
+    {
+      "evidence": [
+        "skills/code-simplification/SKILL.md:8",
+        "skills/code-simplifier/SKILL.md"
+      ],
+      "id": "code-simplifier-pair",
+      "reason": "Addy Osmani's code-simplification is adapted from the Anthropic code-simplifier agent. Both refine working code; choose one simplifier for a given edit.",
+      "skills_a": [
+        "code-simplification"
+      ],
+      "skills_b": [
+        "code-simplifier"
+      ]
+    },
+    {
+      "evidence": [
+        "skills/engineering-quality/SKILL.md:19",
+        "skills/verification-before-completion/SKILL.md:17"
+      ],
+      "id": "completion-verification-criteria",
+      "reason": "engineering-quality's completion verification and Superpowers verification-before-completion both define when work may be called complete. Choose one completion standard per project.",
+      "skills_a": [
+        "engineering-quality"
+      ],
+      "skills_b": [
+        "verification-before-completion"
+      ]
+    },
+    {
+      "evidence": [
+        "skills/plain-code/SKILL.md:3",
+        "skills/ponytail/SKILL.md:17"
+      ],
+      "id": "plain-code-vs-ponytail",
+      "reason": "plain-code is implementation-time guidance; ponytail is a whole-session implementation mode. Both direct how new code is written; choose one as the primary implementation guide.",
+      "skills_a": [
+        "plain-code"
+      ],
+      "skills_b": [
+        "ponytail"
+      ]
     }
   ],
   "schema": 1,

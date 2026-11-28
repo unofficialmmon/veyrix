@@ -48,7 +48,7 @@ class ConflictCatalogTests(unittest.TestCase):
         self.assertIn(message, str(exc.exception))
 
     def test_real_rules_pass_and_are_counted(self):
-        self.assertEqual(checker.check(REPO)['conflicts'], 4)
+        self.assertEqual(checker.check(REPO)['conflicts'], 7)
 
     def test_unknown_skill_in_rule_fails(self):
         data = read_json(self.path)

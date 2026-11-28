@@ -16,14 +16,8 @@ from test_veyrix import REPO, commit, git, initialize, write
 
 ADDED = (
     'aftereffects-motion', 'algorithmic-art', 'banana', 'blender-motion', 'brandkit',
-    'canvas-design', 'chain-of-thought-design', 'component-spec', 'constraint-specification',
-    'context-window-design', 'conversation-patterns', 'design-motion-principles',
-    'emotional-design', 'feedback-loops', 'few-shot-patterns', 'frustration-detection',
-    'generative-ui', 'guardrail-design', 'handoff-protocols', 'nano-banana',
-    'output-quality-rubrics', 'persona-architecture', 'progressive-disclosure',
-    'remotion-motion-graphics', 'remotion-production', 'system-prompt-structure',
-    'task-decomposition', 'template-design', 'theme-factory', 'tone-calibration',
-    'transparency-patterns', 'trust-calibration',
+    'canvas-design', 'component-spec', 'design-motion-principles', 'nano-banana',
+    'remotion-motion-graphics', 'remotion-production', 'theme-factory',
 )
 
 

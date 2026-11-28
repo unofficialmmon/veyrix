@@ -1,8 +1,9 @@
 # 목적이 겹치는 스킬 고르기
 
 이 문서는 목적이 겹치는 스킬을 함께 고를 때의 기준을 기록합니다.
-카탈로그 구성은 바꾸지 않습니다. 기존 스킬, 프로필, add-on은 그대로입니다.
-스킬을 삭제하지 않는 이유는 기존 manifest가 source 업데이트 때 깨지지 않게 하기 위해서입니다.
+겹침은 삭제가 아니라 충돌 규칙과 선택 기준으로 다룹니다.
+삭제는 가치가 낮은 묶음 전체에만 적용합니다. 기준과 기존 manifest 처리 방법은
+[카탈로그 삭제 정책](CATALOG.md#removed-skills-2026-11-28)을 따릅니다.
 
 ## 원칙: 역할마다 하나
 
@@ -31,6 +32,9 @@
 | `no-ai-slop-vs-inter-defaults` | `no-ai-slop` | `ui-craft`, Inter를 지정한 TypeUI 12개 | `no-ai-slop`은 Inter·Geist를 금지합니다. 다른 쪽은 Inter를 권하거나 지정합니다. |
 | `design-md-generators` | `create-design-md` | `taste-design` | 같은 DESIGN.md를 서로 다른 구조로 작성합니다. |
 | `superpowers-plan-execution-modes` | `executing-plans` | `subagent-driven-development` | 같은 계획에 현재 세션 실행과 태스크별 위임을 섞지 않습니다. 둘을 선택해도 배포는 막지 않습니다. |
+| `code-simplifier-pair` | `code-simplification` | `code-simplifier` | Addy의 절차는 Anthropic 에이전트를 바탕으로 합니다. 한 편집에는 하나만 씁니다. |
+| `completion-verification-criteria` | `engineering-quality` | `verification-before-completion` | 둘 다 완료 판정 기준을 정합니다. 프로젝트마다 하나를 고릅니다. |
+| `plain-code-vs-ponytail` | `plain-code` | `ponytail` | 둘 다 새 코드 작성 방식을 지시합니다. 하나를 주 구현 지침으로 정합니다. |
 
 양쪽에서 하나 이상씩 선택되면 `init`, `sync`, `update`, `audit`가 경고합니다.
 경고는 출력의 `notes`와 `conflicts` 필드에 나옵니다. `info`도 `conflicts`를 보여줍니다.
@@ -96,6 +100,11 @@ TypeUI add-on 67개는 각각 스타일 하나의 짧은 DESIGN.md(약 1.5KB)를
 | `code-simplification`, `code-simplifier` | 동작하는 코드 정리 | add-on |
 
 `plain-code`와 `ponytail`을 함께 고르면 구현 지침이 겹칩니다. 둘 중 하나를 주 지침으로 정합니다.
+CLI는 이 조합과 두 simplifier 조합을 `notes`/`conflicts`로 경고합니다.
+
+리뷰 계열(`engineering-quality`의 change-review, `requesting-code-review`, `receiving-code-review`,
+`ponytail-review`, `security-review`)과 `test-driven-development`/`regression-proof`는 쓰는 시점과
+질문이 달라 충돌 규칙을 두지 않습니다. 프로젝트의 기존 리뷰·테스트 절차를 우선합니다.
 
 MyBatis 3개, Redis 2개, MariaDB 2개는 층이 달라서 함께 씁니다.
 `vitest`, `react-testing`, `playwright-cli`는 단위·컴포넌트·브라우저로 경계가 나뉩니다.

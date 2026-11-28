@@ -135,3 +135,25 @@ Five pinned upstream Skills are opt-in add-ons. No base profile selects them.
 `navigation-3` re-enters with a `reintroduced_from_exclusion` record. The
 historical `swift-concurrency` deferral and `swiftui-expert-skill` exclusion
 remain after re-review. See [ANDROID_KOTLIN_SKILLS.md](ANDROID_KOTLIN_SKILLS.md).
+
+## Removed Skills (2026-11-28)
+
+The 20 `Owl-Listener/ai-design-skills` snapshots (Worpsense items #23–42) were
+removed with their add-ons and `catalog/additions.json` entries. They are short
+guides for designing an AI product's prompts and conversations, not working
+guidance for a coding agent. See the [intake record](WORPSENSE_DESIGN_SKILLS.md).
+
+Removal policy:
+
+- Remove a Skill only when it is a whole low-value group or a superseded copy,
+  not to resolve an overlap. Overlaps get a `catalog/conflicts.json` rule instead.
+- Pins that still contain a removed Skill keep working; normal `sync` stays `NOOP`.
+- `update` to a pin without a selected add-on blocks with `SOURCE_MISSING`
+  (`Source file missing: addons/<id>.json`) and writes nothing. Drop the ID from
+  `addons` and `accept_limitations` in `veyrix.yml`, then run the update again.
+  The update deletes the owned Skill files.
+- Provenance stays in Git history: the last commit containing an entry holds its
+  repository, commit, tree and blob records.
+
+`tests/test_catalog_removal.py` checks that removed IDs are absent and exercises the
+blocked update and the manifest fix with a disposable local Git remote.
