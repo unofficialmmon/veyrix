@@ -167,13 +167,13 @@ P0 결과는 [GLOBAL_SCOPE_P0.md](GLOBAL_SCOPE_P0.md)에 기록합니다.
 
 ### 5.4 배포 경로
 
-| 호스트 | 전역 Skill 경로 | Veyrix 동작 | 확인 |
-| --- | --- | --- | --- |
-| OpenCode, Codex | `~/.agents/skills` 직접 읽음 | 원본만 씀 | P0: 모델 답변(ACTUAL) |
-| Pi | `~/.agents/skills` 직접 읽음 | 원본만 씀 | P0: 설치된 코드(STATIC). 프로젝트 `.agents/skills`는 신뢰된 프로젝트에서만 읽음 |
-| Claude Code | `~/.claude/skills/<id>` | 원본으로 링크 | P0: 세션 관찰(ACTUAL), `~/.agents/skills` 안 읽음 |
-| Antigravity | IDE `~/.gemini/config/skills/<id>`, CLI는 `~/.gemini/antigravity-cli/skills` 또는 `~/.gemini/skills`(문서) | 원본으로 링크 | P0: CLI는 `~/.agents/skills` 안 읽음(ACTUAL 모델 답변). IDE NOT_RUN. 대상 경로는 P1에서 결정 |
-| ZCode | `~/.zcode/skills/<id>` | 원본으로 링크 | NOT_RUN (WSL CLI 없음) |
+| 호스트 | 전역 Skill 경로 | Veyrix 동작 | P0 관찰 | P0 추론 |
+| --- | --- | --- | --- | --- |
+| OpenCode, Codex | `~/.agents/skills` | 원본만 씀 | 모델 답변에 탐침 6개 모두(ACTUAL) | 직접 읽음 |
+| Pi | `~/.agents/skills` | 원본만 씀 | 설치된 코드가 `$HOME/.agents/skills` 수집, 프로젝트 `.agents/skills`는 신뢰 시만(STATIC) | 직접 읽음. 실제 세션 미확인 |
+| Claude Code | `~/.claude/skills/<id>` | 원본으로 링크 | 세션 목록에 탐침 없음(ACTUAL, 1회) | `~/.agents/skills` 안 읽음 → 링크 필요 |
+| Antigravity | IDE `~/.gemini/config/skills/<id>`, CLI `~/.gemini/antigravity-cli/skills` 또는 `~/.gemini/skills`(문서) | 원본으로 링크 | CLI 모델 답변에 탐침 0개(ACTUAL). IDE NOT_RUN | CLI는 안 읽음 → 링크 필요. 대상 경로는 P1에서 결정 |
+| ZCode | `~/.zcode/skills/<id>` | 원본으로 링크 | NOT_RUN (WSL CLI 없음) | 판단 없음 |
 
 ### 5.5 Claude Code Superpowers 플러그인
 
