@@ -10,6 +10,7 @@ from .feedback import failure
 from .provenance import installed_pin, installed_source
 from .resolve import conflict_notes, manifest, resolve, selection_conflicts
 from .hosts import HOSTS, describe_hosts, selected_hosts
+from . import instructions
 from .scope import (GLOBAL, PROJECT, Layout, check_global_spec, check_global_writes, check_project_spec,
                     global_notes, home)
 from .source import Cache, Snapshot
@@ -35,6 +36,8 @@ def parser() -> argparse.ArgumentParser:
                       help="Existing host preset or neutral Skill deployment (default: opencode-omo; --global: skills-only)")
     init.add_argument("--host",choices=sorted(HOSTS),action="append",default=None,
                       help="Explicit adapter; repeat for multiple hosts (requires --target skills-only)")
+    init.add_argument("--instruction-host",choices=sorted(instructions.INSTRUCTION_HOSTS),action="append",default=None,
+                      help="--global only: render global instructions for this host; repeat for several hosts")
     init.add_argument("--addon",action="append",default=[]); init.add_argument("--accept-limitations",action="append",default=[],metavar="SKILL_ID")
     init.add_argument("--dry-run",action="store_true")
     sync=commands.add_parser("sync",help="Reconcile manifest at the existing immutable pin"); sync.add_argument("--dry-run",action="store_true")
@@ -112,6 +115,8 @@ def run(args: argparse.Namespace) -> tuple[dict,int]:
             selection["target"] = target
         if args.host is not None:
             selection["hosts"] = args.host
+        if args.instruction_host is not None:
+            selection["instruction_hosts"] = args.instruction_host
         new_manifest=encoded(selection)
         spec=manifest(new_manifest,args.allow_local_source); new_manifest=encoded(spec)
         ref=args.ref if args.ref is not None else installed_pin(spec["repository"],args.allow_local_source)
@@ -125,6 +130,8 @@ def run(args: argparse.Namespace) -> tuple[dict,int]:
         require(SHA.fullmatch(ref) is not None,"PIN_REQUIRED","Apply requires a full commit SHA; preview named refs first")
     cache=Cache(args.cache_dir,spec["repository"],args.offline,args.allow_local_source)
     commit=cache.resolve(ref); source=Snapshot(cache,commit); locked,content=resolve(source,spec)
+    if global_scope:
+        instructions.attach(locked,content,source,spec,project)
     if old is not None and commit==old["commit"]:
         require(locked["catalog_sha256"]==old.get("catalog_sha256"),"LOCK_MODIFIED","Locked catalog digest differs from pinned source")
     conflicts=selection_conflicts(source,locked["skills"])
@@ -133,9 +140,11 @@ def run(args: argparse.Namespace) -> tuple[dict,int]:
                 "limitations":locked["limitations"],"conflicts":conflicts,"hosts":selected_hosts(spec),"host_runtime":"NOT_RUN"},0
     scope_notes=[]
     foreign=None if global_scope else global_ownership(scope_notes)
+    if global_scope:
+        instructions.check_existing(project,spec,receipt["files"] if receipt else {})
     change=plan(project,locked,content,old,receipt,args.extra_skill_root,new_manifest,layout,foreign)
     if global_scope:
-        check_global_writes(change.after); scope_notes+=global_notes(spec)
+        check_global_writes(change.after); scope_notes+=global_notes(spec)+instructions.notes(spec)
     change.notes+=scope_notes+conflict_notes(conflicts)
     dry=args.command=="audit" or getattr(args,"dry_run",False) or args.command=="update" and not args.apply
     result=change.summary() if dry else apply(change,cache.root)

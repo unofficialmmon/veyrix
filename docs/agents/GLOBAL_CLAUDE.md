@@ -1,16 +1,22 @@
 # Global Claude Code Instructions
 
-Revision: 2026-11-28. Template for `~/.claude/CLAUDE.md`. This file is user-owned.
-Veyrix does not install, link, or sync it.
+Revision: 2026-11-29. Template for `~/.claude/CLAUDE.md`. This file is user-owned.
+Veyrix never writes it.
 
 ## Build the file
 
-1. Copy the sections of [GLOBAL_AGENTS.md](GLOBAL_AGENTS.md) from "Scope and
-   authority" through "Skills and Veyrix". Keep its revision line. The "Host files"
-   table is reference material and does not need to be copied.
-2. Append the [Claude Code section](#claude-code-section) below.
-3. Keep blocks that other tools manage, such as marker-delimited sections. Edit them
-   only through their owning tool.
+Choose one way to get the shared baseline into Claude Code:
+
+- **With Veyrix (0.5.0+):** `veyrix --global init --profile global-core --instruction-host claude-code`
+  renders the baseline plus `~/.agents/AGENTS.local.md` into the Veyrix-owned
+  `~/.claude/rules/veyrix-global.md`. Claude Code loads user rules at launch. Then keep only
+  the [Claude Code section](#claude-code-section) and tool-managed blocks in `~/.claude/CLAUDE.md`;
+  a second copy of the baseline there only duplicates instructions.
+- **Without Veyrix:** copy [`instructions/global/AGENTS.md`](../../instructions/global/AGENTS.md)
+  and your overlay into `~/.claude/CLAUDE.md`, then append the Claude Code section.
+
+Keep blocks that other tools manage, such as marker-delimited sections. Edit them only through
+their owning tool.
 
 This file loads in every Claude Code session for every project. OpenCode also reads
 it when `~/.config/opencode/AGENTS.md` is missing. Keep it free of project state.

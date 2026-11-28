@@ -13,6 +13,7 @@ from .source import mutex
 from .hosts import LINK_ROOTS, claude_config_home, connections, selected_hosts, skill_links
 from .links import Link, link_path, probe_links, read_link
 from .scope import GLOBAL, PROJECT, RECEIPT, STATE_DIR, Layout, home
+from .instructions import OWNED as INSTRUCTION_FILES
 
 OMO = ".opencode/oh-my-opencode-slim.jsonc"
 LEGACY_OMO = ".opencode/oh-my-opencode-slim.json"
@@ -20,12 +21,13 @@ LOCK = PROJECT.lock
 MANIFEST = PROJECT.manifest
 
 
-def managed_path(path: str) -> bool:
+def managed_path(path: str, layout: Layout = PROJECT) -> bool:
     safe_rel(path)
     parts = path.split("/")
     return (len(parts) >= 4 and parts[:2] == [".agents", "skills"] and ID.fullmatch(parts[2]) is not None
             or path in {f"{prefix}/veyrix-{x}.md" for prefix in (".opencode/commands", ".pi/prompts")
-                        for x in ("setup", "sync", "audit")})
+                        for x in ("setup", "sync", "audit")}
+            or layout is GLOBAL and path in INSTRUCTION_FILES)
 
 
 def read_state(root: Path, layout: Layout = PROJECT) -> tuple[dict | None, dict | None]:
@@ -57,7 +59,7 @@ def read_state(root: Path, layout: Layout = PROJECT) -> tuple[dict | None, dict 
                 "STATE", "Host adapters require schema 2")
     require(isinstance(receipt["files"], dict) and isinstance(receipt["routes"], dict), "STATE", "Invalid receipt maps")
     for path, value in receipt["files"].items():
-        require(managed_path(path) and isinstance(value, str) and HASH.fullmatch(value) is not None,
+        require(managed_path(path, layout) and isinstance(value, str) and HASH.fullmatch(value) is not None,
                 "STATE", "Receipt contains an invalid managed path or digest")
     require(receipt["files"] == lock.get("files"), "STATE", "Receipt/lock file set mismatch")
     for role, values in receipt["routes"].items():

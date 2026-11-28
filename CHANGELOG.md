@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.5.0 — global instructions
+
+- Add `--instruction-host` (global scope only): render the pinned
+  `instructions/global/AGENTS.md` plus the user-owned `~/.agents/AGENTS.local.md` into owned
+  copies at `~/.agents/AGENTS.md` and per-host targets (Claude Code rules, ZCode, Pi, OpenCode,
+  Antigravity rules with frontmatter). Copies, not links. See
+  [Global instructions](docs/GLOBAL_SCOPE.md#global-instructions).
+- An existing unowned target stops the whole apply (`HOST_INSTRUCTIONS_EXIST`); edited copies are
+  drift (`MANAGED_MODIFIED`); relocated host configuration is refused; size limits are checked.
+- The global scope may deploy instructions without Skills. Projects cannot request instructions.
+- `catalog/instructions.json` pins template hashes; `tools/check_catalog.py` verifies them.
+- `docs/agents/GLOBAL_AGENTS.md` now points to the template instead of duplicating its rules.
+
 ## 0.4.0 — explicit global scope for user-level Skills
 
 - Add `veyrix --global init/sync/update/audit/info/doctor/profiles`. State lives in

@@ -70,7 +70,8 @@ def conflict_notes(conflicts: list[dict]) -> list[str]:
             f"{c['reason']} Keep one side; see docs/SKILL_OVERLAP.md. Warning only; nothing was blocked."
             for c in conflicts]
 
-MANIFEST_KEYS = {"schema", "repository", "profile", "addons", "accept_limitations", "target", "hosts"}
+MANIFEST_KEYS = {"schema", "repository", "profile", "addons", "accept_limitations", "target", "hosts",
+                 "instruction_hosts"}
 
 def manifest(data: bytes, allow_local: bool = False) -> dict:
     from .source import repository
@@ -88,6 +89,11 @@ def manifest(data: bytes, allow_local: bool = False) -> dict:
                 "hosts requires explicit target: skills-only; legacy targets remain presets")
         obj["hosts"] = sorted(ids(obj["hosts"], "hosts"))
         require(set(obj["hosts"]) <= HOSTS, "MANIFEST", "Unknown host adapter; run veyrix hosts for supported IDs")
+    if "instruction_hosts" in obj:
+        from .instructions import INSTRUCTION_HOSTS
+        obj["instruction_hosts"] = sorted(ids(obj["instruction_hosts"], "instruction_hosts"))
+        require(set(obj["instruction_hosts"]) <= INSTRUCTION_HOSTS, "MANIFEST",
+                f"instruction_hosts must be among {sorted(INSTRUCTION_HOSTS)}")
     for key in ("addons", "accept_limitations"):
         obj[key] = sorted(ids(obj.get(key, []), key))
     return obj
@@ -112,7 +118,8 @@ def resolve(snapshot: Snapshot, spec: dict) -> tuple[dict, dict[str, bytes]]:
         for role, values in profile(snapshot, path).items():
             routes.setdefault(role, set()).update(values)
     skill_ids = sorted(set().union(*routes.values())) if routes else []
-    require(bool(skill_ids), "PROFILE", "Profile resolves to no Skills")
+    # Only the global scope accepts instruction_hosts; it may deploy instructions without Skills.
+    require(bool(skill_ids) or bool(spec.get("instruction_hosts")), "PROFILE", "Profile resolves to no Skills")
     result: dict[str, bytes] = {}
     warnings: dict[str, Any] = {}
     require(set(spec["accept_limitations"]) <= set(skill_ids), "LIMITATIONS", "Acceptance contains unselected IDs")

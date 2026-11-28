@@ -10,6 +10,7 @@ from pathlib import Path
 
 from .common import require
 from .hosts import GLOBAL_HOSTS, NATIVE_GLOBAL_READERS, claude_config_home
+from .instructions import OWNED as INSTRUCTION_FILES, relocated
 
 STATE_DIR = ".agents/veyrix"
 RECEIPT = STATE_DIR + "/managed.json"
@@ -47,18 +48,24 @@ def check_global_spec(spec: dict) -> None:
     if "claude-code" in hosts:
         require(claude_config_home().resolve() == (home() / ".claude").resolve(), "SCOPE",
                 "CLAUDE_CONFIG_DIR relocates personal Skills; the global claude-code adapter supports only ~/.claude")
+    for host in spec.get("instruction_hosts", []):
+        variable = relocated(host, home())
+        require(variable is None, "SCOPE",
+                f"{variable} relocates {host} configuration; global instructions support only the HOME default")
 
 
 def check_project_spec(spec: dict) -> None:
     require(not spec["profile"].startswith(GLOBAL_PROFILE_PREFIX), "SCOPE",
             "global-* profiles are for veyrix --global; choose a project profile")
+    require(not spec.get("instruction_hosts"), "SCOPE",
+            "instruction_hosts belongs to veyrix --global; project AGENTS.md stays project-owned")
 
 
 def check_global_writes(paths) -> None:
     """Defense in depth: the global scope never writes outside its owned set."""
     for path in paths:
-        require(path in GLOBAL_STATE_FILES or path.startswith(GLOBAL_WRITE_PREFIXES), "SCOPE",
-                f"The global scope may not write {path}")
+        require(path in GLOBAL_STATE_FILES or path in INSTRUCTION_FILES or path.startswith(GLOBAL_WRITE_PREFIXES),
+                "SCOPE", f"The global scope may not write {path}")
 
 
 def global_notes(spec: dict) -> list[str]:
@@ -67,5 +74,5 @@ def global_notes(spec: dict) -> list[str]:
     if spec.get("hosts"):
         notes.append("Projects synced with Veyrix CLI older than 0.4.0 treat these global links as unowned and stop with "
                      "DISCOVERY. Upgrade the CLI that manages your projects.")
-    notes.append("Antigravity has no global adapter in this version; its personal Skill path is unverified.")
+    notes.append("Antigravity has no global Skill adapter in this version; its personal Skill path is unverified.")
     return notes

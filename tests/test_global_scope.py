@@ -25,7 +25,9 @@ from test_veyrix import REPO, commit, initialize, write
 GLOBAL_STATE = ('.agents/veyrix/veyrix.yml', '.agents/veyrix/veyrix.lock.json', '.agents/veyrix/managed.json')
 
 
-class GlobalScopeTests(unittest.TestCase):
+class GlobalHomeCase(unittest.TestCase):
+    """Fake HOME, disposable source repository and CLI helpers; defines no tests itself."""
+
     @classmethod
     def setUpClass(cls):
         cls.temp = tempfile.TemporaryDirectory()
@@ -93,6 +95,8 @@ class GlobalScopeTests(unittest.TestCase):
         self.assertEqual(out['code'], expected, out)
         return out
 
+
+class GlobalScopeTests(GlobalHomeCase):
     # --- deployment and ownership -------------------------------------------------------------
 
     def test_global_init_writes_only_owned_paths(self):

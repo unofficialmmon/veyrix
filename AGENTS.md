@@ -9,7 +9,9 @@ Veyrix is a CLI configurator and curated source catalog, not a second harness.
 - Design decisions and limits: `docs/ARCHITECTURE.md`, `docs/HOSTS.md`,
   `docs/CATALOG.md`, `docs/PROFILES.md`, `docs/SKILL_OVERLAP.md`,
   `docs/VALIDATION.md`. Read the relevant one before changing behavior it describes.
-- Instruction templates: `docs/agents/`. They are documents, not CLI outputs.
+- Instruction guides: `docs/agents/`. They are documents, not CLI outputs. The global
+  baseline `instructions/global/AGENTS.md` is pinned in `catalog/instructions.json` and
+  rendered only by `veyrix --global` with `--instruction-host`.
 
 ## Invariants
 
@@ -44,8 +46,11 @@ Veyrix is a CLI configurator and curated source catalog, not a second harness.
 - Block ambiguous `.json`/`.jsonc` ownership, unowned files, modified managed files
   and duplicate Skill owners before writes.
 - The explicit global scope (`--global`) may write only `~/.agents/veyrix/`
-  state, selected complete Skill copies under `~/.agents/skills/<id>`, and owned
-  links `~/.claude/skills/<id>` and `~/.zcode/skills/<id>`. HOME is never a
+  state, selected complete Skill copies under `~/.agents/skills/<id>`, owned
+  links `~/.claude/skills/<id>` and `~/.zcode/skills/<id>`, and, for explicit
+  `instruction_hosts`, rendered instruction copies (`~/.agents/AGENTS.md` and the
+  host targets in `docs/GLOBAL_SCOPE.md`). It reads `~/.agents/AGENTS.local.md`
+  but never writes it, and never writes `~/.claude/CLAUDE.md`. HOME is never a
   project, and one HOME cannot hold both scopes. Projects accept a global link only
   when it matches the global lock; the same ID in both scopes is diagnosed, never
   replaced. See `docs/GLOBAL_SCOPE.md`.

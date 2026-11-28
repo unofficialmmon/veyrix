@@ -205,7 +205,9 @@ configuration/disk results, not runtime or security certification.
 With `veyrix --global` (CLI 0.4.0+), the same rules apply to user-level Skills: state in
 `~/.agents/veyrix/`, Skill trees in `~/.agents/skills/<id>`, and owned links in
 `~/.claude/skills/<id>` or `~/.zcode/skills/<id>` only for explicit hosts. Projects keep the
-Skills they need in their own pin. See [Global scope](docs/GLOBAL_SCOPE.md).
+Skills they need in their own pin. CLI 0.5.0+ can also render the global instruction baseline
+plus your `~/.agents/AGENTS.local.md` overlay into owned per-host copies with
+`--instruction-host`; it never writes `~/.claude/CLAUDE.md`. See [Global scope](docs/GLOBAL_SCOPE.md).
 
 Existing `.json` OMO files, APM deployments, duplicate same-ID Skills and unknown
 files are **not automatically migrated or adopted**. An explicit ownership

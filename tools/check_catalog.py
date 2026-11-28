@@ -197,6 +197,25 @@ def check_conflicts(root: Path, entries: dict) -> int:
     return len(rules)
 
 
+def check_instructions(root: Path) -> int:
+    """Every file under instructions/ is indexed with its sha256; the CLI renders only indexed bytes."""
+    index_path = root / "catalog/instructions.json"
+    actual = {p.relative_to(root).as_posix() for p in (root / "instructions").rglob("*") if p.is_file()} \
+        if (root / "instructions").exists() else set()
+    if not index_path.exists():
+        require(not actual, "INSTRUCTIONS", "instructions/ files need catalog/instructions.json")
+        return 0
+    index = load_json(index_path.read_bytes())
+    require(isinstance(index, dict) and set(index) == {"schema", "files"} and index["schema"] == 1
+            and isinstance(index["files"], dict), "INSTRUCTIONS", "Invalid instructions index")
+    require(set(index["files"]) == actual, "INSTRUCTIONS",
+            f"Index and instructions/ differ: {sorted(set(index['files']) ^ actual)}")
+    for rel, expected in index["files"].items():
+        safe_rel(rel)
+        require(digest((root / rel).read_bytes()) == expected, "INSTRUCTIONS", f"Instruction hash differs: {rel}")
+    return len(actual)
+
+
 def check(root: Path) -> dict:
     catalog=load_json((root/"catalog/skills.json").read_bytes()); entries=dict(catalog["skills"])
     migration=load_json((root/"catalog/migration.json").read_bytes())
@@ -283,6 +302,7 @@ def check(root: Path) -> dict:
     check_design_recipes(root, entries)
     check_design_selectors(root, entries)
     conflicts = check_conflicts(root, entries)
+    instruction_files = check_instructions(root)
     kept={n for n,e in migration["decisions"].items() if e["decision"]=="KEEP"}
     require(kept|{"emil-design-eng"}|set(additions["skills"])==set(entries),"MIGRATION","Historical KEEP plus additions differ from catalog")
     # Keep the historical migration ledger immutable. A later, explicit external
@@ -308,7 +328,7 @@ def check(root: Path) -> dict:
     require(not (root/".apm").exists(),"SCOPE","No APM mirrors in Veyrix")
     return {"result":"PASS","skills":len(entries),"files":count+sum(len(e["files_git_blob"]) for e in additions["skills"].values()),
             "bytes":size+sum((root/e["path"]/rel).stat().st_size for e in additions["skills"].values() for rel in e["files_git_blob"]),"profiles":len(list((root/"profiles").glob("*.json"))),
-            "addons":len(list((root/"addons").glob("*.json"))),"conflicts":conflicts,
+            "addons":len(list((root/"addons").glob("*.json"))),"conflicts":conflicts,"instructions":instruction_files,
             "conditional":[n for n,e in entries.items() if e["status"]=="conditional"],
             "origins":dict(Counter(e.get("upstream",{}).get("sourceType","local-derived") for e in entries.values())),
             "migration":dict(Counter(e["decision"] for e in migration["decisions"].values())),
