@@ -172,6 +172,7 @@ veyrix search <TERM>...            # find add-ons by ID, Skill IDs and descripti
 veyrix add <ADDON_ID>              # preview adding an add-on; --apply writes manifest + Skills
 veyrix remove <ADDON_ID>           # preview removing an add-on; --apply deletes its owned files
 veyrix outdated <PATH>... --ref <REF>  # compare several project pins with one ref; read-only
+veyrix audit --instructions        # lint AGENTS.md/CLAUDE.md; no Veyrix state needed; read-only
 veyrix doctor                      # cache-only static diagnostics; never repairs
 veyrix sync --dry-run              # current manifest, existing commit
 veyrix sync                        # materialize only planned owned changes

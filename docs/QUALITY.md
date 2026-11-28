@@ -19,6 +19,24 @@ probing production, or changing permissions. Impact discovery does not expand
 approved scope. Architecture checks use actual project authority rather than
 mandating a particular layering pattern.
 
+## Static Skill checks and evaluations
+
+`catalog/quality.json` records a static (T1) result for every Skill: `PASS` or `WARN` with the
+broken criteria. The criteria come from the Agent Skills specification and Anthropic's Skill
+authoring guidance: name rules, description length, body length (500 lines, about 5000 tokens),
+links that leave the Skill, missing or chained references, and backslash paths.
+`tools/check_catalog.py --write-quality` regenerates the file; the normal check fails when it is
+stale. Preserved Skill bodies are reported, never edited. `veyrix search` and `veyrix addons`
+show the result at the selected pin.
+
+A static `PASS` says nothing about whether a Skill improves results. Behavioral (T2) evaluations
+compare runs with and without the Skill; the format and round-1 scenarios are in
+[evals/](../evals/README.md). `behavior` stays `NOT_RUN` until such runs are recorded.
+
+`veyrix audit --instructions` lints a project's `AGENTS.md`/`CLAUDE.md` without Veyrix state:
+missing `@AGENTS.md` import, Pi override shadowing, Codex and Antigravity size limits, length,
+Veyrix commands, commit hashes and routing headings. Findings are proposals; nothing is written.
+
 ## Ownership
 
 OpenCode owns host loading and permissions; OMO Slim owns agent roles and

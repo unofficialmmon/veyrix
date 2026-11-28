@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Offline integrity/selection checks. Does not certify upstream code or host use."""
 from __future__ import annotations
-import hashlib, json, sys
+import hashlib, json, re, sys
 from collections import Counter
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"src"))
@@ -197,6 +197,79 @@ def check_conflicts(root: Path, entries: dict) -> int:
     return len(rules)
 
 
+QUALITY_CRITERIA = {
+    "NAME": "name is 1-64 lowercase letters, digits and single hyphens and matches the directory (Agent Skills spec)",
+    "DESCRIPTION_LENGTH": "description is 1-1024 characters (Agent Skills spec)",
+    "BODY_LINES": "SKILL.md body is at most 500 lines (Agent Skills spec, Anthropic best practices)",
+    "BODY_TOKENS": "SKILL.md body is at most about 5000 tokens, estimated as characters/4 (Agent Skills spec)",
+    "OUTSIDE_REFERENCE": "a link leaves the Skill directory, so it breaks when the Skill is deployed alone",
+    "MISSING_REFERENCE": "a link points to a file that the Skill does not contain",
+    "CHAINED_REFERENCE": "a file linked from SKILL.md links on to another local document (keep references one level deep)",
+    "WINDOWS_PATH": "a link uses backslashes (use forward slashes)",
+}
+_LINK = re.compile(r"\]\(([^)\s#]+)")
+_NAME = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
+
+
+def _local_links(text: str) -> list[str]:
+    return [t for t in _LINK.findall(text) if not re.match(r"^[A-Za-z][A-Za-z0-9+.-]*:", t) and not t.startswith("/")]
+
+
+def skill_quality(skill_dir: Path) -> dict:
+    """Static T1 checks (docs/GLOBAL_SCOPE_PLAN.md §9.2). Preserved bodies are reported, never edited."""
+    text = (skill_dir / "SKILL.md").read_text(encoding="utf-8")
+    parts = text.split("---", 2)
+    front = load_yaml(parts[1]) if text.startswith("---\n") and len(parts) == 3 else {}
+    body = parts[2] if len(parts) == 3 else text
+    name, description = front.get("name"), front.get("description")
+    warnings = set()
+    if not (isinstance(name, str) and len(name) <= 64 and _NAME.match(name) and name == skill_dir.name):
+        warnings.add("NAME")
+    if not (isinstance(description, str) and 1 <= len(description.strip()) <= 1024):
+        warnings.add("DESCRIPTION_LENGTH")
+    lines, tokens = body.count("\n"), len(body) // 4
+    if lines > 500:
+        warnings.add("BODY_LINES")
+    if tokens > 5000:
+        warnings.add("BODY_TOKENS")
+    root = skill_dir.resolve()
+    for target in _local_links(body):
+        if "\\" in target:
+            warnings.add("WINDOWS_PATH")
+            continue
+        path = (skill_dir / target).resolve()
+        if not path.is_relative_to(root):
+            warnings.add("OUTSIDE_REFERENCE")
+        elif not path.exists():
+            warnings.add("MISSING_REFERENCE")
+        elif path.suffix == ".md" and path.is_file():
+            chained = [t for t in _local_links(path.read_text(encoding="utf-8", errors="replace"))
+                       if t.endswith(".md") and "\\" not in t]
+            if any((path.parent / t).resolve().is_relative_to(root) and (path.parent / t).resolve().exists()
+                   for t in chained):
+                warnings.add("CHAINED_REFERENCE")
+    return {"static": "WARN" if warnings else "PASS", "warnings": sorted(warnings),
+            "metrics": {"description_chars": len(description.strip()) if isinstance(description, str) else 0,
+                        "body_lines": lines, "body_tokens_estimate": tokens},
+            "behavior": "NOT_RUN"}
+
+
+def compute_quality(root: Path) -> dict:
+    return {"schema": 1, "generated_by": "tools/check_catalog.py --write-quality", "criteria": QUALITY_CRITERIA,
+            "skills": {d.name: skill_quality(d) for d in sorted((root / "skills").iterdir()) if (d / "SKILL.md").is_file()}}
+
+
+def check_quality(root: Path) -> dict:
+    """catalog/quality.json must equal a fresh computation, so it cannot go stale."""
+    path = root / "catalog/quality.json"
+    require(path.exists(), "QUALITY", "Missing catalog/quality.json; run tools/check_catalog.py --write-quality")
+    require(load_json(path.read_bytes()) == compute_quality(root), "QUALITY",
+            "catalog/quality.json is stale; run tools/check_catalog.py --write-quality and review the diff")
+    skills = compute_quality(root)["skills"]
+    return {"pass": sum(1 for q in skills.values() if q["static"] == "PASS"),
+            "warn": sum(1 for q in skills.values() if q["static"] == "WARN")}
+
+
 def check_instructions(root: Path) -> int:
     """Every file under instructions/ is indexed with its sha256; the CLI renders only indexed bytes."""
     index_path = root / "catalog/instructions.json"
@@ -326,15 +399,21 @@ def check(root: Path) -> dict:
             text=(root/folder/f"veyrix-{name}.md").read_text()
             require(text.startswith("---\n") and "$ARGUMENTS" in text,"COMMAND",f"{folder}/{name}")
     require(not (root/".apm").exists(),"SCOPE","No APM mirrors in Veyrix")
+    # Last: staleness of derived quality data must not mask integrity or provenance errors.
+    quality = check_quality(root)
     return {"result":"PASS","skills":len(entries),"files":count+sum(len(e["files_git_blob"]) for e in additions["skills"].values()),
             "bytes":size+sum((root/e["path"]/rel).stat().st_size for e in additions["skills"].values() for rel in e["files_git_blob"]),"profiles":len(list((root/"profiles").glob("*.json"))),
-            "addons":len(list((root/"addons").glob("*.json"))),"conflicts":conflicts,"instructions":instruction_files,
+            "addons":len(list((root/"addons").glob("*.json"))),"conflicts":conflicts,"instructions":instruction_files,"quality":quality,
             "conditional":[n for n,e in entries.items() if e["status"]=="conditional"],
             "origins":dict(Counter(e.get("upstream",{}).get("sourceType","local-derived") for e in entries.values())),
             "migration":dict(Counter(e["decision"] for e in migration["decisions"].values())),
             "host_runtime":"NOT_RUN"}
 
 if __name__=="__main__":
-    try: print(encoded(check(Path(sys.argv[1]) if len(sys.argv)>1 else Path(__file__).resolve().parents[1])).decode(),end="")
+    args=[a for a in sys.argv[1:] if a!="--write-quality"]
+    target=Path(args[0]) if args else Path(__file__).resolve().parents[1]
+    if "--write-quality" in sys.argv[1:]:
+        (target/"catalog/quality.json").write_bytes(encoded(compute_quality(target)))
+    try: print(encoded(check(target)).decode(),end="")
     except (Error,KeyError,ValueError,OSError,TypeError) as exc:
         print(json.dumps({"result":"FAIL","message":str(exc)})); raise SystemExit(1)

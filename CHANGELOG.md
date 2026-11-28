@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.7.0 — quality signals
+
+- `catalog/quality.json`: static (T1) results for every Skill against the Agent Skills spec and
+  Anthropic guidance (name, description length, body length, outside/missing/chained references,
+  backslash paths). 194 PASS, 22 WARN at this commit. `tools/check_catalog.py --write-quality`
+  regenerates it; the normal check fails when it is stale. `search` and `addons` show it.
+- `veyrix audit --instructions`: read-only lint of a project's `AGENTS.md`/`CLAUDE.md` without
+  Veyrix state. Exit 1 when findings exist.
+- `evals/`: T2 evaluation rules and round-1 scenarios for `verification-before-completion` and
+  `regression-proof`. Not run; `behavior` stays `NOT_RUN`.
+
 ## 0.6.0 — selection management commands
 
 - `veyrix add <addon>` and `veyrix remove <addon>` edit only the manifest's `addons` (and, for

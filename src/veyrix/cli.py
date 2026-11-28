@@ -10,6 +10,7 @@ from .feedback import failure
 from .provenance import installed_pin, installed_source
 from .resolve import conflict_notes, manifest, resolve, selection, selection_conflicts
 from .hosts import HOSTS, describe_hosts, selected_hosts
+from .instruction_audit import audit_instructions
 from . import instructions
 from .scope import (GLOBAL, PROJECT, Layout, check_global_spec, check_global_writes, check_project_spec,
                     global_notes, home)
@@ -51,7 +52,9 @@ def parser() -> argparse.ArgumentParser:
     outdated=commands.add_parser("outdated",help="Compare pins of several projects with one reference; read-only")
     outdated.add_argument("paths",type=Path,nargs="*",help="Project roots; add --global to include HOME")
     outdated.add_argument("--ref",required=True,help="Reference commit or ref to compare against; nothing is applied")
-    commands.add_parser("audit",help="Check frozen desired state without project writes")
+    audit=commands.add_parser("audit",help="Check frozen desired state without project writes")
+    audit.add_argument("--instructions",action="store_true",
+                       help="Instead: read-only lint of the project's AGENTS.md/CLAUDE.md; works without Veyrix state")
     commands.add_parser("info",help="Print this project's selected IDs and limitations")
     commands.add_parser("doctor",help="Diagnose local state using cached source only; never repair or fetch")
     profiles=commands.add_parser("profiles",help="List profiles at the project or installed source pin")
@@ -146,6 +149,9 @@ def run(args: argparse.Namespace) -> tuple[dict,int]:
     require(not any(cache_path.resolve().is_relative_to(p.resolve()) for p in roots_for(project,args.extra_skill_root,HOSTS)),
             "CACHE_SCOPE","Cache must be outside active disk Skill roots")
     if discovery: return browse(args,project,layout)
+    if args.command=="audit" and getattr(args,"instructions",False):
+        require(not global_scope,"SCOPE","audit --instructions checks a project; global copies are audited by veyrix --global audit")
+        result=audit_instructions(project); return result,1 if result["findings"] else 0
     if args.command=="doctor":
         probe=argparse.Namespace(**vars(args)); probe.command,probe.offline="audit",True
         result,status=run(probe); result["result"]="HEALTHY" if status==0 else "DRIFT"

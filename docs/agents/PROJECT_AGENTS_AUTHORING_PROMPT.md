@@ -127,7 +127,8 @@ headers, or instructions to regenerate the file on every task.
 
 In `AUDIT` mode, write nothing. Check the existing files against sections 3–5 and
 report each finding with its file, line or heading, the rule it breaks, and a
-proposed change. Check at least:
+proposed change. `veyrix audit --instructions` (CLI 0.7.0+) runs the mechanical part;
+judge the rest by reading. Check at least:
 
 - Content that section 5 excludes, such as Skill lists, Veyrix commands, agent roles,
   model routing, commit hashes, or remaining-work lists.
