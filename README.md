@@ -256,6 +256,7 @@ file; its entry is conditional.
 - [Essential UX](docs/UX.md)
 - [Common quality layer](docs/QUALITY.md)
 - [Global AGENTS baseline](docs/agents/GLOBAL_AGENTS.md)
+- [Global Claude Code baseline](docs/agents/GLOBAL_CLAUDE.md)
 - [Project AGENTS authoring prompt](docs/agents/PROJECT_AGENTS_AUTHORING_PROMPT.md)
 - [Catalog provenance and the Humanizer / Diagram Design add-ons](docs/CATALOG.md#writing-and-diagram-add-ons)
 - [Migration decisions and existing-project migration](docs/MIGRATION.md)
