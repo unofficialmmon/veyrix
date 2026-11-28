@@ -131,8 +131,7 @@ class RemovalPinTests(unittest.TestCase):
         self.assertEqual(code, 0, out)
         self.assertEqual(read_json(self.project / 'veyrix.lock.json')['commit'], self.new_pin)
         self.assertNotIn(VICTIM, read_json(self.project / 'veyrix.lock.json')['skills'])
-        # Existing apply behavior deletes owned files and leaves the empty directory.
-        self.assertEqual(inventory(self.deployed()) if self.deployed().exists() else {}, {})
+        self.assertFalse(self.deployed().exists())
         code, out = self.cli('--offline', 'audit')
         self.assertEqual((code, out['result']), (0, 'STATIC_MATCH'), out)
         self.assertEqual((self.project / 'AGENTS.md').read_text(), 'User-owned project instructions.\n')
