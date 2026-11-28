@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased — catalog pruning and engineering overlap rules
+
+- Remove the 20 `Owl-Listener/ai-design-skills` Skills, their add-ons and catalog
+  entries (Worpsense items #23–42). Existing pins keep working; `update` to a newer
+  pin blocks with `SOURCE_MISSING` until the ID is dropped from `veyrix.yml`.
+  See [the removal policy](docs/CATALOG.md#removed-skills-2026-11-28).
+- Add warning-only conflict rules `code-simplifier-pair`,
+  `completion-verification-criteria` and `plain-code-vs-ponytail`.
+- Record the profile composition review; no profile selection changes.
+- Global and project AGENTS templates now cover all five hosts; add a Claude Code
+  baseline and an `AUDIT` mode for project `AGENTS.md`.
+
 ## Unreleased — Superpowers add-ons
 
 - Add 14 individually selectable Skills from the pinned Superpowers 7.0.2

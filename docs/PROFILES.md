@@ -28,6 +28,19 @@ standard implementation path before structure is added. Projects receive it only
 after they explicitly adopt a pin that contains it; existing pins are unchanged.
 Other profiles are decided after the [pilot evaluation](PLAIN_CODE_PILOT.md).
 
+## Profile composition review (2026-11-28)
+
+A base profile holds only Skills that every project on that stack can use. Testing,
+quality, and design-direction Skills stay explicit add-ons. The review kept every
+profile unchanged:
+
+| Gap | Candidates | Decision |
+| --- | --- | --- |
+| `frontend-web`, `react-native-expo`, `swift-ios` select only `designer` | `vercel-react-native-skills`, `swift-testing-expert` | No change. Both are `conditional`, and `tools/check_catalog.py` keeps conditional IDs out of profiles. No stack-neutral implementer Skill exists for `frontend-web`. |
+| No profile selects a testing Skill | `vitest`, `react-testing`, `python-testing-patterns`, `compose-ui-testing-patterns` | No change. Each assumes a test framework the stack does not imply; two are `conditional`. Use the add-on. |
+| `plain-code` exists only in `java-spring-maven` | Other fixer profiles | No change. The [pilot evaluation](PLAIN_CODE_PILOT.md) has not been run. |
+| `engineering-quality` is not in any profile | All profiles | No change. It is an opt-in quality layer and conflicts with `verification-before-completion` (warning only). |
+
 ## Optional add-ons
 
 | Add-on | OMO role and selected IDs |

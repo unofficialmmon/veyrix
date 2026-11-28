@@ -2,7 +2,7 @@
 
 [Worpsense 글](https://worpsense.com/클로드-디자인-결과물이-어색한-이유-퀄리티-높이는-42/)의 42개 항목을 대조했습니다. 글은 작업 분류를 소개하며 개별 원본을 연결하지 않습니다. 아래 대응은 upstream 저장소의 파일과 설명을 확인한 결과입니다. [같은 명칭을 다룬 별도 목록](https://kaandogan.com.tr/kaynak-42-tasarim-skill)은 이름을 찾는 단서로만 사용했습니다.
 
-32개는 새 개별 add-on, 4개는 기존 add-on, 6개는 미배포입니다. 기존 프로필과 add-on의 선택을 변경하지 않습니다. 표의 ID는 Skill ID와 add-on ID가 같습니다. **조건부** 항목은 카탈로그의 사용 제한을 읽고 명시적으로 수락해야 합니다.
+처음에는 32개를 새 개별 add-on으로 추가했습니다. 2026-11-28에 #23–42의 20개를 삭제했습니다([삭제 기록](#삭제-기록-2026-11-28)). 현재 12개는 새 개별 add-on, 4개는 기존 add-on, 6개는 미배포, 20개는 삭제입니다. 기존 프로필과 add-on의 선택을 변경하지 않습니다. 표의 ID는 Skill ID와 add-on ID가 같습니다. **조건부** 항목은 카탈로그의 사용 제한을 읽고 명시적으로 수락해야 합니다.
 
 | # | 글의 명칭 | Veyrix ID 또는 미배포 이유 |
 | ---: | --- | --- |
@@ -28,35 +28,48 @@
 | 20 | `brandkit-sync` | 미배포. Claude Design의 디자인 시스템 적용과 비슷한 기능입니다. 별도 Skill 원본은 확인하지 못했습니다. |
 | 21 | `slide-decks` | 미배포. Claude Design의 슬라이드 기능과 배포형 `pptx` Skill은 별개입니다. |
 | 22 | `figma-mcp` | 미배포. [Figma MCP](https://developers.figma.com/docs/figma-mcp-server/)는 외부 서버입니다. |
-| 23 | `token-budgets` | `context-window-design` |
-| 24 | `turn-repair` | `conversation-patterns` |
-| 25 | `generative-ui` | `generative-ui` |
-| 26 | `progressive-reveal` | `progressive-disclosure` |
-| 27 | `frustration-checks` | `frustration-detection` |
-| 28 | `feedback-loops` | `feedback-loops` |
-| 29 | `system-structure` | `system-prompt-structure` |
-| 30 | `persona-architecture` | `persona-architecture` |
-| 31 | `tone-calibration` | `tone-calibration` |
-| 32 | `emotional-design` | `emotional-design` |
-| 33 | `template-design` | `template-design` |
-| 34 | `few-shot-patterns` | `few-shot-patterns` |
-| 35 | `chain-of-thought` | `chain-of-thought-design` (조건부. 작업 단계와 검토 가능한 근거 요약에 한정.) |
-| 36 | `constraint-spec` | `constraint-specification` |
-| 37 | `guardrails` | `guardrail-design` |
-| 38 | `trust-calibration` | `trust-calibration` |
-| 39 | `transparency-patterns` | `transparency-patterns` |
-| 40 | `quality-rubrics` | `output-quality-rubrics` |
-| 41 | `task-decomposition` | `task-decomposition` |
-| 42 | `handoff-protocols` | `handoff-protocols` |
+| 23 | `token-budgets` | 삭제됨 (2026-11-28): `context-window-design` |
+| 24 | `turn-repair` | 삭제됨 (2026-11-28): `conversation-patterns` |
+| 25 | `generative-ui` | 삭제됨 (2026-11-28): `generative-ui` |
+| 26 | `progressive-reveal` | 삭제됨 (2026-11-28): `progressive-disclosure` |
+| 27 | `frustration-checks` | 삭제됨 (2026-11-28): `frustration-detection` |
+| 28 | `feedback-loops` | 삭제됨 (2026-11-28): `feedback-loops` |
+| 29 | `system-structure` | 삭제됨 (2026-11-28): `system-prompt-structure` |
+| 30 | `persona-architecture` | 삭제됨 (2026-11-28): `persona-architecture` |
+| 31 | `tone-calibration` | 삭제됨 (2026-11-28): `tone-calibration` |
+| 32 | `emotional-design` | 삭제됨 (2026-11-28): `emotional-design` |
+| 33 | `template-design` | 삭제됨 (2026-11-28): `template-design` |
+| 34 | `few-shot-patterns` | 삭제됨 (2026-11-28): `few-shot-patterns` |
+| 35 | `chain-of-thought` | 삭제됨 (2026-11-28): `chain-of-thought-design` |
+| 36 | `constraint-spec` | 삭제됨 (2026-11-28): `constraint-specification` |
+| 37 | `guardrails` | 삭제됨 (2026-11-28): `guardrail-design` |
+| 38 | `trust-calibration` | 삭제됨 (2026-11-28): `trust-calibration` |
+| 39 | `transparency-patterns` | 삭제됨 (2026-11-28): `transparency-patterns` |
+| 40 | `quality-rubrics` | 삭제됨 (2026-11-28): `output-quality-rubrics` |
+| 41 | `task-decomposition` | 삭제됨 (2026-11-28): `task-decomposition` |
+| 42 | `handoff-protocols` | 삭제됨 (2026-11-28): `handoff-protocols` |
 
 ## 원본과 제한
 
 `catalog/additions.json`에 저장소, 전체 커밋 SHA, 원본 경로, Git tree, 파일별 blob과 mode, 라이선스 보충 파일의 출처를 기록합니다. 모든 리소스는 배포 시 비실행 파일입니다.
 
-- #23–42는 [Owl-Listener/ai-design-skills](https://github.com/Owl-Listener/ai-design-skills/tree/f41b650435b62dec6d5b1dc3598ac4679f8b7ae7)의 `skills/` 원본입니다. 프로젝트 설계 가이드이며, 플러그인 등록이나 런타임 안전 보장이 아닙니다.
+- #23–42는 [Owl-Listener/ai-design-skills](https://github.com/Owl-Listener/ai-design-skills/tree/f41b650435b62dec6d5b1dc3598ac4679f8b7ae7)의 `skills/` 원본이었습니다. 2026-11-28에 삭제했습니다.
 - `blender-motion`과 `aftereffects-motion`의 upstream frontmatter는 YAML로 파싱되지 않습니다. 원본 전체를 `UPSTREAM_SKILL.md`로 유지하고, Veyrix가 작성한 별도 `SKILL.md`만 탐색 진입점으로 사용합니다. 다른 원본 파일은 경로와 바이트가 그대로입니다.
 - Anthropic의 세 Skill은 Apache 2.0입니다. `canvas-design`에는 SIL OFL 1.1 폰트와 고지가 모두 포함됩니다. 나머지 원본은 MIT입니다. 카탈로그는 외부 서비스, 브랜드, 브라우저 또는 렌더러에 대한 사용권을 부여하지 않습니다.
 - Gemini, Blender, After Effects, Remotion, 외부 MCP, 패키지, 자격 증명은 설치하지 않습니다. 일부 템플릿을 열면 외부 글꼴 또는 JavaScript를 요청할 수 있습니다. 조건부 수락은 설치, 유료 호출, 데이터 전송 또는 도구 실행에 대한 승인이 아닙니다.
+
+## 삭제 기록 (2026-11-28)
+
+#23–42의 20개 Skill, add-on, 카탈로그 항목을 삭제했습니다. 삭제 이유는 다음과 같습니다.
+
+- 내용이 AI 제품의 프롬프트·대화 설계 개요(각 3–8KB)입니다. 코딩 에이전트의 작업 지침이 아닙니다.
+- `constraint-specification` 같은 넓은 description은 관계없는 작업에서도 선택될 수 있습니다.
+- 코딩 에이전트의 규칙은 [전역 템플릿](agents/GLOBAL_AGENTS.md)과 프로젝트 `AGENTS.md`가 맡습니다.
+
+이 20개를 포함한 pin을 쓰는 기존 프로젝트는 그대로 동작합니다. 삭제 후 pin으로 `update`하면
+`SOURCE_MISSING`으로 쓰기 없이 막힙니다. 먼저 `veyrix.yml`의 `addons`에서 해당 ID를 빼고 다시 실행합니다.
+원본 출처와 해시는 삭제 전 커밋의 `catalog/additions.json`에 남아 있습니다. 절차는
+[카탈로그 삭제 정책](CATALOG.md#removed-skills-2026-11-28)을 따릅니다.
 
 ## 선택 예시
 

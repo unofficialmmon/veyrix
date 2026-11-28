@@ -23,8 +23,8 @@ spec.loader.exec_module(checker)
 class CatalogTests(unittest.TestCase):
     def test_real_catalog_integrity_and_migration(self):
         out=checker.check(REPO)
-        self.assertEqual(out['skills'],236)
-        self.assertEqual(out['addons'],240)
+        self.assertEqual(out['skills'],216)
+        self.assertEqual(out['addons'],220)
         self.assertEqual(out['migration'],{'KEEP':43,'DEFER':3,'EXCLUDE':49})
         self.assertEqual(out['host_runtime'],'NOT_RUN')
 
