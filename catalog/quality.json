@@ -206,6 +206,28 @@
         "OUTSIDE_REFERENCE"
       ]
     },
+    "copy-editing": {
+      "behavior": "NOT_RUN",
+      "metrics": {
+        "body_lines": 486,
+        "body_tokens_estimate": 4370,
+        "description_chars": 390
+      },
+      "static": "PASS",
+      "warnings": []
+    },
+    "copywriting": {
+      "behavior": "NOT_RUN",
+      "metrics": {
+        "body_lines": 338,
+        "body_tokens_estimate": 3668,
+        "description_chars": 478
+      },
+      "static": "WARN",
+      "warnings": [
+        "CHAINED_REFERENCE"
+      ]
+    },
     "create-design-md": {
       "behavior": "NOT_RUN",
       "metrics": {
@@ -967,6 +989,16 @@
       "warnings": [
         "CHAINED_REFERENCE"
       ]
+    },
+    "simple-english": {
+      "behavior": "NOT_RUN",
+      "metrics": {
+        "body_lines": 73,
+        "body_tokens_estimate": 1703,
+        "description_chars": 869
+      },
+      "static": "PASS",
+      "warnings": []
     },
     "source-driven-development": {
       "behavior": "NOT_RUN",
@@ -2207,6 +2239,16 @@
         "body_lines": 5,
         "body_tokens_estimate": 53,
         "description_chars": 80
+      },
+      "static": "PASS",
+      "warnings": []
+    },
+    "writing-clearly-and-concisely": {
+      "behavior": "NOT_RUN",
+      "metrics": {
+        "body_lines": 90,
+        "body_tokens_estimate": 875,
+        "description_chars": 204
       },
       "static": "PASS",
       "warnings": []

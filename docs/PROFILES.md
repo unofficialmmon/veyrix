@@ -201,9 +201,13 @@ See [overlap guidance and TypeUI families](SKILL_OVERLAP.md).
 
 ## Writing / technical diagrams
 
-Select `humanizer` for prose editing. Select `diagram-design` for HTML/SVG diagrams;
-it requires `accept_limitations: [diagram-design]`. See the
-[upstream pins and usage limits](CATALOG.md#writing-and-diagram-add-ons).
+Select one prose editor: `humanizer` or `writing-clearly-and-concisely` (requires
+`accept_limitations: [writing-clearly-and-concisely]`). Select `copywriting` for new
+marketing copy and `copy-editing` for existing copy. Select `simple-english` for plain
+English documentation. Select `diagram-design` for HTML/SVG diagrams; it requires
+`accept_limitations: [diagram-design]`. See the
+[upstream pins and usage limits](CATALOG.md#writing-and-diagram-add-ons) and
+[overlap guidance](SKILL_OVERLAP.md#글쓰기).
 
 ## Penpot / competitive research
 

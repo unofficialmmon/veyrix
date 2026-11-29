@@ -1,5 +1,18 @@
 # Changelog
 
+## Unreleased — writing add-ons
+
+- Add four pinned MIT snapshots as opt-in add-ons: `copywriting` and `copy-editing`
+  (coreyhaines31/marketingskills), `simple-english` (AminBlg/SimpleEnglish), and conditional
+  `writing-clearly-and-concisely` (softaworks/agent-toolkit; its `signs-of-ai-writing.md` is
+  CC BY-SA Wikipedia text). Complete upstream trees, root licenses and Git tree identities are
+  recorded in `catalog/additions.json`. No profile selects them; `global-core` stays empty.
+- Reviewed and not added: `doc-coauthoring` (no license file in its folder),
+  `technical-writing` (no canonical upstream), `process-business-writing` (no upstream found),
+  and a prose `no-ai-slop` (the ID is the existing UI Skill).
+- See [writing add-ons](docs/CATALOG.md#writing-and-diagram-add-ons) and
+  [overlap guidance](docs/SKILL_OVERLAP.md#글쓰기).
+
 ## Unreleased — behavioral evaluation round 1
 
 - Run T2 round 1 with approval: `verification-before-completion` and `regression-proof`, 3 scenarios,

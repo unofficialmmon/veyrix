@@ -1454,6 +1454,152 @@
         "upstreamPath": "skills/compose-ui-testing-patterns"
       }
     },
+    "copy-editing": {
+      "files_git_blob": {
+        "LICENSE.source.txt": "7c48dd638a9ebed49a8ef0c0c4eea90105381cdf",
+        "SKILL.md": "2065709be9c2571fc34ad79a0f453fb040d8c1c0",
+        "evals/evals.json": "583b3289c20d1f3f581192192210a0b4f4a8b0e6",
+        "references/checklist.md": "1f33b2100a1d49db4858987e4b6bcbbd783d5b79",
+        "references/content-refresh.md": "5def44f806c36e66b1d69400c33ec63a4e0d024d",
+        "references/plain-english-alternatives.md": "2fc323557dabdee6ee9f0a52e2a4c24f473fc775"
+      },
+      "host_runtime": "NOT_RUN",
+      "intake": {
+        "distribution_mode": "100644",
+        "kind": "preserved",
+        "local_files": [],
+        "supplement_sources": {
+          "LICENSE.source.txt": {
+            "commit": "2bf95edb4ebd37198ab7fd18b99ba95c2145ec64",
+            "git_blob": "7c48dd638a9ebed49a8ef0c0c4eea90105381cdf",
+            "path": "LICENSE",
+            "repository": "coreyhaines31/marketingskills"
+          }
+        },
+        "upstream_files": {
+          "SKILL.md": {
+            "git_blob": "2065709be9c2571fc34ad79a0f453fb040d8c1c0",
+            "mode": "100644",
+            "path": "SKILL.md"
+          },
+          "evals/evals.json": {
+            "git_blob": "583b3289c20d1f3f581192192210a0b4f4a8b0e6",
+            "mode": "100644",
+            "path": "evals/evals.json"
+          },
+          "references/checklist.md": {
+            "git_blob": "1f33b2100a1d49db4858987e4b6bcbbd783d5b79",
+            "mode": "100644",
+            "path": "references/checklist.md"
+          },
+          "references/content-refresh.md": {
+            "git_blob": "5def44f806c36e66b1d69400c33ec63a4e0d024d",
+            "mode": "100644",
+            "path": "references/content-refresh.md"
+          },
+          "references/plain-english-alternatives.md": {
+            "git_blob": "2fc323557dabdee6ee9f0a52e2a4c24f473fc775",
+            "mode": "100644",
+            "path": "references/plain-english-alternatives.md"
+          }
+        },
+        "upstream_name": "copy-editing",
+        "upstream_tree": "971a1693d4c7e667d90191eef0de01327a5c4769"
+      },
+      "limitations": [
+        "Edits existing marketing copy; use `copywriting` for new copy. It reads `.agents/product-marketing.md` or `.claude/product-marketing.md` when present; Veyrix does not create that file. Related Skills it names (`marketing-psychology`, `ab-testing`) are not in this catalog. `evals/evals.json` is upstream evaluation data that Veyrix does not run.",
+        "The repository root LICENSE is preserved as LICENSE.source.txt. Real host loading and outcome evaluation NOT_RUN."
+      ],
+      "origin": {
+        "commit": "2bf95edb4ebd37198ab7fd18b99ba95c2145ec64",
+        "path": "skills/copy-editing",
+        "repository": "coreyhaines31/marketingskills"
+      },
+      "path": "skills/copy-editing",
+      "required_skills": [],
+      "status": "available",
+      "upstream": {
+        "license": "MIT",
+        "licenseEvidence": "repository root LICENSE copied unchanged as LICENSE.source.txt",
+        "revision": "2bf95edb4ebd37198ab7fd18b99ba95c2145ec64",
+        "source": "https://github.com/coreyhaines31/marketingskills",
+        "sourceType": "external",
+        "upstreamPath": "skills/copy-editing"
+      }
+    },
+    "copywriting": {
+      "files_git_blob": {
+        "LICENSE.source.txt": "7c48dd638a9ebed49a8ef0c0c4eea90105381cdf",
+        "SKILL.md": "d70d0b8855f2dc1ed06b9d72a373cdc448ed4e8e",
+        "evals/evals.json": "f903d8b9db5b201c71589278aff29bf3293043fa",
+        "references/ai-tells.md": "0a93ab3b88fc2c683ff6280db187644a7aa04612",
+        "references/copy-frameworks.md": "c19bc984e6f64e89d7c234ee110a368e60284ab4",
+        "references/natural-transitions.md": "5fba31a5d3bf0f35a9cc62605af5ceaa454a6186"
+      },
+      "host_runtime": "NOT_RUN",
+      "intake": {
+        "distribution_mode": "100644",
+        "kind": "preserved",
+        "local_files": [],
+        "supplement_sources": {
+          "LICENSE.source.txt": {
+            "commit": "2bf95edb4ebd37198ab7fd18b99ba95c2145ec64",
+            "git_blob": "7c48dd638a9ebed49a8ef0c0c4eea90105381cdf",
+            "path": "LICENSE",
+            "repository": "coreyhaines31/marketingskills"
+          }
+        },
+        "upstream_files": {
+          "SKILL.md": {
+            "git_blob": "d70d0b8855f2dc1ed06b9d72a373cdc448ed4e8e",
+            "mode": "100644",
+            "path": "SKILL.md"
+          },
+          "evals/evals.json": {
+            "git_blob": "f903d8b9db5b201c71589278aff29bf3293043fa",
+            "mode": "100644",
+            "path": "evals/evals.json"
+          },
+          "references/ai-tells.md": {
+            "git_blob": "0a93ab3b88fc2c683ff6280db187644a7aa04612",
+            "mode": "100644",
+            "path": "references/ai-tells.md"
+          },
+          "references/copy-frameworks.md": {
+            "git_blob": "c19bc984e6f64e89d7c234ee110a368e60284ab4",
+            "mode": "100644",
+            "path": "references/copy-frameworks.md"
+          },
+          "references/natural-transitions.md": {
+            "git_blob": "5fba31a5d3bf0f35a9cc62605af5ceaa454a6186",
+            "mode": "100644",
+            "path": "references/natural-transitions.md"
+          }
+        },
+        "upstream_name": "copywriting",
+        "upstream_tree": "1987bb2691c0de702a0563bc805be6185c9bf683"
+      },
+      "limitations": [
+        "Marketing page copy guidance. It reads `.agents/product-marketing.md` or `.claude/product-marketing.md` when present; Veyrix does not create that file. Related Skills it names (`cro`, `emails`, `popups`, `ab-testing`, designskills `web-design`) are not in this catalog. `evals/evals.json` is upstream evaluation data that Veyrix does not run.",
+        "Claim guidance does not verify facts. The repository root LICENSE is preserved as LICENSE.source.txt. Real host loading and outcome evaluation NOT_RUN."
+      ],
+      "origin": {
+        "commit": "2bf95edb4ebd37198ab7fd18b99ba95c2145ec64",
+        "path": "skills/copywriting",
+        "repository": "coreyhaines31/marketingskills"
+      },
+      "path": "skills/copywriting",
+      "required_skills": [],
+      "status": "available",
+      "upstream": {
+        "license": "MIT",
+        "licenseEvidence": "repository root LICENSE copied unchanged as LICENSE.source.txt",
+        "revision": "2bf95edb4ebd37198ab7fd18b99ba95c2145ec64",
+        "source": "https://github.com/coreyhaines31/marketingskills",
+        "sourceType": "external",
+        "upstreamPath": "skills/copywriting"
+      }
+    },
     "create-design-md": {
       "files_git_blob": {
         "LICENSE.source.txt": "cac7c466df604fc44527fd89d9662626bab57354",
@@ -4884,6 +5030,79 @@
       },
       "path": "skills/shadcn",
       "status": "available"
+    },
+    "simple-english": {
+      "files_git_blob": {
+        "LICENSE.source.txt": "e3dd42a3e6dc3ba07a742a83d27b5377a719e814",
+        "SKILL.md": "ac85b28d6a8ab3b946a4f11c29ef056ee4c61df2",
+        "references/rule-catalog.md": "23fd3b823e529b2e2c3f134dd51bf6e2056c88d3",
+        "references/strict-vocabulary.md": "2233a6da3b35c3e6845722496644e6d555b66b7f",
+        "references/use-cases.md": "10b2862740a57f3b091a8c7ff7e5399d548dea18",
+        "references/word-swaps.md": "5747f6cb58c029c52b09620f2212acd3ae843336"
+      },
+      "host_runtime": "NOT_RUN",
+      "intake": {
+        "distribution_mode": "100644",
+        "kind": "preserved",
+        "local_files": [],
+        "supplement_sources": {
+          "LICENSE.source.txt": {
+            "commit": "300432a9e4c473229a7049ab61b8ca2522d9214c",
+            "git_blob": "e3dd42a3e6dc3ba07a742a83d27b5377a719e814",
+            "path": "LICENSE",
+            "repository": "AminBlg/SimpleEnglish"
+          }
+        },
+        "upstream_files": {
+          "SKILL.md": {
+            "git_blob": "ac85b28d6a8ab3b946a4f11c29ef056ee4c61df2",
+            "mode": "100644",
+            "path": "SKILL.md"
+          },
+          "references/rule-catalog.md": {
+            "git_blob": "23fd3b823e529b2e2c3f134dd51bf6e2056c88d3",
+            "mode": "100644",
+            "path": "references/rule-catalog.md"
+          },
+          "references/strict-vocabulary.md": {
+            "git_blob": "2233a6da3b35c3e6845722496644e6d555b66b7f",
+            "mode": "100644",
+            "path": "references/strict-vocabulary.md"
+          },
+          "references/use-cases.md": {
+            "git_blob": "10b2862740a57f3b091a8c7ff7e5399d548dea18",
+            "mode": "100644",
+            "path": "references/use-cases.md"
+          },
+          "references/word-swaps.md": {
+            "git_blob": "5747f6cb58c029c52b09620f2212acd3ae843336",
+            "mode": "100644",
+            "path": "references/word-swaps.md"
+          }
+        },
+        "upstream_name": "simple-english",
+        "upstream_tree": "eba2e47f10a70079f422226a70102d50e259102a"
+      },
+      "limitations": [
+        "Writes English in the spirit of ASD-STE100. Its reply rules (answer first, prose by default) also shape chat replies; user and project response-language rules still take precedence.",
+        "Only the Skill folder is distributed; the upstream plugin hook and output style are not installed. The upstream effect measurement is not reproduced by Veyrix. The repository root LICENSE is preserved as LICENSE.source.txt. Real host loading and outcome evaluation NOT_RUN."
+      ],
+      "origin": {
+        "commit": "300432a9e4c473229a7049ab61b8ca2522d9214c",
+        "path": "skills/simple-english",
+        "repository": "AminBlg/SimpleEnglish"
+      },
+      "path": "skills/simple-english",
+      "required_skills": [],
+      "status": "available",
+      "upstream": {
+        "license": "MIT",
+        "licenseEvidence": "repository root LICENSE copied unchanged as LICENSE.source.txt",
+        "revision": "300432a9e4c473229a7049ab61b8ca2522d9214c",
+        "source": "https://github.com/AminBlg/SimpleEnglish",
+        "sourceType": "external",
+        "upstreamPath": "skills/simple-english"
+      }
     },
     "stitch-enhance-prompt": {
       "files_git_blob": {
@@ -12513,6 +12732,97 @@
         "source": "https://github.com/obra/superpowers",
         "sourceType": "external",
         "upstreamPath": "skills/verification-before-completion"
+      }
+    },
+    "writing-clearly-and-concisely": {
+      "files_git_blob": {
+        "LICENSE.source.txt": "fc473440ee9ae27aa3d774bcd3888496ef0fad2d",
+        "README.md": "c0cc968ebfe0b5387ba71fec2af2374bfc90d3ef",
+        "SKILL.md": "215c9b290db4bccb1cf2f247f8e16ae2c5838f97",
+        "elements-of-style/01-introductory.md": "6896b3a026148dffaf828394a4a03596a7e42f91",
+        "elements-of-style/02-elementary-rules-of-usage.md": "7d8448491956b6bbb023ca0d44bbed3a67b5226d",
+        "elements-of-style/03-elementary-principles-of-composition.md": "42dd60017601232d457b451a5823a234601b9614",
+        "elements-of-style/04-a-few-matters-of-form.md": "bad4a9c7c48d3786446b474868b2b5b63331b5e9",
+        "elements-of-style/05-words-and-expressions-commonly-misused.md": "fa4e2dc4e63a2209f30bdb86dd1758a864b32a7c",
+        "signs-of-ai-writing.md": "54b387cef8630f8aff9f445a438b1dfcd207ced3"
+      },
+      "host_runtime": "NOT_RUN",
+      "intake": {
+        "distribution_mode": "100644",
+        "kind": "preserved",
+        "local_files": [],
+        "supplement_sources": {
+          "LICENSE.source.txt": {
+            "commit": "3027f20f3181758385a1bb8c022d4041dfb4de84",
+            "git_blob": "fc473440ee9ae27aa3d774bcd3888496ef0fad2d",
+            "path": "LICENSE",
+            "repository": "softaworks/agent-toolkit"
+          }
+        },
+        "upstream_files": {
+          "README.md": {
+            "git_blob": "c0cc968ebfe0b5387ba71fec2af2374bfc90d3ef",
+            "mode": "100644",
+            "path": "README.md"
+          },
+          "SKILL.md": {
+            "git_blob": "215c9b290db4bccb1cf2f247f8e16ae2c5838f97",
+            "mode": "100644",
+            "path": "SKILL.md"
+          },
+          "elements-of-style/01-introductory.md": {
+            "git_blob": "6896b3a026148dffaf828394a4a03596a7e42f91",
+            "mode": "100644",
+            "path": "elements-of-style/01-introductory.md"
+          },
+          "elements-of-style/02-elementary-rules-of-usage.md": {
+            "git_blob": "7d8448491956b6bbb023ca0d44bbed3a67b5226d",
+            "mode": "100644",
+            "path": "elements-of-style/02-elementary-rules-of-usage.md"
+          },
+          "elements-of-style/03-elementary-principles-of-composition.md": {
+            "git_blob": "42dd60017601232d457b451a5823a234601b9614",
+            "mode": "100644",
+            "path": "elements-of-style/03-elementary-principles-of-composition.md"
+          },
+          "elements-of-style/04-a-few-matters-of-form.md": {
+            "git_blob": "bad4a9c7c48d3786446b474868b2b5b63331b5e9",
+            "mode": "100644",
+            "path": "elements-of-style/04-a-few-matters-of-form.md"
+          },
+          "elements-of-style/05-words-and-expressions-commonly-misused.md": {
+            "git_blob": "fa4e2dc4e63a2209f30bdb86dd1758a864b32a7c",
+            "mode": "100644",
+            "path": "elements-of-style/05-words-and-expressions-commonly-misused.md"
+          },
+          "signs-of-ai-writing.md": {
+            "git_blob": "54b387cef8630f8aff9f445a438b1dfcd207ced3",
+            "mode": "100644",
+            "path": "signs-of-ai-writing.md"
+          }
+        },
+        "upstream_name": "writing-clearly-and-concisely",
+        "upstream_tree": "4bb2d919b567277219f7a18358bd05e0a1679a77"
+      },
+      "limitations": [
+        "`signs-of-ai-writing.md` (about 95 KB) reproduces Wikipedia's \"Signs of AI writing\" page. Wikipedia text is licensed CC BY-SA 4.0, which the repository MIT license does not replace. Keep the upstream README attribution and treat that file under its original terms.",
+        "`elements-of-style/` summarizes Strunk's 1918 The Elements of Style. The SKILL.md context strategy asks the host to dispatch a subagent; without subagents, load one section file directly. Overlaps `humanizer`; select one prose editor. The repository root LICENSE is preserved as LICENSE.source.txt. Real host loading and outcome evaluation NOT_RUN."
+      ],
+      "origin": {
+        "commit": "3027f20f3181758385a1bb8c022d4041dfb4de84",
+        "path": "skills/writing-clearly-and-concisely",
+        "repository": "softaworks/agent-toolkit"
+      },
+      "path": "skills/writing-clearly-and-concisely",
+      "required_skills": [],
+      "status": "conditional",
+      "upstream": {
+        "license": "MIT",
+        "licenseEvidence": "repository root LICENSE copied unchanged as LICENSE.source.txt",
+        "revision": "3027f20f3181758385a1bb8c022d4041dfb4de84",
+        "source": "https://github.com/softaworks/agent-toolkit",
+        "sourceType": "external",
+        "upstreamPath": "skills/writing-clearly-and-concisely"
       }
     },
     "writing-plans": {
