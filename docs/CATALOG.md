@@ -116,12 +116,29 @@ The original 119-design Skill intake stays intact. Four pinned upstream addition
 | --- | --- | --- |
 | `humanizer` | [blader/humanizer](https://github.com/blader/humanizer/tree/a32f24407364c74c812b43c15926d638bee1e072) | Prose editing. Preserves the root `SKILL.md` that upstream documents as a standalone install, plus the root `LICENSE` as `LICENSE.source.txt`. Does not install the upstream plugin or Pi package. |
 | `diagram-design` | [cathrynlavery/diagram-design](https://github.com/cathrynlavery/diagram-design/tree/0ab077f2291e9056554d48a90c4ff45f0b7029a5) | HTML/SVG technical and product diagrams. Preserves the complete `skills/diagram-design` tree and the root `LICENSE`. Uses the earlier 1.0 snapshot from before the third-party icon bundle, not the current plugin's import or export tooling. |
+| `copywriting` | [coreyhaines31/marketingskills](https://github.com/coreyhaines31/marketingskills/tree/2bf95edb4ebd37198ab7fd18b99ba95c2145ec64/skills/copywriting) | New marketing page copy. Preserves the complete `skills/copywriting` tree and the root `LICENSE`. |
+| `copy-editing` | [coreyhaines31/marketingskills](https://github.com/coreyhaines31/marketingskills/tree/2bf95edb4ebd37198ab7fd18b99ba95c2145ec64/skills/copy-editing) | Editing existing marketing copy. Preserves the complete `skills/copy-editing` tree and the root `LICENSE`. |
+| `simple-english` | [AminBlg/SimpleEnglish](https://github.com/AminBlg/SimpleEnglish/tree/300432a9e4c473229a7049ab61b8ca2522d9214c/skills/simple-english) | Plain English in the spirit of ASD-STE100. Preserves the complete `skills/simple-english` tree and the root `LICENSE`. Does not install the upstream plugin hook or output style. |
+| `writing-clearly-and-concisely` | [softaworks/agent-toolkit](https://github.com/softaworks/agent-toolkit/tree/3027f20f3181758385a1bb8c022d4041dfb4de84/skills/writing-clearly-and-concisely) | General prose rules from Strunk's *The Elements of Style*. Preserves the complete tree and the root `LICENSE`. Conditional: see the license note below. |
 
 Each add-on selects only its named Skill. No base profile or existing add-on
-selects either. On a Veyrix source pin that includes them, use
-`--addon humanizer`, or `--addon diagram-design --accept-limitations diagram-design`.
-For an existing manifest, add the names to `addons` and add `diagram-design` to
-`accept_limitations` only if selected. Normal `sync` does not change the pin.
+selects them. On a Veyrix source pin that includes them, use `--addon <id>`.
+`diagram-design` and `writing-clearly-and-concisely` also need
+`--accept-limitations <id>`. For an existing manifest, add the names to `addons`
+and add the conditional IDs to `accept_limitations` only if selected. Normal
+`sync` does not change the pin.
+
+`writing-clearly-and-concisely` ships `signs-of-ai-writing.md`, a copy of
+Wikipedia's "Signs of AI writing" page. Wikipedia text is CC BY-SA 4.0; the
+repository MIT license does not replace that. The upstream README keeps the
+attribution. `copywriting` and `copy-editing` read `.agents/product-marketing.md`
+when it exists; Veyrix does not create it, and the related marketing Skills they
+name are not in this catalog. `simple-english` also shapes chat replies; user and
+project response-language rules still take precedence.
+
+`doc-coauthoring` (anthropics/skills) was reviewed and not added: its folder has
+no license file, unlike sibling Skills in that repository, and Veyrix does not
+borrow another folder's license as evidence.
 
 Diagram Design's upstream onboarding can write `references/style-guide.md`.
 Keep that managed file unchanged. Choose the default style or apply brand tokens

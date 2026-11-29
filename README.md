@@ -225,7 +225,7 @@ Skills to test their existence. See [ownership and recovery](docs/ARCHITECTURE.m
 
 ## Catalog and quality
 
-There are **216 available/conditional Skill directories**. Twenty AI-product design
+There are **220 available/conditional Skill directories**. Twenty AI-product design
 guides were [removed on 2026-11-28](docs/CATALOG.md#removed-skills-2026-11-28). The historical
 95-entry migration inventory remains unchanged. Later additions retain source
 records in `catalog/additions.json`. The [simplicity and architecture
@@ -234,7 +234,7 @@ add-ons](docs/WORPSENSE_DESIGN_SKILLS.md), and [Superpowers
 add-ons](docs/SUPERPOWERS_SKILLS.md) are opt-in.
 
 There are **15 explicit profiles (14 project profiles and the intentionally empty
-global `global-core`) and 220 optional add-ons**. Existing profiles
+global `global-core`) and 224 optional add-ons**. Existing profiles
 and add-ons keep their previous selections, except that `java-spring-maven` adds
 the [`plain-code` pilot](docs/PLAIN_CODE_PILOT.md). Existing pins are unchanged
 until an explicit update. The two newer profiles are
@@ -276,7 +276,7 @@ file; its entry is conditional.
 - [Global Claude Code baseline](docs/agents/GLOBAL_CLAUDE.md)
 - [Global scope for user-level Skills](docs/GLOBAL_SCOPE.md)
 - [Project AGENTS authoring prompt](docs/agents/PROJECT_AGENTS_AUTHORING_PROMPT.md)
-- [Catalog provenance and the Humanizer / Diagram Design add-ons](docs/CATALOG.md#writing-and-diagram-add-ons)
+- [Catalog provenance and the writing / Diagram Design add-ons](docs/CATALOG.md#writing-and-diagram-add-ons)
 - [Migration decisions and existing-project migration](docs/MIGRATION.md)
 - [External tools stay external](docs/EXTERNAL_TOOLS.md)
 - [Tests and unverified host behavior](docs/VALIDATION.md)
