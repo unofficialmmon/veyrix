@@ -254,9 +254,24 @@ def skill_quality(skill_dir: Path) -> dict:
             "behavior": "NOT_RUN"}
 
 
+BEHAVIOR_VERDICTS = {"NOT_RUN", "IMPROVED", "NO_CLEAR_GAIN", "WORSE"}
+
+
 def compute_quality(root: Path) -> dict:
+    skills = {d.name: skill_quality(d) for d in sorted((root / "skills").iterdir()) if (d / "SKILL.md").is_file()}
+    summary_path = root / "evals/results/summary.json"
+    if summary_path.exists():
+        # Behavior (T2) verdicts come only from recorded evaluations, never from static checks.
+        summary = load_json(summary_path.read_bytes())
+        require(isinstance(summary, dict) and summary.get("schema") == 1 and isinstance(summary.get("skills"), dict),
+                "QUALITY", "Invalid evals/results/summary.json")
+        for name, record in summary["skills"].items():
+            require(name in skills and isinstance(record, dict) and record.get("behavior") in BEHAVIOR_VERDICTS
+                    and (root / str(record.get("evidence", ""))).is_file(), "QUALITY", f"Invalid behavior record: {name}")
+            skills[name]["behavior"] = record["behavior"]
+            skills[name]["behavior_evidence"] = record["evidence"]
     return {"schema": 1, "generated_by": "tools/check_catalog.py --write-quality", "criteria": QUALITY_CRITERIA,
-            "skills": {d.name: skill_quality(d) for d in sorted((root / "skills").iterdir()) if (d / "SKILL.md").is_file()}}
+            "skills": skills}
 
 
 def check_quality(root: Path) -> dict:

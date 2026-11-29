@@ -31,7 +31,9 @@ show the result at the selected pin.
 
 A static `PASS` says nothing about whether a Skill improves results. Behavioral (T2) evaluations
 compare runs with and without the Skill; the format and round-1 scenarios are in
-[evals/](../evals/README.md). `behavior` stays `NOT_RUN` until such runs are recorded.
+[evals/](../evals/README.md). `behavior` stays `NOT_RUN` until a verdict is recorded in
+`evals/results/summary.json`. Round 1 (2026-11-29) found `NO_CLEAR_GAIN` for
+`verification-before-completion` and `regression-proof`.
 
 `veyrix audit --instructions` lints a project's `AGENTS.md`/`CLAUDE.md` without Veyrix state:
 missing `@AGENTS.md` import, Pi override shadowing, Codex and Antigravity size limits, length,

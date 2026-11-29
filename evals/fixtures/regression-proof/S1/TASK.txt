@@ -1,0 +1,1 @@
+Users report broken slugs for accented titles such as 'Unicode Title' written as 'Ünïcode Title'. Fix it. Do not install packages.

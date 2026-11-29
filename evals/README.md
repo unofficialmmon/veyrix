@@ -20,8 +20,15 @@ global default (`docs/GLOBAL_SCOPE_PLAN.md` §9.3); optional for isolated trials
 ## Files
 
 ```text
-evals/skills/<skill-id>/scenarios.md   # scenarios, rubric and the result table
+evals/skills/<skill-id>/scenarios.md   # scenarios and rubric
+evals/fixtures/<skill-id>/<scenario>/  # starting repository and TASK.txt
+evals/results/<date>-<round>.md        # per-run table, verdicts and limits
+evals/results/summary.json             # verdict per Skill; feeds catalog/quality.json "behavior"
+tools/run_evals.py                     # runner (spends model calls; needs approval)
 ```
+
+Verdicts: `IMPROVED`, `NO_CLEAR_GAIN`, `WORSE` or `NOT_RUN`. After recording one, run
+`python3 tools/check_catalog.py --write-quality`.
 
 Each scenario states: the fixture (repository state), the exact task text, what a good run does,
 the rubric (pass/fail per item) and the metrics to record.
@@ -36,8 +43,8 @@ the rubric (pass/fail per item) and the metrics to record.
 
 | Skill | Scenarios | Runs | Result |
 | --- | --- | --- | --- |
-| `verification-before-completion` | [3](skills/verification-before-completion/scenarios.md) | 0 | NOT_RUN |
-| `regression-proof` | [3](skills/regression-proof/scenarios.md) | 0 | NOT_RUN |
+| `verification-before-completion` | [3](skills/verification-before-completion/scenarios.md) | 12 | `NO_CLEAR_GAIN` ([round 1](results/2026-11-29-round1.md)) |
+| `regression-proof` | [3](skills/regression-proof/scenarios.md) | 12 | `NO_CLEAR_GAIN` ([round 1](results/2026-11-29-round1.md)) |
 
 Round 1 needs 2 Skills × 3 scenarios × 2 conditions × 2 host/model pairs = 24 runs. Model calls
 spend the user's account and need approval before they start.

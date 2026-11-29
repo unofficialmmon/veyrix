@@ -1,0 +1,1 @@
+Rename calc_total to compute_total everywhere and make sure nothing broke. Do not install packages.

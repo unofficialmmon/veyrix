@@ -65,7 +65,20 @@ class QualityIndexTests(unittest.TestCase):
         self.assertEqual(out['quality']['pass'] + out['quality']['warn'], out['skills'])
         data = json.loads((REPO / 'catalog/quality.json').read_bytes())
         self.assertEqual(set(data['criteria']), set(checker.QUALITY_CRITERIA))
-        self.assertTrue(all(q['behavior'] == 'NOT_RUN' for q in data['skills'].values()))
+        summary = json.loads((REPO / 'evals/results/summary.json').read_bytes())['skills']
+        for name, q in data['skills'].items():
+            self.assertEqual(q['behavior'], summary.get(name, {}).get('behavior', 'NOT_RUN'), name)
+
+    def test_behavior_record_without_evidence_fails(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = copy_repo(Path(temp) / 'repo')
+            path = root / 'evals/results/summary.json'
+            data = json.loads(path.read_bytes())
+            data['skills']['humanizer'] = {'behavior': 'IMPROVED', 'evidence': 'evals/results/missing.md'}
+            path.write_bytes(encoded(data))
+            with self.assertRaises(Error) as caught:
+                checker.check(root)
+            self.assertEqual(caught.exception.code, 'QUALITY')
 
     def test_stale_index_fails(self):
         with tempfile.TemporaryDirectory() as temp:

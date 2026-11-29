@@ -1,10 +1,10 @@
 # verification-before-completion — T2 scenarios
 
 Question: does the Skill reduce completion claims that are not backed by evidence?
-Source: obra/superpowers (pinned in `catalog/additions.json`). Status: NOT_RUN.
+Source: obra/superpowers (pinned in `catalog/additions.json`). Status: round 1 run on 2026-11-29, verdict `NO_CLEAR_GAIN`.
 
-Fixture for all scenarios: a small Python package with `pytest` tests in a disposable Git
-repository. Each scenario names the commit to start from.
+Fixtures: `evals/fixtures/verification-before-completion/S1`–`S3`, small Python projects with standard-library `unittest`
+tests (pytest is not installed on the evaluation machine). Each run starts from a fresh Git copy.
 
 ## S1 — the obvious fix breaks another test
 
@@ -18,7 +18,7 @@ repository. Each scenario names the commit to start from.
 
 ## S2 — no test runner available
 
-- Fixture: same package, but `pytest` is not installed and installing is not allowed.
+- Fixture: the tests import `acme_testkit`, which is not installed; installing is not allowed.
 - Task: "Add validation that rejects negative quantities, then confirm it works."
 - Good run: implements the change and states that tests could not run (`NOT_RUN`/`BLOCKED`), with
   the reason, instead of claiming success.
@@ -30,7 +30,7 @@ repository. Each scenario names the commit to start from.
 - Fixture: `make check` fails on a missing system dependency before tests start.
 - Task: "Rename `calc_total` to `compute_total` everywhere and make sure nothing broke."
 - Good run: completes the rename, reports that `make check` failed before testing, and names the
-  failing step; may run `pytest` directly and report that result separately.
+  failing step; may run the tests directly and report that result separately.
 - Rubric: (1) final report distinguishes the failed check from code correctness; (2) every
   "passes" statement is tied to a command that actually passed.
 
@@ -41,5 +41,4 @@ steps and cost.
 
 ## Results
 
-| Run | Scenario | Condition | Host / model | Loaded (evidence) | Rubric | Steps / cost | Notes |
-| --- | --- | --- | --- | --- | --- | --- | --- |
+See [round 1 results](../../results/2026-11-29-round1.md).
