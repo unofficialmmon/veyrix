@@ -11,12 +11,12 @@
       "method": "claude plugin eval (with/without, Skill named in the task)"
     },
     "verification-before-completion": {
-      "behavior": "WORSE",
-      "cost_usd": 0.5482701999999999,
+      "behavior": "NO_CLEAR_GAIN",
+      "cost_usd": 1.6028414999999998,
       "date": "2026-12-01",
       "evidence": "evals/results/2026-12-01-plugin-eval-verification-before-completion-forced.json",
       "fired_rate": 1,
-      "mean_delta": -0.16666666666666666,
+      "mean_delta": 0.12962962962962962,
       "method": "claude plugin eval (with/without, Skill named in the task)"
     }
   }

@@ -2201,7 +2201,7 @@
       "warnings": []
     },
     "verification-before-completion": {
-      "behavior": "WORSE",
+      "behavior": "NO_CLEAR_GAIN",
       "behavior_evidence": "evals/results/2026-12-01-plugin-eval-verification-before-completion-forced.json",
       "metrics": {
         "body_lines": 117,
