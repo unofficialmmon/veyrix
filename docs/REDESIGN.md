@@ -289,6 +289,8 @@ Windows 경로와 junction 인식은 V0에서 실측합니다.
 | | **진행 상황 (2026-11-30)**: 구현함. 7개 사본 리허설 모두 Skill 파일 변경 0, 이후 적용 0. SSH 별칭 키 문제 발견·수정. 카탈로그 출처 220개를 `sources/`로(갱신 가능 80). 원본 7개도 이관 완료(프로젝트 저장소 커밋은 사용자 몫). [V2_MIGRATION.md](V2_MIGRATION.md) | 사본 리허설, Linux·Windows |
 | V6 사용량·평가 | 사용량 집계, `claude plugin eval` 연동, 화면 표시 | 로그 fixture 파싱 테스트, 실제 평가 1건 기록 |
 | | **진행 상황 (2026-11-30)**: 사용량(`usage`, opt-in 화면 표시, 안 쓰는 Skill 안내)과 `scorecard` 구현. Claude Code 기록만 셀 수 있음. 평가 자동 실행(`claude plugin eval`)은 비용과 사례 변환이 필요해 보류, 기록된 판정은 화면·scorecard에 반영. | 기록 fixture 테스트, 실제 로컬 기록 읽기 확인, Linux·Windows |
+| V7 전역 범위 | `veyrix2 global`: 전역 Skill·지침, v1 전역 상태 이관, 전역 화면(`g`) | 가짜 HOME fixture, 다른 도구 파일 보존, 실제 HOME 사본 리허설 |
+| | **진행 상황 (2026-12-01)**: 구현함. 선택은 보관함 `global.json`, 소유권 기록은 `~/.veyrix/state.json`. 지침 렌더링은 v1과 같고 헤더만 `veyrix2`. 홈 폴더에서는 개인 PC도 충돌 시 멈춤. Antigravity 전역 Skill은 아직 미지원. | Linux·Windows 테스트, 이 PC 사본 리허설 |
 
 CI: 저장소가 공개로 바뀌어 표준 러너를 쓸 수 있게 됩니다. 마지막 실패 5건은 공개 전환 전 결제 차단(`job was not started`)이었습니다. v2는 Linux·macOS·Windows 3개 OS 매트릭스로 CI를 돌립니다.
 

@@ -101,6 +101,37 @@ wrapped or adapted are marked not updatable.
   eval cases converted from `evals/skills/*/scenarios.md`. Verdicts recorded in `evals/results/summary.json`
   already flow into the search screen and the scorecard.
 
+## Global scope (V7)
+
+Skills and instructions for every project, deployed under your home folder. Open it with `g` on the
+project screen, or run `veyrix2` in your home folder (the home folder is never a project).
+
+```sh
+veyrix2 global                         # selection and what sync would change
+veyrix2 global add verify-first --yes  # or remove; preview without --yes
+veyrix2 global instructions claude zcode --yes   # or: none
+veyrix2 global sync --yes              # update the library, then apply
+veyrix2 global migrate --yes           # take over the Veyrix v1 global state
+veyrix2 global undo
+```
+
+- The selection is `global.json` in the library, so it follows you to every PC; each PC applies it only
+  for the agents it uses. The ownership record is `~/.veyrix/state.json`.
+- Skills go to `~/.agents/skills/<id>/` (Codex, Pi and OpenCode read it) with links in
+  `~/.claude/skills/<id>` and `~/.zcode/skills/<id>`. Antigravity's personal Skill folder is not supported yet.
+- Instructions are the library template `instructions/global/AGENTS.md` (hash in
+  `catalog/instructions.json`) plus your `~/.agents/AGENTS.local.md`, rendered into owned copies:
+  `~/.agents/AGENTS.md` and one per agent (paths in [docs/GLOBAL_SCOPE.md](../docs/GLOBAL_SCOPE.md)).
+  Codex is not a target; `~/.claude/CLAUDE.md`, `~/.codex/AGENTS.md` and `~/.gemini/GEMINI.md` are never written.
+- Conflicts always stop here, on a personal PC too: other tools install Skills and rules in the same
+  folders, and Veyrix never replaces what it did not write. An edited rendered copy also stops; change the
+  overlay instead.
+- An agent whose user folder is moved (`CLAUDE_CONFIG_DIR`, `PI_CODING_AGENT_DIR`, `OPENCODE_CONFIG_DIR`,
+  `XDG_CONFIG_HOME`) is refused.
+- `migrate` takes over the files v1 wrote that are unchanged, saves the v1 selection to `global.json` and
+  retires `~/.agents/veyrix/` after a backup. It changes no Skill or instruction file; the next sync
+  re-renders the instructions with the `veyrix2` header.
+
 ## Engine (V1)
 
 - Copies `<library>/skills/<id>/` byte for byte into `<project>/.agents/skills/<id>/`.

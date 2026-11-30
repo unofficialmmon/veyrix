@@ -15,8 +15,9 @@ import { readState, type State } from "../state.js";
 import { effectiveSelection, saveShared, shareProject, unshareProject, SHARE_FILE } from "../share.js";
 import { applyMigration, planMigration, type MigrationPlan } from "../migrate.js";
 import { callsFor, skillUsage, type Usage } from "../usage.js";
+import { GlobalScreen } from "./GlobalScreen.js";
 
-type Screen = "agents" | "mode" | "library" | "setupDone" | "home" | "search" | "projAgents" | "confirm" | "done" | "share" | "migrate" | "error";
+type Screen = "agents" | "mode" | "library" | "setupDone" | "home" | "search" | "projAgents" | "confirm" | "done" | "share" | "migrate" | "global" | "error";
 
 interface Ctx {
   machine: Machine;
@@ -56,8 +57,10 @@ export function App({ cwd, start = "auto" }: AppProps): React.JSX.Element {
   const { exit } = useApp();
   const initialMachine = safe(() => readMachine(), null);
   const detection = detectAgents(userHome());
+  // The home folder is never a project: there the screens open on the global scope.
+  const atHome = safe(() => resolve(projectFor(resolve(cwd)).root) === resolve(userHome()), false);
 
-  const [screen, setScreen] = useState<Screen>(() => (start === "setup" || !initialMachine ? "agents" : "home"));
+  const [screen, setScreen] = useState<Screen>(() => (start === "setup" || !initialMachine ? "agents" : atHome ? "global" : "home"));
   const [cursor, setCursor] = useState(0);
   const [message, setMessage] = useState("");
   const [fatal, setFatal] = useState("");
@@ -72,7 +75,7 @@ export function App({ cwd, start = "auto" }: AppProps): React.JSX.Element {
   const [urlInput, setUrlInput] = useState("");
 
   // Project
-  const [ctx, setCtx] = useState<Ctx | null>(() => (initialMachine && start !== "setup" ? safeLoad(initialMachine, cwd, setFatal) : null));
+  const [ctx, setCtx] = useState<Ctx | null>(() => (initialMachine && start !== "setup" && !atHome ? safeLoad(initialMachine, cwd, setFatal) : null));
   const [kitsOn, setKitsOn] = useState<Set<string>>(() => initialKits(ctx));
   const [added, setAdded] = useState<Set<string>>(() => new Set(ctx ? ctx.v1?.selection.skills ?? savedOf(ctx)?.skills ?? [] : []));
   const [agentsOff, setAgentsOff] = useState<Set<AgentId>>(() => new Set(ctx ? ctx.v1?.selection.agentsOff ?? savedOf(ctx)?.agentsOff ?? [] : []));
@@ -86,6 +89,7 @@ export function App({ cwd, start = "auto" }: AppProps): React.JSX.Element {
 
   const go = (s: Screen, c = 0) => { setScreen(s); setCursor(c); setMessage(""); };
   const enterProject = (m: Machine) => {
+    if (atHome) { go("global"); return; }
     const loaded = safeLoad(m, cwd, setFatal);
     if (!loaded) { go("error"); return; }
     setCtx(loaded);
@@ -186,6 +190,7 @@ export function App({ cwd, start = "auto" }: AppProps): React.JSX.Element {
         else if (row.kind === "more") setShowAll((v) => !v);
         else { setSkipped(new Set()); const p = makePlan(new Set()); if (p) { setCurrent(p); go("confirm"); } }
       } else if (input === "s") go("search");
+      else if (input === "g") go("global");
       else if (input === "a") go("projAgents");
       else if (input === "k") setShowAll((v) => !v);
       else if (input === "t" && ctx) { setUntrack(false); go("share"); }
@@ -374,6 +379,13 @@ export function App({ cwd, start = "auto" }: AppProps): React.JSX.Element {
     );
   }
 
+  if (screen === "global") {
+    const m = ctx?.machine ?? readMachine();
+    if (!m) return <Frame><Text>이 PC 설정이 없습니다. veyrix2 setup을 먼저 실행하세요.</Text></Frame>;
+    return <GlobalScreen machine={m} skills={ctx?.skills ?? safe(() => listSkills(m.library), [])}
+      onBack={() => { if (atHome || !ctx) exit(); else { setCtx({ ...ctx, applied: readState(ctx.project.root) }); go("home"); } }} />;
+  }
+
   if (!ctx) return <Frame><Text>불러오는 중…</Text></Frame>;
 
   if (screen === "home") {
@@ -406,7 +418,7 @@ export function App({ cwd, start = "auto" }: AppProps): React.JSX.Element {
         </Box>
         {unusedLine(ctx, wanted())}
         <Box marginTop={1}><Text dimColor>켜질 Skill {total}개 · {appliedNow ? "적용됨" : "아직 적용 안 됨"} · 보관함 {libraryLine(ctx.library)}</Text></Box>
-        <Footer keys={`↑↓ 이동   Space 켜기/끄기   Enter 확인 후 적용   s 찾기   a 에이전트   k 모든 키트   ${ctx.library.managed ? "y 동기화   " : ""}${ctx.v1 ? "m 이관   " : ""}t ${ctx.shared ? "공유 끄기" : "팀 공유"}   q 나가기`} />
+        <Footer keys={`↑↓ 이동   Space 켜기/끄기   Enter 확인 후 적용   s 찾기   a 에이전트   g 전역   k 모든 키트   ${ctx.library.managed ? "y 동기화   " : ""}${ctx.v1 ? "m 이관   " : ""}t ${ctx.shared ? "공유 끄기" : "팀 공유"}   q 나가기`} />
       </Frame>
     );
   }

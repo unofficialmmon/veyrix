@@ -1,11 +1,14 @@
-import { agentById } from "./agents.js";
-import { apply } from "./apply.js";
+import { agentById, isAgentId, type AgentId } from "./agents.js";
+import { apply, undo } from "./apply.js";
+import { applyGlobalMigration, globalPlan, planGlobalMigration, readGlobal, saveGlobal } from "./global.js";
+import { INSTRUCTION_PATHS, INSTRUCTION_TARGETS } from "./instructions.js";
+import { userHome } from "./platform.js";
 import { listSkills, withCompanions } from "./catalog.js";
 import { readKits } from "./kits.js";
 import { VeyrixError } from "./library.js";
 import { commitLibraryFiles, libraryStatus, syncLibrary } from "./libsync.js";
 import { isManaged, libraryExists, readMachine, type Machine } from "./machine.js";
-import { plan } from "./plan.js";
+import { plan, type Plan } from "./plan.js";
 import { projectFor, selectedSkills } from "./selection.js";
 import { effectiveSelection, readShared, shareProject, unshareProject, SHARE_FILE } from "./share.js";
 import { addSkill, importV1Catalog, outdatedSkills, parseSource, readSource, updateSkill, type Review } from "./source.js";
@@ -244,5 +247,100 @@ export function scorecardCommand(input: CommandInput, out: Out): number {
   const days = Number(input.flags.get("days")?.[0] ?? 30);
   const s = scorecard(m, projectFor(input.cwd), days);
   out(input.json ? JSON.stringify(s, null, 2) : scorecardText(s));
+  return 0;
+}
+
+/* ---------- global scope ---------- */
+
+function globalPreview(p: Plan): string[] {
+  const lines: string[] = [];
+  const before = p.prev?.skills ?? [];
+  const after = p.next?.skills ?? [];
+  for (const id of after.filter((s) => !before.includes(s))) lines.push(`  + ${id}`);
+  for (const id of before.filter((s) => !after.includes(s))) lines.push(`  - ${id}`);
+  for (const op of p.ops) {
+    if (!INSTRUCTION_PATHS.includes(op.path)) continue;
+    lines.push(`  ${op.kind === "write" ? (op.change === "create" ? "+" : "~") : "-"} ~/${op.path}${op.kind === "write" && op.change !== "create" ? "  (re-rendered)" : ""}`);
+  }
+  const links = p.ops.filter((o) => o.kind === "link" || o.kind === "unlink").length;
+  if (links) lines.push(`  ${links} link change(s) in ~/.claude/skills or ~/.zcode/skills`);
+  for (const c of p.conflicts) lines.push(`  ! ~/${c.path}: ${c.reason === "unowned" ? "not made by Veyrix" : "changed since Veyrix wrote it"} → stop (Veyrix never replaces files in your home folder it did not write)`);
+  for (const n of p.notes) lines.push(`  note: ${n}`);
+  if (p.noop) lines.push("  Nothing to change.");
+  return lines;
+}
+
+const GLOBAL_USAGE = "Use: veyrix2 global [sync|add <id>…|remove <id>…|instructions <agent>…|none|migrate|undo] [--yes]";
+
+export function globalCommand(input: CommandInput, out: Out): number {
+  const m = machineOrThrow();
+  const [sub = "", ...args] = input.rest;
+  if (sub === "migrate") {
+    const mg = planGlobalMigration();
+    if (!mg) { out(input.json ? JSON.stringify({ v1: false }, null, 2) : "No Veyrix v1 global state on this PC."); return 0; }
+    const lines = [
+      `v1 global: ${mg.selection.skills.length} Skill(s)${mg.selection.skills.length ? ` (${mg.selection.skills.join(", ")})` : ""}, instructions for ${mg.selection.instructions.map((a) => agentById(a).name).join(", ") || "none"}`,
+      `Takes over ${Object.keys(mg.owned.files).length} file(s) and ${Object.keys(mg.owned.links).length} link(s) v1 wrote; changes no Skill or instruction file.`,
+      ...mg.changed.map((p) => `  ! ~/${p} changed since v1 wrote it: left alone; sync will stop on it until you move it.`),
+      `Retires (after a backup): ${mg.retire.map((p) => `~/${p}`).join(", ")}`,
+    ];
+    if (!input.yes) { out(input.json ? JSON.stringify({ preview: true, ...mg }, null, 2) : [...lines, "Run again with --yes to migrate."].join("\n")); return 0; }
+    const r = applyGlobalMigration(m, mg);
+    lines.push(`Migrated. Backup: ${r.backup}`);
+    if (r.commitError) lines.push(`Selection saved, but not committed: ${r.commitError}`);
+    lines.push("Next: veyrix2 global sync   (re-renders the instructions with the Veyrix 2 header)");
+    out(input.json ? JSON.stringify({ preview: false, ...r }, null, 2) : lines.join("\n"));
+    return 0;
+  }
+  if (sub === "undo") {
+    const r = undo(userHome());
+    out(input.json ? JSON.stringify(r, null, 2) : r.undone ? "Reverted the last global change." : "Nothing to undo.");
+    return 0;
+  }
+  const saved = readGlobal(m.library);
+  const current = { skills: saved?.skills ?? [], instructions: saved?.instructions ?? [] };
+  let next = current;
+  let library: unknown = null;
+  const lines: string[] = [];
+  if (sub === "add" || sub === "remove") {
+    if (!args.length) throw new VeyrixError("USAGE", `veyrix2 global ${sub} needs Skill IDs`, GLOBAL_USAGE);
+    const known = new Set(listSkills(m.library).map((s) => s.id));
+    const missing = args.filter((id) => !known.has(id));
+    if (sub === "add" && missing.length) throw new VeyrixError("UNKNOWN_SKILL", `Not in the library: ${missing.join(", ")}`, "Register it first with veyrix2 library add.");
+    next = { ...current, skills: sub === "add" ? [...current.skills, ...args] : current.skills.filter((s) => !args.includes(s)) };
+  } else if (sub === "instructions") {
+    if (!args.length) throw new VeyrixError("USAGE", "veyrix2 global instructions needs agents, or none", GLOBAL_USAGE);
+    const agents = args.includes("none") ? [] : args;
+    const bad = agents.find((a) => !isAgentId(a) || !INSTRUCTION_TARGETS[a]);
+    if (bad) throw new VeyrixError("USAGE", `Not an instruction target: ${bad}`, "Use claude, zcode, pi, opencode or antigravity (Codex keeps its own ~/.codex/AGENTS.md).");
+    next = { ...current, instructions: agents as AgentId[] };
+  } else if (sub === "sync") {
+    if (isManaged(m)) { const r = syncLibrary(m.library); library = r; lines.push(`Library    pulled ${r.pulled}, pushed ${r.pushed} commit(s)`); }
+    const reread = readGlobal(m.library);
+    next = { skills: reread?.skills ?? [], instructions: reread?.instructions ?? [] };
+  } else if (sub !== "") {
+    throw new VeyrixError("USAGE", `Unknown global command: ${sub}`, GLOBAL_USAGE);
+  }
+  const p = globalPlan(m, next);
+  lines.push(`Global     ${next.skills.length} Skill(s)${next.skills.length ? ` (${next.skills.join(", ")})` : ""}; instructions for ${next.instructions.map((a) => agentById(a).name).join(", ") || "none"}`);
+  lines.push(...globalPreview(p));
+  const changesSelection = JSON.stringify(next) !== JSON.stringify(current);
+  if (p.blocked) {
+    lines.push("Stopped. Nothing was written.");
+    out(input.json ? JSON.stringify({ library, global: next, blocked: true, conflicts: p.conflicts }, null, 2) : lines.join("\n"));
+    return 3;
+  }
+  if (sub === "" || !input.yes) {
+    if (sub !== "" && (!p.noop || changesSelection)) lines.push("Run again with --yes to apply.");
+    else if (sub === "" && !p.noop) lines.push("Apply with: veyrix2 global sync --yes");
+    out(input.json ? JSON.stringify({ library, global: next, preview: true, ops: p.ops.length, noop: p.noop, notes: p.notes }, null, 2) : lines.join("\n"));
+    return 0;
+  }
+  const r = apply(p);
+  let commit: { committed: boolean; commitError?: string } = { committed: false };
+  if (changesSelection) commit = saveGlobal(m, next);
+  if (r.applied) lines.push("Applied. Undo with: veyrix2 global undo");
+  if (commit.commitError) lines.push(`Selection saved, but not committed: ${commit.commitError}`);
+  out(input.json ? JSON.stringify({ library, global: next, ...r, ...commit }, null, 2) : lines.join("\n"));
   return 0;
 }

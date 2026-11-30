@@ -9,7 +9,7 @@ import { plan, type Plan } from "./plan.js";
 import { defaultLinkMode, userHome, type LinkMode, type Mode } from "./platform.js";
 import { gitRoot } from "./project.js";
 import { status, statusText } from "./status.js";
-import { libraryCommand, migrateCommand, scorecardCommand, shareCommand, syncCommand, usageCommand } from "./libcli.js";
+import { globalCommand, libraryCommand, migrateCommand, scorecardCommand, shareCommand, syncCommand, usageCommand } from "./libcli.js";
 
 export const VERSION = "2.0.0-alpha.0";
 
@@ -46,6 +46,14 @@ const HELP = `veyrix2 ${VERSION}
   veyrix2 migrate [--share|--personal] [--yes]   Move a Veyrix v1 project to Veyrix 2 without changing its Skills.
   veyrix2 usage [--days N] [--enable|--disable]  Skill calls from this PC's Claude Code transcripts (local only).
   veyrix2 scorecard [--days N]   Quality, evaluation verdict, calls and size of this project's Skills.
+
+Global (Skills and instructions for every project, under your home folder):
+  veyrix2 global                        Show the global selection and what sync would change.
+  veyrix2 global sync [--yes]           Update the library, then apply the global selection.
+  veyrix2 global add|remove <id>... [--yes]
+  veyrix2 global instructions <agent>...|none [--yes]   claude, zcode, pi, opencode, antigravity
+  veyrix2 global migrate [--yes]        Take over the Veyrix v1 global state (~/.agents/veyrix).
+  veyrix2 global undo
 
   Library:
   veyrix2 library add <source> [--path DIR] [--ref REF] [--id ID] [--allow CODE,...] [--yes]
@@ -84,7 +92,7 @@ function describe(p: Plan): string {
   }
   for (const c of p.conflicts) {
     const what = c.reason === "unowned" ? "not made by Veyrix" : "changed since Veyrix wrote it";
-    lines.push(`  ! ${c.path}: ${what} → ${c.resolution === "overwrite" ? "back up, then overwrite" : "stop (work PC)"}`);
+    lines.push(`  ! ${c.path}: ${what} → ${c.resolution === "overwrite" ? "back up, then overwrite" : p.input.scope === "global" ? "stop" : "stop (work PC)"}`);
   }
   for (const n of p.notes) lines.push(`  note: ${n}`);
   if (p.noop) lines.push("  Nothing to change.");
@@ -113,6 +121,7 @@ export function main(argv: string[], out: (s: string) => void = console.log): nu
     for (const b of ["untrack", "share", "personal", "enable", "disable"]) if (args.bools.has(b)) args.flags.set(b, ["true"]);
     const input = { rest: args.rest, flags: args.flags, yes: args.bools.has("yes"), json, cwd: projectRoot(args) };
     if (args.cmd === "library") return libraryCommand(input, out);
+    if (args.cmd === "global") return globalCommand(input, out);
     if (args.cmd === "sync") return syncCommand(input, out);
     if (args.cmd === "share" || args.cmd === "unshare") return shareCommand(input, out, args.cmd === "share");
     if (args.cmd === "migrate") return migrateCommand(input, out);

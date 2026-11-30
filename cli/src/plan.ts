@@ -2,9 +2,10 @@ import { readlinkSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { agentById, type AgentId } from "./agents.js";
 import { withCompanions } from "./catalog.js";
-import { entryAt, listFiles } from "./fsutil.js";
+import { entryAt, listFiles, sha256 } from "./fsutil.js";
+import { INSTRUCTION_PATHS } from "./instructions.js";
 import { readSkill, VeyrixError } from "./library.js";
-import type { LinkMode, Mode } from "./platform.js";
+import { userHome, type LinkMode, type Mode } from "./platform.js";
 import { excludeFile, trackedPaths } from "./project.js";
 import { readState, type State } from "./state.js";
 
@@ -21,10 +22,18 @@ export interface PlanInput {
    * commit) is taken as Veyrix's own instead of a conflict.
    */
   shared?: boolean;
+  /**
+   * "global": the root is the user's home and the Skills are for every project. There is no Git exclude,
+   * conflicts always stop (other tools install Skills in the same folders), and `extraFiles` may write
+   * the rendered instruction copies. Default "project"; the home folder is never a project.
+   */
+  scope?: "project" | "global";
+  /** Global scope only: rendered files outside Skill folders, home-relative path → content. */
+  extraFiles?: Record<string, string>;
 }
 
 export type Op =
-  | { kind: "write"; path: string; source: string; sha: string; change: "create" | "update" | "replace" }
+  | { kind: "write"; path: string; source: string; sha: string; change: "create" | "update" | "replace"; data?: string }
   | { kind: "delete"; path: string }
   | { kind: "deleteTree"; path: string }
   | { kind: "link"; path: string; target: string; junction: boolean }
@@ -58,6 +67,11 @@ const under = (p: string, dir: string): boolean => p === dir || p.startsWith(dir
 /** Computes every change needed to make the project match the input. Writes nothing. */
 export function plan(input: PlanInput): Plan {
   const root = resolve(input.root);
+  const global = input.scope === "global";
+  if (!global && root === resolve(userHome())) {
+    throw new VeyrixError("HOME_NOT_PROJECT", "Your home folder is not a project", "Run veyrix2 inside a project folder. For Skills in every project, use veyrix2 global.");
+  }
+  if (!global && input.extraFiles) throw new VeyrixError("USAGE", "extraFiles is for the global scope only", "This is a Veyrix bug; nothing was written.");
   const abs = (p: string) => join(root, ...p.split("/"));
   const prev = readState(root);
   const prevFiles = prev?.files ?? {};
@@ -66,7 +80,7 @@ export function plan(input: PlanInput): Plan {
   const agents = [...new Set(input.agents)].sort() as AgentId[];
 
   // Desired files and links.
-  const wantFiles = new Map<string, { source: string; sha: string }>();
+  const wantFiles = new Map<string, { source: string; sha: string; data?: string }>();
   const wantLinks = new Map<string, string>();
   const roots = new Set<string>();
   for (const id of skills) {
@@ -87,10 +101,12 @@ export function plan(input: PlanInput): Plan {
     }
   }
 
+  for (const [p, data] of Object.entries(input.extraFiles ?? {})) wantFiles.set(p, { source: "", sha: sha256(data), data });
+
   const ops: Op[] = [];
   const conflicts: Conflict[] = [];
   const conflict = (path: string, reason: Conflict["reason"]) =>
-    conflicts.push({ path, reason, resolution: input.mode === "personal" ? "overwrite" : "blocked" });
+    conflicts.push({ path, reason, resolution: input.mode === "personal" && !global ? "overwrite" : "blocked" });
   const ownsUnder = (dir: string) => Object.keys(prevFiles).some((p) => under(p, dir));
 
   // Folders we are about to fill that someone else already created are replaced as a whole.
@@ -119,7 +135,8 @@ export function plan(input: PlanInput): Plan {
   const inReplaced = (p: string) => [...replacedTrees].some((t) => under(p, t));
 
   // Owned files no longer wanted, and unknown files inside folders we own.
-  const ownedRoots = new Set([...Object.keys(prevFiles).map(rootOf)]);
+  // Only Skill folders are owned as a whole; instruction copies are single files.
+  const ownedRoots = new Set(Object.keys(prevFiles).filter((p) => MANAGED_PREFIXES.some((m) => p.startsWith(m))).map(rootOf));
   for (const r of ownedRoots) {
     if (inReplaced(r) || entryAt(abs(r)).type !== "dir") continue;
     for (const rel of listFiles(abs(r))) {
@@ -186,17 +203,18 @@ export function plan(input: PlanInput): Plan {
     else { conflict(lp, "modified"); ops.push({ kind: e.type === "dir" ? "deleteTree" : e.type === "link" ? "unlink" : "delete", path: lp }); }
   }
 
+  const allowed = (p: string) => MANAGED_PREFIXES.some((m) => p.startsWith(m)) || (global && INSTRUCTION_PATHS.includes(p));
   for (const op of ops) {
-    if (!MANAGED_PREFIXES.some((m) => op.path.startsWith(m)) || op.path.split("/").includes("..")) {
+    if (!allowed(op.path) || op.path.split("/").includes("..")) {
       throw new VeyrixError("PATH_OUTSIDE", `Refusing to change ${op.path}`, "This is a Veyrix bug; nothing was written.");
     }
   }
 
   const linkPaths = [...wantLinks.keys(), ...[...roots].filter((r) => !r.startsWith(".agents/"))];
-  const exclude = skills.length
+  const exclude = skills.length && !global
     ? [...new Set([...(input.shared ? [] : skills.map((id) => `/.agents/skills/${id}/`)), ...linkPaths.map((p) => `/${p}`), "/.veyrix/"])].sort()
     : [];
-  const next: State | null = skills.length
+  const next: State | null = skills.length || (global && wantFiles.size)
     ? {
         schema: 1, tool: "veyrix2", mode: input.mode, linkMode: input.linkMode, agents, skills,
         files: Object.fromEntries([...wantFiles].map(([p, w]) => [p, w.sha])),
@@ -204,10 +222,11 @@ export function plan(input: PlanInput): Plan {
       }
     : null;
 
-  const excludePath = excludeFile(root);
+  const excludePath = global ? null : excludeFile(root);
   const notes: string[] = [];
   if (companions.length) notes.push(`Added required companion Skill(s): ${companions.join(", ")}.`);
-  if (!excludePath) notes.push("Not a Git repository: nothing to exclude from Git.");
+  if (global) { /* the home folder is not managed with Git exclude */ }
+  else if (!excludePath) notes.push("Not a Git repository: nothing to exclude from Git.");
   else {
     const tracked = trackedPaths(root, [...roots, ...wantLinks.keys()]);
     if (tracked.length && !input.shared) notes.push(`Git already tracks ${tracked.length} file(s) here; exclude rules do not untrack them. Use share mode or untrack them yourself.`);

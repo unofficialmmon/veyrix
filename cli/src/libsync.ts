@@ -66,7 +66,7 @@ export interface SyncResult {
 /** Fetch, fast-forward only, then push local commits. Never merges or rebases on its own. */
 export function syncLibrary(lib: string): SyncResult {
   // Selections saved while a commit could not be made (for example, no Git identity yet) are committed first.
-  const pending = changedPaths(lib, ["projects"]).map((p) => join(lib, ...p.split("/")));
+  const pending = changedPaths(lib, ["projects", "global.json"]).map((p) => join(lib, ...p.split("/")));
   commitLibraryFiles(lib, true, pending, "veyrix: record pending project selections");
   git(lib, ["fetch", "--quiet", "origin"], "Checking the library for updates");
   const before = libraryStatus(lib, true);
@@ -76,7 +76,7 @@ export function syncLibrary(lib: string): SyncResult {
       // Local commits that only record project selections replay cleanly on top of the remote: each file
       // belongs to one project. Anything else, or a conflict, is left for the user.
       const touched = runGit(lib, ["diff", "--name-only", "@{upstream}...HEAD"]).out.split("\n").filter(Boolean);
-      const onlySelections = touched.length > 0 && touched.every((f) => f.startsWith("projects/"));
+      const onlySelections = touched.length > 0 && touched.every((f) => f.startsWith("projects/") || f === "global.json");
       const rebased = onlySelections && runGit(lib, ["rebase", "--quiet", "@{upstream}"]).ok;
       if (!rebased) {
         if (onlySelections) runGit(lib, ["rebase", "--abort"]);
