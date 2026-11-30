@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "id": "gstack-design-review",
+  "repository": "https://github.com/garrytan/gstack",
+  "ref": null,
+  "commit": "d258bcffb0cb7bda5f133f3e957f932d816d282f",
+  "path": "design-review",
+  "license": "MIT",
+  "licenseFile": "LICENSE.source.txt",
+  "files": {
+    "LICENSE.source.txt": "e56fbb5b3d95756f3fa1cfefa24732ec79f18ece1ad08a4e79e00df57e8b198c",
+    "NOTICE.source.md": "879fc62ddab70035c6f697e1bc8afaaf0a380e8b3e4ffe256ca403c28d909f7c",
+    "SKILL.md": "422dd7807ea33c494ed8b1be32e43764e1be4088df53a099f58a7233857d0da6",
+    "SKILL.md.tmpl": "f46e1457933ae9ead5fdc7882e46dfc17ce07dfcd1d8884799af0191413d3314",
+    "UPSTREAM_SKILL.md": "76e7a6be46238bf244db2d5ec5b87ee108cbb72ca112c667d09452bdaded81a4"
+  },
+  "capabilities": [],
+  "allowed": [],
+  "added": "v1-catalog",
+  "updatable": false,
+  "origin": "v1-catalog:wrapped"
+}

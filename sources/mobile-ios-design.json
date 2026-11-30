@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "id": "mobile-ios-design",
+  "repository": "https://github.com/wshobson/agents",
+  "ref": null,
+  "commit": "c4b82b0ad771190355eb8e204b1329732a18449a",
+  "path": "plugins/ui-design/skills/mobile-ios-design",
+  "license": "MIT",
+  "licenseFile": "LICENSE.source.txt",
+  "files": {
+    "LICENSE.source.txt": "f89abb55d9f073f38f1703e4518f0613c788c6174be7f13b8dfe48a1c076c746",
+    "SKILL.md": "2b3b2405aee645a345d137ce93bd86bac65d33da4ad40c4b6f007bf4a51b6c96",
+    "references/hig-patterns.md": "1d893427552da55887ed14a344532f40f736d5cc6d153ce385b9cc8c73c55302",
+    "references/ios-navigation.md": "8d6ab13ad2f6bf13b6555b2137f8861d4af374322f85fa3b06f10a6c0b70ef82",
+    "references/swiftui-components.md": "3eb82e50121d529ee664685da10f42f59aa8dee4cc14acaca4c5d377d8cd8700"
+  },
+  "capabilities": [],
+  "allowed": [],
+  "added": "v1-catalog",
+  "updatable": false,
+  "origin": "v1-catalog:external-adapted"
+}

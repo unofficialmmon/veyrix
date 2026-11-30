@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "id": "nodejs-backend-patterns",
+  "repository": "https://github.com/sickn33/agentic-awesome-skills",
+  "ref": null,
+  "commit": "a71166d97698d91aae29e943af2bbb7bb15add2c",
+  "path": "skills/nodejs-backend-patterns",
+  "license": "MIT",
+  "licenseFile": "LICENSE.source.txt",
+  "files": {
+    "LICENSE.source.txt": "af98370a7edc0f00ec46979d049517833c9a7fa2ba74e3cf8cc42f7db557299d",
+    "SKILL.md": "c5fd6b73aad3743ffda34c2d71b69b033396ab4f451bf36e3d057be20fddb91b",
+    "resources/implementation-playbook.md": "9a375eed368e0e1d8ba4e575415ecc528fe7c0883001b7c83dfee6643d1b8e71"
+  },
+  "capabilities": [],
+  "allowed": [],
+  "added": "v1-catalog",
+  "updatable": false,
+  "origin": "v1-catalog:external-adapted"
+}

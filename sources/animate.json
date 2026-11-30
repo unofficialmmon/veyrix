@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "id": "animate",
+  "repository": "https://github.com/emilkowalski/skills",
+  "ref": null,
+  "commit": "d16ebe60d09a5ba2afcb7054ede9d0a10c9f6128",
+  "path": "skills/animate",
+  "license": "MIT",
+  "licenseFile": "LICENSE.source.txt",
+  "files": {
+    "LICENSE.source.txt": "4ff5bdb7887ec1435c9cab0e8d1a7caee704d894d65c2a008ccc68b1cc2f260b",
+    "RECIPES.md": "21ff63d84391db8d96ecdf9170095f55a42c836ccc36fd3269c4772bab031ba2",
+    "SKILL.md": "b8ede161270458e6ae2e45e8a1985373515d4c63de5568ddb0f9012d7634356c"
+  },
+  "capabilities": [],
+  "allowed": [],
+  "added": "v1-catalog",
+  "updatable": true,
+  "origin": "v1-catalog:external"
+}

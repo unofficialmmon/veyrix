@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "id": "ui-craft-redesign",
+  "repository": "https://github.com/educlopez/ui-craft",
+  "ref": null,
+  "commit": "eb88d0a9ad63d7fc8bb3d61720b7010c2cb212c8",
+  "path": ".agents/skills/redesign",
+  "license": "MIT",
+  "licenseFile": "LICENSE.source.txt",
+  "files": {
+    "LICENSE.source.txt": "e66dff0c36cd3903458d52771dec4d5341f55bd90ba0411e22652317e3463c89",
+    "SKILL.md": "9eb612210f5d8ab47b43d78afcbfeddddf5ec5d80a514ad57a0aa9149c950592",
+    "UPSTREAM_SKILL.md": "6de04099438cbf6074e47d52d8b3b9d28f387c46a8859a2e92287390d9969c99"
+  },
+  "capabilities": [],
+  "allowed": [],
+  "added": "v1-catalog",
+  "updatable": false,
+  "origin": "v1-catalog:wrapped"
+}

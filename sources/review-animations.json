@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "id": "review-animations",
+  "repository": "https://github.com/emilkowalski/skills",
+  "ref": null,
+  "commit": "d16ebe60d09a5ba2afcb7054ede9d0a10c9f6128",
+  "path": "skills/review-animations",
+  "license": "MIT",
+  "licenseFile": null,
+  "files": {
+    "LICENSE": "4ff5bdb7887ec1435c9cab0e8d1a7caee704d894d65c2a008ccc68b1cc2f260b",
+    "SKILL.md": "e86984eb410e74f0c9adfa1a75c226d036dc297b8ddaeb32d4ed02564afc9e64",
+    "STANDARDS.md": "e7d3605034acda54ca13e43aec9e64d65b53de20f75b11b8d694e373012fbe07"
+  },
+  "capabilities": [],
+  "allowed": [],
+  "added": "v1-catalog",
+  "updatable": false,
+  "origin": "v1-catalog:external-adapted"
+}

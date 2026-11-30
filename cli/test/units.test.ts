@@ -8,6 +8,7 @@ import { detectAgents } from "../src/agents.js";
 import { BEGIN, END, withBlock } from "../src/exclude.js";
 import { defaultLinkMode } from "../src/platform.js";
 import { projectKey } from "../src/project.js";
+import { frontmatterField } from "../src/frontmatter.js";
 import { sandbox } from "./helpers.js";
 
 describe("projectKey", () => {
@@ -20,8 +21,13 @@ describe("projectKey", () => {
       "https://github.com/me/order-api/",
     ]) assert.equal(projectKey(url), "github.com/me/order-api", url);
   });
-  it("keeps an SSH host alias as written", () => {
-    assert.equal(projectKey("git@mmon:unofficialmmon/veyrix.git"), "mmon/unofficialmmon/veyrix");
+  it("resolves SSH host aliases so every PC gets the same key", () => {
+    const aliases: Record<string, string> = { mmon: "github.com", work: "github.com" };
+    const resolve = (h: string) => aliases[h] ?? h;
+    assert.equal(projectKey("git@mmon:unofficialmmon/veyrix.git", resolve), "github.com/unofficialmmon/veyrix");
+    assert.equal(projectKey("ssh://git@work:22/unofficialmmon/veyrix.git", resolve), "github.com/unofficialmmon/veyrix");
+    assert.equal(projectKey("https://github.com/unofficialmmon/veyrix", resolve), "github.com/unofficialmmon/veyrix");
+    assert.equal(projectKey("git@unknown:me/app.git"), "unknown/me/app", "without a resolver the alias stays");
   });
 });
 
@@ -83,5 +89,15 @@ describe("cli", () => {
       assert.equal(JSON.parse(blocked.stdout).blocked, true);
       assert.equal(spawnSync("git", ["status", "--porcelain", "--untracked-files=all"], { cwd: sb.project, encoding: "utf8" }).stdout.includes(".agents/skills/a-skill"), false);
     } finally { sb.cleanup(); }
+  });
+});
+
+describe("frontmatterField", () => {
+  it("reads plain, quoted and block-scalar descriptions", () => {
+    assert.equal(frontmatterField("name: a\ndescription: Plain text.", "description"), "Plain text.");
+    assert.equal(frontmatterField('description: "Quoted."', "description"), "Quoted.");
+    assert.equal(frontmatterField("description: |\n  Line one\n  line two\nname: x", "description"), "Line one\nline two");
+    assert.equal(frontmatterField("description: >-\n  Folded\n  text\n", "description"), "Folded text");
+    assert.equal(frontmatterField("name: x", "description"), null);
   });
 });

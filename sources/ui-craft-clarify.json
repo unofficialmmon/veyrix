@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "id": "ui-craft-clarify",
+  "repository": "https://github.com/educlopez/ui-craft",
+  "ref": null,
+  "commit": "eb88d0a9ad63d7fc8bb3d61720b7010c2cb212c8",
+  "path": ".agents/skills/clarify",
+  "license": "MIT",
+  "licenseFile": "LICENSE.source.txt",
+  "files": {
+    "LICENSE.source.txt": "e66dff0c36cd3903458d52771dec4d5341f55bd90ba0411e22652317e3463c89",
+    "SKILL.md": "b820a924305a51d93807884f8c6b618f4edd15e22f302278f354555ab19c8758",
+    "UPSTREAM_SKILL.md": "52e5b229ca040da1f6a41358bb0d17ce4500f3fb798a2acb4fa85cdbee962837"
+  },
+  "capabilities": [],
+  "allowed": [],
+  "added": "v1-catalog",
+  "updatable": false,
+  "origin": "v1-catalog:wrapped"
+}

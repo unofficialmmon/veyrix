@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "id": "superdesign",
+  "repository": "https://github.com/superdesigndev/superdesign-skill",
+  "ref": null,
+  "commit": "f9f05cd988c247dce6c072eaf9ac6b162f2ffc4b",
+  "path": "skills/superdesign",
+  "license": "MIT",
+  "licenseFile": "LICENSE.source.txt",
+  "files": {
+    "INIT.md": "fa40e7c282d2520544167084d21a8b277e13a6ea299058c5021dd793f86c99c7",
+    "LICENSE.source.txt": "40ef0633533bfca94a5152b8ecc9032beb30533cab3575e4f14f324ecd94afab",
+    "SKILL.md": "46591517a04a369319d4d05165390226e41a4615da8799354dfea35d490af9cd",
+    "SUPERDESIGN.md": "b243e0dba9889115c8b363ebe6e1b3b286b59c54293b76927e78a3febabea610",
+    "UPSTREAM_SKILL.md": "f782f8776dbf7277cea88d77ea6dfc35bc0437b02a094ef79bbcfc716ef8c567",
+    "agents/openai.yaml": "0e1c60a46d7837a3b47fb5a034d9b210b06af8fef7b33090122f9672ca5abb84",
+    "references/ASSET_GENERATION.md": "655fdb83dc3d9603dcf34229f7dc37973275e9484eb4eef75fc8acc6313cb572",
+    "references/COMPONENTS.md": "03935ff4b869327b31146cf7ee7020aa90044b6921567f96d4180810685bf7fb",
+    "references/GRAPHIC.md": "873c40621ac75627411b5a0734728f085dc7f41cb1f5f5786102cdb5a55b6092",
+    "references/INIT.md": "b262b4dc10705eac6caeaa7f55cae1814a71b186667d27b6a89ed776ef9f48ec",
+    "references/PRESENTATION.md": "1e090e67e94d544aff8d5bb99d1aa36f11cc745b45ad6cfef65c734efa038639",
+    "references/RESUME.md": "84c7b05038bb81f5c8067f385923be09f17ef2fe10c872504bbab3ab6986c3da",
+    "references/SUPERDESIGN.md": "cecaa6ca1ef8ce39430f7f2c8d786e744e6c2a3eda2fde780d22f8162c04f791",
+    "references/WEBSITE.md": "5cd4a0fd36249bd18c1f6d2f683b3c9d96c9d136fa7a7ba5832966b09e16b4fe",
+    "references/design-with-your-model.md": "986f7dcab61a5d5ad74dfdb6c4c6b43378c4887cd776719b944233aed9c40cf2"
+  },
+  "capabilities": [],
+  "allowed": [],
+  "added": "v1-catalog",
+  "updatable": false,
+  "origin": "v1-catalog:wrapped"
+}

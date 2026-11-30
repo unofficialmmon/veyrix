@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "id": "ui-craft-distill",
+  "repository": "https://github.com/educlopez/ui-craft",
+  "ref": null,
+  "commit": "eb88d0a9ad63d7fc8bb3d61720b7010c2cb212c8",
+  "path": ".agents/skills/distill",
+  "license": "MIT",
+  "licenseFile": "LICENSE.source.txt",
+  "files": {
+    "LICENSE.source.txt": "e66dff0c36cd3903458d52771dec4d5341f55bd90ba0411e22652317e3463c89",
+    "SKILL.md": "39530273d5015a55a2269c5e8e412068dcb09e8bb97d30dbefdbae6113fb2bb2",
+    "UPSTREAM_SKILL.md": "958c3ce6a3c72de32257553c217333c2cb35a530a16a5f89b2cfcdb78a9a6c3d"
+  },
+  "capabilities": [],
+  "allowed": [],
+  "added": "v1-catalog",
+  "updatable": false,
+  "origin": "v1-catalog:wrapped"
+}

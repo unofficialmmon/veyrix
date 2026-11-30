@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "id": "typeui-immersive",
+  "repository": "https://github.com/bergside/awesome-design-skills",
+  "ref": null,
+  "commit": "f631a09b4fcc0166f2e2c1a8c81906ef680c57e8",
+  "path": "skills/immersive",
+  "license": "MIT",
+  "licenseFile": "LICENSE.source.txt",
+  "files": {
+    "DESIGN.md": "c3dfbefac7436cdc1cd17096155c2033df97c460a9e91f6188904f3aa3b9eae3",
+    "LICENSE.source.txt": "56e2dc0100744b958d87e5fc790f4e5ed2b5f483d6f2cbade4b6f7a0f5a03862",
+    "SKILL.md": "fffb20ea94d93449725e578395ec52a38a7008f6a7cda38e4f80887eccd21e5f",
+    "UPSTREAM_SKILL.md": "ac9f23c3b81fe2bea859b94ce99700f538f952a4775a5f5125a4e32f32c42420"
+  },
+  "capabilities": [],
+  "allowed": [],
+  "added": "v1-catalog",
+  "updatable": false,
+  "origin": "v1-catalog:wrapped"
+}

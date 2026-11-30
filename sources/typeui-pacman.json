@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "id": "typeui-pacman",
+  "repository": "https://github.com/bergside/awesome-design-skills",
+  "ref": null,
+  "commit": "f631a09b4fcc0166f2e2c1a8c81906ef680c57e8",
+  "path": "skills/pacman",
+  "license": "MIT",
+  "licenseFile": "LICENSE.source.txt",
+  "files": {
+    "DESIGN.md": "8f58df0a04ec087cc2220ed6c02bcfc09382cad44c6da54f549ad23eba54cbbf",
+    "LICENSE.source.txt": "56e2dc0100744b958d87e5fc790f4e5ed2b5f483d6f2cbade4b6f7a0f5a03862",
+    "SKILL.md": "edcf79d38a280b8f6f68dc6f91aa61c5610491b440f499b4b927eaf275af60e6",
+    "UPSTREAM_SKILL.md": "4af18d80fb6818c69ae1724e4abcd2642edb76a27a053d7ffa69245ae6cbee64"
+  },
+  "capabilities": [],
+  "allowed": [],
+  "added": "v1-catalog",
+  "updatable": false,
+  "origin": "v1-catalog:wrapped"
+}

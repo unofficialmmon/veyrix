@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "id": "typeui-agentic",
+  "repository": "https://github.com/bergside/awesome-design-skills",
+  "ref": null,
+  "commit": "f631a09b4fcc0166f2e2c1a8c81906ef680c57e8",
+  "path": "skills/agentic",
+  "license": "MIT",
+  "licenseFile": "LICENSE.source.txt",
+  "files": {
+    "DESIGN.md": "2f9d2d55bdb8426c40e8fcbcaad80ba0878647b0d1a4bab7c29def77449ef773",
+    "LICENSE.source.txt": "56e2dc0100744b958d87e5fc790f4e5ed2b5f483d6f2cbade4b6f7a0f5a03862",
+    "SKILL.md": "76d16efca0b7b011126404b001305befc20a9044e4eb7ed7fd10cf67f698c8e5",
+    "UPSTREAM_SKILL.md": "0533b39444aaf29d9d844db0861c7e76a54d6c559cf0eeb738a0f55653c53a80"
+  },
+  "capabilities": [],
+  "allowed": [],
+  "added": "v1-catalog",
+  "updatable": false,
+  "origin": "v1-catalog:wrapped"
+}

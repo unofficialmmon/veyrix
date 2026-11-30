@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "id": "compose-ui-testing-patterns",
+  "repository": "https://github.com/chrisbanes/skills",
+  "ref": null,
+  "commit": "9427b3a293dbb1f8c8331099020e0c419dbd1481",
+  "path": "skills/compose-ui-testing-patterns",
+  "license": "Apache-2.0",
+  "licenseFile": "LICENSE.source.txt",
+  "files": {
+    "LICENSE.source.txt": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+    "SKILL.md": "293113200da27bb22559c4c2967c91513d5a62ad2c613ca277ccda5649d8d815",
+    "references/interaction-state.md": "13d5b759c9ee92a55f30fc93da516bf5fe70e7fbe5641bfcd7a41bfe7be62d21"
+  },
+  "capabilities": [],
+  "allowed": [],
+  "added": "v1-catalog",
+  "updatable": true,
+  "origin": "v1-catalog:external"
+}

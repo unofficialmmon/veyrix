@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "id": "typeui-cafe",
+  "repository": "https://github.com/bergside/awesome-design-skills",
+  "ref": null,
+  "commit": "f631a09b4fcc0166f2e2c1a8c81906ef680c57e8",
+  "path": "skills/cafe",
+  "license": "MIT",
+  "licenseFile": "LICENSE.source.txt",
+  "files": {
+    "DESIGN.md": "dfed4a4abb4068a5a150afbbcf1e5d5872ad23eca43d5d1a9c03bfe280d8127f",
+    "LICENSE.source.txt": "56e2dc0100744b958d87e5fc790f4e5ed2b5f483d6f2cbade4b6f7a0f5a03862",
+    "SKILL.md": "52a980e279c5538dbed837b3391d39c23694c2114147b6b7cff061a2962e84cd",
+    "UPSTREAM_SKILL.md": "a1bd11a274ffcddca82d2a5654beea3233cc9244fa130b259b1227de5344fa11"
+  },
+  "capabilities": [],
+  "allowed": [],
+  "added": "v1-catalog",
+  "updatable": false,
+  "origin": "v1-catalog:wrapped"
+}

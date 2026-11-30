@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "id": "mariadb-features",
+  "repository": "https://github.com/MariaDB/skills",
+  "ref": null,
+  "commit": "86623494f8051e766c973d35c1f07368c3b4c267",
+  "path": "mariadb-features",
+  "license": "MIT",
+  "licenseFile": null,
+  "files": {
+    "LICENSE": "a5d33d21342e76834096b1949637478b2138c3e462eb0a1982dc01d1c51d9206",
+    "SKILL.md": "370580acce088fc39a36d5bb187f5a5dc3c9d741f15ffd4c353b5ea72bd4e0f3"
+  },
+  "capabilities": [],
+  "allowed": [],
+  "added": "v1-catalog",
+  "updatable": true,
+  "origin": "v1-catalog:external"
+}

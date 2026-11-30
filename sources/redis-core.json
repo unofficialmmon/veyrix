@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "id": "redis-core",
+  "repository": "https://github.com/redis/agent-skills",
+  "ref": null,
+  "commit": "fa7948e8ac364c440464a29cbe67d7620584a8d9",
+  "path": "skills/redis-core",
+  "license": "MIT",
+  "licenseFile": null,
+  "files": {
+    ".cursor-plugin/plugin.json": "e4d53c2a9397929e789de5fde54bdce159ba121c677fe2624a482b742d8b972f",
+    "LICENSE": "77f38ee68488a9cdb7261e89e8cb2f22e074bb6d802727e5f3a685b9478a4da2",
+    "SKILL.md": "7ab1000e7a1548c4f82179ea1d5a57ced43851e6a924ac647cecd822015b81a7",
+    "references/choose-data-structure.md": "6fc700db240d40cf07412c6a1915a144792b58ab606b2737877066ad0e015b9e",
+    "references/key-naming.md": "17d96bbb0892be65a2fe658db7e8d1038c08a7f1d75c06c169d8e7d847c93ac6"
+  },
+  "capabilities": [],
+  "allowed": [],
+  "added": "v1-catalog",
+  "updatable": true,
+  "origin": "v1-catalog:external"
+}

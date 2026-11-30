@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "id": "typeui-neumorphism",
+  "repository": "https://github.com/bergside/awesome-design-skills",
+  "ref": null,
+  "commit": "f631a09b4fcc0166f2e2c1a8c81906ef680c57e8",
+  "path": "skills/neumorphism",
+  "license": "MIT",
+  "licenseFile": "LICENSE.source.txt",
+  "files": {
+    "DESIGN.md": "173b515779ea215fe6b27eb19e742003ceabda29caae91ae94accb76dba58665",
+    "LICENSE.source.txt": "56e2dc0100744b958d87e5fc790f4e5ed2b5f483d6f2cbade4b6f7a0f5a03862",
+    "SKILL.md": "4774a847fc77585c56d377946b917f8646e608bc5b49178ef55b8cfe0c04ee7d",
+    "UPSTREAM_SKILL.md": "febede46065b3ff832f37dc73ee424276825ae83fa228e7cab9ce60e724433b5"
+  },
+  "capabilities": [],
+  "allowed": [],
+  "added": "v1-catalog",
+  "updatable": false,
+  "origin": "v1-catalog:wrapped"
+}

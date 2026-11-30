@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "id": "gstack-plan-design-review",
+  "repository": "https://github.com/garrytan/gstack",
+  "ref": null,
+  "commit": "d258bcffb0cb7bda5f133f3e957f932d816d282f",
+  "path": "plan-design-review",
+  "license": "MIT",
+  "licenseFile": "LICENSE.source.txt",
+  "files": {
+    "LICENSE.source.txt": "e56fbb5b3d95756f3fa1cfefa24732ec79f18ece1ad08a4e79e00df57e8b198c",
+    "NOTICE.source.md": "879fc62ddab70035c6f697e1bc8afaaf0a380e8b3e4ffe256ca403c28d909f7c",
+    "SKILL.md": "aa9e9f9ad2eef0fffb7f5a9dff0bd8971ad38888d6b9077caa2e13aedf5a7700",
+    "SKILL.md.tmpl": "1361350d5b96ac12f4ad33511490b4b40c26147ad0c0a6f0b7e19bb48ed384c4",
+    "UPSTREAM_SKILL.md": "efc4367a024f4707e64efe7c74dc32bef100c5b63b17416b73fce5809d9c1a60",
+    "sections/checklist.md": "2d031b5deaf82b5a547e300a12813d71ab148e724cd59886203ce86082d8a4c8",
+    "sections/checklist.md.tmpl": "a6d329fbaa85944e79db8e47880bea72b3d6983a94d07b261c5f0ab5df57ed44",
+    "sections/manifest.json": "941ba3c0beeb67f4aa76ffdedabf0074d5ec3e073f5240429ae5c66152ee85e9",
+    "sections/review-sections.md": "ea53eeed2e3e28d10f524a761f12da49dbb9c10a6261ca79ca56873495d0ea74",
+    "sections/review-sections.md.tmpl": "9331021d8ba8b32435dde768e89e6aecf6e92e4821212e4944bb6e167afa9578"
+  },
+  "capabilities": [],
+  "allowed": [],
+  "added": "v1-catalog",
+  "updatable": false,
+  "origin": "v1-catalog:wrapped"
+}

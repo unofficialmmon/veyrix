@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "id": "typeui-stitch",
+  "repository": "https://github.com/bergside/awesome-design-skills",
+  "ref": null,
+  "commit": "f631a09b4fcc0166f2e2c1a8c81906ef680c57e8",
+  "path": "skills/stitch",
+  "license": "MIT",
+  "licenseFile": "LICENSE.source.txt",
+  "files": {
+    "DESIGN.md": "4d818b137c61fc76c04edd7182923fc432e2731ee38f080757eb7a504585bda7",
+    "LICENSE.source.txt": "56e2dc0100744b958d87e5fc790f4e5ed2b5f483d6f2cbade4b6f7a0f5a03862",
+    "SKILL.md": "b8d433e26b9a28ad844af050228eb91521105d643560c99b060737a678ea2a94",
+    "UPSTREAM_SKILL.md": "2c71d222deee73ee7882c1391dfc595e9e7af80513972981b920af3502151ef5"
+  },
+  "capabilities": [],
+  "allowed": [],
+  "added": "v1-catalog",
+  "updatable": false,
+  "origin": "v1-catalog:wrapped"
+}

@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "id": "ui-craft-sddesign",
+  "repository": "https://github.com/educlopez/ui-craft",
+  "ref": null,
+  "commit": "eb88d0a9ad63d7fc8bb3d61720b7010c2cb212c8",
+  "path": ".agents/skills/sddesign",
+  "license": "MIT",
+  "licenseFile": "LICENSE.source.txt",
+  "files": {
+    "LICENSE.source.txt": "e66dff0c36cd3903458d52771dec4d5341f55bd90ba0411e22652317e3463c89",
+    "SKILL.md": "4dcd11fb8f387b7ca54abcd51d383f35bbc5c42af35966da88164e1e171311a2",
+    "UPSTREAM_SKILL.md": "20fd12ad5e2f9699d2687fba27c040b373235db6acd92a6455861a5ffbf6f445"
+  },
+  "capabilities": [],
+  "allowed": [],
+  "added": "v1-catalog",
+  "updatable": false,
+  "origin": "v1-catalog:wrapped"
+}

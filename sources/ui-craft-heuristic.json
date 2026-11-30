@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "id": "ui-craft-heuristic",
+  "repository": "https://github.com/educlopez/ui-craft",
+  "ref": null,
+  "commit": "eb88d0a9ad63d7fc8bb3d61720b7010c2cb212c8",
+  "path": ".agents/skills/heuristic",
+  "license": "MIT",
+  "licenseFile": "LICENSE.source.txt",
+  "files": {
+    "LICENSE.source.txt": "e66dff0c36cd3903458d52771dec4d5341f55bd90ba0411e22652317e3463c89",
+    "SKILL.md": "389f348cad2d5017cbf81c46073ec1b58b58c83433f275ab48810d774bbb22b2",
+    "UPSTREAM_SKILL.md": "3e5dddcb6bcc515dbe9a82d91523728cee47ea7d7df779c19dd2ef33124f145e"
+  },
+  "capabilities": [],
+  "allowed": [],
+  "added": "v1-catalog",
+  "updatable": false,
+  "origin": "v1-catalog:wrapped"
+}

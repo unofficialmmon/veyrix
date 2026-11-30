@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "id": "mariadb-query-optimization",
+  "repository": "https://github.com/MariaDB/skills",
+  "ref": null,
+  "commit": "86623494f8051e766c973d35c1f07368c3b4c267",
+  "path": "mariadb-query-optimization",
+  "license": "MIT",
+  "licenseFile": null,
+  "files": {
+    "LICENSE": "a5d33d21342e76834096b1949637478b2138c3e462eb0a1982dc01d1c51d9206",
+    "SKILL.md": "b4f5239088df9835c0f8c42852ec24f85a36101d77c8c2f95be1c978f5398b48"
+  },
+  "capabilities": [],
+  "allowed": [],
+  "added": "v1-catalog",
+  "updatable": true,
+  "origin": "v1-catalog:external"
+}

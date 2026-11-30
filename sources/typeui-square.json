@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "id": "typeui-square",
+  "repository": "https://github.com/bergside/awesome-design-skills",
+  "ref": null,
+  "commit": "f631a09b4fcc0166f2e2c1a8c81906ef680c57e8",
+  "path": "skills/square",
+  "license": "MIT",
+  "licenseFile": "LICENSE.source.txt",
+  "files": {
+    "DESIGN.md": "0ef92dfc0aebfa0611456ea0168270075f39a44ba199afd09c3885411121f1fd",
+    "LICENSE.source.txt": "56e2dc0100744b958d87e5fc790f4e5ed2b5f483d6f2cbade4b6f7a0f5a03862",
+    "SKILL.md": "569c4b6291a8abb5f03309b5733867f4afa321e0ebcec09e79bc2e408187e739",
+    "UPSTREAM_SKILL.md": "332b404c21e30398266a1ef45c6759b0177cc6d17ddd576a6d7f941569b3f863"
+  },
+  "capabilities": [],
+  "allowed": [],
+  "added": "v1-catalog",
+  "updatable": false,
+  "origin": "v1-catalog:wrapped"
+}

@@ -8,7 +8,9 @@ import { isManaged, libraryExists, readMachine, type Machine } from "./machine.j
 import { plan } from "./plan.js";
 import { projectFor, selectedSkills } from "./selection.js";
 import { effectiveSelection, readShared, shareProject, unshareProject, SHARE_FILE } from "./share.js";
-import { addSkill, outdatedSkills, parseSource, readSource, updateSkill, type Review } from "./source.js";
+import { addSkill, importV1Catalog, outdatedSkills, parseSource, readSource, updateSkill, type Review } from "./source.js";
+import { applyMigration, planMigration } from "./migrate.js";
+import { join } from "node:path";
 
 type Out = (s: string) => void;
 export interface CommandInput {
@@ -28,7 +30,7 @@ function machineOrThrow(): Machine {
 
 const first = (flags: Map<string, string[]>, name: string) => flags.get(name)?.[0];
 
-export function reviewText(r: Review, applied: boolean): string {
+export function reviewText(r: Review, applied: boolean, verb = "add"): string {
   const lines = [
     `Skill      ${r.id}`,
     `Source     ${r.source.url}${r.source.ref ? `@${r.source.ref}` : ""}${r.source.path ? `  (${r.source.path})` : ""}`,
@@ -44,7 +46,7 @@ export function reviewText(r: Review, applied: boolean): string {
     lines.push(`  [${mark}] ${f.code}  ${f.path}${f.line ? `:${f.line}` : ""}  ${f.detail}`);
   }
   if (r.blocking.length) lines.push("", `Not added. Review the files, then pass --allow ${r.blocking.join(",")} to accept these findings.`);
-  else if (!applied) lines.push("", "Run again with --yes to add it.");
+  else if (!applied) lines.push("", `Run again with --yes to ${verb} it.`);
   return lines.join("\n");
 }
 
@@ -66,8 +68,10 @@ export function libraryCommand(input: CommandInput, out: Out): number {
     if (!target) throw new VeyrixError("USAGE", "Missing Skill ID", "Example: veyrix2 library update some-skill");
     const r = updateSkill(m.library, target, { ref: first(input.flags, "ref"), allow: input.flags.has("allow") ? allow : undefined, dryRun: !input.yes });
     const committed = r.written.length ? commit(r.written, `veyrix: update skill ${r.id} (${r.commit.slice(0, 12)})`) : false;
-    const same = r.changes && !r.changes.added.length && !r.changes.changed.length && !r.changes.removed.length;
-    out(input.json ? JSON.stringify({ ...r, committed }, null, 2) : same ? `${r.id} is up to date (${r.commit.slice(0, 12)}).` : reviewText(r, r.written.length > 0) + (r.written.length ? "\n\nUpdated. Projects pick it up on their next apply." : ""));
+    const differs = r.changes ? r.changes.added.length + r.changes.changed.length + r.changes.removed.length : 0;
+    const upToDate = r.upToDate || differs === 0;
+    const note = r.upToDate && differs ? `  (the library copy differs from the upstream folder by ${differs} file(s), e.g. a license supplement; left as is)` : "";
+    out(input.json ? JSON.stringify({ ...r, committed }, null, 2) : upToDate ? `${r.id} is up to date (${r.commit.slice(0, 12)}).${note}` : reviewText(r, r.written.length > 0, "update") + (r.written.length ? "\n\nUpdated. Projects pick it up on their next apply." : ""));
     return r.blocking.length ? 3 : 0;
   }
   if (sub === "outdated") {
@@ -82,7 +86,14 @@ export function libraryCommand(input: CommandInput, out: Out): number {
     out(input.json ? JSON.stringify(skills, null, 2) : skills.map((s) => `${s.id.padEnd(34)} ${s.status === "conditional" ? "[limits] " : ""}${s.description.slice(0, 70)}`).join("\n"));
     return 0;
   }
-  throw new VeyrixError("USAGE", `Unknown library command: ${sub ?? "(none)"}`, "Use add, update, outdated or list.");
+  if (sub === "import-v1") {
+    const r = importV1Catalog(m.library);
+    const committed = r.written.length ? commit([join(m.library, "sources")], `veyrix: import v1 catalog sources (${r.written.length})`) : false;
+    out(input.json ? JSON.stringify({ ...r, committed }, null, 2)
+      : `Recorded ${r.written.length} Skill source(s): ${r.updatable} updatable, ${r.fixed} wrapped/adapted (not updatable). Kept ${r.skipped.length} existing or missing.${committed ? " Committed." : ""}`);
+    return 0;
+  }
+  throw new VeyrixError("USAGE", `Unknown library command: ${sub ?? "(none)"}`, "Use add, update, outdated, list or import-v1.");
 }
 
 /** Brings the library up to date (managed clones only) and applies this project's saved selection. */
@@ -158,5 +169,43 @@ export function shareCommand(input: CommandInput, out: Out, on: boolean): number
   if (r.plan.blocked) { lines.push("Blocked on a work PC. Open veyrix2 to review the conflicts."); out(lines.join("\n")); return 3; }
   lines.push(r.applied ? `Done.${r.untracked.length ? " Commit the removal when ready." : ""}` : "Run again with --yes to stop sharing.");
   out(input.json ? JSON.stringify({ unshared: !!r.applied, untracked: r.untracked }, null, 2) : lines.join("\n"));
+  return 0;
+}
+
+/** veyrix2 migrate: move a v1 project to Veyrix 2 without changing its Skills. */
+export function migrateCommand(input: CommandInput, out: Out): number {
+  const m = machineOrThrow();
+  const project = projectFor(input.cwd);
+  const kits = readKits(m.library);
+  const share = input.flags.has("share") ? true : input.flags.has("personal") ? false : undefined;
+  const mp = planMigration(m, project, kits, { share });
+  const lines = [
+    `Migrate ${project.key} from Veyrix v1 (pin ${mp.v1.commit.slice(0, 12)}, ${mp.v1.target}, profile ${mp.v1.profile})`,
+    `  Skills     ${mp.v1.skills.length}: kits [${mp.selection.kits.join(", ") || "none"}] + ${mp.selection.skills.length} individual`,
+    `  Agents     ${m.agents.filter((a) => !mp.selection.agentsOff.includes(a)).map((a) => agentById(a).name).join(", ") || "none"}${mp.missingAgents.length ? `  (not on this PC: ${mp.missingAgents.map((a) => agentById(a).name).join(", ")})` : ""}`,
+    `  Mode       ${mp.share ? `share (${mp.trackedV1} Skill file(s) already committed; writes veyrix.json)` : "personal (copies hidden from Git)"}`,
+    `  Take over  ${Object.keys(mp.owned.files).length} file(s), ${Object.keys(mp.owned.links).length} link(s) unchanged since v1`,
+  ];
+  if (mp.changed.length) lines.push(`  Changed    ${mp.changed.length} path(s) edited since v1 wrote them; left alone, shown as conflicts: ${mp.changed.slice(0, 5).join(", ")}${mp.changed.length > 5 ? " …" : ""}`);
+  lines.push(`  Retire     ${mp.retire.join(", ")}  (backed up first)`);
+  if (!input.yes) {
+    lines.push("", "Run again with --yes to migrate. Add --share or --personal to override the mode.");
+    out(input.json ? JSON.stringify({ preview: true, ...mp }, null, 2) : lines.join("\n"));
+    return 0;
+  }
+  const r = applyMigration(m, project, mp);
+  lines.push(`Migrated. Backup: ${r.backup}`);
+  const sel = effectiveSelection(m.library, project);
+  const p = plan({ root: project.root, library: m.library, skills: selectedSkills(sel.kits, sel.skills, kits), agents: m.agents.filter((a) => !sel.agentsOff.includes(a)), mode: m.mode, linkMode: m.linkMode, shared: sel.shared });
+  if (p.blocked) {
+    lines.push(`${p.conflicts.length} conflict(s) stop the follow-up apply on a work PC. Open veyrix2 to review them.`);
+    out(input.json ? JSON.stringify({ migrated: true, blocked: true, conflicts: p.conflicts }, null, 2) : lines.join("\n"));
+    return 3;
+  }
+  const applied = apply(p);
+  lines.push(!applied.applied ? "Already in line with the library."
+    : p.ops.length ? `Brought in line with the library: ${p.ops.length} file change(s). Undo the last step with veyrix2 undo.`
+    : "Skill files already match the library; recorded ownership and the Git exclude block.");
+  out(input.json ? JSON.stringify({ migrated: true, ...applied, backup: r.backup }, null, 2) : lines.join("\n"));
   return 0;
 }

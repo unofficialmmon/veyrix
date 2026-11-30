@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "id": "ui-craft-tokens",
+  "repository": "https://github.com/educlopez/ui-craft",
+  "ref": null,
+  "commit": "eb88d0a9ad63d7fc8bb3d61720b7010c2cb212c8",
+  "path": ".agents/skills/tokens",
+  "license": "MIT",
+  "licenseFile": "LICENSE.source.txt",
+  "files": {
+    "LICENSE.source.txt": "e66dff0c36cd3903458d52771dec4d5341f55bd90ba0411e22652317e3463c89",
+    "SKILL.md": "75d0d2e6584243d7dd4b7d37abf4984afc8c343dc563f33cf8c52e857f03702e",
+    "UPSTREAM_SKILL.md": "eefb8d59d4b739b45010bab7c7c88b2b94713edb7c997ed8a230bdc73b06d58a"
+  },
+  "capabilities": [],
+  "allowed": [],
+  "added": "v1-catalog",
+  "updatable": false,
+  "origin": "v1-catalog:wrapped"
+}

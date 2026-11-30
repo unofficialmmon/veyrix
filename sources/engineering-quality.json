@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "id": "engineering-quality",
+  "repository": "unofficialmmon/veyrix",
+  "ref": null,
+  "commit": "1b7bb929f28bf1c47e32514b732bed7709e36f25",
+  "path": "skills/engineering-quality",
+  "license": null,
+  "licenseFile": null,
+  "files": {
+    "LICENSE": "d378d94c0cf947be88331bdb3e8b73f270ac093582f1013887454b7e45a2e4d0",
+    "SKILL.md": "b05de5f8cb0fc3c6b5c3f8bd1e7c95555d022d353c0afd768bbb5e8b7eb12fdc",
+    "agents/openai.yaml": "1e89707a23b52ad1907c6e70edeef66f26baf0adb2f0477882233e58b2344e76",
+    "references/architecture-consistency.md": "a29e98caf96c299ccf71c2c63a1adde5dbbac5ae90ef836aa6895609cc54622f",
+    "references/change-impact.md": "75158275a6eeb85c8317584cd4342699a710440df8fb4aab0a7cd07781d9b2af",
+    "references/change-review.md": "80ff5d6ebce0c1f8f4c8e6fb7b1e0ee3984fb9293f52cedddeddf02553b1286f",
+    "references/completion-verification.md": "38dafa7daeb9e6c52f2c3cfbdcda0376baa967d3d161231de33b44760e30de84"
+  },
+  "capabilities": [],
+  "allowed": [],
+  "added": "v1-catalog",
+  "updatable": false,
+  "origin": "v1-catalog:unknown"
+}

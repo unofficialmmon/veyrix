@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "id": "typeui-sega",
+  "repository": "https://github.com/bergside/awesome-design-skills",
+  "ref": null,
+  "commit": "f631a09b4fcc0166f2e2c1a8c81906ef680c57e8",
+  "path": "skills/sega",
+  "license": "MIT",
+  "licenseFile": "LICENSE.source.txt",
+  "files": {
+    "DESIGN.md": "25eebea80a8103d3865663bda15171b5930912b6dacc746650d5e268aff20ee5",
+    "LICENSE.source.txt": "56e2dc0100744b958d87e5fc790f4e5ed2b5f483d6f2cbade4b6f7a0f5a03862",
+    "SKILL.md": "9564cd5fb73c0c26065f591880effeea3d345b2cb23b22fd6b8a13530dbc5d22",
+    "UPSTREAM_SKILL.md": "898dd663cfc5aa8bef770e3cf8b54bf423e4426fca641a6cc39bc32acdf74714"
+  },
+  "capabilities": [],
+  "allowed": [],
+  "added": "v1-catalog",
+  "updatable": false,
+  "origin": "v1-catalog:wrapped"
+}

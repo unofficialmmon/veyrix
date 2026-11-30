@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "id": "typeui-lingo",
+  "repository": "https://github.com/bergside/awesome-design-skills",
+  "ref": null,
+  "commit": "f631a09b4fcc0166f2e2c1a8c81906ef680c57e8",
+  "path": "skills/lingo",
+  "license": "MIT",
+  "licenseFile": "LICENSE.source.txt",
+  "files": {
+    "DESIGN.md": "91cc28b8448f9c8f2cf4bcd3468414384913227e416946ddbf210a0b66d39488",
+    "LICENSE.source.txt": "56e2dc0100744b958d87e5fc790f4e5ed2b5f483d6f2cbade4b6f7a0f5a03862",
+    "SKILL.md": "28e9a7c662a77e1233ec0eee8c27bd5700348d8af9490e82db91c927fac8cd12",
+    "UPSTREAM_SKILL.md": "3cb809b09d5b9c70aa78330758658ee27f6a42d212fb2f951e72a701a544f916"
+  },
+  "capabilities": [],
+  "allowed": [],
+  "added": "v1-catalog",
+  "updatable": false,
+  "origin": "v1-catalog:wrapped"
+}

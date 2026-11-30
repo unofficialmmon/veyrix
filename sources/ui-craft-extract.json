@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "id": "ui-craft-extract",
+  "repository": "https://github.com/educlopez/ui-craft",
+  "ref": null,
+  "commit": "eb88d0a9ad63d7fc8bb3d61720b7010c2cb212c8",
+  "path": ".agents/skills/extract",
+  "license": "MIT",
+  "licenseFile": "LICENSE.source.txt",
+  "files": {
+    "LICENSE.source.txt": "e66dff0c36cd3903458d52771dec4d5341f55bd90ba0411e22652317e3463c89",
+    "SKILL.md": "64830628143064a77814fee9157411eeb561d29a823854455c0de417a16866c8",
+    "UPSTREAM_SKILL.md": "31c80d52df9c8d731248b872ba71b0b6cadf013e39fcd51874e4ee631aad40c6"
+  },
+  "capabilities": [],
+  "allowed": [],
+  "added": "v1-catalog",
+  "updatable": false,
+  "origin": "v1-catalog:wrapped"
+}

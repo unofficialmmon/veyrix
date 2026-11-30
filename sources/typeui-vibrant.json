@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "id": "typeui-vibrant",
+  "repository": "https://github.com/bergside/awesome-design-skills",
+  "ref": null,
+  "commit": "f631a09b4fcc0166f2e2c1a8c81906ef680c57e8",
+  "path": "skills/vibrant",
+  "license": "MIT",
+  "licenseFile": "LICENSE.source.txt",
+  "files": {
+    "DESIGN.md": "a937fc7ee115b7244e3174bad70cd15652553ec6e49236cf8d4e16590a346e37",
+    "LICENSE.source.txt": "56e2dc0100744b958d87e5fc790f4e5ed2b5f483d6f2cbade4b6f7a0f5a03862",
+    "SKILL.md": "8379688856cf8d23e87376aa3fc0825235323607f546c9fb30e0c112223afa91",
+    "UPSTREAM_SKILL.md": "695e0fe7686ee8871853e3127af6a54a44b2536dcd6d91eafe83c5952b31e13f"
+  },
+  "capabilities": [],
+  "allowed": [],
+  "added": "v1-catalog",
+  "updatable": false,
+  "origin": "v1-catalog:wrapped"
+}

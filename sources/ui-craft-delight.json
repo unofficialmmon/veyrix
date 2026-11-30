@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "id": "ui-craft-delight",
+  "repository": "https://github.com/educlopez/ui-craft",
+  "ref": null,
+  "commit": "eb88d0a9ad63d7fc8bb3d61720b7010c2cb212c8",
+  "path": ".agents/skills/delight",
+  "license": "MIT",
+  "licenseFile": "LICENSE.source.txt",
+  "files": {
+    "LICENSE.source.txt": "e66dff0c36cd3903458d52771dec4d5341f55bd90ba0411e22652317e3463c89",
+    "SKILL.md": "78189d1567fb708f1391f005aebb6dbb5a6edad6d0f2fa1dfcf3f9bd498357b8",
+    "UPSTREAM_SKILL.md": "1b95c69b8997a5327b017a2442e3778c3229f3e736a3f0f500f1212ff43e99ea"
+  },
+  "capabilities": [],
+  "allowed": [],
+  "added": "v1-catalog",
+  "updatable": false,
+  "origin": "v1-catalog:wrapped"
+}

@@ -1,0 +1,25 @@
+{
+  "schema": 1,
+  "id": "redis-connections",
+  "repository": "https://github.com/redis/agent-skills",
+  "ref": null,
+  "commit": "fa7948e8ac364c440464a29cbe67d7620584a8d9",
+  "path": "skills/redis-connections",
+  "license": "MIT",
+  "licenseFile": null,
+  "files": {
+    ".cursor-plugin/plugin.json": "000711b8e2e591334d9590723696d234a08d084957aad9193933826583ef5bad",
+    "LICENSE": "77f38ee68488a9cdb7261e89e8cb2f22e074bb6d802727e5f3a685b9478a4da2",
+    "SKILL.md": "ee6caf1b8c97884599d7e95a66b970b0417a7c18274cb627ef05077acaa1a7f5",
+    "references/blocking.md": "7238bac4df596ad5de41e92e3487a22206a4cfcea5b5a56a3548c346095cc141",
+    "references/client-cache.md": "d63bb83f79e88f4fa0ae6decdad2623eb0aa70d52d070f1e4f5213478453ca02",
+    "references/pipelining.md": "3d248ffc53bea0b7841f01f204450006f0deab6527e2390236ee15e024428b7a",
+    "references/pooling.md": "7e3332bca8cfb1f778fa8accd2e429bd8af97dbc4811a99ba5b23b7b2c62f7a4",
+    "references/timeouts.md": "8edd9334a419aba290c1aa1eab097e21496f260916313e497e95c681d5fde310"
+  },
+  "capabilities": [],
+  "allowed": [],
+  "added": "v1-catalog",
+  "updatable": true,
+  "origin": "v1-catalog:external"
+}

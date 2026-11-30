@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "id": "typeui-storytelling",
+  "repository": "https://github.com/bergside/awesome-design-skills",
+  "ref": null,
+  "commit": "f631a09b4fcc0166f2e2c1a8c81906ef680c57e8",
+  "path": "skills/storytelling",
+  "license": "MIT",
+  "licenseFile": "LICENSE.source.txt",
+  "files": {
+    "DESIGN.md": "4f08bd3d22f3ae132e6a1c3a54e1a6ba2e5ebeafae92df9624c14bddbcf49475",
+    "LICENSE.source.txt": "56e2dc0100744b958d87e5fc790f4e5ed2b5f483d6f2cbade4b6f7a0f5a03862",
+    "SKILL.md": "42489bb2cf5efb22b8fe03ac7871ae97a49448562c506827e27744b7d7d8328b",
+    "UPSTREAM_SKILL.md": "9d0c58fb57697e004fd2fdb7bbcf784e698eaa291c45bd54a4af8f7d7f362adc"
+  },
+  "capabilities": [],
+  "allowed": [],
+  "added": "v1-catalog",
+  "updatable": false,
+  "origin": "v1-catalog:wrapped"
+}

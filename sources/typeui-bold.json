@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "id": "typeui-bold",
+  "repository": "https://github.com/bergside/awesome-design-skills",
+  "ref": null,
+  "commit": "f631a09b4fcc0166f2e2c1a8c81906ef680c57e8",
+  "path": "skills/bold",
+  "license": "MIT",
+  "licenseFile": "LICENSE.source.txt",
+  "files": {
+    "DESIGN.md": "97e3f6f510f03c3c07e2e52215c51437b5f04193c56931dd0f432a3437278d5e",
+    "LICENSE.source.txt": "56e2dc0100744b958d87e5fc790f4e5ed2b5f483d6f2cbade4b6f7a0f5a03862",
+    "SKILL.md": "0f868e508e952acb161bfc9f64ea4384c8c7e02b156f3fc60600388fddfe891f",
+    "UPSTREAM_SKILL.md": "0c0a2ae550df2665a7e5d3a02cac2d64a8c417a53371ad7d00726a25345305bc"
+  },
+  "capabilities": [],
+  "allowed": [],
+  "added": "v1-catalog",
+  "updatable": false,
+  "origin": "v1-catalog:wrapped"
+}

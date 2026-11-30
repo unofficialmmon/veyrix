@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "id": "typeui-dramatic",
+  "repository": "https://github.com/bergside/awesome-design-skills",
+  "ref": null,
+  "commit": "f631a09b4fcc0166f2e2c1a8c81906ef680c57e8",
+  "path": "skills/dramatic",
+  "license": "MIT",
+  "licenseFile": "LICENSE.source.txt",
+  "files": {
+    "DESIGN.md": "1c34081f55b892d54092c49ad60331139cac5227db5d2d2da2ad1662e03d2acd",
+    "LICENSE.source.txt": "56e2dc0100744b958d87e5fc790f4e5ed2b5f483d6f2cbade4b6f7a0f5a03862",
+    "SKILL.md": "1ce26bf1cb46f8a2b547e13468da26fac9dcde325902225bbe31328095c11095",
+    "UPSTREAM_SKILL.md": "0eef30bcd6617725e7b4b71b5a03cc555945e2d5785870ca8eec4f9756b15e0f"
+  },
+  "capabilities": [],
+  "allowed": [],
+  "added": "v1-catalog",
+  "updatable": false,
+  "origin": "v1-catalog:wrapped"
+}

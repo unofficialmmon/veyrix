@@ -76,6 +76,17 @@ screen or run `veyrix2 share`:
 the copies again. Copies already committed stay tracked unless you choose `u` on the screen or pass
 `--untrack`, which runs `git rm --cached` (files stay on disk).
 
+## Migrating a v1 project (V5)
+
+`veyrix2 migrate` (or `m` on the project screen of a v1 project) moves a Veyrix v1 project to Veyrix 2
+without changing its Skill files: it reproduces the v1 selection exactly, takes over only files and links
+that are unchanged since v1 wrote them, keeps share mode when the v1 Skill files are committed, and
+removes the v1 state files and Pi wrappers after backing them up. See [docs/V2_MIGRATION.md](../docs/V2_MIGRATION.md)
+for the rehearsal on seven real projects.
+
+`veyrix2 library import-v1` records the v1 catalog's sources in `sources/<id>.json`; Skills Veyrix
+wrapped or adapted are marked not updatable.
+
 ## Engine (V1)
 
 - Copies `<library>/skills/<id>/` byte for byte into `<project>/.agents/skills/<id>/`.

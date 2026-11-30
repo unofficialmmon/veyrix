@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "id": "writing-plans",
+  "repository": "https://github.com/obra/superpowers",
+  "ref": null,
+  "commit": "22f0b463e7a5e579904dd6211a520321035526f7",
+  "path": "skills/writing-plans",
+  "license": "MIT",
+  "licenseFile": "LICENSE.source.txt",
+  "files": {
+    "LICENSE.source.txt": "a37e0e9697144819e1d965176ac4ae5bc3fa02d11e7812036bbcadf6dafe2400",
+    "SKILL.md": "a6c67c1900064347c2a329990dd3c555657c51c3ec53b259a08aa01a2c26139a"
+  },
+  "capabilities": [],
+  "allowed": [],
+  "added": "v1-catalog",
+  "updatable": true,
+  "origin": "v1-catalog:preserved"
+}

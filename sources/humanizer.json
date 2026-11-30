@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "id": "humanizer",
+  "repository": "https://github.com/blader/humanizer",
+  "ref": null,
+  "commit": "a32f24407364c74c812b43c15926d638bee1e072",
+  "path": "",
+  "license": "MIT",
+  "licenseFile": "LICENSE.source.txt",
+  "files": {
+    "LICENSE.source.txt": "4ac4810254ab36d45419141aeb8e69bf50652cfafe5b2dab947d06d44e5cbf96",
+    "SKILL.md": "3013910ef5433dab12f0d2b86d9cf9e3421a253ef986518a68ef07aa29629bdc"
+  },
+  "capabilities": [],
+  "allowed": [],
+  "added": "v1-catalog",
+  "updatable": false,
+  "origin": "v1-catalog:single-file"
+}

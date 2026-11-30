@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "id": "fixing-accessibility",
+  "repository": "https://github.com/ibelick/ui-skills",
+  "ref": null,
+  "commit": "747a47fdb6b405e5cbf268f7c410123930455157",
+  "path": "skills/fixing-accessibility",
+  "license": "MIT",
+  "licenseFile": "LICENSE.source.txt",
+  "files": {
+    "LICENSE.source.txt": "c615621c4cc1676ccde194e7a01b6469ba477780251bd71e007fc473a49c2c2b",
+    "SKILL.md": "549261e8a53b53a1a20c0ddbf736821e5fc0876ad82eee76e0efab8e9ee9dadf"
+  },
+  "capabilities": [],
+  "allowed": [],
+  "added": "v1-catalog",
+  "updatable": true,
+  "origin": "v1-catalog:preserved"
+}

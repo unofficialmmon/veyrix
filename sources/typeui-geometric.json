@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "id": "typeui-geometric",
+  "repository": "https://github.com/bergside/awesome-design-skills",
+  "ref": null,
+  "commit": "f631a09b4fcc0166f2e2c1a8c81906ef680c57e8",
+  "path": "skills/geometric",
+  "license": "MIT",
+  "licenseFile": "LICENSE.source.txt",
+  "files": {
+    "DESIGN.md": "ba951507a8d5c35966a67c28a6741e964d5d6185e543130a7da583c2301e03b9",
+    "LICENSE.source.txt": "56e2dc0100744b958d87e5fc790f4e5ed2b5f483d6f2cbade4b6f7a0f5a03862",
+    "SKILL.md": "b5a1f42430ac0a131be83e55f117fa28a7fd1057a09a468a902b7ef45b6f498c",
+    "UPSTREAM_SKILL.md": "9f2a21ec6420f8765db8e23e14cbfdce0f8d132cb19e87bd3c4099ad70280ed1"
+  },
+  "capabilities": [],
+  "allowed": [],
+  "added": "v1-catalog",
+  "updatable": false,
+  "origin": "v1-catalog:wrapped"
+}

@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "id": "turborepo",
+  "repository": "vercel/turborepo",
+  "ref": null,
+  "commit": "39404a1b82c1a116499cdc93e86e2467fff72d36",
+  "path": "skills/turborepo",
+  "license": null,
+  "licenseFile": "LICENSE.source.txt",
+  "files": {
+    "LICENSE.source.txt": "f7ac4712aa30551de5b97b30215010515d783638107f207bcce32a85bfffc05e",
+    "SKILL.md": "e475e520f1822f0de4ca5fbbfd37906949db67d35b038f2b8a76ef4c95c13c53"
+  },
+  "capabilities": [],
+  "allowed": [],
+  "added": "v1-catalog",
+  "updatable": false,
+  "origin": "v1-catalog:unknown"
+}

@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "id": "spring-boot",
+  "repository": "pi-dev-kit:official-doc-derived",
+  "ref": null,
+  "commit": "curated-2026-08-21",
+  "path": "skills/java-spring/spring-boot",
+  "license": "MIT",
+  "licenseFile": null,
+  "files": {
+    "LICENSE": "c0e3867aa53647e810c6776e1c5a89b616be99c0aebec142a4bc981a8a6e7305",
+    "SKILL.md": "831246d10360e194dfe8b3420bc42c8b222e3034c0eb70bff12f09d97c9335ec"
+  },
+  "capabilities": [],
+  "allowed": [],
+  "added": "v1-catalog",
+  "updatable": false,
+  "origin": "v1-catalog:official-doc-derived"
+}

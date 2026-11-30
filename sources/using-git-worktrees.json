@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "id": "using-git-worktrees",
+  "repository": "https://github.com/obra/superpowers",
+  "ref": null,
+  "commit": "22f0b463e7a5e579904dd6211a520321035526f7",
+  "path": "skills/using-git-worktrees",
+  "license": "MIT",
+  "licenseFile": "LICENSE.source.txt",
+  "files": {
+    "LICENSE.source.txt": "a37e0e9697144819e1d965176ac4ae5bc3fa02d11e7812036bbcadf6dafe2400",
+    "SKILL.md": "8cfb86f121269e8f7f12361e6795c4f6738828340e28964c9229d365666c9edd"
+  },
+  "capabilities": [],
+  "allowed": [],
+  "added": "v1-catalog",
+  "updatable": true,
+  "origin": "v1-catalog:preserved"
+}

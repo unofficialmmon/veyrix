@@ -2,6 +2,7 @@ import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { readJson } from "./fsutil.js";
 import { SKILL_ID } from "./library.js";
+import { frontmatterField, splitFrontmatter } from "./frontmatter.js";
 
 export interface SkillInfo {
   id: string;
@@ -17,11 +18,8 @@ interface CatalogEntry { status?: string; limitations?: string[] }
 
 function frontmatterDescription(path: string): string {
   try {
-    const text = readFileSync(path, "utf8");
-    if (!text.startsWith("---")) return "";
-    const head = text.slice(3, text.indexOf("\n---", 3));
-    const m = /^description:\s*(.+)$/m.exec(head);
-    return m ? m[1]!.trim().replace(/^["']|["']$/g, "") : "";
+    const fm = splitFrontmatter(readFileSync(path, "utf8"));
+    return fm ? (frontmatterField(fm.head, "description") ?? "").replace(/\s+/g, " ") : "";
   } catch {
     return "";
   }

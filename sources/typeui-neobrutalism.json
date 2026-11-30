@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "id": "typeui-neobrutalism",
+  "repository": "https://github.com/bergside/awesome-design-skills",
+  "ref": null,
+  "commit": "f631a09b4fcc0166f2e2c1a8c81906ef680c57e8",
+  "path": "skills/neobrutalism",
+  "license": "MIT",
+  "licenseFile": "LICENSE.source.txt",
+  "files": {
+    "DESIGN.md": "ea1d894156d31c284564bd4708e5283daac514ba97c24f8553a7ceca6a0f5e1c",
+    "LICENSE.source.txt": "56e2dc0100744b958d87e5fc790f4e5ed2b5f483d6f2cbade4b6f7a0f5a03862",
+    "SKILL.md": "b69707a6256bb37ad350bc2421125b2ed53b9a005f75699b83390262211d0d82",
+    "UPSTREAM_SKILL.md": "a192e7b45613a95bb8e21931ad86552b0531b111d631d89e5c6a0b1f294f2c4f"
+  },
+  "capabilities": [],
+  "allowed": [],
+  "added": "v1-catalog",
+  "updatable": false,
+  "origin": "v1-catalog:wrapped"
+}

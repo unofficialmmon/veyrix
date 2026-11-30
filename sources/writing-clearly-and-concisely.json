@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "id": "writing-clearly-and-concisely",
+  "repository": "https://github.com/softaworks/agent-toolkit",
+  "ref": null,
+  "commit": "3027f20f3181758385a1bb8c022d4041dfb4de84",
+  "path": "skills/writing-clearly-and-concisely",
+  "license": "MIT",
+  "licenseFile": "LICENSE.source.txt",
+  "files": {
+    "LICENSE.source.txt": "4b4447da5344f8b2d3a8a19ba8366d1ac7a24d9ab4690bd04576dc772ddf8321",
+    "README.md": "cd8241146abf3e7514fdb07a6db2e06c8535a4f78dd1ab471901b2e7fe4db089",
+    "SKILL.md": "c5f4ecc8bfa7984d0df70d30cea3bfeb824f7b24d31db111d5a1a9a959880575",
+    "elements-of-style/01-introductory.md": "248b18596fa18cf63605182688565d25d115c859f602068185f6014c26addbfe",
+    "elements-of-style/02-elementary-rules-of-usage.md": "8cead3fc56b54ab5fc22e52c14423182fdce2d9535d4c1dda1f8319cac542027",
+    "elements-of-style/03-elementary-principles-of-composition.md": "3867f33512ff2f0e965386dbb558579aab43ca10f070bd48d732584b9b5119e0",
+    "elements-of-style/04-a-few-matters-of-form.md": "150feae0c201def056a96dd25fa5d23e015f53632b21f3bcd7b7266f8197c563",
+    "elements-of-style/05-words-and-expressions-commonly-misused.md": "60db286f5166b1b6f4d85a0cc39471b375fbd62d6057d3844533551fb09f2c2d",
+    "signs-of-ai-writing.md": "06d135c200e1bbfdbe90f433dfbdffeb9c4ea07f028a9a880f4026622e5c10fd"
+  },
+  "capabilities": [],
+  "allowed": [],
+  "added": "v1-catalog",
+  "updatable": true,
+  "origin": "v1-catalog:preserved"
+}

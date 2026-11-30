@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "id": "security-review",
+  "repository": "unofficialmmon/veyrix",
+  "ref": null,
+  "commit": "1b7bb929f28bf1c47e32514b732bed7709e36f25",
+  "path": "skills/security-review",
+  "license": null,
+  "licenseFile": null,
+  "files": {
+    "LICENSE": "d378d94c0cf947be88331bdb3e8b73f270ac093582f1013887454b7e45a2e4d0",
+    "SKILL.md": "fbafe9934b599b2ade62d48b2969a16d19eec76b0e1e56e42005f5be0c67ccd1",
+    "agents/openai.yaml": "4f948e5ad78945506ce616e8e7e75b77459b6f39906231935db5ef1b89ef267a",
+    "references/review-checks.md": "334d05cc2632e941a072f13f10abc9f2128b09adddc202716a95bf535a37b4b7"
+  },
+  "capabilities": [],
+  "allowed": [],
+  "added": "v1-catalog",
+  "updatable": false,
+  "origin": "v1-catalog:unknown"
+}

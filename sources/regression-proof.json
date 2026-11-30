@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "id": "regression-proof",
+  "repository": "unofficialmmon/veyrix",
+  "ref": null,
+  "commit": "1b7bb929f28bf1c47e32514b732bed7709e36f25",
+  "path": "skills/regression-proof",
+  "license": null,
+  "licenseFile": null,
+  "files": {
+    "LICENSE": "d378d94c0cf947be88331bdb3e8b73f270ac093582f1013887454b7e45a2e4d0",
+    "SKILL.md": "54f8717fad3bea98e473accc2dbe2f12e6696c29406f97a10aab7dd32ee5fe4d",
+    "agents/openai.yaml": "b834847facd496c060c60dcb4c56fc593d1f1fff1e435ba306968162df5101ee"
+  },
+  "capabilities": [],
+  "allowed": [],
+  "added": "v1-catalog",
+  "updatable": false,
+  "origin": "v1-catalog:unknown"
+}
