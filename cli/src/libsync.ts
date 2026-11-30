@@ -55,15 +55,25 @@ export function syncLibrary(lib: string): SyncResult {
   let pulled = 0;
   if (before.behind > 0) {
     if (before.ahead > 0) {
-      throw new VeyrixError("LIBRARY_DIVERGED", "This PC and the remote library both have new commits", `Resolve it in ${lib} with git pull --rebase, then sync again.`);
+      // Local commits that only record project selections replay cleanly on top of the remote: each file
+      // belongs to one project. Anything else, or a conflict, is left for the user.
+      const touched = runGit(lib, ["diff", "--name-only", "@{upstream}...HEAD"]).out.split("\n").filter(Boolean);
+      const onlySelections = touched.length > 0 && touched.every((f) => f.startsWith("projects/"));
+      const rebased = onlySelections && runGit(lib, ["rebase", "--quiet", "@{upstream}"]).ok;
+      if (!rebased) {
+        if (onlySelections) runGit(lib, ["rebase", "--abort"]);
+        throw new VeyrixError("LIBRARY_DIVERGED", "This PC and the remote library both have new commits", `Resolve it in ${lib} with git pull --rebase, then sync again.`);
+      }
+    } else {
+      git(lib, ["merge", "--ff-only", "--quiet", "@{upstream}"], "Updating the library");
     }
-    git(lib, ["merge", "--ff-only", "--quiet", "@{upstream}"], "Updating the library");
     pulled = before.behind;
   }
+  const ahead = before.behind > 0 && before.ahead > 0 ? libraryStatus(lib, true).ahead : before.ahead;
   let pushed = 0;
-  if (before.ahead > 0) {
+  if (ahead > 0) {
     git(lib, ["push", "--quiet", "origin", "HEAD"], "Uploading library changes");
-    pushed = before.ahead;
+    pushed = ahead;
   }
   return { pulled, pushed };
 }

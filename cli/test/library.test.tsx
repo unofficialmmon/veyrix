@@ -179,13 +179,26 @@ describe("library sync", () => {
     assert.match(git(remote, "log", "--oneline", "-1"), /record pending project selections/);
   });
 
-  it("stops when both sides have new commits", () => {
+  it("replays local selection commits on top of new remote commits", () => {
+    const other = join(sb.base, "other-pc");
+    git(sb.base, "clone", "-q", remote, other);
+    repo(other, { "skills/c/SKILL.md": "---\nname: c\ndescription: C.\n---\n" }, "tool change upstream");
+    git(other, "push", "-q", "origin", "HEAD");
+    writeSelection(lib, { key: "github.com/me/x", kits: [], skills: ["a"], agentsOff: [] });
+    commitLibraryFiles(lib, true, [join(lib, "projects", "github.com__me__x.json")], "select x");
+    assert.deepEqual(syncLibrary(lib), { pulled: 1, pushed: 1 });
+    assert.match(git(remote, "log", "--oneline", "-2"), /select x[\s\S]*tool change upstream/);
+    assert.ok(existsSync(join(lib, "skills/c/SKILL.md")));
+  });
+
+  it("stops when both sides have new commits outside projects/", () => {
     const other = join(sb.base, "other-pc");
     git(sb.base, "clone", "-q", remote, other);
     repo(other, { "x.txt": "1\n" }, "remote side");
     git(other, "push", "-q", "origin", "HEAD");
     repo(lib, { "y.txt": "2\n" }, "local side");
     assert.throws(() => syncLibrary(lib), /both have new commits/);
+    assert.equal(git(lib, "status", "--porcelain").trim(), "", "nothing left half-done");
   });
 
   it("never commits in a folder the user manages", () => {
