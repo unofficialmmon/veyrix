@@ -3,7 +3,6 @@ import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, readdirSync, symlinkSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, it } from "node:test";
-import React from "react";
 import { render } from "ink-testing-library";
 import { main } from "../src/cli.js";
 import { readKits } from "../src/kits.js";
@@ -147,6 +146,16 @@ describe("migrate on screen", () => {
     assert.match(app.lastFrame() ?? "", /이관했습니다/);
     assert.doesNotMatch(app.lastFrame() ?? "", /v1으로 관리하던/);
     assert.deepEqual(inventory(join(sb.project, ".agents", "skills")), before);
+    app.unmount();
+  });
+});
+
+describe("v1 errors on screen", () => {
+  it("explains why a v1 project cannot be migrated", async () => {
+    write(join(sb.project, "veyrix.lock.json"), readFileSync(join(sb.project, "veyrix.lock.json"), "utf8").replace("kotlin-patterns", "kotlin-patternz"));
+    const app = render(<App cwd={sb.project} />);
+    await tick();
+    assert.match(app.lastFrame() ?? "", /v1 이관 불가: veyrix\.lock\.json changed outside Veyrix v1/);
     app.unmount();
   });
 });

@@ -13,7 +13,9 @@ Veyrix is a CLI configurator and curated source catalog, not a second harness.
   baseline `instructions/global/AGENTS.md` is pinned in `catalog/instructions.json` and
   rendered only by `veyrix --global` with `--instruction-host`.
 
-## Invariants
+## Invariants (v1 Python CLI, `src/veyrix`)
+
+These apply to the v1 CLI. Veyrix 2 changes three of them by decision; see the next section.
 
 - Preserve explicit profiles, bare-cache/exact-pin source reads, on-disk ownership
   and normal `sync` idempotency.
@@ -21,6 +23,28 @@ Veyrix is a CLI configurator and curated source catalog, not a second harness.
 - Keep target selection explicit. Do not silently migrate an existing project or
   adopt an unowned Pi Skill.
 - Do not add a generic `--force` that bypasses ownership checks.
+
+## Veyrix 2 (`cli/`, TypeScript)
+
+Decisions and limits: `docs/REDESIGN.md` §11, `cli/README.md`, `docs/V2_MIGRATION.md`.
+
+- Changed decisions: suggestions read only project-root manifest files and are applied only after the
+  user confirms (no silent inference); a personal PC backs up and overwrites conflicting Skill files
+  with undo, a work PC stops; scan findings are allowed only per code (`--allow <code>`). There is still
+  no generic override, and CLAUDE.md, AGENTS.md, settings and credentials are never written.
+- Project writes: selected Skill copies in `.agents/skills/<id>/`, Claude Code/ZCode links (or copies) in
+  `.claude/skills/<id>` and `.zcode/skills/<id>`, `.veyrix/state.json`, one marked block in
+  `.git/info/exclude`, and `veyrix.json` in share mode. `migrate` removes v1 state files and unchanged
+  `.pi/prompts/veyrix-*.md` after a backup. Veyrix never commits a project (`unshare --untrack` only
+  updates the index).
+- PC writes: `~/.veyrix/machine.json`, `~/.veyrix/backups/`, and a managed library clone
+  `~/.veyrix/repo`. In a managed library Veyrix commits `projects/*.json` (and `skills/`, `sources/` via
+  `library add/update`), pushes on sync, and rebases only selection-only local commits. It never commits
+  a library folder the user manages.
+- Ownership: only files and links recorded in `.veyrix/state.json` are Veyrix's; teammates' committed
+  copies count only when byte-identical to the library in share mode.
+- Verify on Linux and with native Windows Node; CI covers macOS. Real-project changes need a
+  rehearsal on copies first.
 
 ## Catalog
 

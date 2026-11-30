@@ -10,7 +10,7 @@ import { defaultLibrary, isManaged, libraryExists, readMachine, writeMachine, ty
 import { cloneLibrary, commitLibraryFiles, libraryStatus, syncLibrary, type LibraryStatus } from "../libsync.js";
 import { plan, type Plan } from "../plan.js";
 import { userHome, type Mode } from "../platform.js";
-import { projectFor, readSelection, selectedSkills, selectionPath, writeSelection, type ProjectRef } from "../selection.js";
+import { projectFor, selectedSkills, selectionPath, writeSelection, type ProjectRef } from "../selection.js";
 import { readState, type State } from "../state.js";
 import { effectiveSelection, saveShared, shareProject, unshareProject, SHARE_FILE } from "../share.js";
 import { applyMigration, planMigration, type MigrationPlan } from "../migrate.js";
@@ -31,6 +31,8 @@ interface Ctx {
   shared: boolean;
   /** A Veyrix v1 project not migrated yet. */
   v1: MigrationPlan | null;
+  /** Why a v1 project cannot be migrated (tampered lock, OMO routes…). */
+  v1Error: string | null;
   /** Claude Code Skill calls in the last 30 days, when the PC opted in. */
   usage: Usage | null;
 }
@@ -382,6 +384,7 @@ export function App({ cwd, start = "auto" }: AppProps): React.JSX.Element {
       <Frame>
         {header(ctx.project.name)}
         <Text dimColor>{ctx.project.key}</Text>
+        {ctx.v1Error ? <Text color="red">v1 이관 불가: {ctx.v1Error}</Text> : null}
         {ctx.v1 ? <Text color="yellow">Veyrix v1으로 관리하던 프로젝트입니다. m을 눌러 이관하세요. Skill 파일은 바꾸지 않습니다.</Text> : null}
         {ctx.shared ? <Text color="magenta">팀 공유 중 · {SHARE_FILE}의 선택을 따릅니다</Text> : null}
         {ctx.firstVisit ? <Text dimColor>처음 여는 프로젝트입니다. 근거가 있는 키트를 미리 체크했습니다. 확인하기 전에는 아무것도 쓰지 않습니다.</Text> : null}
@@ -561,12 +564,21 @@ function safeLoad(machine: Machine, cwd: string, setFatal: (s: string) => void):
       machine, project, kits, suggestions: suggest(project.root, kits), skills: listSkills(machine.library),
       applied: readState(project.root), firstVisit: !eff.saved, library: libraryStatus(machine.library, isManaged(machine)),
       shared: eff.shared,
-      v1: readState(project.root) ? null : safe(() => planMigration(machine, project, kits), null),
+      ...v1Of(machine, project, kits),
       usage: machine.usage ? safe(() => skillUsage(project.root, 30), null) : null,
     };
   } catch (e) {
     setFatal(errorText(e));
     return null;
+  }
+}
+
+function v1Of(machine: Machine, project: ProjectRef, kits: Kit[]): { v1: MigrationPlan | null; v1Error: string | null } {
+  if (readState(project.root)) return { v1: null, v1Error: null };
+  try {
+    return { v1: planMigration(machine, project, kits), v1Error: null };
+  } catch (e) {
+    return { v1: null, v1Error: e instanceof VeyrixError && e.code === "NO_V1" ? null : errorText(e) };
   }
 }
 
