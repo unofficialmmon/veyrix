@@ -95,7 +95,7 @@ describe("protection level", () => {
     const p = plan(input());
     assert.equal(p.blocked, true);
     assert.deepEqual(p.conflicts.map((c) => [c.path, c.reason]), [[".agents/skills/java-style", "unowned"]]);
-    assert.throws(() => apply(p), /conflict/);
+    assert.throws(() => apply(p), /충돌/);
     assert.deepEqual(inventory(sb.project), before);
   });
 
@@ -185,7 +185,7 @@ describe("undo", () => {
     apply(plan(input()));
     apply(plan(input({ skills: ["spring-boot"] })));
     write(join(sb.project, ".veyrix/state.json"), readFileSync(join(sb.project, ".veyrix/state.json"), "utf8").replace('"work"', '"personal"'));
-    assert.throws(() => undo(sb.project), /changed after/);
+    assert.throws(() => undo(sb.project), /마지막 적용 뒤에 프로젝트가 바뀌었습니다/);
   });
 
   it("keeps backups under VEYRIX_HOME, not in the project", () => {
@@ -202,15 +202,15 @@ describe("required companions", () => {
     write(join(sb.library, "catalog", "additions.json"), JSON.stringify({ skills: { lens: { required_skills: ["java-style"] } } }));
     const p = plan(input({ skills: ["lens"] }));
     assert.deepEqual(p.next!.skills, ["java-style", "lens"]);
-    assert.match(p.notes.join(" "), /required companion Skill\(s\): java-style/);
+    assert.match(p.notes.join(" "), /함께 필요한 Skill을 추가했습니다: java-style/);
   });
 });
 
 describe("input errors", () => {
   it("rejects a Skill missing from the library before writing anything", () => {
     const before = inventory(sb.project);
-    assert.throws(() => plan(input({ skills: ["nope"] })), /not in library/);
-    assert.throws(() => plan(input({ skills: ["../etc"] })), /Invalid Skill ID/);
+    assert.throws(() => plan(input({ skills: ["nope"] })), /보관함에 없는 Skill입니다: nope/);
+    assert.throws(() => plan(input({ skills: ["../etc"] })), /올바르지 않은 Skill ID/);
     assert.deepEqual(inventory(sb.project), before);
   });
 });

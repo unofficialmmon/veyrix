@@ -45,10 +45,10 @@ describe("global instructions rendering", () => {
 
   it("refuses a template that does not match its recorded hash, and an oversized result", () => {
     write(join(sb.library, "instructions", "global", "AGENTS.md"), TEMPLATE + "tampered\n");
-    assert.throws(() => renderInstructions(sb.library, sb.home, ["claude"]), /does not match/);
+    assert.throws(() => renderInstructions(sb.library, sb.home, ["claude"]), /해시와 다릅니다/);
     write(join(sb.library, "instructions", "global", "AGENTS.md"), TEMPLATE);
     write(join(sb.home, ".agents", "AGENTS.local.md"), "x".repeat(33 * 1024));
-    assert.throws(() => renderInstructions(sb.library, sb.home, ["claude"]), /limit 32768/);
+    assert.throws(() => renderInstructions(sb.library, sb.home, ["claude"]), /한도 32768바이트/);
   });
 });
 
@@ -96,7 +96,7 @@ describe("global sync", () => {
     const p = globalPlan(readMachine()!);
     assert.equal(p.blocked, true);
     assert.deepEqual(p.conflicts.map((c) => c.path).sort(), [".agents/skills/verify-first", ".claude/rules/veyrix-global.md"]);
-    assert.throws(() => apply(p), /not Veyrix's/);
+    assert.throws(() => apply(p), /Veyrix가 만든 것이 아닙니다/);
     assert.deepEqual(homeFiles(), before);
   });
 
@@ -123,13 +123,13 @@ describe("global sync", () => {
     writeGlobal(sb.library, { skills: [], instructions: ["claude"] });
     const p = globalPlan(readMachine()!);
     assert.equal(p.next, null);
-    assert.match(p.notes.join(" "), /Instructions not written for Claude Code/);
+    assert.match(p.notes.join(" "), /지침을 쓰지 않은 에이전트: Claude Code/);
   });
 });
 
 describe("home folder is never a project", () => {
   it("refuses a project plan at home and points status at the global scope", () => {
-    assert.throws(() => plan({ root: sb.home, library: sb.library, skills: ["other"], agents: ["claude"], mode: "personal", linkMode: "symlink" }), /home folder is not a project/);
+    assert.throws(() => plan({ root: sb.home, library: sb.library, skills: ["other"], agents: ["claude"], mode: "personal", linkMode: "symlink" }), /홈 폴더는 프로젝트가 아닙니다/);
     assert.match(status(sb.home).next, /veyrix2 global/);
   });
 });
@@ -149,7 +149,7 @@ describe("v1 global migration", () => {
 
   it("blocks the global scope until migrated, takes over unchanged v1 files, then re-renders on sync", () => {
     writeV1();
-    assert.throws(() => globalPlan(readMachine()!), (e: Error & { nextAction?: string }) => /v1 still manages/.test(e.message) && /veyrix2 global migrate/.test(e.nextAction ?? ""));
+    assert.throws(() => globalPlan(readMachine()!), (e: Error & { nextAction?: string }) => /v1이 아직 전역 Skill과 지침을 관리합니다/.test(e.message) && /veyrix2 global migrate/.test(e.nextAction ?? ""));
     const mg = planGlobalMigration()!;
     assert.deepEqual(mg.selection, { skills: [], instructions: ["claude"] });
     assert.deepEqual(Object.keys(mg.owned.files).sort(), [".agents/AGENTS.md", ".claude/rules/veyrix-global.md"]);
@@ -172,7 +172,7 @@ describe("v1 global migration", () => {
     write(join(sb.home, ".claude", "rules", "veyrix-global.md"), "edited\n");
     assert.deepEqual(planGlobalMigration()!.changed, [".claude/rules/veyrix-global.md"]);
     write(join(sb.home, ".agents", "veyrix", "veyrix.lock.json"), "{}\n");
-    assert.throws(() => planGlobalMigration(), /changed outside Veyrix v1/);
+    assert.throws(() => planGlobalMigration(), /veyrix\.lock\.json이 Veyrix v1 밖에서 바뀌었습니다/);
   });
 });
 
@@ -180,18 +180,18 @@ describe("veyrix2 global commands", () => {
   it("add previews, --yes applies and saves, undo reverts", () => {
     const o1 = out();
     assert.equal(main(["global", "add", "verify-first"], o1.fn), 0);
-    assert.match(o1.lines.join("\n"), /\+ verify-first[\s\S]*Run again with --yes/);
+    assert.match(o1.lines.join("\n"), /\+ verify-first[\s\S]*적용하려면 --yes를 붙여 다시 실행하세요/);
     assert.equal(readGlobal(sb.library), null, "preview saves nothing");
     assert.equal(main(["global", "add", "verify-first", "--yes"], out().fn), 0);
     assert.deepEqual(readGlobal(sb.library)?.skills, ["verify-first"]);
     assert.ok(existsSync(join(sb.home, ".agents", "skills", "verify-first", "SKILL.md")));
     const o2 = out();
     assert.equal(main(["global", "instructions", "codex"], o2.fn), 2);
-    assert.match(o2.lines.join("\n"), /Not an instruction target: codex/);
+    assert.match(o2.lines.join("\n"), /지침 대상이 아닙니다: codex/);
     assert.equal(main(["global", "undo"], out().fn), 0);
     assert.equal(existsSync(join(sb.home, ".agents", "skills", "verify-first")), false);
     const o3 = out();
     assert.equal(main(["global", "add", "missing-skill"], o3.fn), 2);
-    assert.match(o3.lines.join("\n"), /Not in the library: missing-skill/);
+    assert.match(o3.lines.join("\n"), /보관함에 없습니다: missing-skill/);
   });
 });

@@ -37,7 +37,7 @@ export function readSelection(library: string, key: string): Selection | null {
   if (s === null) return null;
   const ok = s.schema === 1 && s.key === key && Array.isArray(s.kits) && Array.isArray(s.skills)
     && s.skills.every((x) => SKILL_ID.test(x)) && Array.isArray(s.agentsOff) && s.agentsOff.every((a) => isAgentId(a));
-  if (!ok) throw new VeyrixError("SELECTION_INVALID", `Unreadable project selection for ${key}`, "Fix or delete the file in the library's projects/ folder.");
+  if (!ok) throw new VeyrixError("SELECTION_INVALID", `프로젝트 선택을 읽을 수 없습니다: ${key}`, "보관함 projects/ 폴더의 그 파일을 고치거나 지우세요.");
   return s;
 }
 

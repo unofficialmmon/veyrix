@@ -28,16 +28,16 @@ export function readV1(root: string): V1State | null {
   const receiptPath = join(root, ".agents/veyrix/managed.json");
   if (!existsSync(lockPath) && !existsSync(receiptPath)) return null;
   if (!existsSync(lockPath) || !existsSync(receiptPath)) {
-    throw new VeyrixError("V1_INCOMPLETE", "v1 lock and ownership record must both exist", "Repair the project with the v1 CLI (veyrix sync) first.");
+    throw new VeyrixError("V1_INCOMPLETE", "v1 lock 파일과 소유 기록이 둘 다 있어야 합니다", "먼저 v1 CLI(veyrix sync)로 프로젝트를 고치세요.");
   }
   const lockRaw = readFileSync(lockPath);
   const lock = JSON.parse(lockRaw.toString("utf8")) as V1Lock;
   const receipt = readJson<V1Receipt>(receiptPath)!;
   if (receipt.lock_sha256 !== sha256(lockRaw)) {
-    throw new VeyrixError("V1_LOCK_MODIFIED", "veyrix.lock.json changed outside Veyrix v1", "Restore it, or run the v1 CLI (veyrix sync) before migrating.");
+    throw new VeyrixError("V1_LOCK_MODIFIED", "veyrix.lock.json이 Veyrix v1 밖에서 바뀌었습니다", "파일을 복원하거나, 이관하기 전에 v1 CLI(veyrix sync)를 실행하세요.");
   }
   if (!Array.isArray(lock.skills) || typeof lock.files !== "object" || typeof receipt.files !== "object") {
-    throw new VeyrixError("V1_INVALID", "Unreadable v1 state", "Run the v1 CLI (veyrix audit) to check the project.");
+    throw new VeyrixError("V1_INVALID", "v1 상태를 읽을 수 없습니다", "v1 CLI(veyrix audit)로 프로젝트를 확인하세요.");
   }
   const manifest = lock.manifest ?? readJson<V1Manifest>(join(root, "veyrix.yml"))!;
   return { manifest, lock, receipt };
@@ -65,9 +65,9 @@ export interface MigrationPlan {
  */
 export function planMigration(m: Machine, project: ProjectRef, kits: Kit[], opts: { share?: boolean } = {}): MigrationPlan {
   const v1 = readV1(project.root);
-  if (!v1) throw new VeyrixError("NO_V1", "This project has no Veyrix v1 state", "Nothing to migrate; open veyrix2 to choose Skills.");
+  if (!v1) throw new VeyrixError("NO_V1", "이 프로젝트에는 Veyrix v1 상태가 없습니다", "이관할 것이 없습니다. veyrix2를 열어 Skill을 고르세요.");
   if (Object.values(v1.receipt.routes ?? {}).some((r) => r.length)) {
-    throw new VeyrixError("V1_OMO_ROUTES", "v1 added Skills to OpenCode/OMO agent settings", "Switch the project to target skills-only with the v1 CLI first; Veyrix 2 does not edit OMO settings.");
+    throw new VeyrixError("V1_OMO_ROUTES", "v1이 OpenCode/OMO 에이전트 설정에 Skill을 추가했습니다", "먼저 v1 CLI로 프로젝트의 target을 skills-only로 바꾸세요. Veyrix 2는 OMO 설정을 고치지 않습니다.");
   }
   const root = project.root;
   const v1Skills = [...v1.lock.skills].sort();
@@ -120,7 +120,7 @@ export interface MigrationResult {
  */
 export function applyMigration(m: Machine, project: ProjectRef, mp: MigrationPlan): MigrationResult {
   const root = project.root;
-  if (readState(root)) throw new VeyrixError("ALREADY_V2", "This project already has Veyrix 2 state", "It was migrated already; use veyrix2 to manage it.");
+  if (readState(root)) throw new VeyrixError("ALREADY_V2", "이 프로젝트에는 이미 Veyrix 2 상태가 있습니다", "이미 이관했습니다. veyrix2로 관리하세요.");
   const backup = join(veyrixHome(), "backups", sha256(root).slice(0, 16), `migrate-${new Date().toISOString().replace(/[:.]/g, "-")}`);
   for (const p of mp.retire) {
     const to = join(backup, ...p.split("/"));

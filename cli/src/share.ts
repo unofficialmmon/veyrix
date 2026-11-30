@@ -25,7 +25,7 @@ export function readShared(root: string): SharedSelection | null {
   if (s === null) return null;
   const ok = s.schema === 1 && Array.isArray(s.kits) && Array.isArray(s.skills)
     && [...s.kits, ...s.skills].every((x) => typeof x === "string" && SKILL_ID.test(x));
-  if (!ok) throw new VeyrixError("SHARE_INVALID", `Unreadable ${SHARE_FILE}`, `Fix ${SHARE_FILE} in the project, or remove it to stop sharing.`);
+  if (!ok) throw new VeyrixError("SHARE_INVALID", `${SHARE_FILE}을 읽을 수 없습니다`, `프로젝트의 ${SHARE_FILE}을 고치세요. 공유를 끄려면 파일을 지우세요.`);
   return s;
 }
 
@@ -90,7 +90,7 @@ export function shareProject(m: Machine, project: ProjectRef, kits: Kit[], c: Ch
  */
 export function unshareProject(m: Machine, project: ProjectRef, kits: Kit[], agentsOff: AgentId[], opts: { untrack: boolean; dryRun: boolean }): ShareResult {
   const team = readShared(project.root);
-  if (!team) throw new VeyrixError("NOT_SHARED", "This project is not in share mode", `There is no ${SHARE_FILE} in ${project.root}.`);
+  if (!team) throw new VeyrixError("NOT_SHARED", "이 프로젝트는 공유 모드가 아닙니다", `${project.root}에 ${SHARE_FILE}이 없습니다.`);
   const c: Choice = { kits: team.kits, skills: team.skills, agentsOff };
   const p = planFor(m, project, kits, c, false);
   if (opts.dryRun || p.blocked) return { plan: p, applied: null, untracked: [] };
@@ -101,7 +101,7 @@ export function unshareProject(m: Machine, project: ProjectRef, kits: Kit[], age
   const untracked: string[] = [];
   if (opts.untrack) {
     const paths = [SHARE_FILE, ...(p.next?.skills ?? []).map((id) => `.agents/skills/${id}`)];
-    git(project.root, ["rm", "-r", "-q", "--cached", "--ignore-unmatch", "--", ...paths], "Removing the copies from Git's index");
+    git(project.root, ["rm", "-r", "-q", "--cached", "--ignore-unmatch", "--", ...paths], "Git 인덱스에서 사본 빼기");
     untracked.push(...paths);
   }
   return { plan: p, applied, untracked };

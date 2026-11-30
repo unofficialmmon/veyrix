@@ -69,9 +69,9 @@ export function plan(input: PlanInput): Plan {
   const root = resolve(input.root);
   const global = input.scope === "global";
   if (!global && root === resolve(userHome())) {
-    throw new VeyrixError("HOME_NOT_PROJECT", "Your home folder is not a project", "Run veyrix2 inside a project folder. For Skills in every project, use veyrix2 global.");
+    throw new VeyrixError("HOME_NOT_PROJECT", "홈 폴더는 프로젝트가 아닙니다", "프로젝트 폴더에서 veyrix2를 실행하세요. 모든 프로젝트에 쓸 Skill은 veyrix2 global로 관리합니다.");
   }
-  if (!global && input.extraFiles) throw new VeyrixError("USAGE", "extraFiles is for the global scope only", "This is a Veyrix bug; nothing was written.");
+  if (!global && input.extraFiles) throw new VeyrixError("USAGE", "extraFiles는 전역 범위에서만 씁니다", "Veyrix 버그입니다. 아무것도 쓰지 않았습니다.");
   const abs = (p: string) => join(root, ...p.split("/"));
   const prev = readState(root);
   const prevFiles = prev?.files ?? {};
@@ -206,7 +206,7 @@ export function plan(input: PlanInput): Plan {
   const allowed = (p: string) => MANAGED_PREFIXES.some((m) => p.startsWith(m)) || (global && INSTRUCTION_PATHS.includes(p));
   for (const op of ops) {
     if (!allowed(op.path) || op.path.split("/").includes("..")) {
-      throw new VeyrixError("PATH_OUTSIDE", `Refusing to change ${op.path}`, "This is a Veyrix bug; nothing was written.");
+      throw new VeyrixError("PATH_OUTSIDE", `이 경로는 바꿀 수 없습니다: ${op.path}`, "Veyrix 버그입니다. 아무것도 쓰지 않았습니다.");
     }
   }
 
@@ -224,12 +224,12 @@ export function plan(input: PlanInput): Plan {
 
   const excludePath = global ? null : excludeFile(root);
   const notes: string[] = [];
-  if (companions.length) notes.push(`Added required companion Skill(s): ${companions.join(", ")}.`);
+  if (companions.length) notes.push(`함께 필요한 Skill을 추가했습니다: ${companions.join(", ")}.`);
   if (global) { /* the home folder is not managed with Git exclude */ }
-  else if (!excludePath) notes.push("Not a Git repository: nothing to exclude from Git.");
+  else if (!excludePath) notes.push("Git 저장소가 아닙니다. Git에서 제외할 것이 없습니다.");
   else {
     const tracked = trackedPaths(root, [...roots, ...wantLinks.keys()]);
-    if (tracked.length && !input.shared) notes.push(`Git already tracks ${tracked.length} file(s) here; exclude rules do not untrack them. Use share mode or untrack them yourself.`);
+    if (tracked.length && !input.shared) notes.push(`Git이 이미 여기서 파일 ${tracked.length}개를 추적합니다. 제외 규칙으로는 추적이 풀리지 않습니다. 공유 모드를 쓰거나 직접 추적에서 빼세요.`);
   }
 
   const blocked = conflicts.some((c) => c.resolution === "blocked");

@@ -48,26 +48,26 @@ export function scanSkill(dir: string, id: string): ScanResult {
   let description = "";
   let bodyLines = 0;
   if (!existsSync(skillMd)) {
-    add({ code: "missing-skill-md", severity: "block", path: "SKILL.md", detail: "No SKILL.md in the folder." });
+    add({ code: "missing-skill-md", severity: "block", path: "SKILL.md", detail: "폴더에 SKILL.md가 없습니다." });
   } else {
     const text = readFileSync(skillMd, "utf8");
     const fm = splitFrontmatter(text);
-    if (!fm) add({ code: "no-frontmatter", severity: "block", path: "SKILL.md", detail: "SKILL.md has no YAML frontmatter." });
+    if (!fm) add({ code: "no-frontmatter", severity: "block", path: "SKILL.md", detail: "SKILL.md에 YAML frontmatter가 없습니다." });
     else {
       const head = fm.head;
       name = frontmatterField(head, "name") || null;
       description = frontmatterField(head, "description") ?? "";
       bodyLines = fm.body.split("\n").length;
-      if (!name) add({ code: "no-name", severity: "block", path: "SKILL.md", detail: "Frontmatter has no name." });
-      else if (name !== id) add({ code: "name-mismatch", severity: "warn", path: "SKILL.md", detail: `Frontmatter name "${name}" differs from the folder ID "${id}".` });
-      if (!SKILL_ID.test(id)) add({ code: "bad-id", severity: "block", path: ".", detail: `"${id}" is not a valid Skill ID (lowercase letters, digits, hyphens).` });
-      if (!description) add({ code: "no-description", severity: "block", path: "SKILL.md", detail: "Frontmatter has no description; agents cannot decide when to use it." });
-      else if (description.length > 1024) add({ code: "long-description", severity: "warn", path: "SKILL.md", detail: `Description is ${description.length} characters (spec limit 1024).` });
-      if (bodyLines > 500) add({ code: "long-body", severity: "warn", path: "SKILL.md", detail: `Body is ${bodyLines} lines (guide: under 500).` });
+      if (!name) add({ code: "no-name", severity: "block", path: "SKILL.md", detail: "frontmatter에 name이 없습니다." });
+      else if (name !== id) add({ code: "name-mismatch", severity: "warn", path: "SKILL.md", detail: `frontmatter의 name과 폴더 ID가 다릅니다: "${name}" ≠ "${id}".` });
+      if (!SKILL_ID.test(id)) add({ code: "bad-id", severity: "block", path: ".", detail: `올바른 Skill ID가 아닙니다: "${id}" (소문자, 숫자, 하이픈만).` });
+      if (!description) add({ code: "no-description", severity: "block", path: "SKILL.md", detail: "frontmatter에 description이 없습니다. 에이전트가 언제 쓸지 판단할 수 없습니다." });
+      else if (description.length > 1024) add({ code: "long-description", severity: "warn", path: "SKILL.md", detail: `description이 ${description.length}자입니다 (명세 한도 1024자).` });
+      if (bodyLines > 500) add({ code: "long-body", severity: "warn", path: "SKILL.md", detail: `본문이 ${bodyLines}줄입니다 (가이드: 500줄 미만).` });
       for (const key of NATIVE_KEYS) {
         if (new RegExp(`^${key}:`, "m").test(head)) {
           caps.add("native-frontmatter");
-          add({ code: "native-frontmatter", severity: "info", path: "SKILL.md", detail: `Frontmatter sets "${key}"; Claude Code can change permissions or behavior when the Skill runs.` });
+          add({ code: "native-frontmatter", severity: "info", path: "SKILL.md", detail: `frontmatter에 "${key}" 설정이 있습니다. Skill을 실행하면 Claude Code의 권한이나 동작이 바뀔 수 있습니다.` });
         }
       }
     }
@@ -76,18 +76,18 @@ export function scanSkill(dir: string, id: string): ScanResult {
   for (const rel of listFiles(dir)) {
     const full = join(dir, ...rel.split("/"));
     const st = statSync(full);
-    if (!st.isFile()) { add({ code: "link", severity: "block", path: rel, detail: "Links inside a Skill are not accepted." }); continue; }
+    if (!st.isFile()) { add({ code: "link", severity: "block", path: rel, detail: "Skill 안의 링크는 받지 않습니다." }); continue; }
     const buf = readFileSync(full);
     const script = SCRIPT_EXT.test(rel) || (st.mode & 0o111) !== 0;
     if (script) caps.add("scripts");
-    if (!isText(buf)) { caps.add("binary"); if (buf.length > 5_000_000) add({ code: "large-binary", severity: "warn", path: rel, detail: `${Math.round(buf.length / 1e6)} MB binary file.` }); continue; }
+    if (!isText(buf)) { caps.add("binary"); if (buf.length > 5_000_000) add({ code: "large-binary", severity: "warn", path: rel, detail: `${Math.round(buf.length / 1e6)} MB 바이너리 파일입니다.` }); continue; }
     const lines = buf.toString("utf8").split("\n");
     lines.forEach((text, i) => {
       const line = i + 1;
-      if (HIDDEN.test(text)) add({ code: "hidden-unicode", severity: "block", path: rel, line, detail: "Invisible or direction-changing characters can hide instructions." });
-      if (PIPE_TO_SHELL.test(text)) add({ code: "pipe-to-shell", severity: "block", path: rel, line, detail: "Downloads and runs code in one step." });
-      if (DECODE_EXEC.test(text)) add({ code: "decode-exec", severity: "block", path: rel, line, detail: "Decodes and runs hidden code." });
-      if (DESTRUCTIVE.test(text)) add({ code: "destructive", severity: "block", path: rel, line, detail: "Destructive command on the home or root folder." });
+      if (HIDDEN.test(text)) add({ code: "hidden-unicode", severity: "block", path: rel, line, detail: "보이지 않거나 글자 방향을 바꾸는 문자는 지시를 숨길 수 있습니다." });
+      if (PIPE_TO_SHELL.test(text)) add({ code: "pipe-to-shell", severity: "block", path: rel, line, detail: "코드를 받아서 바로 실행합니다." });
+      if (DECODE_EXEC.test(text)) add({ code: "decode-exec", severity: "block", path: rel, line, detail: "숨긴 코드를 디코딩해 실행합니다." });
+      if (DESTRUCTIVE.test(text)) add({ code: "destructive", severity: "block", path: rel, line, detail: "홈 폴더나 루트 폴더를 지우는 명령입니다." });
       if (NETWORK.test(text) && (script || rel.endsWith(".md"))) caps.add("network");
     });
   }
