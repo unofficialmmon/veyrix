@@ -8,6 +8,7 @@ import { VeyrixError } from "./library.js";
 import { plan, type Plan } from "./plan.js";
 import { defaultLinkMode, userHome, type LinkMode, type Mode } from "./platform.js";
 import { gitRoot } from "./project.js";
+import { status, statusText } from "./status.js";
 
 export const VERSION = "2.0.0-alpha.0";
 
@@ -32,13 +33,17 @@ function parse(argv: string[]): Args {
   return { cmd, flags, bools };
 }
 
-const HELP = `veyrix2 ${VERSION} — engine preview (keyboard screens arrive in V2)
+const HELP = `veyrix2 ${VERSION}
 
+  veyrix2                  Open the project screen (first run opens PC setup). Prints status when not in a terminal.
+  veyrix2 setup            Open the PC setup screen: agents, protection level, library.
+  veyrix2 status [--json]  Print this project's status without changing anything.
+
+  For scripts:
   veyrix2 apply --library DIR --skill ID[,ID] [--agent ID[,ID]] [--mode personal|work]
                 [--link-mode symlink|junction|copy] [--project DIR] [--yes] [--json]
-      Shows the changes. With --yes, applies them.
-  veyrix2 undo [--project DIR] [--json]     Reverses the last apply in the project.
-  veyrix2 detect [--json]                   Lists the agents found on this PC.
+  veyrix2 undo [--project DIR] [--json]
+  veyrix2 detect [--json]
 
   Agents: claude, codex, pi, opencode, zcode, antigravity
 `;
@@ -75,9 +80,20 @@ export function main(argv: string[], out: (s: string) => void = console.log): nu
   try {
     args = parse(argv);
     if (args.bools.has("version")) { out(VERSION); return 0; }
-    if (args.bools.has("help") || !args.cmd) { out(HELP); return 0; }
+    if (args.bools.has("help")) { out(HELP); return 0; }
     const json = args.bools.has("json");
-
+    if (!args.cmd || args.cmd === "setup") {
+      if (interactive()) { void openScreens(args.cmd === "setup" ? "setup" : "auto"); return -1; }
+      if (args.cmd === "setup") throw new VeyrixError("TTY_REQUIRED", "Setup needs a terminal", "Run veyrix2 setup in a terminal window.");
+      const s = status(process.cwd());
+      out(json ? JSON.stringify(s, null, 2) : statusText(s));
+      return 0;
+    }
+    if (args.cmd === "status") {
+      const s = status(projectRoot(args));
+      out(json ? JSON.stringify(s, null, 2) : statusText(s));
+      return 0;
+    }
     if (args.cmd === "detect") {
       const found = detectAgents(userHome());
       out(json ? JSON.stringify(found, null, 2) : found.map((a) => `${a.detected ? "found  " : "missing"}  ${a.name.padEnd(12)} ${a.path}`).join("\n"));
@@ -127,5 +143,16 @@ function summary(p: Plan) {
   return { root: p.root, noop: p.noop, blocked: p.blocked, ops: p.ops, conflicts: p.conflicts, notes: p.notes };
 }
 
+const interactive = () => Boolean(process.stdin.isTTY && process.stdout.isTTY);
+
+async function openScreens(start: "setup" | "auto"): Promise<void> {
+  const [{ render }, React, { App }] = await Promise.all([import("ink"), import("react"), import("./ui/App.js")]);
+  const app = render(React.createElement(App, { cwd: process.cwd(), start }));
+  await app.waitUntilExit();
+}
+
 const invoked = process.argv[1] ? realpathSync(process.argv[1]) : "";
-if (invoked === fileURLToPath(import.meta.url)) process.exit(main(process.argv.slice(2)));
+if (invoked === fileURLToPath(import.meta.url)) {
+  const code = main(process.argv.slice(2));
+  if (code >= 0) process.exit(code);
+}

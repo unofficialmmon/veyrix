@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "id": "python",
+  "title": "Python",
+  "skills": [
+    "python-code-style",
+    "python-type-safety"
+  ],
+  "match": [
+    {
+      "file": [
+        "pyproject.toml"
+      ]
+    },
+    {
+      "file": [
+        "requirements.txt"
+      ]
+    }
+  ],
+  "source": "profiles/python.json"
+}

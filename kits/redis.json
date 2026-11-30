@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "id": "redis",
+  "title": "Redis",
+  "skills": [
+    "redis-connections",
+    "redis-core"
+  ],
+  "match": [
+    {
+      "file": [
+        "pom.xml",
+        "build.gradle",
+        "build.gradle.kts"
+      ],
+      "contains": "spring-boot-starter-data-redis"
+    },
+    {
+      "file": [
+        "package.json"
+      ],
+      "contains": "\"ioredis\""
+    },
+    {
+      "file": [
+        "package.json"
+      ],
+      "contains": "\"redis\""
+    }
+  ],
+  "source": "addons/redis.json"
+}

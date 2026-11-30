@@ -1,0 +1,35 @@
+{
+  "schema": 1,
+  "id": "node-backend",
+  "title": "Node.js backend",
+  "skills": [
+    "nodejs-backend-patterns"
+  ],
+  "match": [
+    {
+      "file": [
+        "package.json"
+      ],
+      "contains": "\"express\""
+    },
+    {
+      "file": [
+        "package.json"
+      ],
+      "contains": "\"fastify\""
+    },
+    {
+      "file": [
+        "package.json"
+      ],
+      "contains": "\"koa\""
+    },
+    {
+      "file": [
+        "package.json"
+      ],
+      "contains": "\"@nestjs/core\""
+    }
+  ],
+  "source": "profiles/node.json"
+}

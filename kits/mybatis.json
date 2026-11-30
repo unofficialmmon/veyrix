@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "id": "mybatis",
+  "title": "MyBatis",
+  "skills": [
+    "mybatis"
+  ],
+  "match": [
+    {
+      "file": [
+        "pom.xml",
+        "build.gradle",
+        "build.gradle.kts"
+      ],
+      "contains": "mybatis"
+    }
+  ],
+  "source": "addons/mybatis.json"
+}

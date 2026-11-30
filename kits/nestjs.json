@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "id": "nestjs",
+  "title": "NestJS",
+  "skills": [
+    "nestjs-best-practices"
+  ],
+  "match": [
+    {
+      "file": [
+        "package.json"
+      ],
+      "contains": "\"@nestjs/core\""
+    }
+  ],
+  "source": "addons/nestjs.json"
+}

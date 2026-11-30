@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "id": "vitest",
+  "title": "Vitest",
+  "skills": [
+    "vitest"
+  ],
+  "match": [
+    {
+      "file": [
+        "package.json"
+      ],
+      "contains": "\"vitest\""
+    }
+  ],
+  "source": "addons/vitest.json"
+}

@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "id": "pnpm",
+  "title": "pnpm",
+  "skills": [
+    "pnpm"
+  ],
+  "match": [
+    {
+      "file": [
+        "pnpm-lock.yaml"
+      ]
+    },
+    {
+      "file": [
+        "pnpm-workspace.yaml"
+      ]
+    }
+  ],
+  "source": "addons/pnpm.json"
+}

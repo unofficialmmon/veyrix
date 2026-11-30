@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "id": "kotlin",
+  "title": "Kotlin",
+  "skills": [
+    "kotlin-patterns"
+  ],
+  "match": [
+    {
+      "file": [
+        "build.gradle.kts"
+      ],
+      "contains": "kotlin"
+    }
+  ],
+  "source": "profiles/kotlin.json"
+}

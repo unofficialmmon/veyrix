@@ -1,0 +1,25 @@
+{
+  "schema": 1,
+  "id": "postgresql",
+  "title": "PostgreSQL",
+  "skills": [
+    "supabase-postgres-best-practices"
+  ],
+  "match": [
+    {
+      "file": [
+        "pom.xml",
+        "build.gradle",
+        "build.gradle.kts"
+      ],
+      "contains": "postgresql"
+    },
+    {
+      "file": [
+        "package.json"
+      ],
+      "contains": "\"pg\""
+    }
+  ],
+  "source": "addons/postgresql.json"
+}

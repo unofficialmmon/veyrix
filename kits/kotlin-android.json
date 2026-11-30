@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "id": "kotlin-android",
+  "title": "Kotlin · Android",
+  "skills": [
+    "android-clean-architecture",
+    "edge-to-edge",
+    "kotlin-patterns",
+    "mobile-android-design"
+  ],
+  "match": [
+    {
+      "file": [
+        "build.gradle",
+        "build.gradle.kts"
+      ],
+      "contains": "com.android"
+    }
+  ],
+  "source": "profiles/kotlin-android.json"
+}
