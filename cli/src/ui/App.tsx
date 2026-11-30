@@ -236,7 +236,7 @@ export function App({ cwd, start = "auto" }: AppProps): React.JSX.Element {
           {AGENTS.map((a, i) => {
             const d = detection.find((x) => x.id === a.id)!;
             return <Item key={a.id} selected={i === cursor} mark={box(setupAgents[a.id])} label={a.name}
-              desc={`${d.detected ? "감지됨" : "없음"}  ${d.path}`} on={setupAgents[a.id]} />;
+              desc={`${d.detected ? "감지됨" : "없음"}  ${tildify(d.path)}`} on={setupAgents[a.id]} />;
           })}
         </Box>
         <Footer keys="↑↓ 이동   Space 켜기/끄기   Enter 다음   q 나가기" />
@@ -483,13 +483,21 @@ function ModeBadge({ mode }: { mode: Mode }) {
   return mode === "personal" ? <Text color="cyan">[개인 PC]</Text> : <Text color="yellow">[업무 PC]</Text>;
 }
 
-function Item({ selected, mark, label, desc, on, dim }: { selected: boolean; mark: string; label: string; desc?: string; on?: boolean; dim?: boolean }) {
+/** One list row. The marker and label never shrink; only the description is truncated. */
+export function Item({ selected, mark, label, desc, on, dim }: { selected: boolean; mark: string; label: string; desc?: string; on?: boolean; dim?: boolean }) {
   return (
     <Box>
-      <Text color={ACCENT}>{selected ? "› " : "  "}</Text>
-      <Text color={on ? ACCENT : undefined} dimColor={!on}>{mark} </Text>
-      <Text dimColor={dim} bold={selected}>{label}</Text>
-      {desc ? <Text dimColor wrap="truncate-end">  {desc}</Text> : null}
+      <Box flexShrink={0}>
+        <Text color={ACCENT}>{selected ? "› " : "  "}</Text>
+        <Text color={on ? ACCENT : undefined} dimColor={!on}>{mark} </Text>
+        <Text dimColor={dim} bold={selected}>{label}</Text>
+      </Box>
+      {desc ? <Box flexShrink={1}><Text dimColor wrap="truncate-end">  {desc}</Text></Box> : null}
     </Box>
   );
+}
+
+/** Shows paths under the user's home as ~/… so they stay short and readable. */
+export function tildify(path: string, home: string = userHome()): string {
+  return path === home ? "~" : path.startsWith(home + "/") || path.startsWith(home + "\\") ? "~" + path.slice(home.length) : path;
 }

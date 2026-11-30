@@ -10,7 +10,7 @@ import { readKits, suggest } from "../src/kits.js";
 import { readMachine, writeMachine } from "../src/machine.js";
 import { readSelection, selectionPath } from "../src/selection.js";
 import { status, statusText } from "../src/status.js";
-import { App } from "../src/ui/App.js";
+import { App, Item, tildify } from "../src/ui/App.js";
 import { sandbox, write, type Sandbox } from "./helpers.js";
 
 const SKILLS = {
@@ -191,5 +191,20 @@ describe("kits and catalog", () => {
     assert.ok(kits.length >= 20, `found ${kits.length} kits`);
     const ids = new Set(readdirSync(join(repo, "skills")));
     for (const k of kits) for (const s of k.skills) assert.ok(ids.has(s), `${k.id} → ${s}`);
+  });
+});
+
+describe("layout", () => {
+  it("keeps the label whole when the description is very long", () => {
+    const app = render(<Item selected mark="[x]" on label="Claude Code" desc={"/very/long/path/".repeat(30)} />);
+    assert.match(frame(app), /\[x\] Claude Code/);
+    assert.equal(frame(app).split("\n").length, 1, "one line, description truncated");
+    app.unmount();
+  });
+
+  it("shows home paths with ~", () => {
+    assert.equal(tildify("/Users/me/.claude", "/Users/me"), "~/.claude");
+    assert.equal(tildify("C:\\Users\\me\\.claude", "C:\\Users\\me"), "~\\.claude");
+    assert.equal(tildify("/opt/other", "/Users/me"), "/opt/other");
   });
 });
