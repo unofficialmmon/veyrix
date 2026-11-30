@@ -40,7 +40,8 @@ Decisions and limits: `docs/REDESIGN.md` §11, `cli/README.md`, `docs/V2_MIGRATI
   updates the index).
 - PC writes: `~/.veyrix/machine.json`, `~/.veyrix/backups/`, and a managed library clone
   `~/.veyrix/repo`. In a managed library Veyrix commits `projects/*.json` (and `skills/`, `sources/` via
-  `library add/update`), pushes on sync, and rebases only selection-only local commits. It never commits
+  `library add/update`; `evals/results/` and the behavior fields of `catalog/quality.json` via
+  `eval`), pushes on sync, and rebases only selection-only local commits. It never commits
   a library folder the user manages.
 - Global scope (`veyrix2 global`): the selection is library `global.json`; writes only
   `~/.agents/skills/<id>/`, links `~/.claude/skills/<id>` and `~/.zcode/skills/<id>`, the rendered

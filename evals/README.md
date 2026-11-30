@@ -24,8 +24,15 @@ evals/skills/<skill-id>/scenarios.md   # scenarios and rubric
 evals/fixtures/<skill-id>/<scenario>/  # starting repository and TASK.txt
 evals/results/<date>-<round>.md        # per-run table, verdicts and limits
 evals/results/summary.json             # verdict per Skill; feeds catalog/quality.json "behavior"
-tools/run_evals.py                     # runner (spends model calls; needs approval)
+tools/run_evals.py                     # v1 runner for Codex and Pi (spends model calls; needs approval)
+evals/cases/<skill-id>/<scenario>/case.yaml   # the same scenarios as `claude plugin eval` cases
 ```
+
+`veyrix2 eval <skill-id> --yes` runs the cases with `claude plugin eval` in two arms (a temporary plugin that
+holds only the Skill, and no plugin), copies each fixture into the run's workspace with a generated
+`scaffold.sh`, and records the verdict (see [cli/README.md](../cli/README.md#usage-and-evidence-v6)).
+Each case grades the scenario rubric with LLM judges over the trace, and `skill-fired` (a with-only
+`tool_used: Skill` indicator) shows whether the agent actually invoked the Skill.
 
 Verdicts: `IMPROVED`, `NO_CLEAR_GAIN`, `WORSE` or `NOT_RUN`. After recording one, run
 `python3 tools/check_catalog.py --write-quality`.

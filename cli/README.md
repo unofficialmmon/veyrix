@@ -102,9 +102,26 @@ wrapped or adapted are marked not updatable.
 - `veyrix2 scorecard` lists each selected Skill's static check, evaluation verdict (`evals/`), calls, size,
   limits and whether it can be updated, plus the listing text size against a rough Claude Code budget
   (~8,000 characters, an estimate).
-- Running behavioral evaluations is not automated yet: `claude plugin eval` costs model calls and needs
-  eval cases converted from `evals/skills/*/scenarios.md`. Verdicts recorded in `evals/results/summary.json`
-  already flow into the search screen and the scorecard.
+- `veyrix2 eval <id> [--runs 1] [--max-cost-usd 5] [--model M] --yes` runs the Skill's cases
+  (`evals/cases/<id>/<scenario>/case.yaml`, starting repository `evals/fixtures/<id>/<scenario>/`) with
+  `claude plugin eval` twice: with a temporary plugin that holds only that Skill, and without it. The mean
+  score difference decides the verdict (`IMPROVED` ≥ +15 points, `WORSE` ≤ −15, otherwise `NO_CLEAR_GAIN`).
+  No verdict is recorded when the run stopped early or the agent never invoked the Skill. The raw result
+  goes to `evals/results/<date>-plugin-eval-<id>.json`; the verdict updates `evals/results/summary.json` and
+  the matching fields of `catalog/quality.json`, so the search screen and the scorecard show it. It spends
+  model calls; without `--yes` it only prints the run count and the cost ceiling.
+  The cases grant Bash, and `claude plugin eval` runs shell tools only inside its OS sandbox: on Linux and
+  WSL install `bubblewrap` and `socat` first (on this PC the first attempt was refused in every run for that
+  reason; such runs record no verdict). Any run that ends with an error leaves the verdict unchanged.
+
+## Agent loading (checked 2026-12-01)
+
+A canary Skill deployed with `veyrix2 apply` to a disposable project was listed and then used (its secret
+word quoted back) by Claude Code 2.1.332, Codex 0.172.0, Pi 1.4.0 and OpenCode 2.0.23. **Pi reads project
+Skills only in trusted projects** (`~/.pi/agent/trust.json`, or `pi -a` for one command); untrusted, it
+sees only `~/.agents/skills`. Claude Code read the global instructions Veyrix rendered; Pi and OpenCode
+read their global files at the paths Veyrix targets (on this PC those files are the user's own, so Veyrix
+does not write them). ZCode and Antigravity were not installed: NOT_RUN.
 
 ## Global scope (V7)
 

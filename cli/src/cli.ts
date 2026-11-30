@@ -9,7 +9,7 @@ import { plan, type Plan } from "./plan.js";
 import { defaultLinkMode, userHome, type LinkMode, type Mode } from "./platform.js";
 import { gitRoot } from "./project.js";
 import { status, statusText } from "./status.js";
-import { globalCommand, libraryCommand, migrateCommand, scorecardCommand, shareCommand, syncCommand, usageCommand } from "./libcli.js";
+import { evalCommand, globalCommand, libraryCommand, migrateCommand, scorecardCommand, shareCommand, syncCommand, usageCommand } from "./libcli.js";
 
 export const VERSION = "2.0.0-alpha.0";
 
@@ -46,6 +46,8 @@ const HELP = `veyrix2 ${VERSION}
   veyrix2 migrate [--share|--personal] [--yes]   Veyrix v1 프로젝트를 Veyrix 2로 이관합니다. Skill은 바꾸지 않습니다.
   veyrix2 usage [--days N] [--enable|--disable]  이 PC의 Claude Code 기록에서 센 Skill 호출 수 (로컬에서만 읽음).
   veyrix2 scorecard [--days N]   이 프로젝트 Skill의 품질, 평가 결과, 호출 수, 크기.
+  veyrix2 eval <id> [--runs N] [--max-cost-usd USD] [--model M] [--yes]
+      Skill 있음/없음을 claude plugin eval로 비교해 판정을 기록합니다 (모델 호출 비용이 듭니다).
 
 전역 (모든 프로젝트에 쓰는 Skill과 지침, 홈 폴더 아래):
   veyrix2 global                        전역 선택과 동기화할 때 바뀔 내용을 보여 줍니다.
@@ -124,6 +126,7 @@ export function main(argv: string[], out: (s: string) => void = console.log): nu
     const input = { rest: args.rest, flags: args.flags, yes: args.bools.has("yes"), json, cwd: projectRoot(args) };
     if (args.cmd === "library") return libraryCommand(input, out);
     if (args.cmd === "global") return globalCommand(input, out);
+    if (args.cmd === "eval") return evalCommand(input, out);
     if (args.cmd === "sync") return syncCommand(input, out);
     if (args.cmd === "share" || args.cmd === "unshare") return shareCommand(input, out, args.cmd === "share");
     if (args.cmd === "migrate") return migrateCommand(input, out);

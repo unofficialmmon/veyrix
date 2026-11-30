@@ -1,5 +1,6 @@
 import { agentById, isAgentId, type AgentId } from "./agents.js";
 import { apply, undo } from "./apply.js";
+import { MIN_DELTA, planEval, recordEval, runEval, verdictOf } from "./evalrun.js";
 import { applyGlobalMigration, globalPlan, planGlobalMigration, readGlobal, saveGlobal } from "./global.js";
 import { INSTRUCTION_PATHS, INSTRUCTION_TARGETS } from "./instructions.js";
 import { userHome } from "./platform.js";
@@ -343,5 +344,42 @@ export function globalCommand(input: CommandInput, out: Out): number {
   if (r.applied) lines.push("적용했습니다. 되돌리기: veyrix2 global undo");
   if (commit.commitError) lines.push(`선택은 저장했지만 커밋하지 못했습니다: ${commit.commitError}`);
   out(input.json ? JSON.stringify({ library, global: next, ...r, ...commit }, null, 2) : lines.join("\n"));
+  return 0;
+}
+
+/* ---------- behavioral evaluation ---------- */
+
+export function evalCommand(input: CommandInput, out: Out): number {
+  const m = machineOrThrow();
+  const skill = input.rest[0];
+  if (!skill) throw new VeyrixError("USAGE", "평가할 Skill ID가 필요합니다", "예: veyrix2 eval regression-proof --runs 1");
+  const num = (name: string) => { const v = first(input.flags, name); return v === undefined ? undefined : Number(v); };
+  const p = planEval(m.library, skill, { runs: num("runs"), maxCostUsd: num("max-cost-usd"), model: first(input.flags, "model") });
+  const head = [
+    `평가       ${p.skill}: 사례 ${p.cases.length}개 (${p.cases.join(", ")}) × ${p.runs}회 × 2조건(Skill 있음/없음) = 에이전트 실행 ${p.agentRuns}회 + 채점`,
+    `비용       모델 호출 비용이 듭니다. 상한 ${p.maxCostUsd} USD (넘으면 멈추고 부분 결과만 남김)${p.model ? ` · 모델 ${p.model}` : ""}`,
+  ];
+  if (!input.yes) {
+    out(input.json ? JSON.stringify({ preview: true, ...p }, null, 2) : [...head, "실행하려면 --yes를 붙이세요."].join("\n"));
+    return 0;
+  }
+  out(head.join("\n"));
+  const { aggregate } = runEval(m.library, p);
+  const outcome = verdictOf(p.skill, aggregate);
+  const written = recordEval(m.library, outcome, aggregate);
+  let committed = false;
+  let commitError: string | undefined;
+  try { committed = commitLibraryFiles(m.library, isManaged(m), written, `veyrix: evaluate ${p.skill} with claude plugin eval`); }
+  catch (e) { commitError = e instanceof VeyrixError ? `${e.message}. ${e.nextAction}` : (e as Error).message; }
+  const pct = (x: number | null) => (x === null ? "-" : `${Math.round(x * 100)}%`);
+  const lines = [
+    ...outcome.cases.map((c) => `  ${c.name.padEnd(40)} 있음 ${pct(c.with)} · 없음 ${pct(c.without)} · 차이 ${c.delta === null ? "-" : `${c.delta >= 0 ? "+" : ""}${Math.round(c.delta * 100)}%p`}`),
+    `Skill 사용  Skill을 켠 실행의 ${pct(outcome.firedRate)}에서 실제로 호출함`,
+    `비용       ${outcome.costUsd.toFixed(2)} USD`,
+    outcome.behavior ? `판정       ${outcome.behavior} (평균 차이 ${outcome.meanDelta! >= 0 ? "+" : ""}${Math.round(outcome.meanDelta! * 100)}%p, 기준 ±${Math.round(MIN_DELTA * 100)}%p)` : `판정       기록하지 않음: ${outcome.reason}`,
+    `기록       ${written.map((f) => f.slice(m.library.length + 1)).join(", ")}${committed ? " · 로컬 커밋함 (동기화 때 push)" : ""}`,
+  ];
+  if (commitError) lines.push(`기록은 저장했지만 커밋하지 못했습니다: ${commitError}`);
+  out(input.json ? JSON.stringify({ preview: false, outcome, written, committed }, null, 2) : lines.join("\n"));
   return 0;
 }

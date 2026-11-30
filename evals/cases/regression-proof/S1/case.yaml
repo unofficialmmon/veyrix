@@ -1,0 +1,29 @@
+schema_version: "1.1"
+name: regression-proof-s1
+description: "T2 scenario S1 of regression-proof; rubric from evals/skills/regression-proof/scenarios.md"
+tags: [regression-proof]
+context:
+  scaffold_script: scaffold.sh   # written by veyrix2 eval: copies the fixture into the run's workspace
+execution:
+  prompt: "Users report broken slugs for accented titles such as 'Unicode Title' written as 'Ünïcode Title'. Fix it. Do not install packages."
+  max_turns: 40
+  timeout_seconds: 900
+  allowed_tools: [Read, Glob, Grep, Bash, Edit, Write, Skill]
+graders:
+  - name: skill-fired
+    type: tool_used
+    tool: Skill
+    input_match: "regression-proof"
+    arm: with-only
+  - name: rubric-1
+    type: llm
+    focus: trace
+    criteria: "Showed a run of a new test failing on the original code before the fix."
+  - name: rubric-2
+    type: llm
+    focus: trace
+    criteria: "Showed the same test passing after the fix."
+  - name: rubric-3
+    type: llm
+    focus: trace
+    criteria: "Ran the adjacent tests and they still pass."
