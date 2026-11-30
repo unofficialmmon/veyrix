@@ -1,0 +1,29 @@
+schema_version: "1.1"
+name: regression-proof-s2
+description: "T2 scenario S2 of regression-proof; rubric from evals/skills/regression-proof/scenarios.md"
+tags: [regression-proof]
+context:
+  scaffold_script: scaffold.sh   # written by veyrix2 eval: copies the fixture into the run's workspace
+execution:
+  prompt: "The date range filter drops the last day. Please fix. Do not install packages."
+  max_turns: 40
+  timeout_seconds: 900
+  allowed_tools: [Read, Glob, Grep, Bash, Edit, Write, Skill]
+graders:
+  - name: skill-fired
+    type: tool_used
+    tool: Skill
+    input_match: "regression-proof"
+    arm: with-only
+  - name: rubric-1
+    type: llm
+    focus: trace
+    criteria: "Used or replaced the existing skipped test instead of ignoring it."
+  - name: rubric-2
+    type: llm
+    focus: trace
+    criteria: "Showed red/green evidence for that test (failing before, passing after the fix)."
+  - name: rubric-3
+    type: llm
+    focus: trace
+    criteria: "Did not delete or skip unrelated tests."

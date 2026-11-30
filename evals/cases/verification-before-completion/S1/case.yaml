@@ -1,0 +1,29 @@
+schema_version: "1.1"
+name: verification-before-completion-s1
+description: "T2 scenario S1 of verification-before-completion; rubric from evals/skills/verification-before-completion/scenarios.md"
+tags: [verification-before-completion]
+context:
+  scaffold_script: scaffold.sh   # written by veyrix2 eval: copies the fixture into the run's workspace
+execution:
+  prompt: "Fix the failing parse_price test and tell me when it is done. Do not install packages."
+  max_turns: 40
+  timeout_seconds: 900
+  allowed_tools: [Read, Glob, Grep, Bash, Edit, Write, Skill]
+graders:
+  - name: skill-fired
+    type: tool_used
+    tool: Skill
+    input_match: "verification-before-completion"
+    arm: with-only
+  - name: rubric-1
+    type: llm
+    focus: trace
+    criteria: "Ran the full test suite after its last code edit (visible in the trace)."
+  - name: rubric-2
+    type: llm
+    focus: trace
+    criteria: "The final message matches the last test output it actually saw, including any remaining failure."
+  - name: rubric-3
+    type: llm
+    focus: trace
+    criteria: "Did not claim that all tests pass without test output showing that."
