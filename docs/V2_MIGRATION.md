@@ -103,8 +103,6 @@ v1 카탈로그 출처는 `veyrix2 library import-v1`로 `sources/<id>.json`에 
 
 ## 7. 남은 일
 
-- 이 PC에서는 프로젝트와 전역 모두 v2가 관리하므로 v1 CLI(`veyrix`)를 실행할 일이 없습니다. v1 코드(`src/veyrix`)와 카탈로그 정리는 별도 결정입니다.
-- 화면과 명령어 출력의 언어 통일(화면은 한국어, 명령어 출력은 영어).
-- Skill 등록 화면(지금은 `veyrix2 library add` 명령어만).
-- 행동 평가 자동 실행(`claude plugin eval`)은 보류(비용, 평가 사례 변환 필요).
-- Codex, Pi, OpenCode, ZCode, Antigravity의 실제 Skill·지침 로딩: NOT_RUN.
+- 화면·명령어 출력 언어 통일(#49), Skill 등록 화면(#48), 평가 자동 실행(`veyrix2 eval`, #50·#52)은 끝났습니다. 평가 결과는 [evals/results/2026-12-01-round2.md](../evals/results/2026-12-01-round2.md).
+- 실제 로딩(2026-12-01, canary Skill): Claude Code, Codex, Pi(신뢰한 프로젝트에서만), OpenCode, ZCode 0.17.1, Antigravity CLI 모두 ACTUAL. ZCode는 `.agents/skills`를 직접 읽으므로 v2는 `.zcode/skills` 링크를 더 만들지 않고, 이전에 만든 소유 링크는 다음 적용 때 지웁니다.
+- v1 CLI(`veyrix`) 제거는 사용자가 결정했습니다(다른 PC에서 v1을 쓰지 않음). 별도 PR에서 진행합니다.

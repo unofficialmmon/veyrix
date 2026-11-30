@@ -265,7 +265,7 @@ function globalPreview(p: Plan): string[] {
     lines.push(`  ${op.kind === "write" ? (op.change === "create" ? "+" : "~") : "-"} ~/${op.path}${op.kind === "write" && op.change !== "create" ? "  (다시 씀)" : ""}`);
   }
   const links = p.ops.filter((o) => o.kind === "link" || o.kind === "unlink").length;
-  if (links) lines.push(`  링크 변경 ${links}건 (~/.claude/skills, ~/.zcode/skills)`);
+  if (links) lines.push(`  링크 변경 ${links}건 (~/.claude/skills)`);
   for (const c of p.conflicts) lines.push(`  ! ~/${c.path}: ${c.reason === "unowned" ? "Veyrix가 만들지 않음" : "Veyrix가 쓴 뒤 수정됨"} → 멈춤 (홈 폴더에서는 Veyrix가 쓰지 않은 파일을 바꾸지 않습니다)`);
   for (const n of p.notes) lines.push(`  참고: ${n}`);
   if (p.noop) lines.push("  바꿀 것이 없습니다.");

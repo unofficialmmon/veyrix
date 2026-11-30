@@ -17,7 +17,9 @@ export const AGENTS: readonly Agent[] = [
   { id: "codex", name: "Codex", home: [".codex"] },
   { id: "pi", name: "Pi", home: [".pi", "agent"] },
   { id: "opencode", name: "OpenCode", home: [".config", "opencode"] },
-  { id: "zcode", name: "ZCode", home: [".zcode"], projectLink: ".zcode/skills" },
+  // ZCode 0.17 reads .agents/skills (project) and ~/.agents/skills (user) itself; a .zcode/skills link
+  // only listed every Skill twice (checked 2026-12-01). Links left from earlier versions are removed.
+  { id: "zcode", name: "ZCode", home: [".zcode"] },
   { id: "antigravity", name: "Antigravity", home: [".gemini"] },
 ];
 

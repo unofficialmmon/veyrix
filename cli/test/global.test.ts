@@ -66,7 +66,7 @@ describe("global sync", () => {
     const changed = Object.keys({ ...before, ...after }).filter((k) => before[k] !== after[k]).sort();
     assert.deepEqual(changed, [
       ".agents/AGENTS.md", ".agents/skills/verify-first/SKILL.md", ".claude/rules/veyrix-global.md",
-      ".claude/skills/verify-first", ".gemini/config/rules/veyrix-global.md", ".zcode/skills/verify-first",
+      ".claude/skills/verify-first", ".gemini/config/rules/veyrix-global.md",
     ]);
     const link = join(sb.home, ".claude", "skills", "verify-first");
     assert.equal(resolve(dirname(link), readlinkSync(link)), join(sb.home, ".agents", "skills", "verify-first"), "symlink (relative) or junction (absolute) to the copy");

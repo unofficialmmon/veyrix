@@ -147,7 +147,7 @@
 ### 5.1 핵심 기능 (V1) — "Skill을 프로젝트에 깔고, 지우고, 다시 맞추는 엔진"
 
 - 보관함에서 Skill을 꺼내 프로젝트의 `.agents/skills/`에 배포합니다.
-- 켜 둔 에이전트에 맞게 연결합니다: Claude Code(`.claude/skills`), ZCode(`.zcode/skills`)는 링크, 나머지는 `.agents/skills`를 직접 읽음.
+- 켜 둔 에이전트에 맞게 연결합니다: Claude Code(`.claude/skills`)는 링크, 나머지는 `.agents/skills`를 직접 읽음. ZCode도 0.17부터 `.agents/skills`를 직접 읽어 링크하지 않습니다(2026-12-01 확인; 링크하면 같은 Skill이 두 번 보임).
 - 어떤 파일을 Veyrix가 만들었는지 기록해, 지울 때 그것만 지웁니다.
 - Git에 안 잡히게 `.git/info/exclude`에 Veyrix 블록을 추가합니다. 이 파일은 저장소에 커밋되지 않습니다.
 - OS별 링크 방식: macOS·Linux·WSL은 symlink, Windows는 디렉터리 junction(관리자 권한 불필요), 안 되면 복사.
@@ -201,7 +201,6 @@
 <project>/
 ├── .agents/skills/<id>/           배포된 Skill (기본: 커밋 안 함)
 ├── .claude/skills/<id>            Claude Code 링크
-├── .zcode/skills/<id>             ZCode 링크
 ├── .veyrix/state.json             이 PC의 소유권 기록 (커밋 안 함)
 └── .git/info/exclude              Veyrix 블록 (저장소에 커밋되지 않는 Git 기능)
 ```
@@ -211,7 +210,7 @@
 | 에이전트 | 프로젝트 | 사용자(전역) | Veyrix 동작 |
 | --- | --- | --- | --- |
 | Claude Code | `.claude/skills/<id>` | `~/.claude/skills/<id>` | 링크 |
-| ZCode | `.zcode/skills/<id>` | `~/.zcode/skills/<id>` | 링크 |
+| ZCode | `.agents/skills` (0.17+) | `~/.agents/skills` (0.17+) | 원본만 (이전 버전용 링크는 정리) |
 | Codex | `.agents/skills` | `~/.agents/skills` | 원본만 |
 | Pi | `.agents/skills` | `~/.agents/skills` | 원본만 |
 | OpenCode | `.agents/skills`(호환) | `~/.agents/skills`(호환) | 원본만 |
