@@ -1,0 +1,131 @@
+#!/usr/bin/env node
+import { resolve } from "node:path";
+import { realpathSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { detectAgents, isAgentId, type AgentId } from "./agents.js";
+import { apply, undo } from "./apply.js";
+import { VeyrixError } from "./library.js";
+import { plan, type Plan } from "./plan.js";
+import { defaultLinkMode, userHome, type LinkMode, type Mode } from "./platform.js";
+import { gitRoot } from "./project.js";
+
+export const VERSION = "2.0.0-alpha.0";
+
+interface Args { cmd: string; flags: Map<string, string[]>; bools: Set<string> }
+
+function parse(argv: string[]): Args {
+  const flags = new Map<string, string[]>();
+  const bools = new Set<string>();
+  const BOOL = new Set(["yes", "y", "json", "help", "version"]);
+  let cmd = "";
+  for (let i = 0; i < argv.length; i++) {
+    const a = argv[i]!;
+    if (a.startsWith("-")) {
+      const name = a.replace(/^-+/, "");
+      if (BOOL.has(name)) { bools.add(name === "y" ? "yes" : name); continue; }
+      const value = argv[++i];
+      if (value === undefined) throw new VeyrixError("USAGE", `Missing value for ${a}`, "Run veyrix2 --help.");
+      flags.set(name, [...(flags.get(name) ?? []), ...value.split(",").filter(Boolean)]);
+    } else if (!cmd) cmd = a;
+    else throw new VeyrixError("USAGE", `Unexpected argument: ${a}`, "Run veyrix2 --help.");
+  }
+  return { cmd, flags, bools };
+}
+
+const HELP = `veyrix2 ${VERSION} — engine preview (keyboard screens arrive in V2)
+
+  veyrix2 apply --library DIR --skill ID[,ID] [--agent ID[,ID]] [--mode personal|work]
+                [--link-mode symlink|junction|copy] [--project DIR] [--yes] [--json]
+      Shows the changes. With --yes, applies them.
+  veyrix2 undo [--project DIR] [--json]     Reverses the last apply in the project.
+  veyrix2 detect [--json]                   Lists the agents found on this PC.
+
+  Agents: claude, codex, pi, opencode, zcode, antigravity
+`;
+
+function one(args: Args, name: string): string | undefined {
+  const v = args.flags.get(name);
+  if (v && v.length > 1) throw new VeyrixError("USAGE", `--${name} takes one value`, "Run veyrix2 --help.");
+  return v?.[0];
+}
+
+function projectRoot(args: Args): string {
+  const dir = resolve(one(args, "project") ?? process.cwd());
+  return gitRoot(dir) ?? dir;
+}
+
+function describe(p: Plan): string {
+  const lines: string[] = [];
+  const sym: Record<string, string> = { write: "+", delete: "-", deleteTree: "-", link: "→", unlink: "×" };
+  for (const op of p.ops) {
+    const label = op.kind === "write" ? (op.change === "create" ? "add" : op.change) : op.kind === "link" ? `link ${op.target}` : op.kind;
+    lines.push(`  ${sym[op.kind]} ${op.path}  (${label})`);
+  }
+  for (const c of p.conflicts) {
+    const what = c.reason === "unowned" ? "not made by Veyrix" : "changed since Veyrix wrote it";
+    lines.push(`  ! ${c.path}: ${what} → ${c.resolution === "overwrite" ? "back up, then overwrite" : "stop (work PC)"}`);
+  }
+  for (const n of p.notes) lines.push(`  note: ${n}`);
+  if (p.noop) lines.push("  Nothing to change.");
+  return lines.join("\n");
+}
+
+export function main(argv: string[], out: (s: string) => void = console.log): number {
+  let args: Args;
+  try {
+    args = parse(argv);
+    if (args.bools.has("version")) { out(VERSION); return 0; }
+    if (args.bools.has("help") || !args.cmd) { out(HELP); return 0; }
+    const json = args.bools.has("json");
+
+    if (args.cmd === "detect") {
+      const found = detectAgents(userHome());
+      out(json ? JSON.stringify(found, null, 2) : found.map((a) => `${a.detected ? "found  " : "missing"}  ${a.name.padEnd(12)} ${a.path}`).join("\n"));
+      return 0;
+    }
+
+    if (args.cmd === "undo") {
+      const r = undo(projectRoot(args));
+      out(json ? JSON.stringify(r, null, 2) : r.undone ? "Reverted the last change." : "Nothing to undo.");
+      return 0;
+    }
+
+    if (args.cmd === "apply") {
+      const library = one(args, "library");
+      if (!library) throw new VeyrixError("USAGE", "--library is required", "Point --library at a folder that contains skills/<id>/.");
+      const agents = args.flags.get("agent") ?? [];
+      const bad = agents.find((a) => !isAgentId(a));
+      if (bad) throw new VeyrixError("USAGE", `Unknown agent: ${bad}`, "Use claude, codex, pi, opencode, zcode or antigravity.");
+      const mode = (one(args, "mode") ?? "work") as Mode;
+      if (mode !== "personal" && mode !== "work") throw new VeyrixError("USAGE", `Unknown mode: ${mode}`, "Use personal or work.");
+      const linkMode = (one(args, "link-mode") ?? defaultLinkMode()) as LinkMode;
+      if (!["symlink", "junction", "copy"].includes(linkMode)) throw new VeyrixError("USAGE", `Unknown link mode: ${linkMode}`, "Use symlink, junction or copy.");
+      const p = plan({ root: projectRoot(args), library: resolve(library), skills: args.flags.get("skill") ?? [], agents: agents as AgentId[], mode, linkMode });
+      if (!args.bools.has("yes")) {
+        out(json ? JSON.stringify({ preview: true, ...summary(p) }, null, 2) : `${p.root}\n${describe(p)}\n\n${p.blocked ? "Blocked on a work PC." : "Run again with --yes to apply."}`);
+        return p.blocked ? 3 : 0;
+      }
+      if (p.blocked) {
+        out(json ? JSON.stringify({ preview: false, ...summary(p) }, null, 2) : `${describe(p)}\n\nBlocked on a work PC. Nothing was written.`);
+        return 3;
+      }
+      const r = apply(p);
+      out(json ? JSON.stringify({ preview: false, ...summary(p), ...r }, null, 2) : `${describe(p)}\n\n${r.applied ? `Applied. Undo with: veyrix2 undo` : "Nothing to change."}`);
+      return 0;
+    }
+    throw new VeyrixError("USAGE", `Unknown command: ${args.cmd}`, "Run veyrix2 --help.");
+  } catch (e) {
+    if (e instanceof VeyrixError) {
+      out(JSON.stringify({ result: "BLOCKED", code: e.code, message: e.message, next_action: e.nextAction }, null, 2));
+      return 2;
+    }
+    throw e;
+  }
+}
+
+function summary(p: Plan) {
+  return { root: p.root, noop: p.noop, blocked: p.blocked, ops: p.ops, conflicts: p.conflicts, notes: p.notes };
+}
+
+const invoked = process.argv[1] ? realpathSync(process.argv[1]) : "";
+if (invoked === fileURLToPath(import.meta.url)) process.exit(main(process.argv.slice(2)));

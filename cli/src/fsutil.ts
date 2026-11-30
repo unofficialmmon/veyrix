@@ -1,0 +1,73 @@
+import { createHash, randomBytes } from "node:crypto";
+import { lstatSync, mkdirSync, readFileSync, readdirSync, renameSync, rmdirSync, writeFileSync } from "node:fs";
+import { dirname, join, relative, sep } from "node:path";
+
+export const toPosix = (p: string): string => p.split(sep).join("/");
+
+export function sha256(data: Buffer | string): string {
+  return createHash("sha256").update(data).digest("hex");
+}
+
+/** What is at a path, without following links. */
+export type Entry = { type: "missing" } | { type: "file"; sha: string } | { type: "dir" } | { type: "link" };
+
+export function entryAt(path: string): Entry {
+  let st;
+  try {
+    st = lstatSync(path);
+  } catch {
+    return { type: "missing" };
+  }
+  if (st.isSymbolicLink()) return { type: "link" };
+  if (st.isDirectory()) return { type: "dir" };
+  return { type: "file", sha: sha256(readFileSync(path)) };
+}
+
+/** All regular files below a folder as sorted POSIX paths relative to it. Links are not followed. */
+export function listFiles(root: string): string[] {
+  const out: string[] = [];
+  const walk = (dir: string) => {
+    for (const name of readdirSync(dir)) {
+      const full = join(dir, name);
+      const st = lstatSync(full);
+      if (st.isSymbolicLink()) out.push(toPosix(relative(root, full)));
+      else if (st.isDirectory()) walk(full);
+      else out.push(toPosix(relative(root, full)));
+    }
+  };
+  walk(root);
+  return out.sort();
+}
+
+export function writeFileAtomic(path: string, data: Buffer | string, mode = 0o644): void {
+  mkdirSync(dirname(path), { recursive: true });
+  const tmp = join(dirname(path), `.veyrix-${randomBytes(6).toString("hex")}.tmp`);
+  writeFileSync(tmp, data, { mode });
+  renameSync(tmp, path);
+}
+
+export function readJson<T>(path: string): T | null {
+  try {
+    return JSON.parse(readFileSync(path, "utf8")) as T;
+  } catch (e) {
+    if ((e as NodeJS.ErrnoException).code === "ENOENT") return null;
+    throw e;
+  }
+}
+
+export function writeJson(path: string, value: unknown): void {
+  writeFileAtomic(path, JSON.stringify(value, null, 2) + "\n");
+}
+
+/** Removes empty folders from `start` upward, stopping at (not removing) `stop`. */
+export function pruneEmptyDirs(start: string, stop: string): void {
+  let dir = start;
+  while (dir.startsWith(stop) && dir !== stop) {
+    try {
+      rmdirSync(dir);
+    } catch {
+      return;
+    }
+    dir = dirname(dir);
+  }
+}
