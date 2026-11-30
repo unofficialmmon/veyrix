@@ -1,5 +1,7 @@
 # Superpowers Skill 도입
 
+> **참고 (2026-12-01):** 제거된 v1 CLI 기준으로 쓴 기록입니다. v1의 프로필과 add-on은 키트(`kits/`)와 개별 Skill로 바뀌었고 `veyrix2`에서 고릅니다. 아래 카탈로그 내용은 그대로 유효합니다.
+
 [obra/superpowers 7.0.2의 고정 커밋](https://github.com/obra/superpowers/tree/22f0b463e7a5e579904dd6211a520321035526f7)에 있는 15개 Skill을 검토했습니다. 14개는 원본 그대로 선택형 add-on으로 추가합니다. `writing-skills`는 보류합니다. 기존 프로필과 add-on은 변경하지 않습니다.
 
 | Skill / add-on ID | 쓰는 시점 | 조건부 |
@@ -35,4 +37,4 @@
 - `receiving-code-review`와 `verification-before-completion`의 과거 `EXCLUDE` 기록은 그대로 둡니다. 이번에는 프로필 기본값이 아닌 별도 선택으로만 다시 추가합니다.
 - `superpowers:` 이름, 세션 시작 및 compaction 후 부트스트랩, 호스트 플러그인, 도구 등록은 Veyrix가 제공하지 않습니다. 다른 Skill이 필요한 경우 ID를 명시적으로 선택합니다. 같은 ID를 이미 검색하는 Superpowers 설치와 중복 배포하지 않습니다.
 - `brainstorming`의 시각 도우미는 별도 실행 시 로컬 서버를 열고 외부 로고를 요청할 수 있습니다. upstream은 `SUPERPOWERS_DISABLE_TELEMETRY`로 이 요청을 끄는 방법을 제공합니다. Veyrix는 서버를 실행하거나 환경 변수를 설정하지 않습니다.
-- 조건부 항목은 제한을 읽고 `--accept-limitations <id>` 또는 `veyrix.yml`의 `accept_limitations`로 명시적으로 수락합니다. 실제 호스트 로딩, 플러그인 작동, 스크립트 실행, 모델 출력은 **NOT_RUN**입니다.
+- 조건부 항목은 `veyrix2` 검토 화면에 표시되는 제한을 읽은 뒤 적용합니다. 실제 호스트 로딩, 플러그인 작동, 스크립트 실행, 모델 출력은 **NOT_RUN**입니다.

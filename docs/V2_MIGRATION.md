@@ -105,4 +105,4 @@ v1 카탈로그 출처는 `veyrix2 library import-v1`로 `sources/<id>.json`에 
 
 - 화면·명령어 출력 언어 통일(#49), Skill 등록 화면(#48), 평가 자동 실행(`veyrix2 eval`, #50·#52)은 끝났습니다. 평가 결과는 [evals/results/2026-12-01-round2.md](../evals/results/2026-12-01-round2.md).
 - 실제 로딩(2026-12-01, canary Skill): Claude Code, Codex, Pi(신뢰한 프로젝트에서만), OpenCode, ZCode 0.17.1, Antigravity CLI 모두 ACTUAL. ZCode는 `.agents/skills`를 직접 읽으므로 v2는 `.zcode/skills` 링크를 더 만들지 않고, 이전에 만든 소유 링크는 다음 적용 때 지웁니다.
-- v1 CLI(`veyrix`) 제거는 사용자가 결정했습니다(다른 PC에서 v1을 쓰지 않음). 별도 PR에서 진행합니다.
+- **v1 CLI(`veyrix`)를 제거했습니다 (2026-12-01).** 사용자가 결정했습니다(다른 PC에서 v1을 쓰지 않음). `src/veyrix/`, `pyproject.toml`, v1 래퍼(`commands/`, `pi-prompts/`), `profiles/`, `addons/`, v1 전용 테스트와 문서를 지웠습니다. `veyrix2 migrate`와 `veyrix2 global migrate`는 v1 상태 파일을 계속 읽으므로 남은 v1 프로젝트도 이관할 수 있습니다. 다만 두 명령이 "v1 CLI로 먼저 고치세요"라고 안내하는 경우(OMO 경로, 손상된 v1 전역 lock 등)는 이제 v1 CLI가 없으므로 이전 커밋의 v1 CLI를 쓰거나 손으로 정리해야 합니다.

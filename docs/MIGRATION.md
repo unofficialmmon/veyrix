@@ -1,5 +1,7 @@
 # Migration from agent-reference
 
+> **Note (2026-12-01):** Written for the v1 CLI, which was removed. Its profiles and add-ons became kits (`kits/`) and single Skills, selected in `veyrix2`; the catalog content below still applies.
+
 Source commit: `2053b47cd291db5d00d7c9df9932764aca7b3859`. Machine-readable decisions live in
 `catalog/migration.json`; this table is a readable projection, not a second policy.
 

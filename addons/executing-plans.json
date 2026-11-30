@@ -1,8 +1,0 @@
-{
-  "roles": {
-    "fixer": [
-      "executing-plans"
-    ]
-  },
-  "schema": 1
-}

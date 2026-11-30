@@ -23,8 +23,7 @@ snapshots. Their runtime ownership remains separate.
 This is a boundary/adoption checklist, not a compatibility or installation
 certification. Check current official sources and installed versions before
 external adoption. Never change models/providers/MCPs/global settings as a side
-effect of `veyrix sync`. Register extra disk Skill roots with the CLI when
-inventorying same-ID collisions. Actual plugin registrations, nested upstream
+effect of a Veyrix apply or sync. Actual plugin registrations, nested upstream
 agent discovery and effective tool permissions require host diagnostics.
 
 A conditional catalog acceptance acknowledges a documented limitation. It does

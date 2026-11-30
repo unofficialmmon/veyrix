@@ -1,8 +1,0 @@
-{
-  "roles": {
-    "fixer": [
-      "using-git-worktrees"
-    ]
-  },
-  "schema": 1
-}

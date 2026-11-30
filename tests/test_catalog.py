@@ -1,133 +1,312 @@
+"""Catalog integrity through tools/check_catalog.py. Standalone: needs no installed package."""
 from __future__ import annotations
 
-import contextlib
+import copy
+import hashlib
 import importlib.util
-import io
 import json
-import os
 import shutil
 import tempfile
 import unittest
 from pathlib import Path
-from unittest.mock import patch
 
-from veyrix.cli import main
-from veyrix.common import Error, encoded
-from test_veyrix import REPO, initialize, commit, write
+REPO = Path(__file__).resolve().parents[1]
 
-spec=importlib.util.spec_from_file_location('check_catalog',REPO/'tools/check_catalog.py')
-checker=importlib.util.module_from_spec(spec)
+spec = importlib.util.spec_from_file_location('check_catalog', REPO / 'tools/check_catalog.py')
+checker = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(checker)
+Error, encoded = checker.Error, checker.encoded
 
 
-class CatalogTests(unittest.TestCase):
+def read_json(path: Path):
+    return json.loads(path.read_bytes())
+
+
+def write(root: Path, rel: str, data) -> None:
+    path = root / rel
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(data if isinstance(data, bytes) else data.encode())
+
+
+def copy_repo(target: Path) -> Path:
+    shutil.copytree(REPO, target, ignore=shutil.ignore_patterns('.git', '__pycache__', 'node_modules', 'dist'))
+    return target
+
+
+def git_blob(data: bytes) -> str:
+    return hashlib.sha1(b'blob ' + str(len(data)).encode() + b'\0' + data).hexdigest()
+
+
+def entries() -> dict:
+    result = read_json(REPO / 'catalog/skills.json')['skills']
+    result.update(read_json(REPO / 'catalog/additions.json')['skills'])
+    return result
+
+
+class FixtureCase(unittest.TestCase):
+    """A disposable copy of the repository for negative cases."""
+
+    def setUp(self):
+        self.tempdir = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tempdir.cleanup)
+        self.root = copy_repo(Path(self.tempdir.name) / 'repo')
+
+    def assert_code(self, code, message=None):
+        with self.assertRaises(Error) as exc:
+            checker.check(self.root)
+        self.assertEqual(exc.exception.code, code, str(exc.exception))
+        if message:
+            self.assertIn(message, str(exc.exception))
+
+
+class RealCatalogTests(unittest.TestCase):
     def test_real_catalog_integrity_and_migration(self):
-        out=checker.check(REPO)
-        self.assertEqual(out['skills'],220)
-        self.assertEqual(out['addons'],224)
-        self.assertEqual(out['migration'],{'KEEP':43,'DEFER':3,'EXCLUDE':49})
-        self.assertEqual(out['host_runtime'],'NOT_RUN')
+        out = checker.check(REPO)
+        self.assertEqual(out['skills'], 220)
+        self.assertEqual(out['migration'], {'KEEP': 43, 'DEFER': 3, 'EXCLUDE': 49})
+        self.assertEqual(out['conflicts'], 7)
+        self.assertEqual(out['instructions'], 1)
+        self.assertEqual(out['host_runtime'], 'NOT_RUN')
 
-    def test_explicit_postgresql_reintroduction_has_audit_trail(self):
-        additions=json.loads((REPO/'catalog/additions.json').read_bytes())['skills']
-        entry=additions['supabase-postgres-best-practices']
-        record=entry['reintroduced_from_exclusion']
-        self.assertEqual(record['historical_decision'],'EXCLUDE')
-        self.assertEqual(record['source_commit'],entry['origin']['commit'])
-        self.assertTrue(record['reason'])
-
-    def test_historical_reintroduction_without_provenance_fails(self):
-        with tempfile.TemporaryDirectory() as td:
-            root=Path(td)/'repo';shutil.copytree(REPO,root,ignore=shutil.ignore_patterns('.git','__pycache__','*.egg-info'))
-            path=root/'catalog/additions.json';data=json.loads(path.read_bytes())
-            data['skills']['supabase-postgres-best-practices'].pop('reintroduced_from_exclusion')
-            write(root,'catalog/additions.json',encoded(data))
-            with self.assertRaises(Error) as exc:checker.check(root)
-            self.assertEqual(exc.exception.code,'MIGRATION')
+    def test_byte_count_covers_every_snapshot(self):
+        actual = sum(p.stat().st_size for p in (REPO / 'skills').rglob('*') if p.is_file())
+        self.assertEqual(checker.check(REPO)['bytes'], actual)
 
     def test_no_vue_or_operational_scope(self):
-        catalog=json.loads((REPO/'catalog/skills.json').read_bytes())['skills']
-        for name in ('vue','nuxt','pinia','impeccable','swift-concurrency','kotlin-coroutines-flows','flutter-apply-architecture-best-practices','wrangler'):
-            self.assertNotIn(name,catalog)
+        catalog = read_json(REPO / 'catalog/skills.json')['skills']
+        for name in ('vue', 'nuxt', 'pinia', 'impeccable', 'swift-concurrency', 'kotlin-coroutines-flows',
+                     'flutter-apply-architecture-best-practices', 'wrangler'):
+            self.assertNotIn(name, catalog)
 
     def test_preserved_local_origins_not_rebranded_external(self):
-        catalog=json.loads((REPO/'catalog/skills.json').read_bytes())['skills']
-        for name in ('api-contract','generated-code','java-style'):
-            self.assertEqual(catalog[name]['upstream']['sourceType'],'local-derived')
+        catalog = read_json(REPO / 'catalog/skills.json')['skills']
+        for name in ('api-contract', 'generated-code', 'java-style'):
+            self.assertEqual(catalog[name]['upstream']['sourceType'], 'local-derived')
 
     def test_java_style_adaptation_preserves_source_provenance(self):
-        entry=json.loads((REPO/'catalog/skills.json').read_bytes())['skills']['java-style']
-        original=entry['original_files']['SKILL.md']
-        adapted=entry['adapted_files']['SKILL.md']
-        self.assertNotEqual(original,adapted)
-        self.assertEqual(entry['files']['SKILL.md'],adapted)
+        entry = read_json(REPO / 'catalog/skills.json')['skills']['java-style']
+        original = entry['original_files']['SKILL.md']
+        adapted = entry['adapted_files']['SKILL.md']
+        self.assertNotEqual(original, adapted)
+        self.assertEqual(entry['files']['SKILL.md'], adapted)
         self.assertEqual(entry['adaptation_sources'][0]['path'],
                          'skills/java-spring/java-coding-standards/SKILL.md')
         self.assertEqual(entry['adaptation_sources'][0]['commit'],
                          '2053b47cd291db5d00d7c9df9932764aca7b3859')
 
-    def test_java_style_requires_helper_reuse_and_final_closure(self):
-        text=(REPO/'skills/java-style/SKILL.md').read_text()
-        self.assertIn('### Helper reuse and local idioms',text)
-        self.assertIn('## Changed-code style closure',text)
-        self.assertIn('final integrator must perform this closure',text)
-        self.assertIn('Formatter, compile, and tests do not substitute',text)
-
-    def test_completion_verification_requires_loaded_skill_closure(self):
-        text=(REPO/'skills/engineering-quality/references/completion-verification.md').read_text()
-        self.assertIn('compliance with a loaded Skill or project',text)
-        self.assertIn('final integrated change',text)
-        self.assertIn('Delegated implementation does not transfer this evidence',text)
-
     def test_every_conditional_has_limitations(self):
-        catalog=json.loads((REPO/'catalog/skills.json').read_bytes())['skills']
-        for name,entry in catalog.items():
-            if entry['status']=='conditional':self.assertTrue(entry['limitations'],name)
+        for name, entry in entries().items():
+            if entry['status'] == 'conditional':
+                self.assertTrue(entry['limitations'], name)
 
-    def test_taste_emil_and_web_review_are_selected_not_new_guides(self):
-        craft=json.loads((REPO/'addons/frontend-craft.json').read_bytes())['roles']['designer']
-        self.assertEqual(set(craft),{'design-taste-frontend','redesign-existing-projects','emil-design-eng','animate','review-animations','web-design-guidelines'})
+    def test_plain_code_is_local_with_limitations(self):
+        entry = read_json(REPO / 'catalog/additions.json')['skills']['plain-code']
+        self.assertEqual(entry['origin']['repository'], 'unofficialmmon/veyrix')
+        self.assertNotIn('upstream', entry)
+        self.assertEqual((entry['status'], entry['host_runtime']), ('available', 'NOT_RUN'))
+        self.assertTrue(entry['limitations'])
+        self.assertEqual(set(entry['files_git_blob']), {'LICENSE', 'SKILL.md'})
 
+
+class MigrationLedgerTests(FixtureCase):
+    """catalog/migration.json is the immutable ledger of the 95 IDs reviewed from agent-reference."""
+
+    def test_reintroductions_have_an_audit_trail(self):
+        additions = read_json(REPO / 'catalog/additions.json')['skills']
+        migration = read_json(REPO / 'catalog/migration.json')['decisions']
+        for name in ('supabase-postgres-best-practices', 'navigation-3'):
+            with self.subTest(name=name):
+                self.assertEqual(migration[name]['decision'], 'EXCLUDE')
+                record = additions[name]['reintroduced_from_exclusion']
+                self.assertEqual(record['historical_decision'], 'EXCLUDE')
+                self.assertEqual(record['source_commit'], additions[name]['origin']['commit'])
+                self.assertTrue(record['reason'].strip())
+
+    def test_reviewed_swift_and_coroutine_candidates_stay_out(self):
+        migration = read_json(REPO / 'catalog/migration.json')['decisions']
+        additions = read_json(REPO / 'catalog/additions.json')['skills']
+        self.assertEqual(migration['swift-concurrency']['decision'], 'DEFER')
+        self.assertEqual(migration['kotlin-coroutines-flows']['decision'], 'DEFER')
+        self.assertEqual(migration['swiftui-expert-skill']['decision'], 'EXCLUDE')
+        for name in ('swift-concurrency', 'swiftui-expert-skill', 'kotlin-coroutines-flows',
+                     'kotlin-concurrency-and-flow', 'agp-9-upgrade', 'kotlin-tooling-agp9-migration'):
+            self.assertNotIn(name, additions)
+            self.assertFalse((REPO / 'skills' / name).exists(), name)
+
+    def test_reintroduction_without_record_fails(self):
+        data = read_json(self.root / 'catalog/additions.json')
+        data['skills']['navigation-3'].pop('reintroduced_from_exclusion')
+        write(self.root, 'catalog/additions.json', encoded(data))
+        self.assert_code('MIGRATION', 'overlaps historical decision')
+
+    def test_deferred_id_cannot_enter_as_addition(self):
+        body = b'---\nname: swift-concurrency\ndescription: fixture\n---\nfixture\n'
+        license_data = b'MIT fixture\n'
+        write(self.root, 'skills/swift-concurrency/SKILL.md', body)
+        write(self.root, 'skills/swift-concurrency/LICENSE.source.txt', license_data)
+        data = read_json(self.root / 'catalog/additions.json')
+        entry = copy.deepcopy(data['skills']['kotlin-backend-jpa-entity-mapping'])
+        entry['path'] = 'skills/swift-concurrency'
+        entry['files_git_blob'] = {'LICENSE.source.txt': git_blob(license_data), 'SKILL.md': git_blob(body)}
+        data['skills']['swift-concurrency'] = entry
+        write(self.root, 'catalog/additions.json', encoded(data))
+        self.assert_code('MIGRATION', 'overlaps historical decision')
+
+    def test_missing_decision_reason_fails(self):
+        data = read_json(self.root / 'catalog/migration.json')
+        data['decisions']['java-style'].pop('reason')
+        write(self.root, 'catalog/migration.json', encoded(data))
+        self.assert_code('MIGRATION')
+
+
+class SnapshotIntegrityTests(FixtureCase):
     def test_modified_vendor_bytes_fail(self):
-        with tempfile.TemporaryDirectory() as td:
-            root=Path(td)/'repo';shutil.copytree(REPO,root,ignore=shutil.ignore_patterns('.git','__pycache__','*.egg-info'))
-            write(root,'skills/java-style/SKILL.md','modified')
-            with self.assertRaises(Error) as exc:checker.check(root)
-            self.assertEqual(exc.exception.code,'HASH')
+        write(self.root, 'skills/java-style/SKILL.md', 'modified')
+        self.assert_code('HASH')
 
-    def test_unknown_profile_id_fails(self):
-        with tempfile.TemporaryDirectory() as td:
-            root=Path(td)/'repo';shutil.copytree(REPO,root,ignore=shutil.ignore_patterns('.git','__pycache__','*.egg-info'))
-            write(root,'profiles/java.json',encoded({'schema':1,'roles':{'fixer':['missing']}}))
-            with self.assertRaises(Error):checker.check(root)
+    def test_changed_addition_byte_fails(self):
+        skill = self.root / 'skills/jetpack-compose-performance/SKILL.md'
+        skill.write_bytes(skill.read_bytes() + b'\n')
+        self.assert_code('HASH', 'jetpack-compose-performance/SKILL.md')
 
-    def test_missing_migration_reason_fails(self):
-        with tempfile.TemporaryDirectory() as td:
-            root=Path(td)/'repo';shutil.copytree(REPO,root,ignore=shutil.ignore_patterns('.git','__pycache__','*.egg-info'))
-            obj=json.loads((root/'catalog/migration.json').read_bytes());obj['decisions']['java-style'].pop('reason')
-            write(root,'catalog/migration.json',encoded(obj))
-            with self.assertRaises(Error):checker.check(root)
+    def test_unlisted_skill_folder_fails(self):
+        write(self.root, 'skills/zz-unlisted/SKILL.md', '---\nname: zz-unlisted\ndescription: x\n---\n')
+        self.assert_code('CATALOG')
 
-    def test_all_real_profiles_materialize_and_noop(self):
-        with tempfile.TemporaryDirectory() as td:
-            root=Path(td);source=root/'source'
-            shutil.copytree(REPO,source,ignore=shutil.ignore_patterns('.git','__pycache__','*.egg-info'))
-            initialize(source);pin=commit(source)
-            home=root/'home';home.mkdir();cache=root/'cache'
-            with patch.dict(os.environ,{'HOME':str(home),'XDG_CONFIG_HOME':str(home/'.config'),'OPENCODE_CONFIG_DIR':str(home/'.config/opencode')}):
-                # global-* profiles are refused for projects; tests/test_global_scope.py covers them.
-                for file in sorted(p for p in (REPO/'profiles').glob('*.json') if not p.stem.startswith('global-')):
-                    project=root/file.stem;initialize(project)
-                    base=['--project',str(project),'--cache-dir',str(cache),'--allow-local-source']
-                    with self.subTest(profile=file.stem),contextlib.redirect_stdout(io.StringIO()) as out:
-                        code=main(base+['init','--profile',file.stem,'--repository',source.as_uri(),'--ref',pin])
-                        self.assertEqual(code,0,out.getvalue())
-                        before={str(p.relative_to(project)):p.read_bytes() for p in project.rglob('*') if p.is_file() and '.git' not in p.relative_to(project).parts}
-                        with contextlib.redirect_stdout(io.StringIO()) as second:
-                            self.assertEqual(main(base+['--offline','sync']),0)
-                        self.assertEqual(json.loads(second.getvalue())['result'],'NOOP')
-                        after={str(p.relative_to(project)):p.read_bytes() for p in project.rglob('*') if p.is_file() and '.git' not in p.relative_to(project).parts}
-                        self.assertEqual(before,after)
+    def test_addition_symlink_rejected(self):
+        target = self.root / 'skills/typeui-basic/DESIGN.md'
+        data = target.read_bytes()
+        target.unlink()
+        (self.root / 'outside-design.md').write_bytes(data)
+        target.symlink_to(self.root / 'outside-design.md')
+        self.assert_code('SYMLINK')
+
+    def test_frontmatter_name_must_match_folder(self):
+        path = self.root / 'skills/plain-code/SKILL.md'
+        data = path.read_bytes().replace(b'name: plain-code', b'name: other-name', 1)
+        path.write_bytes(data)
+        additions = read_json(self.root / 'catalog/additions.json')
+        additions['skills']['plain-code']['files_git_blob']['SKILL.md'] = git_blob(data)
+        write(self.root, 'catalog/additions.json', encoded(additions))
+        self.assert_code('FRONTMATTER')
+
+    def test_upstream_trees_reconstruct_from_recorded_blobs(self):
+        for name, entry in read_json(REPO / 'catalog/additions.json')['skills'].items():
+            intake = entry.get('intake')
+            if not intake:
+                continue
+            with self.subTest(skill=name):
+                checker.check_intake(name, entry)
+                self.assertEqual(checker.upstream_tree_hash(intake['upstream_files']), intake['upstream_tree'])
+                for item in intake['upstream_files'].values():
+                    data = (REPO / entry['path'] / item['path']).read_bytes()
+                    self.assertEqual(checker.git_blob(data), item['git_blob'])
+                if intake['kind'] == 'wrapped':
+                    self.assertEqual(intake['upstream_files']['SKILL.md']['path'], 'UPSTREAM_SKILL.md')
+                    self.assertEqual(entry['upstream']['sourceType'], 'external-wrapped')
+
+    def test_changed_upstream_cannot_be_reblessed_as_original(self):
+        entry = copy.deepcopy(read_json(REPO / 'catalog/additions.json')['skills']['typeui-basic'])
+        entry['files_git_blob']['UPSTREAM_SKILL.md'] = checker.git_blob(b'changed source')
+        with self.assertRaises(Error) as exc:
+            checker.check_intake('typeui-basic', entry)
+        self.assertEqual(exc.exception.code, 'ORIGIN')
+
+    def test_trimming_a_reference_breaks_the_upstream_tree(self):
+        entry = copy.deepcopy(read_json(REPO / 'catalog/additions.json')['skills']['typeui-basic'])
+        entry['files_git_blob'].pop('DESIGN.md')
+        entry['intake']['upstream_files'].pop('DESIGN.md')
+        with self.assertRaises(Error) as exc:
+            checker.check_intake('typeui-basic', entry)
+        self.assertEqual(exc.exception.code, 'ORIGIN')
+
+    def test_wrapper_cannot_be_relabelled_preserved(self):
+        entry = copy.deepcopy(read_json(REPO / 'catalog/additions.json')['skills']['typeui-basic'])
+        entry['upstream']['sourceType'] = 'external'
+        with self.assertRaises(Error):
+            checker.check_intake('typeui-basic', entry)
+
+    def test_simplicity_trees_and_agent_adapter(self):
+        additions = read_json(REPO / 'catalog/additions.json')['skills']
+        for name in ('ponytail', 'ponytail-audit', 'ponytail-review', 'code-simplification',
+                     'code-simplifier', 'codebase-design', 'improve-codebase-architecture'):
+            entry = additions[name]
+            files = entry['files_git_blob'].copy()
+            files.pop('LICENSE.source.txt')
+            if name == 'code-simplifier':
+                self.assertEqual(entry['upstream']['sourceType'], 'external-wrapped')
+                self.assertEqual(set(files), {'SKILL.md', 'UPSTREAM_AGENT.md'})
+                # The Anthropic agent blob is not the Veyrix-authored Skill entrypoint.
+                self.assertEqual(files['UPSTREAM_AGENT.md'], '05e361b4ef1b688203251989707f8a924a9ed266')
+            else:
+                self.assertEqual(entry['upstream']['sourceType'], 'external')
+                tree = checker.upstream_tree_hash({rel: {'mode': '100644', 'git_blob': sha}
+                                                   for rel, sha in files.items()})
+                self.assertEqual(tree, entry['origin']['tree'], name)
 
 
-if __name__=='__main__':unittest.main()
+class CompanionTests(FixtureCase):
+    """`required_skills` must name known Skills without cycles; Veyrix 2 deploys them with the Skill."""
+
+    def test_declared_companions_resolve(self):
+        catalog = entries()
+        self.assertEqual(checker.companions('ui-craft-animate', catalog), {'ui-craft-animate', 'ui-craft'})
+        self.assertEqual(checker.companions('stitch-generate-design', catalog),
+                         {'stitch-generate-design', 'stitch-manage-design-system', 'stitch-enhance-prompt'})
+
+    def test_cyclic_or_unknown_companions_are_rejected(self):
+        for required in (['emil-design-eng'], ['missing-design-skill']):
+            catalog = copy.deepcopy(entries())
+            catalog['emil-design-eng']['required_skills'] = required
+            with self.subTest(required=required), self.assertRaises(Error) as exc:
+                checker.companions('emil-design-eng', catalog)
+            self.assertEqual(exc.exception.code, 'COMPANION')
+
+    def test_unknown_companion_in_catalog_fails(self):
+        data = read_json(self.root / 'catalog/additions.json')
+        data['skills']['ui-craft-animate']['required_skills'] = ['not-a-skill']
+        write(self.root, 'catalog/additions.json', encoded(data))
+        self.assert_code('COMPANION')
+
+
+class RemovedSkillTests(unittest.TestCase):
+    # Owl-Listener/ai-design-skills prompt/AI-product design guides removed on 2026-11-28.
+    REMOVED = (
+        'chain-of-thought-design', 'constraint-specification', 'context-window-design',
+        'conversation-patterns', 'emotional-design', 'feedback-loops', 'few-shot-patterns',
+        'frustration-detection', 'generative-ui', 'guardrail-design', 'handoff-protocols',
+        'output-quality-rubrics', 'persona-architecture', 'progressive-disclosure',
+        'system-prompt-structure', 'task-decomposition', 'template-design',
+        'tone-calibration', 'transparency-patterns', 'trust-calibration',
+    )
+
+    def test_removed_ids_are_absent_everywhere(self):
+        catalog = entries()
+        conflicts = (REPO / 'catalog/conflicts.json').read_text()
+        kits = ''.join(p.read_text() for p in (REPO / 'kits').glob('*.json'))
+        for name in self.REMOVED:
+            with self.subTest(name=name):
+                self.assertNotIn(name, catalog)
+                self.assertFalse((REPO / 'skills' / name).exists())
+                self.assertFalse((REPO / 'sources' / (name + '.json')).exists())
+                self.assertNotIn('"' + name + '"', conflicts)
+                self.assertNotIn('"' + name + '"', kits)
+
+    def test_no_other_ai_design_skills_snapshot_remains(self):
+        origins = {e['origin']['repository'] for e in read_json(REPO / 'catalog/additions.json')['skills'].values()}
+        self.assertNotIn('Owl-Listener/ai-design-skills', origins)
+
+
+class InstructionIndexTests(FixtureCase):
+    def test_edited_template_without_index_update_fails(self):
+        path = self.root / 'instructions/global/AGENTS.md'
+        path.write_text(path.read_text() + '\n- An unreviewed rule.\n')
+        self.assert_code('INSTRUCTIONS')
+
+    def test_unindexed_instruction_file_fails(self):
+        (self.root / 'instructions/global/EXTRA.md').write_text('extra\n')
+        self.assert_code('INSTRUCTIONS')
+
+
+if __name__ == '__main__':
+    unittest.main()

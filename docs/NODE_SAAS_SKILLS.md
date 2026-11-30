@@ -1,14 +1,12 @@
 # Node SaaS stack: official skill snapshots
 
-This profile curates reusable external skills; it is not a framework installer, application blueprint, or guarantee that all of Next.js 16, NestJS 12, Better Auth and tenant/RBAC needs are covered. No user project is modified by authoring the catalog.
+> **Note (2026-12-01):** Written for the v1 CLI, which was removed. Its profiles and add-ons became kits (`kits/`) and single Skills, selected in `veyrix2`; the catalog content below still applies.
+
+This selection curates reusable external skills; it is not a framework installer, application blueprint, or guarantee that all of Next.js 16, NestJS 12, Better Auth and tenant/RBAC needs are covered. No user project is modified by authoring the catalog.
 
 ## Selection
 
-```sh
-veyrix init --profile node-saas-stack --addon pnpm --addon api --addon vitest --addon engineering-quality --dry-run
-```
-
-The optional `nestjs` add-on uses the preserved conditional `nestjs-best-practices` skill and requires an explicit limitation acceptance. For browser automation opt in to `--addon playwright-cli` only if the required tool is present and host permissions permit it. `--addon prisma-client`, `--addon postgresql`, `--addon turborepo` and `--addon shadcn` can also be selected independently for other base profiles. Avoid redundant overlap with `node-saas-stack` if the project already gets these references from the base profile.
+Kits: `node-backend`, `pnpm`, `vitest`, `prisma`, `postgresql`, `turborepo`, `shadcn`, `playwright` and `nestjs`. The `nestjs` kit uses the preserved conditional `nestjs-best-practices` Skill; read its limitations first. Select `playwright` only if the required tool is present and agent permissions permit it.
 
 ## Snapshot selection and boundaries
 

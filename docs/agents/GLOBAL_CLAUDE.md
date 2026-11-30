@@ -7,8 +7,7 @@ Veyrix never writes it.
 
 Choose one way to get the shared baseline into Claude Code:
 
-- **With Veyrix:** `veyrix2 global instructions claude --yes` (v1 CLI 0.5.0+:
-  `veyrix --global init --profile global-core --instruction-host claude-code`) renders the baseline plus `~/.agents/AGENTS.local.md` into the Veyrix-owned
+- **With Veyrix:** `veyrix2 global instructions claude --yes` renders the baseline plus `~/.agents/AGENTS.local.md` into the Veyrix-owned
   `~/.claude/rules/veyrix-global.md`. Claude Code loads user rules at launch. Then keep only
   the [Claude Code section](#claude-code-section) and tool-managed blocks in `~/.claude/CLAUDE.md`;
   a second copy of the baseline there only duplicates instructions.
@@ -60,4 +59,4 @@ Checked against [Claude Code memory](https://code.claude.com/docs/en/memory) on
 - Rules without `paths` frontmatter in `~/.claude/rules/` or `.claude/rules/` load
   at launch. User rules load before project rules.
 
-Skill paths and Veyrix link ownership are in [docs/CLAUDE_CODE.md](../CLAUDE_CODE.md).
+Skill paths and Veyrix link ownership are in [cli/README.md](../../cli/README.md#engine-v1).

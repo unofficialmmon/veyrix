@@ -1,5 +1,7 @@
 # Curated free design and competitive-analysis Skills
 
+> **Note (2026-12-01):** Written for the v1 CLI, which was removed. Its profiles and add-ons became kits (`kits/`) and single Skills, selected in `veyrix2`; the catalog content below still applies.
+
 ## Imported snapshots and attribution (2026-11-13)
 
 | Skill ID | Pinned upstream | License | Function |
@@ -17,17 +19,7 @@ All upstream Skill files and their entire per-Skill trees are unchanged. For Pen
 
 ## Selection and local controls
 
-```sh
-# Inspect the reviewed/pinned catalog
-veyrix addons
-
-# For existing projects: add IDs to the current veyrix.yml; do not reinit
-veyrix sync --dry-run
-veyrix sync
-veyrix audit
-```
-
-Recommended optional selections: `--addon design-penpot` (accept limitations `penpot-foundations`, `penpot-build-screen`, `penpot-anti-slop`) and `--addon discover-competitive-analysis`. Selecting the individual `penpot-build-screen` also selects `penpot-foundations` as its required companion. The Penpot recipe is documented task order, not an auto-executing pipeline; the anti-slop direction is opt-in.
+Recommended optional selections in `veyrix2`: the three Penpot Skills `penpot-foundations`, `penpot-build-screen` and `penpot-anti-slop` (all conditional; read their limitations first) and `discover-competitive-analysis`. Selecting `penpot-build-screen` also deploys `penpot-foundations` as its required companion. The Penpot recipe is documented task order, not an auto-executing pipeline; the anti-slop direction is opt-in.
 
 ## External capabilities — not Veyrix installations
 

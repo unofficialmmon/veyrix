@@ -1,8 +1,0 @@
-{
-  "roles": {
-    "fixer": [
-      "jetpack-compose-performance"
-    ]
-  },
-  "schema": 1
-}

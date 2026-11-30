@@ -11,8 +11,7 @@ pinned and hashed in `catalog/instructions.json`.
 | Rendered copies for hosts | see [Host files](#host-files) | Veyrix, only for the agents you choose |
 
 With Veyrix 2, `veyrix2 global instructions <agent>... --yes` renders the template plus your overlay
-into owned copies, and `veyrix2 global sync --yes` keeps them in sync (v1 CLI 0.5.0+:
-`veyrix --global init --profile global-core --instruction-host <host>`). Details:
+into owned copies, and `veyrix2 global sync --yes` keeps them in sync. Details:
 [Global scope](../GLOBAL_SCOPE.md#global-instructions). Without Veyrix, copy the template and your
 overlay into each host's global file yourself. For Claude Code, see [GLOBAL_CLAUDE.md](GLOBAL_CLAUDE.md).
 
@@ -52,13 +51,14 @@ Delete tool lines you do not use.
 
 Instruction files are not shared between hosts. Each host needs its own copy. Facts were
 checked against official documentation on 2026-11-28; re-check them when a host updates.
-Skill discovery paths are in [docs/HOSTS.md](../HOSTS.md).
+Skill discovery paths are in [cli/README.md](../../cli/README.md#engine-v1) and
+[Global scope](../GLOBAL_SCOPE.md#what-it-writes).
 
-| Host | Global file | Veyrix `--instruction-host` target | Project file | Notes |
+| Host | Global file | Veyrix target (`veyrix2 global instructions` ID) | Project file | Notes |
 | --- | --- | --- | --- | --- |
 | OpenCode | `~/.config/opencode/AGENTS.md`; without it, `~/.claude/CLAUDE.md` | `~/.config/opencode/AGENTS.md` (`opencode`) | `AGENTS.md` from the workspace up to the project root; `CLAUDE.md` in a directory without `AGENTS.md` | Files are combined; conflicts are not resolved. OMO Slim, when enabled, owns delegation and agent roles. |
 | Pi | `~/.pi/agent/AGENTS.md` (`PI_CODING_AGENT_DIR` moves the agent directory) | `~/.pi/agent/AGENTS.md` (`pi`) | `AGENTS.md` or `CLAUDE.md` in the working directory and its parents | `AGENTS.override.md` replaces `AGENTS.md`/`CLAUDE.md` in the same directory only. |
-| Claude Code | `~/.claude/CLAUDE.md`, `~/.claude/rules/*.md` | `~/.claude/rules/veyrix-global.md` (`claude-code`) | `CLAUDE.md` or `.claude/CLAUDE.md` | Reads `AGENTS.md` only when no `CLAUDE.md` exists (v2.1.277+, configurable). |
+| Claude Code | `~/.claude/CLAUDE.md`, `~/.claude/rules/*.md` | `~/.claude/rules/veyrix-global.md` (`claude`) | `CLAUDE.md` or `.claude/CLAUDE.md` | Reads `AGENTS.md` only when no `CLAUDE.md` exists (v2.1.277+, configurable). |
 | ZCode | `~/.zcode/AGENTS.md` | `~/.zcode/AGENTS.md` (`zcode`) | `AGENTS.md` at the workspace root only | No subdirectory files and no `@import` expansion. |
 | Antigravity | `~/.gemini/AGENTS.md`, `~/.gemini/GEMINI.md`, `~/.gemini/config/rules/*.md` | `~/.gemini/config/rules/veyrix-global.md` with `trigger: always_on` (`antigravity`) | `AGENTS.md` or `GEMINI.md` in the workspace and parents up to the repository root; `.agents/rules/*.md` | Rules are cumulative. Files in `rules/` need YAML frontmatter. Limit 24,000 bytes per file. |
 

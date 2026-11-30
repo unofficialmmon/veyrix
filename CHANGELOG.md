@@ -1,5 +1,26 @@
 # Changelog
 
+## Unreleased — remove the v1 Python CLI (2026-12-01)
+
+- Remove the v1 CLI (`veyrix`, `src/veyrix/`, `pyproject.toml`), its wrapper prompts (`commands/`,
+  `pi-prompts/`), `profiles/`, `addons/` and the v1-only catalog files `catalog/design-suite.json`,
+  `catalog/design-workflows.json` and `catalog/design-selectors.json`. Veyrix 2 (`veyrix2`, `cli/`)
+  replaces it on every PC. `veyrix2 migrate` and `veyrix2 global migrate` still read v1 state files;
+  kits keep their `source: "profiles/…"`/`"addons/…"` strings as provenance.
+- `tools/check_catalog.py` is standalone (Python 3.11+ and PyYAML; no package install). It still
+  checks Skill inventories, Git blob and tree identities, licenses, symlinks, frontmatter, the
+  migration ledger, `catalog/conflicts.json`, `catalog/instructions.json` and `catalog/quality.json`
+  freshness. It now checks `required_skills` (known IDs, no cycles) for every Skill and drops the
+  profile/add-on reachability, design recipe/selector and wrapper prompt checks.
+  `catalog/quality.json` output is unchanged.
+- Keep only catalog tests (`tests/test_catalog.py`, `test_quality.py`, `test_skill_overlap.py`,
+  `test_evals_harness.py`); they run with plain `python3 -m unittest discover -s tests -v`. CI no
+  longer builds or installs a wheel.
+- Rewrite `README.md` for Veyrix 2 and `docs/GLOBAL_SCOPE.md` for `veyrix2 global`. Delete the v1
+  operating docs (`ARCHITECTURE.md`, `CLAUDE_CODE.md`, `DESIGN_SELECTION.md`, `HOSTS.md`,
+  `IMPLEMENTATION.md`, `PI.md`, `REVIEW_2026_11.md`, `UX.md`, `VALIDATION.md`). Catalog and
+  research docs stay, with a note where they describe v1 behavior.
+
 ## Unreleased — writing add-ons
 
 - Add four pinned MIT snapshots as opt-in add-ons: `copywriting` and `copy-editing`

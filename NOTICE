@@ -20,8 +20,8 @@ notices and limitations take precedence over this summary.
 
 Explicit design-suite additions
 -------------------------------
-119 later design Skill snapshots are recorded in catalog/additions.json and
-catalog/design-suite.json. Sources include pbakaus/Impeccable, UI/UX Pro Max,
+119 later design Skill snapshots are recorded in catalog/additions.json.
+Sources include pbakaus/Impeccable, UI/UX Pro Max,
 Anthropic, Jakub Krehel, ibelick/UI Skills, Eduardo Calvo/UI Craft, Superdesign,
 garrytan/gstack design review, Bergside/TypeUI, Claudiu Sararu/unslop-ui, Emil
 Kowalski, Vercel Labs and Google Labs Stitch.
