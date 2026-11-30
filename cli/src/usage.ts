@@ -1,4 +1,4 @@
-import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
+import { closeSync, existsSync, openSync, readFileSync, readSync, readdirSync, realpathSync, statSync } from "node:fs";
 import { join, resolve, sep } from "node:path";
 import { userHome } from "./platform.js";
 
@@ -14,6 +14,29 @@ export interface Usage {
 /** Claude Code stores transcripts per launch folder, with every non-alphanumeric character turned into "-". */
 export const encodeProjectDir = (path: string): string => resolve(path).replace(/[^a-zA-Z0-9]/g, "-");
 
+/** Both spellings of a path: as given and with links/short names resolved (macOS /private/var, Windows 8.3 names). */
+function spellings(path: string): string[] {
+  const out = [resolve(path)];
+  try { out.push(realpathSync.native(path)); } catch { /* the folder may no longer exist */ }
+  const norm = (p: string) => (process.platform === "win32" ? p.toLowerCase() : p);
+  return [...new Set(out.map(norm))];
+}
+
+/** The first `cwd` recorded in a transcript, from its first 64 KB. */
+function firstCwd(file: string): string | null {
+  const buf = Buffer.alloc(65536);
+  const fd = openSync(file, "r");
+  try {
+    const n = readSync(fd, buf, 0, buf.length, 0);
+    const m = /"cwd":"((?:[^"\\]|\\.)*)"/.exec(buf.subarray(0, n).toString("utf8"));
+    return m ? JSON.parse(`"${m[1]}"`) as string : null;
+  } catch {
+    return null;
+  } finally {
+    closeSync(fd);
+  }
+}
+
 function claudeHome(): string {
   return process.env.CLAUDE_CONFIG_DIR ?? join(userHome(), ".claude");
 }
@@ -24,18 +47,23 @@ function claudeHome(): string {
  */
 export function skillUsage(projectRoot: string, days = 30, now = Date.now()): Usage {
   const sinceMs = now - days * 86_400_000;
-  const root = resolve(projectRoot);
-  const prefix = encodeProjectDir(root);
+  const roots = spellings(projectRoot);
+  const prefixes = [...new Set([resolve(projectRoot), ...spellings(projectRoot)].map(encodeProjectDir))];
   const base = join(claudeHome(), "projects");
   const usage: Usage = { source: "claude-code", since: new Date(sinceMs).toISOString(), sessions: 0, calls: {} };
   if (!existsSync(base)) return usage;
-  const inside = (cwd: unknown) => typeof cwd === "string" && (resolve(cwd) === root || resolve(cwd).startsWith(root + sep));
+  const inside = (cwd: unknown) => typeof cwd === "string"
+    && spellings(cwd).some((c) => roots.some((r) => c === r || c.startsWith(r + sep)));
   for (const dir of readdirSync(base)) {
-    if (dir !== prefix && !dir.startsWith(prefix + "-")) continue;
-    for (const name of readdirSync(join(base, dir))) {
+    // Fast path: folder named after the project. Otherwise (symlinks, short names, case) check each file's cwd.
+    const named = prefixes.some((p) => dir.toLowerCase() === p.toLowerCase() || dir.toLowerCase().startsWith(p.toLowerCase() + "-"));
+    let names: string[];
+    try { names = readdirSync(join(base, dir)); } catch { continue; }
+    for (const name of names) {
       if (!name.endsWith(".jsonl")) continue;
       const file = join(base, dir, name);
       if (statSync(file).mtimeMs < sinceMs) continue;
+      if (!named && !inside(firstCwd(file))) continue;
       let counted = false;
       for (const line of readFileSync(file, "utf8").split("\n")) {
         if (!line.includes('"Skill"') && counted) continue;

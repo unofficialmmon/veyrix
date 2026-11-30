@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { symlinkSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, it } from "node:test";
 import React from "react";
@@ -45,6 +46,13 @@ describe("skillUsage", () => {
     assert.deepEqual(u.calls, { "java-style": 2, "superpowers:systematic-debugging": 1 });
     assert.equal(callsFor(u, "systematic-debugging"), 1, "plugin prefix maps to the Skill ID");
     assert.equal(callsFor(u, "spring-boot"), 0, "a sibling folder with a similar name is not this project");
+  });
+
+  it("matches the project through a symlinked path as well", { skip: process.platform === "win32" ? "symlink setup differs on Windows" : false }, () => {
+    const link = join(sb.base, "linked-project");
+    symlinkSync(sb.project, link, "dir");
+    session(encodeProjectDir(link), "d", [call("spring-boot", link)]);
+    assert.equal(callsFor(skillUsage(sb.project, 30, now), "spring-boot"), 1);
   });
 
   it("returns nothing when there are no transcripts", () => {
