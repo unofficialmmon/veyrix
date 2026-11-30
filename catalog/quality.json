@@ -918,7 +918,7 @@
       "warnings": []
     },
     "regression-proof": {
-      "behavior": "NO_CLEAR_GAIN",
+      "behavior": "IMPROVED",
       "behavior_evidence": "evals/results/2026-12-01-plugin-eval-regression-proof-forced.json",
       "metrics": {
         "body_lines": 43,
