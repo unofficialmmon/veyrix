@@ -14,8 +14,8 @@ veyrix2 status   # print the same facts as text (also what `veyrix2` prints outs
 ```
 
 Keys: `↑↓` move, `Space` on/off, `Enter` next / review and apply, `Esc` back, `s` find a Skill,
-`a` agents for this project, `k` all kits, `t` team sharing, `y` sync the library, `x` leave out conflicting
-Skills (work PC), `z` undo, `q` quit.
+`a` agents for this project, `g` global scope, `k` all kits, `t` team sharing, `y` sync the library, `x` leave
+out conflicting Skills (work PC), `z` undo, `q` quit. In Find a Skill, `Tab` registers a new Skill.
 
 - **PC setup** (`~/.veyrix/machine.json`, never synced): which of the six agents this PC uses, the
   protection level (personal: back up and overwrite; work: stop), and the library folder.
@@ -29,6 +29,11 @@ Skills (work PC), `z` undo, `q` quit.
   for this project).
 - **Find a Skill** searches IDs and descriptions and shows each Skill's evaluation verdict and `[제한]`
   for Skills with limitations; the review screen prints those limitations before you apply.
+- **Register a new Skill** (`Tab` in Find a Skill, on the project or global screen): type a GitHub folder
+  URL, `owner/repo/path[@ref]`, or a Git URL followed by the folder path. Veyrix fetches it, scans it and
+  shows the source, pinned commit, license, size and what the Skill can do. Each finding that stops
+  registration must be allowed one by one with `Space` (the same rule as `library add --allow <code>`);
+  nothing is written before `Enter`. The new Skill goes into the current selection.
 
 ## Library (V3)
 
