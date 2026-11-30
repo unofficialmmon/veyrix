@@ -6,7 +6,8 @@ import { VeyrixError } from "./library.js";
 import { commitLibraryFiles, libraryStatus, syncLibrary } from "./libsync.js";
 import { isManaged, libraryExists, readMachine, type Machine } from "./machine.js";
 import { plan } from "./plan.js";
-import { projectFor, readSelection, selectedSkills } from "./selection.js";
+import { projectFor, selectedSkills } from "./selection.js";
+import { effectiveSelection, readShared, shareProject, unshareProject, SHARE_FILE } from "./share.js";
 import { addSkill, outdatedSkills, parseSource, readSource, updateSkill, type Review } from "./source.js";
 
 type Out = (s: string) => void;
@@ -99,14 +100,14 @@ export function syncCommand(input: CommandInput, out: Out): number {
     lines.push(`Library    folder you manage (${m.library}); not synced by Veyrix${st.ahead ? `, ${st.ahead} local commit(s)` : ""}`);
   }
   const project = projectFor(input.cwd);
-  const sel = readSelection(m.library, project.key);
-  if (!sel) {
+  const sel = effectiveSelection(m.library, project);
+  if (!sel.saved) {
     lines.push(`Project    ${project.key}: nothing saved yet. Open veyrix2 in a terminal to choose.`);
     out(input.json ? JSON.stringify({ library, project: project.key, saved: false }, null, 2) : lines.join("\n"));
     return 0;
   }
   const agents = m.agents.filter((a) => !sel.agentsOff.includes(a));
-  const p = plan({ root: project.root, library: m.library, skills: selectedSkills(sel.kits, sel.skills, readKits(m.library)), agents, mode: m.mode, linkMode: m.linkMode });
+  const p = plan({ root: project.root, library: m.library, skills: selectedSkills(sel.kits, sel.skills, readKits(m.library)), agents, mode: m.mode, linkMode: m.linkMode, shared: sel.shared });
   lines.push(`Project    ${project.key}: ${p.next?.skills.length ?? 0} Skill(s) for ${agents.map((a) => agentById(a).name).join(", ") || "no agents"}`);
   if (p.noop) lines.push("           already in place");
   else lines.push(`           ${p.ops.length} change(s)${p.conflicts.length ? `, ${p.conflicts.length} conflict(s)` : ""}`);
@@ -123,5 +124,39 @@ export function syncCommand(input: CommandInput, out: Out): number {
   const r = apply(p);
   if (r.applied) lines.push("Applied. Undo with: veyrix2 undo");
   out(input.json ? JSON.stringify({ library, project: project.key, ...r }, null, 2) : lines.join("\n"));
+  return 0;
+}
+
+/** veyrix2 share / unshare: switch the project between personal (default) and team mode. */
+export function shareCommand(input: CommandInput, out: Out, on: boolean): number {
+  const m = machineOrThrow();
+  const project = projectFor(input.cwd);
+  const kits = readKits(m.library);
+  const sel = effectiveSelection(m.library, project);
+  if (on) {
+    if (sel.shared) { out(`Already shared: ${SHARE_FILE} exists.`); return 0; }
+    if (!sel.saved) throw new VeyrixError("NOTHING_SELECTED", "Nothing is selected for this project yet", "Open veyrix2 in a terminal and choose Skills first.");
+    const r = shareProject(m, project, kits, sel, !input.yes);
+    const lines = [
+      `Share ${project.key}: ${r.plan.next?.skills.length ?? 0} Skill(s)`,
+      `  writes ${SHARE_FILE} and stops hiding .agents/skills/ from Git; links and .veyrix/ stay on this PC`,
+      "  teammates without Veyrix: Codex, Pi, OpenCode and Antigravity read the copies; Claude Code and ZCode need veyrix2 for links",
+    ];
+    if (r.plan.blocked) { lines.push("Blocked on a work PC. Open veyrix2 to review the conflicts."); out(lines.join("\n")); return 3; }
+    lines.push(r.applied ? `Shared. Review and commit: git add ${SHARE_FILE} .agents/skills && git commit` : "Run again with --yes to share.");
+    out(input.json ? JSON.stringify({ shared: !!r.applied, ops: r.plan.ops.length }, null, 2) : lines.join("\n"));
+    return 0;
+  }
+  if (!readShared(project.root)) { out(`Not shared: no ${SHARE_FILE}.`); return 0; }
+  const untrack = input.flags.has("untrack") || input.rest.includes("--untrack");
+  const r = unshareProject(m, project, kits, sel.agentsOff, { untrack, dryRun: !input.yes });
+  const lines = [
+    `Stop sharing ${project.key}`,
+    `  moves the selection into your library, deletes ${SHARE_FILE} and hides the copies from Git again`,
+    untrack ? "  also removes the copies from Git's index (files stay on disk)" : "  copies already committed stay tracked until you remove them (or pass --untrack)",
+  ];
+  if (r.plan.blocked) { lines.push("Blocked on a work PC. Open veyrix2 to review the conflicts."); out(lines.join("\n")); return 3; }
+  lines.push(r.applied ? `Done.${r.untracked.length ? " Commit the removal when ready." : ""}` : "Run again with --yes to stop sharing.");
+  out(input.json ? JSON.stringify({ unshared: !!r.applied, untracked: r.untracked }, null, 2) : lines.join("\n"));
   return 0;
 }

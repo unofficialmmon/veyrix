@@ -14,7 +14,8 @@ veyrix2 status   # print the same facts as text (also what `veyrix2` prints outs
 ```
 
 Keys: `↑↓` move, `Space` on/off, `Enter` next / review and apply, `Esc` back, `s` find a Skill,
-`a` agents for this project, `k` all kits, `x` leave out conflicting Skills (work PC), `z` undo, `q` quit.
+`a` agents for this project, `k` all kits, `t` team sharing, `y` sync the library, `x` leave out conflicting
+Skills (work PC), `z` undo, `q` quit.
 
 - **PC setup** (`~/.veyrix/machine.json`, never synced): which of the six agents this PC uses, the
   protection level (personal: back up and overwrite; work: stop), and the library folder.
@@ -54,6 +55,26 @@ as `LICENSE.source.txt`. The scan reports abilities (`scripts`, `network`, `nati
 `binary`) and stops on hidden or direction-changing characters, download-and-run (`curl … | sh`),
 decode-and-run and destructive commands. A stopping finding needs an explicit `--allow <code>`; there is
 no general override. Passing the scan does not prove a Skill is safe.
+
+## Share mode (V4)
+
+By default deployed Skills stay on your PC and out of Git. For a team project, press `t` on the project
+screen or run `veyrix2 share`:
+
+- `veyrix.json` (kits and Skills) is written at the project root and becomes the selection in force.
+- `.agents/skills/` copies are no longer hidden from Git. Veyrix does not commit the project; you review
+  and commit (`git add veyrix.json .agents/skills`).
+- Agent links (`.claude/skills`, `.zcode/skills`) and `.veyrix/` stay on each PC. Windows junctions store
+  absolute paths, so links are never committed.
+- Teammates without Veyrix: Codex, Pi, OpenCode and Antigravity read the committed copies directly.
+  Claude Code and ZCode need links, so those teammates run `veyrix2` once.
+- On a teammate's PC, a committed Skill folder that matches the library byte for byte is taken as
+  Veyrix's own. Different bytes (for example an older library) are a conflict as usual: a work PC stops.
+- Agents turned off for the project stay personal (in your library entry), not in `veyrix.json`.
+
+`t` again or `veyrix2 unshare` moves the selection back to your library, deletes `veyrix.json` and hides
+the copies again. Copies already committed stay tracked unless you choose `u` on the screen or pass
+`--untrack`, which runs `git rm --cached` (files stay on disk).
 
 ## Engine (V1)
 

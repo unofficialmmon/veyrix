@@ -9,7 +9,7 @@ import { plan, type Plan } from "./plan.js";
 import { defaultLinkMode, userHome, type LinkMode, type Mode } from "./platform.js";
 import { gitRoot } from "./project.js";
 import { status, statusText } from "./status.js";
-import { libraryCommand, syncCommand } from "./libcli.js";
+import { libraryCommand, shareCommand, syncCommand } from "./libcli.js";
 
 export const VERSION = "2.0.0-alpha.0";
 
@@ -18,7 +18,7 @@ interface Args { cmd: string; rest: string[]; flags: Map<string, string[]>; bool
 function parse(argv: string[]): Args {
   const flags = new Map<string, string[]>();
   const bools = new Set<string>();
-  const BOOL = new Set(["yes", "y", "json", "help", "version"]);
+  const BOOL = new Set(["yes", "y", "json", "help", "version", "untrack"]);
   let cmd = "";
   const rest: string[] = [];
   for (let i = 0; i < argv.length; i++) {
@@ -41,6 +41,8 @@ const HELP = `veyrix2 ${VERSION}
   veyrix2 setup            Open the PC setup screen: agents, protection level, library.
   veyrix2 status [--json]  Print this project's status without changing anything.
   veyrix2 sync [--yes]     Update the library (when Veyrix cloned it) and apply this project's saved selection.
+  veyrix2 share [--yes]    Share this project's Skills with the team: writes veyrix.json, stops hiding .agents/skills/.
+  veyrix2 unshare [--untrack] [--yes]   Back to personal mode; --untrack also removes the copies from Git's index.
 
   Library:
   veyrix2 library add <source> [--path DIR] [--ref REF] [--id ID] [--allow CODE,...] [--yes]
@@ -104,9 +106,11 @@ export function main(argv: string[], out: (s: string) => void = console.log): nu
       out(json ? JSON.stringify(s, null, 2) : statusText(s));
       return 0;
     }
+    if (args.bools.has("untrack")) args.flags.set("untrack", ["true"]);
     const input = { rest: args.rest, flags: args.flags, yes: args.bools.has("yes"), json, cwd: projectRoot(args) };
     if (args.cmd === "library") return libraryCommand(input, out);
     if (args.cmd === "sync") return syncCommand(input, out);
+    if (args.cmd === "share" || args.cmd === "unshare") return shareCommand(input, out, args.cmd === "share");
     if (args.rest.length) throw new VeyrixError("USAGE", `Unexpected argument: ${args.rest[0]}`, "Run veyrix2 --help.");
     if (args.cmd === "detect") {
       const found = detectAgents(userHome());
