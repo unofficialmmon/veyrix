@@ -200,6 +200,23 @@ describe("library sync", () => {
     assert.ok(existsSync(join(lib, "skills/c/SKILL.md")));
   });
 
+  it("also replays evaluation results Veyrix committed, and still stops on a conflict", () => {
+    const other = join(sb.base, "other-pc");
+    git(sb.base, "clone", "-q", remote, other);
+    repo(other, { "cli/x.ts": "1\n" }, "tool change upstream");
+    git(other, "push", "-q", "origin", "HEAD");
+    repo(lib, { "evals/results/2026-12-01-plugin-eval-a.json": "{}\n", "catalog/quality.json": "{\"a\":1}\n" }, "veyrix: evaluate a");
+    assert.deepEqual(syncLibrary(lib), { pulled: 1, pushed: 1 });
+    assert.match(git(remote, "log", "--oneline", "-2"), /evaluate a[\s\S]*tool change upstream/);
+
+    git(other, "pull", "-q", "--rebase");
+    repo(other, { "catalog/quality.json": "{\"a\":2}\n" }, "regenerate quality upstream");
+    git(other, "push", "-q", "origin", "HEAD");
+    repo(lib, { "catalog/quality.json": "{\"a\":3}\n" }, "veyrix: evaluate a again");
+    assert.throws(() => syncLibrary(lib), /양쪽에 새 커밋이 있습니다/);
+    assert.equal(git(lib, "status", "--porcelain").trim(), "", "conflict rebase aborted cleanly");
+  });
+
   it("stops when both sides have new commits outside projects/", () => {
     const other = join(sb.base, "other-pc");
     git(sb.base, "clone", "-q", remote, other);
