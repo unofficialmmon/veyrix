@@ -52,7 +52,8 @@ describe("skillUsage", () => {
     const link = join(sb.base, "linked-project");
     symlinkSync(sb.project, link, "dir");
     session(encodeProjectDir(link), "d", [call("spring-boot", link)]);
-    assert.equal(callsFor(skillUsage(sb.project, 30, now), "spring-boot"), 1);
+    session(`${encodeProjectDir(link)}-gone`, "e", [call("spring-boot", join(link, "gone", "deeper"))]);
+    assert.equal(callsFor(skillUsage(sb.project, 30, now), "spring-boot"), 2, "a deleted subfolder under the link still counts");
   });
 
   it("returns nothing when there are no transcripts", () => {

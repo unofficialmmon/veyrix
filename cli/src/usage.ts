@@ -1,5 +1,5 @@
 import { closeSync, existsSync, openSync, readFileSync, readSync, readdirSync, realpathSync, statSync } from "node:fs";
-import { join, resolve, sep } from "node:path";
+import { basename, dirname, join, resolve, sep } from "node:path";
 import { userHome } from "./platform.js";
 
 export interface Usage {
@@ -17,7 +17,16 @@ export const encodeProjectDir = (path: string): string => resolve(path).replace(
 /** Both spellings of a path: as given and with links/short names resolved (macOS /private/var, Windows 8.3 names). */
 function spellings(path: string): string[] {
   const out = [resolve(path)];
-  try { out.push(realpathSync.native(path)); } catch { /* the folder may no longer exist */ }
+  // Resolve the nearest existing ancestor, so a deleted subfolder still maps to its real parent.
+  let head = resolve(path);
+  const tail: string[] = [];
+  for (;;) {
+    try { out.push(join(realpathSync.native(head), ...tail)); break; } catch { /* keep walking up */ }
+    const parent = dirname(head);
+    if (parent === head) break;
+    tail.unshift(basename(head));
+    head = parent;
+  }
   const norm = (p: string) => (process.platform === "win32" ? p.toLowerCase() : p);
   return [...new Set(out.map(norm))];
 }
