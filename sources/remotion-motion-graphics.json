@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "id": "remotion-motion-graphics",
+  "repository": "https://github.com/haidrrrry/claude-remotion-skill",
+  "ref": null,
+  "commit": "1dcbe5e3fc6cf970bd10d3cc05f0a8a5d19d0383",
+  "path": "remotion-motion-graphics",
+  "license": "MIT",
+  "licenseFile": "LICENSE.source.txt",
+  "files": {
+    "LICENSE.source.txt": "e9cb352fbe6212007b61e7c43982e4741852b1e467fe07093256ec04228f2b85",
+    "SKILL.md": "7bc57dcc03c9812feb94b32785bb2fb26ab9740f523f7def580a1b372b3b6336",
+    "assets/theme.ts": "690a8ce4440be897781df3baeba1e89b8c30797cb05354d279e7eb69a5b6da58",
+    "references/design-rules.md": "cd101a35bb81c4ab58871a7514216a508d355ea65332d682214012952c1489f9",
+    "references/motion-patterns.md": "3499916cdf80226fe3ed53a367dcb072088d08b40494314eb7c38c2f8aaca939"
+  },
+  "capabilities": [],
+  "allowed": [],
+  "added": "v1-catalog",
+  "updatable": true,
+  "origin": "v1-catalog:preserved"
+}

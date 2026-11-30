@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "id": "kotlin-patterns",
+  "repository": "https://github.com/affaan-m/ECC",
+  "ref": null,
+  "commit": "9b081280bc52ee6f22a2e0463761b318936dd980",
+  "path": "skills/kotlin-patterns",
+  "license": "MIT",
+  "licenseFile": "LICENSE.source.txt",
+  "files": {
+    "LICENSE.source.txt": "326146379f01bb137c0a5d3c54770c1aa31076705c8b88a7f6b26a460f6221b2",
+    "SKILL.md": "4df813d5d486e7105a18c99c95da8ad4dc3d34bdf2b149f3b23deb7b843755d9"
+  },
+  "capabilities": [],
+  "allowed": [],
+  "added": "v1-catalog",
+  "updatable": false,
+  "origin": "v1-catalog:external-adapted"
+}

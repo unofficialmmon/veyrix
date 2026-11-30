@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "id": "ui-craft-remember",
+  "repository": "https://github.com/educlopez/ui-craft",
+  "ref": null,
+  "commit": "eb88d0a9ad63d7fc8bb3d61720b7010c2cb212c8",
+  "path": ".agents/skills/remember",
+  "license": "MIT",
+  "licenseFile": "LICENSE.source.txt",
+  "files": {
+    "LICENSE.source.txt": "e66dff0c36cd3903458d52771dec4d5341f55bd90ba0411e22652317e3463c89",
+    "SKILL.md": "1dc42186b5ae49fc2d5d5a4203e5cde32b5f29139b0b3bb1462186c6550b43e3",
+    "UPSTREAM_SKILL.md": "6ce04af8b57b0a49f8754aff8a40fdff309aa5825154e9de1cccd88450697ce5"
+  },
+  "capabilities": [],
+  "allowed": [],
+  "added": "v1-catalog",
+  "updatable": false,
+  "origin": "v1-catalog:wrapped"
+}

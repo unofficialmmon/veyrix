@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "id": "mybatis",
+  "repository": "pi-dev-kit:official-doc-derived",
+  "ref": null,
+  "commit": "curated-2026-08-21",
+  "path": "skills/java-spring/mybatis",
+  "license": "MIT",
+  "licenseFile": null,
+  "files": {
+    "LICENSE": "c0e3867aa53647e810c6776e1c5a89b616be99c0aebec142a4bc981a8a6e7305",
+    "SKILL.md": "2051a2438967bdd91ba2f7ca6f62f4916b064697e5e9d8910ccb9a6f10626826"
+  },
+  "capabilities": [],
+  "allowed": [],
+  "added": "v1-catalog",
+  "updatable": false,
+  "origin": "v1-catalog:official-doc-derived"
+}

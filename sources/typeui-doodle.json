@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "id": "typeui-doodle",
+  "repository": "https://github.com/bergside/awesome-design-skills",
+  "ref": null,
+  "commit": "f631a09b4fcc0166f2e2c1a8c81906ef680c57e8",
+  "path": "skills/doodle",
+  "license": "MIT",
+  "licenseFile": "LICENSE.source.txt",
+  "files": {
+    "DESIGN.md": "edc6b45e083e43706b1386e30a9f6c52a6b8936090d6856a741d53baddaf5c22",
+    "LICENSE.source.txt": "56e2dc0100744b958d87e5fc790f4e5ed2b5f483d6f2cbade4b6f7a0f5a03862",
+    "SKILL.md": "a299e5828795791b9fe81b293cd9074b06de83d029cfc3755b1b40b1790171ab",
+    "UPSTREAM_SKILL.md": "25b624dde85ac765b67e41e9e40dd6601c5087374a1af73913840cfaeff2382a"
+  },
+  "capabilities": [],
+  "allowed": [],
+  "added": "v1-catalog",
+  "updatable": false,
+  "origin": "v1-catalog:wrapped"
+}

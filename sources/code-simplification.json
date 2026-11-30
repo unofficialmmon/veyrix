@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "id": "code-simplification",
+  "repository": "https://github.com/addyosmani/agent-skills",
+  "ref": null,
+  "commit": "e997ac5b9a74eab332d5e9793bb38a38c8cfdd74",
+  "path": "skills/code-simplification",
+  "license": "MIT",
+  "licenseFile": "LICENSE.source.txt",
+  "files": {
+    "LICENSE.source.txt": "6f202f8bd568cd730dbb2b0d1f8e243bc74c2fa1f64dbce9b2c7ea08bd5c9fd7",
+    "SKILL.md": "e13b433345e6bf425c3625442ac1b3507b371c18d7ea3e3db822da7a7f742a29"
+  },
+  "capabilities": [],
+  "allowed": [],
+  "added": "v1-catalog",
+  "updatable": true,
+  "origin": "v1-catalog:external"
+}

@@ -3,7 +3,7 @@ import { isAgentId, type AgentId } from "./agents.js";
 import { readJson, writeJson } from "./fsutil.js";
 import type { Kit } from "./kits.js";
 import { SKILL_ID, VeyrixError } from "./library.js";
-import { gitRemote, gitRoot, projectKey } from "./project.js";
+import { gitRemote, gitRoot, projectKey, resolveSshHost } from "./project.js";
 
 /** What one project turns on. Stored in the library so every PC sees the same choice. */
 export interface Selection {
@@ -25,7 +25,7 @@ export interface ProjectRef {
 export function projectFor(dir: string): ProjectRef {
   const root = gitRoot(dir) ?? dir;
   const remote = gitRoot(dir) ? gitRemote(root) : null;
-  const key = remote ? projectKey(remote) : `local/${basename(root).toLowerCase()}`;
+  const key = remote ? projectKey(remote, resolveSshHost) : `local/${basename(root).toLowerCase()}`;
   return { root, key, name: basename(root) };
 }
 

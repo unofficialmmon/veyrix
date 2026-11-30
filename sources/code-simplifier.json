@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "id": "code-simplifier",
+  "repository": "https://github.com/anthropics/claude-plugins-official",
+  "ref": null,
+  "commit": "0fbfda5a91f4adc311daca25acc99132f40f0b6e",
+  "path": "plugins/code-simplifier/agents/code-simplifier.md",
+  "license": "Apache-2.0",
+  "licenseFile": "LICENSE.source.txt",
+  "files": {
+    "LICENSE.source.txt": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+    "SKILL.md": "8dd4284ea5c6a5c70b44c1f77c74fa2e66cef1f2aaf5627fd44f4b976cf13f0b",
+    "UPSTREAM_AGENT.md": "2a51e8d210580d9f66ac2ed1226c41f9374565fc275da30d7bb95f65c2cc87bb"
+  },
+  "capabilities": [],
+  "allowed": [],
+  "added": "v1-catalog",
+  "updatable": false,
+  "origin": "v1-catalog:external-wrapped"
+}

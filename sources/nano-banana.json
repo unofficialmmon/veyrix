@@ -1,0 +1,25 @@
+{
+  "schema": 1,
+  "id": "nano-banana",
+  "repository": "https://github.com/devonjones/devon-claude-skills",
+  "ref": null,
+  "commit": "9fced98fb7c539f0e6de21f62404163a4e5979cc",
+  "path": "plugins/nano-banana/skills/nano-banana",
+  "license": "MIT",
+  "licenseFile": "LICENSE.source.txt",
+  "files": {
+    "LICENSE.source.txt": "e4da52c207b6223a218be3c9cc46770a8c27c198a8a5ab8c644f11263aa8e861",
+    "SKILL.md": "c877f17d2014b00787753894f7de6a677852253252ba6eade513abc3b669e504",
+    "requirements.txt": "8353ee91dbb4036a9e170860d7665caff36a4dae69d14f9d0a2266b2b09ce8c8",
+    "scripts/chat_image.py": "cd55e217ad76df57c83a419b72f68daf221ee0f6951ddd4adf1ca0b4c84ec19a",
+    "scripts/compose_images.py": "fcc5f98100a6ec43e11e9e433926e1d62a152754a720cbebbc88fd8851022d09",
+    "scripts/edit_image.py": "eea596876c3d7dec18aa26e75974dfa0d8ff0219f1fdd01b6c2ebaab99365aa8",
+    "scripts/generate_image.py": "04025bfb20313bad4071df5858728383ef7062618e0f73d46345259b6a7e7112",
+    "scripts/search_grounded_image.py": "5db7d9928d96d5f850c82123631ebd9071252ee274372dc1745548f9c56b6677"
+  },
+  "capabilities": [],
+  "allowed": [],
+  "added": "v1-catalog",
+  "updatable": true,
+  "origin": "v1-catalog:preserved"
+}

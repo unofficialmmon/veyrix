@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "id": "improve-ui",
+  "repository": "https://github.com/ibelick/ui-skills",
+  "ref": null,
+  "commit": "747a47fdb6b405e5cbf268f7c410123930455157",
+  "path": "skills/improve-ui",
+  "license": "MIT",
+  "licenseFile": "LICENSE.source.txt",
+  "files": {
+    "LICENSE.source.txt": "c615621c4cc1676ccde194e7a01b6469ba477780251bd71e007fc473a49c2c2b",
+    "SKILL.md": "fa2ac808f6d9dab7bb3620880b014d2c18e227e5b006102856038096e573e69a",
+    "agents/openai.yaml": "933af431364517518cbcfcd4e70eb8e8b390ead920abc48c071a4eedb6747183",
+    "references/plan-template.md": "8faca7a14659a7f951d3b89fb730a43a4ce99966cc00481bf83d82b90f34b868"
+  },
+  "capabilities": [],
+  "allowed": [],
+  "added": "v1-catalog",
+  "updatable": true,
+  "origin": "v1-catalog:preserved"
+}

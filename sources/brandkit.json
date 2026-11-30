@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "id": "brandkit",
+  "repository": "https://github.com/cpo-labs/skills",
+  "ref": null,
+  "commit": "21df884d5032bb0f3720d7b02652b16ffb0780a8",
+  "path": "skills/brandkit",
+  "license": "MIT",
+  "licenseFile": "LICENSE.source.txt",
+  "files": {
+    "LICENSE.source.txt": "cf2648d947d6da8a99847f575cc520a8c21558dc5a4a955d95885c9585d11261",
+    "SKILL.md": "ce46eff4adb1b2591d7e1cc0ec9a36bd0c1d1e07dff4384c785867a0a36ef83b"
+  },
+  "capabilities": [],
+  "allowed": [],
+  "added": "v1-catalog",
+  "updatable": true,
+  "origin": "v1-catalog:preserved"
+}

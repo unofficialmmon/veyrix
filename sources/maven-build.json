@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "id": "maven-build",
+  "repository": "pi-dev-kit:official-doc-derived",
+  "ref": null,
+  "commit": "curated-2026-08-21",
+  "path": "skills/java-spring/maven-build",
+  "license": "MIT",
+  "licenseFile": null,
+  "files": {
+    "LICENSE": "c0e3867aa53647e810c6776e1c5a89b616be99c0aebec142a4bc981a8a6e7305",
+    "SKILL.md": "3ad42a41d55f81aa20bba3b98af2633d26188d17c03163988dd87db55e5e7db8"
+  },
+  "capabilities": [],
+  "allowed": [],
+  "added": "v1-catalog",
+  "updatable": false,
+  "origin": "v1-catalog:official-doc-derived"
+}

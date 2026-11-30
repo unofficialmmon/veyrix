@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "id": "typeui-artistic",
+  "repository": "https://github.com/bergside/awesome-design-skills",
+  "ref": null,
+  "commit": "f631a09b4fcc0166f2e2c1a8c81906ef680c57e8",
+  "path": "skills/artistic",
+  "license": "MIT",
+  "licenseFile": "LICENSE.source.txt",
+  "files": {
+    "DESIGN.md": "7831a89901608ad2ff3bd64c9b05e807676eca54e83e70e8ac8130353955658f",
+    "LICENSE.source.txt": "56e2dc0100744b958d87e5fc790f4e5ed2b5f483d6f2cbade4b6f7a0f5a03862",
+    "SKILL.md": "08570908d9d785c7d759d1cc1f6ee83a9b5b36e9ec1f0f2f22f04dfe3446fa26",
+    "UPSTREAM_SKILL.md": "e65f4d4c7291bc5cfd1f65e7af8761ab73f6d0b515fa42db2c58f1701168b6e2"
+  },
+  "capabilities": [],
+  "allowed": [],
+  "added": "v1-catalog",
+  "updatable": false,
+  "origin": "v1-catalog:wrapped"
+}

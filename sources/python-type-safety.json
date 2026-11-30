@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "id": "python-type-safety",
+  "repository": "https://github.com/wshobson/agents",
+  "ref": null,
+  "commit": "156b7a5e7a8b93642628a339ee4039c925b34c7f",
+  "path": "plugins/python-development/skills/python-type-safety",
+  "license": "MIT",
+  "licenseFile": null,
+  "files": {
+    "LICENSE": "f89abb55d9f073f38f1703e4518f0613c788c6174be7f13b8dfe48a1c076c746",
+    "SKILL.md": "7798dd109350b73c80bb4642f6e5a0ebaa2ae392484a213d4b44b35e9b4dad66",
+    "references/details.md": "c31ae289ec8de07220ddac57434fb0b764216af8a435dcc078c446d82e6862b5"
+  },
+  "capabilities": [],
+  "allowed": [],
+  "added": "v1-catalog",
+  "updatable": true,
+  "origin": "v1-catalog:external"
+}

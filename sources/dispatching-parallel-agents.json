@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "id": "dispatching-parallel-agents",
+  "repository": "https://github.com/obra/superpowers",
+  "ref": null,
+  "commit": "22f0b463e7a5e579904dd6211a520321035526f7",
+  "path": "skills/dispatching-parallel-agents",
+  "license": "MIT",
+  "licenseFile": "LICENSE.source.txt",
+  "files": {
+    "LICENSE.source.txt": "a37e0e9697144819e1d965176ac4ae5bc3fa02d11e7812036bbcadf6dafe2400",
+    "SKILL.md": "1968923066f3b707eb01d1992cdf4c42284c3855f70253b9cd5000ff45fca13c"
+  },
+  "capabilities": [],
+  "allowed": [],
+  "added": "v1-catalog",
+  "updatable": true,
+  "origin": "v1-catalog:preserved"
+}

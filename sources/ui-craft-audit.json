@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "id": "ui-craft-audit",
+  "repository": "https://github.com/educlopez/ui-craft",
+  "ref": null,
+  "commit": "eb88d0a9ad63d7fc8bb3d61720b7010c2cb212c8",
+  "path": ".agents/skills/audit",
+  "license": "MIT",
+  "licenseFile": "LICENSE.source.txt",
+  "files": {
+    "LICENSE.source.txt": "e66dff0c36cd3903458d52771dec4d5341f55bd90ba0411e22652317e3463c89",
+    "SKILL.md": "382f3c13e9292398eecdbf1be3663c54bcfee52f9cb5731ec33e16df60811df6",
+    "UPSTREAM_SKILL.md": "f8fbfd748efd3d236b35bb18163ea27e51762828c26d7b5ac565992433b87de9"
+  },
+  "capabilities": [],
+  "allowed": [],
+  "added": "v1-catalog",
+  "updatable": false,
+  "origin": "v1-catalog:wrapped"
+}

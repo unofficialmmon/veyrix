@@ -285,6 +285,7 @@ Windows 경로와 junction 인식은 V0에서 실측합니다.
 | V4 공유 모드 | 공유·해제 | Veyrix 없는 clone에서 커밋된 Skill 확인 |
 | | **진행 상황 (2026-11-30)**: 구현함. 공유 파일은 v1 `veyrix.yml`과 겹치지 않게 `veyrix.json`. 사본만 커밋 대상, 링크·`.veyrix/`는 PC별. 팀원 PC는 보관함과 바이트가 같은 사본만 소유로 인정. Veyrix는 프로젝트에 커밋하지 않음(`--untrack`만 인덱스 변경). | 두 번째 PC(별도 HOME) 시나리오, 업무 PC 충돌, Linux·Windows |
 | V5 이관 | `migrate`, 카탈로그 이전 | 7개 프로젝트 사본에서 전후 비교 |
+| | **진행 상황 (2026-11-30)**: 구현함. 7개 사본 리허설 모두 Skill 파일 변경 0, 이후 적용 0. SSH 별칭 키 문제 발견·수정. 카탈로그 출처 220개를 `sources/`로(갱신 가능 80). 원본 적용은 아직. [V2_MIGRATION.md](V2_MIGRATION.md) | 사본 리허설, Linux·Windows |
 | V6 사용량·평가 | 사용량 집계, `claude plugin eval` 연동, 화면 표시 | 로그 fixture 파싱 테스트, 실제 평가 1건 기록 |
 
 CI: 저장소가 공개로 바뀌어 표준 러너를 쓸 수 있게 됩니다. 마지막 실패 5건은 공개 전환 전 결제 차단(`job was not started`)이었습니다. v2는 Linux·macOS·Windows 3개 OS 매트릭스로 CI를 돌립니다.

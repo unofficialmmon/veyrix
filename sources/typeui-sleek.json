@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "id": "typeui-sleek",
+  "repository": "https://github.com/bergside/awesome-design-skills",
+  "ref": null,
+  "commit": "f631a09b4fcc0166f2e2c1a8c81906ef680c57e8",
+  "path": "skills/sleek",
+  "license": "MIT",
+  "licenseFile": "LICENSE.source.txt",
+  "files": {
+    "DESIGN.md": "0156360bdc5ddcaafb43c4e2d551b464a8e7ce7a04dce7a26e70334a232684ea",
+    "LICENSE.source.txt": "56e2dc0100744b958d87e5fc790f4e5ed2b5f483d6f2cbade4b6f7a0f5a03862",
+    "SKILL.md": "374f5eb7336bd0787e2bd355141b17a8363ba7afd62ae2886daae2dc849e5693",
+    "UPSTREAM_SKILL.md": "09abe15f5258034f374551e4d06754f5443110c4c3bca19b592105a7b45f8c14"
+  },
+  "capabilities": [],
+  "allowed": [],
+  "added": "v1-catalog",
+  "updatable": false,
+  "origin": "v1-catalog:wrapped"
+}

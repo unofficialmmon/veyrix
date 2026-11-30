@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "id": "api-contract",
+  "repository": "OMP/CODEGEN-derived",
+  "ref": null,
+  "commit": "agent-reference-2026-08-28",
+  "path": "skills/core/api-contract",
+  "license": "MIT",
+  "licenseFile": "LICENSE.source.txt",
+  "files": {
+    "LICENSE.source.txt": "03e02ff3327fa7008197e846bb2c61165bdb33caab49f6648885cad2da3a8f58",
+    "SKILL.md": "b7edfa62441ff137d91704a8bda6b59dc3b0b3ad6b68d575952fb9b18a6ccef9"
+  },
+  "capabilities": [],
+  "allowed": [],
+  "added": "v1-catalog",
+  "updatable": false,
+  "origin": "v1-catalog:local-derived"
+}

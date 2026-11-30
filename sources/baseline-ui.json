@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "id": "baseline-ui",
+  "repository": "https://github.com/ibelick/ui-skills",
+  "ref": null,
+  "commit": "747a47fdb6b405e5cbf268f7c410123930455157",
+  "path": "skills/baseline-ui",
+  "license": "MIT",
+  "licenseFile": "LICENSE.source.txt",
+  "files": {
+    "LICENSE.source.txt": "c615621c4cc1676ccde194e7a01b6469ba477780251bd71e007fc473a49c2c2b",
+    "SKILL.md": "fea3322f36d58fdafafce2aef56e4556dd2ac7b20876b7dff7d8be7f25fa597f"
+  },
+  "capabilities": [],
+  "allowed": [],
+  "added": "v1-catalog",
+  "updatable": true,
+  "origin": "v1-catalog:preserved"
+}

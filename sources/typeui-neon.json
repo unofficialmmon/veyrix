@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "id": "typeui-neon",
+  "repository": "https://github.com/bergside/awesome-design-skills",
+  "ref": null,
+  "commit": "f631a09b4fcc0166f2e2c1a8c81906ef680c57e8",
+  "path": "skills/neon",
+  "license": "MIT",
+  "licenseFile": "LICENSE.source.txt",
+  "files": {
+    "DESIGN.md": "fb21f03214c23f3707d0c8b4cf69893a0570957be739ed4c113518cb880cbf76",
+    "LICENSE.source.txt": "56e2dc0100744b958d87e5fc790f4e5ed2b5f483d6f2cbade4b6f7a0f5a03862",
+    "SKILL.md": "2a03dbdecb2ebe43779b59cd32f39839c4b67ef3dbef603e95b4282f600a9aee",
+    "UPSTREAM_SKILL.md": "93a4df28615a8fc894d81a1f5f3d8d5896b89286b72ccb7fec56f0e4dd02f998"
+  },
+  "capabilities": [],
+  "allowed": [],
+  "added": "v1-catalog",
+  "updatable": false,
+  "origin": "v1-catalog:wrapped"
+}

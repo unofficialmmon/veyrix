@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "id": "typeui-cosmic",
+  "repository": "https://github.com/bergside/awesome-design-skills",
+  "ref": null,
+  "commit": "f631a09b4fcc0166f2e2c1a8c81906ef680c57e8",
+  "path": "skills/cosmic",
+  "license": "MIT",
+  "licenseFile": "LICENSE.source.txt",
+  "files": {
+    "DESIGN.md": "9a1e8b2003e52906eae15ba427032eedb99f68fb7a15ca63b6e183d2d90f9d67",
+    "LICENSE.source.txt": "56e2dc0100744b958d87e5fc790f4e5ed2b5f483d6f2cbade4b6f7a0f5a03862",
+    "SKILL.md": "1c5131a2bec6e422210720464be461da8ae14bd3df3ae5267ccf7f6381448598",
+    "UPSTREAM_SKILL.md": "3393c8503fde6f922b229d86c2d587df5e14a6f5ebabc8527ea8157ba9ae58b7"
+  },
+  "capabilities": [],
+  "allowed": [],
+  "added": "v1-catalog",
+  "updatable": false,
+  "origin": "v1-catalog:wrapped"
+}

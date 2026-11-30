@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "id": "edge-to-edge",
+  "repository": "https://github.com/android/skills",
+  "ref": null,
+  "commit": "1e5e7ae6138bebd0835d0d5854b0b9adfeed3181",
+  "path": "system/edge-to-edge",
+  "license": "Apache-2.0",
+  "licenseFile": "LICENSE.source.txt",
+  "files": {
+    "LICENSE.source.txt": "58d1e17ffe5109a7ae296caafcadfdbe6a7d176f0bc4ab01e12a689b0499d8bd",
+    "SKILL.md": "308cf1d89ff63eeb176fbf1f5d315043f9eacb2d3cfe4a4e3e606159aca9aae8"
+  },
+  "capabilities": [],
+  "allowed": [],
+  "added": "v1-catalog",
+  "updatable": false,
+  "origin": "v1-catalog:external-adapted"
+}

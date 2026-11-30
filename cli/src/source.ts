@@ -74,6 +74,10 @@ export interface SourceRecord {
   capabilities: string[];
   allowed: string[];
   added: string;
+  /** False for Skills Veyrix wrapped or adapted: re-downloading the upstream would drop that work. */
+  updatable?: boolean;
+  /** Where the record came from, e.g. "v1-catalog:wrapped". */
+  origin?: string;
 }
 
 export interface Review {
@@ -88,6 +92,8 @@ export interface Review {
   /** Block-level findings not explicitly allowed. */
   blocking: string[];
   changes?: { added: string[]; removed: string[]; changed: string[] };
+  /** Update only: the source still points at the recorded commit. */
+  upToDate?: boolean;
   written: string[];
 }
 
@@ -186,6 +192,7 @@ export function outdatedSkills(lib: string): Outdated[] {
   if (!existsSync(dir)) return [];
   return readdirSync(dir).filter((n) => n.endsWith(".json")).sort().map((n) => {
     const r = readJson<SourceRecord>(join(dir, n))!;
+    if (r.updatable === false) return { id: r.id, ref: r.ref, current: r.commit, latest: null, error: `not updatable (${r.origin ?? "adapted"})` };
     try {
       return { id: r.id, ref: r.ref, current: r.commit, latest: remoteCommit({ url: r.repository, ref: r.ref, path: r.path }) };
     } catch (e) {
@@ -198,6 +205,9 @@ export function outdatedSkills(lib: string): Outdated[] {
 export function updateSkill(lib: string, id: string, opts: { ref?: string; allow?: string[]; dryRun?: boolean } = {}): Review {
   const rec = readSource(lib, id);
   if (!rec) throw new VeyrixError("NO_SOURCE", `No source record for ${id}`, "Only Skills added with veyrix2 library add can be updated this way.");
+  if (rec.updatable === false) {
+    throw new VeyrixError("NOT_UPDATABLE", `${id} was wrapped or adapted by Veyrix (${rec.origin ?? "adapted"})`, "Re-downloading the upstream would drop that work; review and replace it by hand.");
+  }
   const src: SourceSpec = { url: rec.repository, ref: opts.ref ?? rec.ref, path: rec.path };
   const allow = opts.allow ?? rec.allowed;
   const p = prepare(src, id, allow);
@@ -211,11 +221,62 @@ export function updateSkill(lib: string, id: string, opts: { ref?: string; allow
       removed: Object.keys(prev).filter((f) => !next.has(f)),
       changed: [...next.keys()].filter((f) => f in prev && prev[f] !== next.get(f)),
     };
-    const unchanged = p.commit === rec.commit || (!review.changes.added.length && !review.changes.removed.length && !review.changes.changed.length);
+    review.upToDate = p.commit === rec.commit;
+    const unchanged = review.upToDate || (!review.changes.added.length && !review.changes.removed.length && !review.changes.changed.length);
     if (opts.dryRun || p.blocking.length || unchanged) return review;
     review.written = install(lib, p, src, allow);
     return review;
   } finally {
     rmSync(p.tmp, { recursive: true, force: true });
   }
+}
+
+interface V1Entry {
+  status?: string;
+  origin?: { repository?: string; commit?: string; path?: string };
+  upstream?: { source?: string; sourceType?: string; revision?: string; upstreamPath?: string | null; license?: string };
+  intake?: { kind?: string } | null;
+}
+
+export interface ImportResult {
+  written: string[];
+  updatable: number;
+  fixed: number;
+  skipped: string[];
+}
+
+/**
+ * One-time conversion of the v1 catalog (catalog/skills.json, catalog/additions.json) into Veyrix 2
+ * sources/<id>.json records. Byte-identical upstream snapshots become updatable; wrapped, adapted and
+ * locally written Skills are recorded as not updatable. Existing records are kept.
+ */
+export function importV1Catalog(lib: string): ImportResult {
+  const entries: Record<string, V1Entry> = {};
+  for (const f of ["skills.json", "additions.json"]) Object.assign(entries, readJson<{ skills?: Record<string, V1Entry> }>(join(lib, "catalog", f))?.skills ?? {});
+  const result: ImportResult = { written: [], updatable: 0, fixed: 0, skipped: [] };
+  for (const [id, e] of Object.entries(entries).sort(([a], [b]) => a.localeCompare(b))) {
+    const dir = join(lib, "skills", id);
+    if (!existsSync(dir) || existsSync(sourceFile(lib, id))) { result.skipped.push(id); continue; }
+    const src = e.upstream?.source ?? "";
+    const github = /^https:\/\/github\.com\/[^/]+\/[^/]+/.test(src);
+    let kind = e.intake?.kind ?? e.upstream?.sourceType ?? "unknown";
+    let path = (e.upstream?.upstreamPath ?? e.origin?.path ?? "").replace(/\/+$/, "");
+    if (path === "SKILL.md" || path.endsWith("/SKILL.md")) {
+      // v1 took a single file, not the folder: re-downloading the folder would add unrelated files.
+      path = path.replace(/\/?SKILL\.md$/, "");
+      kind = "single-file";
+    }
+    const updatable = github && (kind === "preserved" || kind === "external");
+    const record: SourceRecord = {
+      schema: 1, id, repository: github ? src : src || (e.origin?.repository ?? "unknown"), ref: null,
+      commit: e.upstream?.revision ?? e.origin?.commit ?? "unknown", path,
+      license: e.upstream?.license ?? null, licenseFile: existsSync(join(dir, "LICENSE.source.txt")) ? "LICENSE.source.txt" : null,
+      files: Object.fromEntries(listFiles(dir).map((f) => [f, sha256(readFileSync(join(dir, ...f.split("/"))))])),
+      capabilities: [], allowed: [], added: "v1-catalog", updatable, origin: `v1-catalog:${kind}`,
+    };
+    writeJson(sourceFile(lib, id), record);
+    result.written.push(id);
+    if (updatable) result.updatable++; else result.fixed++;
+  }
+  return result;
 }

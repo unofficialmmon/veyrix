@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "id": "typeui-impeccable",
+  "repository": "https://github.com/bergside/awesome-design-skills",
+  "ref": null,
+  "commit": "f631a09b4fcc0166f2e2c1a8c81906ef680c57e8",
+  "path": "skills/impeccable",
+  "license": "MIT",
+  "licenseFile": "LICENSE.source.txt",
+  "files": {
+    "DESIGN.md": "0ce259240777131471ef3ccbc81841e80bbce47195f2f9e9fa6f3b2ab68c2ff1",
+    "LICENSE.source.txt": "56e2dc0100744b958d87e5fc790f4e5ed2b5f483d6f2cbade4b6f7a0f5a03862",
+    "SKILL.md": "235d625cccb8fb3267b0b1016c4e9727a1266e652347baf598f715468ec724c9",
+    "UPSTREAM_SKILL.md": "8b70782442eacd7bf2fd4cdc60c1a312ef2546d75eb1502ea0e123fe0f58dc1f"
+  },
+  "capabilities": [],
+  "allowed": [],
+  "added": "v1-catalog",
+  "updatable": false,
+  "origin": "v1-catalog:wrapped"
+}

@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "id": "flutter-add-widget-test",
+  "repository": "https://github.com/flutter/agent-plugins",
+  "ref": null,
+  "commit": "66b6d25a38a4bd2affc8f125562330c41bd46555",
+  "path": "skills/flutter-add-widget-test",
+  "license": "BSD-3-Clause",
+  "licenseFile": "LICENSE.source.txt",
+  "files": {
+    "LICENSE.source.txt": "5b95696b504e162bcf775060ec416005df9969a95cda6f7d4ddb57327dd74d35",
+    "SKILL.md": "a26ef4c37077419c8e5f715cd7191b1e60a78d910da91b90bccda1f3aaeb0016"
+  },
+  "capabilities": [],
+  "allowed": [],
+  "added": "v1-catalog",
+  "updatable": false,
+  "origin": "v1-catalog:external-adapted"
+}

@@ -13,8 +13,9 @@ import { userHome, type Mode } from "../platform.js";
 import { projectFor, readSelection, selectedSkills, selectionPath, writeSelection, type ProjectRef } from "../selection.js";
 import { readState, type State } from "../state.js";
 import { effectiveSelection, saveShared, shareProject, unshareProject, SHARE_FILE } from "../share.js";
+import { applyMigration, planMigration, type MigrationPlan } from "../migrate.js";
 
-type Screen = "agents" | "mode" | "library" | "setupDone" | "home" | "search" | "projAgents" | "confirm" | "done" | "share" | "error";
+type Screen = "agents" | "mode" | "library" | "setupDone" | "home" | "search" | "projAgents" | "confirm" | "done" | "share" | "migrate" | "error";
 
 interface Ctx {
   machine: Machine;
@@ -27,6 +28,8 @@ interface Ctx {
   library: LibraryStatus;
   /** Share mode: the team selection in veyrix.json is in force. */
   shared: boolean;
+  /** A Veyrix v1 project not migrated yet. */
+  v1: MigrationPlan | null;
 }
 
 type Row = { kind: "kit"; s: Suggestion } | { kind: "added"; id: string } | { kind: "more"; hidden: number } | { kind: "search" } | { kind: "agents" };
@@ -66,8 +69,8 @@ export function App({ cwd, start = "auto" }: AppProps): React.JSX.Element {
   // Project
   const [ctx, setCtx] = useState<Ctx | null>(() => (initialMachine && start !== "setup" ? safeLoad(initialMachine, cwd, setFatal) : null));
   const [kitsOn, setKitsOn] = useState<Set<string>>(() => initialKits(ctx));
-  const [added, setAdded] = useState<Set<string>>(() => new Set(ctx ? savedOf(ctx)?.skills ?? [] : []));
-  const [agentsOff, setAgentsOff] = useState<Set<AgentId>>(() => new Set(ctx ? savedOf(ctx)?.agentsOff ?? [] : []));
+  const [added, setAdded] = useState<Set<string>>(() => new Set(ctx ? ctx.v1?.selection.skills ?? savedOf(ctx)?.skills ?? [] : []));
+  const [agentsOff, setAgentsOff] = useState<Set<AgentId>>(() => new Set(ctx ? ctx.v1?.selection.agentsOff ?? savedOf(ctx)?.agentsOff ?? [] : []));
   const [showAll, setShowAll] = useState(false);
   const [query, setQuery] = useState("");
   const [skipped, setSkipped] = useState<Set<string>>(new Set());
@@ -82,8 +85,8 @@ export function App({ cwd, start = "auto" }: AppProps): React.JSX.Element {
     if (!loaded) { go("error"); return; }
     setCtx(loaded);
     setKitsOn(initialKits(loaded));
-    setAdded(new Set(savedOf(loaded)?.skills ?? []));
-    setAgentsOff(new Set(savedOf(loaded)?.agentsOff ?? []));
+    setAdded(new Set(loaded.v1?.selection.skills ?? savedOf(loaded)?.skills ?? []));
+    setAgentsOff(new Set(loaded.v1?.selection.agentsOff ?? savedOf(loaded)?.agentsOff ?? []));
     go("home");
   };
   if (screen === "home" && !ctx && !fatal) setScreen("error");
@@ -170,7 +173,9 @@ export function App({ cwd, start = "auto" }: AppProps): React.JSX.Element {
       if (input === " " && row) {
         if (row.kind === "kit") setKitsOn((v) => toggle(v, row.s.kit.id));
         else if (row.kind === "added") { setAdded((v) => toggle(v, row.id)); setCursor((c) => Math.max(0, Math.min(c, rows().length - 2))); }
-      } else if (key.return && row) {
+      } else if (input === "m" && ctx?.v1) go("migrate");
+      else if (key.return && row) {
+        if (ctx?.v1) { go("migrate"); return; }
         if (row.kind === "search") go("search");
         else if (row.kind === "agents") go("projAgents");
         else if (row.kind === "more") setShowAll((v) => !v);
@@ -201,6 +206,17 @@ export function App({ cwd, start = "auto" }: AppProps): React.JSX.Element {
       }
       if (key.backspace || key.delete) { setQuery((q) => q.slice(0, -1)); setCursor(0); }
       else if (input && !key.ctrl && !key.meta && !key.tab) { setQuery((q) => q + input); setCursor(0); }
+    } else if (screen === "migrate" && ctx?.v1) {
+      if (key.escape) { go("home"); return; }
+      if (key.return) {
+        try {
+          applyMigration(ctx.machine, ctx.project, ctx.v1);
+          const loaded = safeLoad(ctx.machine, cwd, setFatal);
+          if (loaded) { setCtx(loaded); setKitsOn(initialKits(loaded)); setAdded(new Set(savedOf(loaded)?.skills ?? [])); setAgentsOff(new Set(savedOf(loaded)?.agentsOff ?? [])); }
+          go("home");
+          setMessage("이관했습니다. Skill 파일은 그대로입니다. Enter로 보관함 버전과 맞추세요.");
+        } catch (e) { setMessage(errorText(e)); }
+      }
     } else if (screen === "share" && ctx) {
       if (key.escape) { go("home"); return; }
       if (input === "u" && ctx.shared) { setUntrack((v) => !v); return; }
@@ -363,6 +379,7 @@ export function App({ cwd, start = "auto" }: AppProps): React.JSX.Element {
       <Frame>
         {header(ctx.project.name)}
         <Text dimColor>{ctx.project.key}</Text>
+        {ctx.v1 ? <Text color="yellow">Veyrix v1으로 관리하던 프로젝트입니다. m을 눌러 이관하세요. Skill 파일은 바꾸지 않습니다.</Text> : null}
         {ctx.shared ? <Text color="magenta">팀 공유 중 · {SHARE_FILE}의 선택을 따릅니다</Text> : null}
         {ctx.firstVisit ? <Text dimColor>처음 여는 프로젝트입니다. 근거가 있는 키트를 미리 체크했습니다. 확인하기 전에는 아무것도 쓰지 않습니다.</Text> : null}
         {message ? <Text color="green">{message}</Text> : null}
@@ -381,7 +398,7 @@ export function App({ cwd, start = "auto" }: AppProps): React.JSX.Element {
           })}
         </Box>
         <Box marginTop={1}><Text dimColor>켜질 Skill {total}개 · {appliedNow ? "적용됨" : "아직 적용 안 됨"} · 보관함 {libraryLine(ctx.library)}</Text></Box>
-        <Footer keys={`↑↓ 이동   Space 켜기/끄기   Enter 확인 후 적용   s 찾기   a 에이전트   k 모든 키트   ${ctx.library.managed ? "y 동기화   " : ""}t ${ctx.shared ? "공유 끄기" : "팀 공유"}   q 나가기`} />
+        <Footer keys={`↑↓ 이동   Space 켜기/끄기   Enter 확인 후 적용   s 찾기   a 에이전트   k 모든 키트   ${ctx.library.managed ? "y 동기화   " : ""}${ctx.v1 ? "m 이관   " : ""}t ${ctx.shared ? "공유 끄기" : "팀 공유"}   q 나가기`} />
       </Frame>
     );
   }
@@ -405,6 +422,26 @@ export function App({ cwd, start = "auto" }: AppProps): React.JSX.Element {
           {!res.length ? <Text dimColor>맞는 Skill이 없습니다. 새 Skill은 먼저 보관함에 등록하세요.</Text> : null}
         </Box>
         <Footer keys="입력하면 바로 걸러짐   ↑↓ 이동   Enter 추가/빼기   Esc 홈으로" />
+      </Frame>
+    );
+  }
+
+  if (screen === "migrate" && ctx.v1) {
+    const v = ctx.v1;
+    return (
+      <Frame>
+        {header("Veyrix v1에서 이관")}
+        <Box flexDirection="column" marginTop={1}>
+          <Text>v1 고정 {v.v1.commit.slice(0, 12)} · {v.v1.target} · 프로필 {v.v1.profile}</Text>
+          <Text>Skill {v.v1.skills.length}개 → 키트 [{v.selection.kits.join(", ") || "없음"}] + 개별 {v.selection.skills.length}개 (같은 구성)</Text>
+          <Text>모드 {v.share ? `팀 공유 (이미 커밋된 Skill 파일 ${v.trackedV1}개, ${SHARE_FILE} 작성)` : "개인 (사본은 Git에서 숨김)"}</Text>
+          <Text>인계 v1이 쓴 그대로인 파일 {Object.keys(v.owned.files).length}개, 링크 {Object.keys(v.owned.links).length}개</Text>
+          {v.changed.length ? <Text color="yellow">v1이 쓴 뒤 수정된 경로 {v.changed.length}개는 그대로 두고 충돌로 보여 줍니다.</Text> : null}
+          {v.missingAgents.length ? <Text color="yellow">이 PC에서 켜지 않은 에이전트: {v.missingAgents.map((a) => agentById(a).name).join(", ")}</Text> : null}
+          <Text dimColor>정리 {v.retire.join(", ")} (먼저 백업)</Text>
+        </Box>
+        {message ? <Text color="red">{message}</Text> : null}
+        <Footer keys="Enter 이관   Esc 취소" />
       </Frame>
     );
   }
@@ -519,6 +556,7 @@ function safeLoad(machine: Machine, cwd: string, setFatal: (s: string) => void):
       machine, project, kits, suggestions: suggest(project.root, kits), skills: listSkills(machine.library),
       applied: readState(project.root), firstVisit: !eff.saved, library: libraryStatus(machine.library, isManaged(machine)),
       shared: eff.shared,
+      v1: readState(project.root) ? null : safe(() => planMigration(machine, project, kits), null),
     };
   } catch (e) {
     setFatal(errorText(e));
@@ -533,6 +571,7 @@ function savedOf(ctx: Ctx) {
 
 function initialKits(ctx: Ctx | null): Set<string> {
   if (!ctx) return new Set();
+  if (ctx.v1) return new Set(ctx.v1.selection.kits);
   const saved = savedOf(ctx);
   return new Set(saved ? saved.kits : ctx.suggestions.filter((s) => s.matched).map((s) => s.kit.id));
 }

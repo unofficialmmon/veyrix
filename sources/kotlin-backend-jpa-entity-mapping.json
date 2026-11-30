@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "id": "kotlin-backend-jpa-entity-mapping",
+  "repository": "https://github.com/Kotlin/kotlin-agent-skills",
+  "ref": null,
+  "commit": "087f5689c1934135ed58718cdf524525e452b7e9",
+  "path": "skills/kotlin-backend-jpa-entity-mapping",
+  "license": "Apache-2.0",
+  "licenseFile": "LICENSE.source.txt",
+  "files": {
+    "LICENSE.source.txt": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+    "SKILL.md": "5d9c864a55c5ad29f54a807820672a9b5e0360ee33006c63a396a31bef0d8f4e"
+  },
+  "capabilities": [],
+  "allowed": [],
+  "added": "v1-catalog",
+  "updatable": true,
+  "origin": "v1-catalog:external"
+}

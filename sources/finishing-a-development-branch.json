@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "id": "finishing-a-development-branch",
+  "repository": "https://github.com/obra/superpowers",
+  "ref": null,
+  "commit": "22f0b463e7a5e579904dd6211a520321035526f7",
+  "path": "skills/finishing-a-development-branch",
+  "license": "MIT",
+  "licenseFile": "LICENSE.source.txt",
+  "files": {
+    "LICENSE.source.txt": "a37e0e9697144819e1d965176ac4ae5bc3fa02d11e7812036bbcadf6dafe2400",
+    "SKILL.md": "8db5a922b242dd4e1bf824cb91c13b3e8d8e8a86d6ceaf7f0774eb9cce909d65"
+  },
+  "capabilities": [],
+  "allowed": [],
+  "added": "v1-catalog",
+  "updatable": true,
+  "origin": "v1-catalog:preserved"
+}

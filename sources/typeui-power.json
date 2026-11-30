@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "id": "typeui-power",
+  "repository": "https://github.com/bergside/awesome-design-skills",
+  "ref": null,
+  "commit": "f631a09b4fcc0166f2e2c1a8c81906ef680c57e8",
+  "path": "skills/power",
+  "license": "MIT",
+  "licenseFile": "LICENSE.source.txt",
+  "files": {
+    "DESIGN.md": "ae51339d6e858120fc8967ebbc4ea5158c7d0334aba5e904ff66897e2544d356",
+    "LICENSE.source.txt": "56e2dc0100744b958d87e5fc790f4e5ed2b5f483d6f2cbade4b6f7a0f5a03862",
+    "SKILL.md": "e8b11d481fbd0095486c547786a97a692b112645b6c95599b42cfc722e7958fc",
+    "UPSTREAM_SKILL.md": "4e9a0875e0c56f2fbe272402cdf95827b85f850353953fa20ec4641fbd21116d"
+  },
+  "capabilities": [],
+  "allowed": [],
+  "added": "v1-catalog",
+  "updatable": false,
+  "origin": "v1-catalog:wrapped"
+}

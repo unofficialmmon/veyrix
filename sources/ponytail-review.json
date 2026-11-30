@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "id": "ponytail-review",
+  "repository": "https://github.com/DietrichGebert/ponytail",
+  "ref": null,
+  "commit": "ebd8654c2c627f721eb8f9c0d1bd4090a29f9e10",
+  "path": "skills/ponytail-review",
+  "license": "MIT",
+  "licenseFile": "LICENSE.source.txt",
+  "files": {
+    "LICENSE.source.txt": "fb1bc6909ac3ef82d5c22106e32ef682b0cff66788fa915fb9b53b15c9d2f3ab",
+    "SKILL.md": "33fe4ebe22a460924e5d4a261e223df22e409cc94ab76182bee9fb91a3ef022e"
+  },
+  "capabilities": [],
+  "allowed": [],
+  "added": "v1-catalog",
+  "updatable": true,
+  "origin": "v1-catalog:external"
+}

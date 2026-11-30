@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "id": "kotlin-spring-proxy-compatibility",
+  "repository": "https://github.com/Kotlin/kotlin-backend-agent-skills",
+  "ref": null,
+  "commit": "fd0ed521d22efd28221d532c9abab97af0b9bf0e",
+  "path": ".agents/skills/kotlin-spring-proxy-compatibility",
+  "license": "MIT",
+  "licenseFile": "LICENSE.source.txt",
+  "files": {
+    "LICENSE.source.txt": "171fb0283b54ae6080edc7f8855163e4f57ec22a1a0e9990f81c50e5cc589c36",
+    "SKILL.md": "5433f00ed3dd64048ae29e23f8cdff37dd64c83121fbe7356b297ff66d47da09",
+    "agents/openai.yaml": "81beeb0802aa6b1bfef17a3a07e7e83ae88979a26d67347c2938e0c667a092f8"
+  },
+  "capabilities": [],
+  "allowed": [],
+  "added": "v1-catalog",
+  "updatable": true,
+  "origin": "v1-catalog:external"
+}

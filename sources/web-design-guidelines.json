@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "id": "web-design-guidelines",
+  "repository": "https://github.com/vercel-labs/web-interface-guidelines",
+  "ref": null,
+  "commit": "4e799d45c17aec1498c269287a83b9dba22b966b",
+  "path": "skills/frontend/web-design-guidelines",
+  "license": "MIT",
+  "licenseFile": null,
+  "files": {
+    "SKILL.md": "29d1dcb0e4c8f09e867267d64b1dc8dadade9957881ff856a2e7ba6b6720e104",
+    "SOURCE.md": "2344bc19204b5af5d0618c1ae5c044152120728b49443f04b7ae63e2f4c13322",
+    "upstream/AGENTS.md": "c13c9261824b5804e77db287f0147a9cc381b278602e763a6dcae307fcf8b4f9",
+    "upstream/LICENSE": "6cd1609c9c12233507cdd2ce0d32e9a721e3c27494951be06b90090deeeb7af2",
+    "upstream/README.md": "2c34daeb1a9677804cec8182dd92c2780531f8d6e498aac9b0c37509ff05d8eb",
+    "upstream/command.md": "eea73cb6dd46fee9faec9973e8e7fe198b5f07ec326f14d276a56e50287e1cab"
+  },
+  "capabilities": [],
+  "allowed": [],
+  "added": "v1-catalog",
+  "updatable": false,
+  "origin": "v1-catalog:external-adapted"
+}

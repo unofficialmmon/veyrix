@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "id": "no-ai-slop",
+  "repository": "https://github.com/claudiusararu/unslop-ui-skill",
+  "ref": null,
+  "commit": "f954aaf0d21c47d66bfc318b1aab904cf650c109",
+  "path": ".claude/skills/no-ai-slop",
+  "license": "MIT",
+  "licenseFile": "LICENSE.source.txt",
+  "files": {
+    "LICENSE.source.txt": "023147c5fc20e8ff0cfd36b01eb06f14dce7fc6ce6a1166e88848ea24572e305",
+    "SKILL.md": "e9e2c489ec4a968fffcb15fb69453b70a84ecfa1ecf93dcc4afadc1d3db6c3e7",
+    "TELLS.md": "81cff669b358e8faaa088bcfae83aeddfcdb3a063144a8d71371a1ccc6b58232"
+  },
+  "capabilities": [],
+  "allowed": [],
+  "added": "v1-catalog",
+  "updatable": true,
+  "origin": "v1-catalog:preserved"
+}

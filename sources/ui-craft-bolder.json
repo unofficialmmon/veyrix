@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "id": "ui-craft-bolder",
+  "repository": "https://github.com/educlopez/ui-craft",
+  "ref": null,
+  "commit": "eb88d0a9ad63d7fc8bb3d61720b7010c2cb212c8",
+  "path": ".agents/skills/bolder",
+  "license": "MIT",
+  "licenseFile": "LICENSE.source.txt",
+  "files": {
+    "LICENSE.source.txt": "e66dff0c36cd3903458d52771dec4d5341f55bd90ba0411e22652317e3463c89",
+    "SKILL.md": "05e42f47656481b5fbad414ecca27491dfa2aa826e45cea073577e12a5323ea9",
+    "UPSTREAM_SKILL.md": "69b985c31df16ab10207175151e4dea4e0ac1af8879bcb4f3dc7c83baa0b2c54"
+  },
+  "capabilities": [],
+  "allowed": [],
+  "added": "v1-catalog",
+  "updatable": false,
+  "origin": "v1-catalog:wrapped"
+}

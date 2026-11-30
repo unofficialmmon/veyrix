@@ -2,6 +2,7 @@ import { existsSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { listFiles } from "./fsutil.js";
 import { SKILL_ID } from "./library.js";
+import { frontmatterField, splitFrontmatter } from "./frontmatter.js";
 
 export type Severity = "block" | "warn" | "info";
 
@@ -50,13 +51,13 @@ export function scanSkill(dir: string, id: string): ScanResult {
     add({ code: "missing-skill-md", severity: "block", path: "SKILL.md", detail: "No SKILL.md in the folder." });
   } else {
     const text = readFileSync(skillMd, "utf8");
-    const m = /^---\r?\n([\s\S]*?)\r?\n---\r?\n?([\s\S]*)$/.exec(text);
-    if (!m) add({ code: "no-frontmatter", severity: "block", path: "SKILL.md", detail: "SKILL.md has no YAML frontmatter." });
+    const fm = splitFrontmatter(text);
+    if (!fm) add({ code: "no-frontmatter", severity: "block", path: "SKILL.md", detail: "SKILL.md has no YAML frontmatter." });
     else {
-      const head = m[1]!;
-      name = /^name:\s*["']?([^"'\n]+?)["']?\s*$/m.exec(head)?.[1] ?? null;
-      description = (/^description:\s*(.+)$/m.exec(head)?.[1] ?? "").trim().replace(/^["']|["']$/g, "");
-      bodyLines = m[2]!.split("\n").length;
+      const head = fm.head;
+      name = frontmatterField(head, "name") || null;
+      description = frontmatterField(head, "description") ?? "";
+      bodyLines = fm.body.split("\n").length;
       if (!name) add({ code: "no-name", severity: "block", path: "SKILL.md", detail: "Frontmatter has no name." });
       else if (name !== id) add({ code: "name-mismatch", severity: "warn", path: "SKILL.md", detail: `Frontmatter name "${name}" differs from the folder ID "${id}".` });
       if (!SKILL_ID.test(id)) add({ code: "bad-id", severity: "block", path: ".", detail: `"${id}" is not a valid Skill ID (lowercase letters, digits, hyphens).` });

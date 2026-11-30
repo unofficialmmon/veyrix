@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "id": "jpa-patterns",
+  "repository": "https://github.com/affaan-m/ECC",
+  "ref": null,
+  "commit": "4da6deac1888690e7fb8572d097ee23db630f7a0",
+  "path": "skills/jpa-patterns",
+  "license": "MIT",
+  "licenseFile": "LICENSE.source.txt",
+  "files": {
+    "LICENSE.source.txt": "326146379f01bb137c0a5d3c54770c1aa31076705c8b88a7f6b26a460f6221b2",
+    "SKILL.md": "bd6538ca8c64d3976c7205ba192d5cdcc1dad54eb54845fe42fb29016b632920"
+  },
+  "capabilities": [],
+  "allowed": [],
+  "added": "v1-catalog",
+  "updatable": false,
+  "origin": "v1-catalog:external-adapted"
+}

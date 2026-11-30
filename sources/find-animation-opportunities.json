@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "id": "find-animation-opportunities",
+  "repository": "https://github.com/emilkowalski/skills",
+  "ref": null,
+  "commit": "d16ebe60d09a5ba2afcb7054ede9d0a10c9f6128",
+  "path": "skills/find-animation-opportunities",
+  "license": "MIT",
+  "licenseFile": null,
+  "files": {
+    "LICENSE": "4ff5bdb7887ec1435c9cab0e8d1a7caee704d894d65c2a008ccc68b1cc2f260b",
+    "SKILL.md": "d52a377819b84a71930f0c822cfe2849f40301605a2d5c7eccbfa3b257700df2"
+  },
+  "capabilities": [],
+  "allowed": [],
+  "added": "v1-catalog",
+  "updatable": true,
+  "origin": "v1-catalog:external"
+}

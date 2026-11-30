@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "id": "component-spec",
+  "repository": "https://github.com/Owl-Listener/designer-skills",
+  "ref": null,
+  "commit": "9a6930cf84a822eb458624bd11c61aac5bbdf224",
+  "path": "design-systems/skills/component-spec",
+  "license": "MIT",
+  "licenseFile": "LICENSE.source.txt",
+  "files": {
+    "LICENSE.source.txt": "1400d572fb60897f7970a763fb73d1aa7804b71bad41bf6e45061de7b7a09ac1",
+    "SKILL.md": "a761dc070c0dded27a66098401d47fec5a9e2fde9afeadea03279635d9ac3698"
+  },
+  "capabilities": [],
+  "allowed": [],
+  "added": "v1-catalog",
+  "updatable": true,
+  "origin": "v1-catalog:preserved"
+}

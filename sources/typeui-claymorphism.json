@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "id": "typeui-claymorphism",
+  "repository": "https://github.com/bergside/awesome-design-skills",
+  "ref": null,
+  "commit": "f631a09b4fcc0166f2e2c1a8c81906ef680c57e8",
+  "path": "skills/claymorphism",
+  "license": "MIT",
+  "licenseFile": "LICENSE.source.txt",
+  "files": {
+    "DESIGN.md": "e0d7dffede9abf0c17f422374f29782a27b95096c6815049c92cf89656e3cb1f",
+    "LICENSE.source.txt": "56e2dc0100744b958d87e5fc790f4e5ed2b5f483d6f2cbade4b6f7a0f5a03862",
+    "SKILL.md": "a4eaab183a7cf70ac47da87871a17452d38bd50277f3cc827ac0113158da54b1",
+    "UPSTREAM_SKILL.md": "4eca069658e2615d3afd7e2bc9844f25fc917d037b6c70cab35a71deda0288c8"
+  },
+  "capabilities": [],
+  "allowed": [],
+  "added": "v1-catalog",
+  "updatable": false,
+  "origin": "v1-catalog:wrapped"
+}

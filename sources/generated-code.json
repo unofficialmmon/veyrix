@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "id": "generated-code",
+  "repository": "CODEGEN-derived",
+  "ref": null,
+  "commit": "agent-reference-2026-08-28",
+  "path": "skills/core/generated-code",
+  "license": "MIT",
+  "licenseFile": "LICENSE.source.txt",
+  "files": {
+    "LICENSE.source.txt": "03e02ff3327fa7008197e846bb2c61165bdb33caab49f6648885cad2da3a8f58",
+    "SKILL.md": "eb60cc6c1cfaf4ede31fa822085d7a5bfa38add9057e84d00431fd8e2c620475"
+  },
+  "capabilities": [],
+  "allowed": [],
+  "added": "v1-catalog",
+  "updatable": false,
+  "origin": "v1-catalog:local-derived"
+}

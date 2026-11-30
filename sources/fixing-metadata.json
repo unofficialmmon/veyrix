@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "id": "fixing-metadata",
+  "repository": "https://github.com/ibelick/ui-skills",
+  "ref": null,
+  "commit": "747a47fdb6b405e5cbf268f7c410123930455157",
+  "path": "skills/fixing-metadata",
+  "license": "MIT",
+  "licenseFile": "LICENSE.source.txt",
+  "files": {
+    "LICENSE.source.txt": "c615621c4cc1676ccde194e7a01b6469ba477780251bd71e007fc473a49c2c2b",
+    "SKILL.md": "b8315ff95a92dcfa48c33e2b4838a31d9448bd46252aab45726549ce865d6547"
+  },
+  "capabilities": [],
+  "allowed": [],
+  "added": "v1-catalog",
+  "updatable": true,
+  "origin": "v1-catalog:preserved"
+}

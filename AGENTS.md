@@ -70,6 +70,8 @@ Veyrix is a CLI configurator and curated source catalog, not a second harness.
 - Veyrix 2 (`cli/`, TypeScript): `cd cli && npm ci --ignore-scripts && npm test`. Link and path
   behavior differs on Windows (backslash link targets, absolute junctions); run the compiled tests
   with native Windows Node when touching them.
+- `sources/<id>.json` are Veyrix 2 source records. After adding a v1 catalog entry, record it with
+  `veyrix2 library import-v1` (existing records are kept); do not hand-edit file hashes.
 - A global Git `core.autocrlf` setting can break unrelated tests. Use
   `GIT_CONFIG_GLOBAL=/dev/null` when that happens (observed in PR #19).
 - Test actual CLI outcomes with disposable local Git remotes. Include negative cases

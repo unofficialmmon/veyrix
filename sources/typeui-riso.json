@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "id": "typeui-riso",
+  "repository": "https://github.com/bergside/awesome-design-skills",
+  "ref": null,
+  "commit": "f631a09b4fcc0166f2e2c1a8c81906ef680c57e8",
+  "path": "skills/riso",
+  "license": "MIT",
+  "licenseFile": "LICENSE.source.txt",
+  "files": {
+    "DESIGN.md": "3c069dc38d8d7c052914828f871fcb4575fb0ecf924e8c51d688bcfdcde15a74",
+    "LICENSE.source.txt": "56e2dc0100744b958d87e5fc790f4e5ed2b5f483d6f2cbade4b6f7a0f5a03862",
+    "SKILL.md": "37ce3eb76c6b22f62b04a0edc590136e428cd6a10138841e690ac8fa51f5f0d4",
+    "UPSTREAM_SKILL.md": "eccfb1b3f6b077628faff47644b727de0a95ab39fd3a0b89c2605a8b6c41aa01"
+  },
+  "capabilities": [],
+  "allowed": [],
+  "added": "v1-catalog",
+  "updatable": false,
+  "origin": "v1-catalog:wrapped"
+}

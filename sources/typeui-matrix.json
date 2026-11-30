@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "id": "typeui-matrix",
+  "repository": "https://github.com/bergside/awesome-design-skills",
+  "ref": null,
+  "commit": "f631a09b4fcc0166f2e2c1a8c81906ef680c57e8",
+  "path": "skills/matrix",
+  "license": "MIT",
+  "licenseFile": "LICENSE.source.txt",
+  "files": {
+    "DESIGN.md": "ef8e84d5ac0654f3043854b790028abd51f8c83a5a2a7c0dcc37624223f33246",
+    "LICENSE.source.txt": "56e2dc0100744b958d87e5fc790f4e5ed2b5f483d6f2cbade4b6f7a0f5a03862",
+    "SKILL.md": "0de10f60039247c6ba3c8d6a987b740fdc36d5edc200b5fb8daf99038f226113",
+    "UPSTREAM_SKILL.md": "699ba27d74a39c4f752f88e0160c511bf2624303779c6f9a805db7b2c0e2e3fc"
+  },
+  "capabilities": [],
+  "allowed": [],
+  "added": "v1-catalog",
+  "updatable": false,
+  "origin": "v1-catalog:wrapped"
+}

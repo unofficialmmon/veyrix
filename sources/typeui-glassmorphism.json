@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "id": "typeui-glassmorphism",
+  "repository": "https://github.com/bergside/awesome-design-skills",
+  "ref": null,
+  "commit": "f631a09b4fcc0166f2e2c1a8c81906ef680c57e8",
+  "path": "skills/glassmorphism",
+  "license": "MIT",
+  "licenseFile": "LICENSE.source.txt",
+  "files": {
+    "DESIGN.md": "a9ab735bff17d6d2c37e18c10e82904dbe5cd13c26a16f68ae362aa941b9a631",
+    "LICENSE.source.txt": "56e2dc0100744b958d87e5fc790f4e5ed2b5f483d6f2cbade4b6f7a0f5a03862",
+    "SKILL.md": "b106be033d247c7ba39faf2c89958719ccffa8a6dc28f38f218fc43035421a37",
+    "UPSTREAM_SKILL.md": "aa8057f8e81f8dafa63ef80e5dc4870b4b74229c552a4958623da5bf25fb7b76"
+  },
+  "capabilities": [],
+  "allowed": [],
+  "added": "v1-catalog",
+  "updatable": false,
+  "origin": "v1-catalog:wrapped"
+}

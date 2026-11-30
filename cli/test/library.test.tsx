@@ -124,6 +124,7 @@ describe("library add and update", () => {
     assert.equal(readSource(sb.library, "demo")!.commit, git(upstream, "rev-parse", "HEAD").trim());
     const again = updateSkill(sb.library, "demo");
     assert.deepEqual(again.written, []);
+    assert.equal(again.upToDate, true);
   });
 });
 

@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "id": "discover-competitive-analysis",
+  "repository": "https://github.com/product-on-purpose/pm-skills",
+  "ref": null,
+  "commit": "9b920db418c5bf641edea9afb4915a286e1d42ea",
+  "path": "skills/discover-competitive-analysis",
+  "license": "Apache-2.0",
+  "licenseFile": "LICENSE.source.txt",
+  "files": {
+    "HISTORY.md": "4d995344dd36994be0515ef08ba7ae9d20892f5c587869a035a142735660ac48",
+    "LICENSE.source.txt": "e5fe46f4634972731b752114e9992023e95e89e37c11713fdbee92dbc5141e85",
+    "SKILL.md": "52cd66c6adaf65468be033fe6e018e1c7641a1f57f25134eb97404158517f51a",
+    "evals/output-scenarios/notetaking-market.md": "b38aef6f731135974d389db065d4153d9db96b89528038ca1ac8e193b1ea703a",
+    "evals/trigger-fixtures.json": "53b3a14d1fd54441801923facf3a322e7efd5bf5dfe522bd7185a48297495bf7",
+    "references/EXAMPLE.md": "3e2c90e6cf34c3abee300fe7a3e784ff2b64c63e8c25fc41d7123e2b8f2fd10b",
+    "references/TEMPLATE.md": "17b711ca1669daafe433647cbff3133c02890cb27391ee2c7f3ef72f5adaa4d6"
+  },
+  "capabilities": [],
+  "allowed": [],
+  "added": "v1-catalog",
+  "updatable": true,
+  "origin": "v1-catalog:preserved"
+}

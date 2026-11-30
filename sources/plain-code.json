@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "id": "plain-code",
+  "repository": "unofficialmmon/veyrix",
+  "ref": null,
+  "commit": "cd67ca2b243648755cad2785fc4b876a08236ea5",
+  "path": "skills/plain-code",
+  "license": null,
+  "licenseFile": null,
+  "files": {
+    "LICENSE": "d378d94c0cf947be88331bdb3e8b73f270ac093582f1013887454b7e45a2e4d0",
+    "SKILL.md": "3c8af506e3c1a0815ecce45a81f1eed44850db9efb69affdb1adac0a48ce41aa"
+  },
+  "capabilities": [],
+  "allowed": [],
+  "added": "v1-catalog",
+  "updatable": false,
+  "origin": "v1-catalog:unknown"
+}

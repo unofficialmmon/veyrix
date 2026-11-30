@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "id": "typeui-perspective",
+  "repository": "https://github.com/bergside/awesome-design-skills",
+  "ref": null,
+  "commit": "f631a09b4fcc0166f2e2c1a8c81906ef680c57e8",
+  "path": "skills/perspective",
+  "license": "MIT",
+  "licenseFile": "LICENSE.source.txt",
+  "files": {
+    "DESIGN.md": "b9378b727541bdcee3e72e7f90b1111e1a9e049dfc19f35684d911e4c77e4483",
+    "LICENSE.source.txt": "56e2dc0100744b958d87e5fc790f4e5ed2b5f483d6f2cbade4b6f7a0f5a03862",
+    "SKILL.md": "7277fbe1917628581fdb49706b3cd6410438e46b9b720197a4388d6984d2b213",
+    "UPSTREAM_SKILL.md": "3d90f5e59e453f63d677321ad9cb86d2637dabb6176c962cf3a7896f10e1c8bd"
+  },
+  "capabilities": [],
+  "allowed": [],
+  "added": "v1-catalog",
+  "updatable": false,
+  "origin": "v1-catalog:wrapped"
+}
