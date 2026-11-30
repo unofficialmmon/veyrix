@@ -26,9 +26,12 @@ export function sandbox(skills: Record<string, Record<string, string>>): Sandbox
   write(join(project, "CLAUDE.md"), "@AGENTS.md\n");
   const home = join(base, "home");
   mkdirSync(home);
-  const before = { VEYRIX_HOME: process.env.VEYRIX_HOME, VEYRIX_USER_HOME: process.env.VEYRIX_USER_HOME };
+  const ident = { GIT_AUTHOR_NAME: "veyrix-test", GIT_AUTHOR_EMAIL: "test@example.invalid", GIT_COMMITTER_NAME: "veyrix-test", GIT_COMMITTER_EMAIL: "test@example.invalid" };
+  const before: Record<string, string | undefined> = { VEYRIX_HOME: process.env.VEYRIX_HOME, VEYRIX_USER_HOME: process.env.VEYRIX_USER_HOME };
+  for (const k of Object.keys(ident)) before[k] = process.env[k];
   process.env.VEYRIX_HOME = join(home, ".veyrix");
   process.env.VEYRIX_USER_HOME = home;
+  Object.assign(process.env, ident);
   return {
     base, library, project, home,
     cleanup() {
