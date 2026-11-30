@@ -21,7 +21,6 @@
   ],
   "agentsOff": [
     "antigravity",
-    "claude",
     "codex",
     "opencode",
     "zcode"
