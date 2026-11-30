@@ -178,6 +178,16 @@ describe("library sync", () => {
     assert.match(git(remote, "log", "--oneline", "-1"), /record pending project selections/);
   });
 
+  it("commits an edited (already tracked) selection on sync, even as the first changed path", () => {
+    writeSelection(lib, { key: "github.com/me/tracked", kits: [], skills: ["a"], agentsOff: [] });
+    commitLibraryFiles(lib, true, [join(lib, "projects", "github.com__me__tracked.json")], "first");
+    syncLibrary(lib);
+    writeSelection(lib, { key: "github.com/me/tracked", kits: [], skills: [], agentsOff: ["codex"] });
+    assert.deepEqual(libraryStatus(lib, true).dirty, ["projects/github.com__me__tracked.json"], "first status entry keeps its path intact");
+    assert.deepEqual(syncLibrary(lib), { pulled: 0, pushed: 1 });
+    assert.match(git(remote, "show", "HEAD:projects/github.com__me__tracked.json"), /codex/);
+  });
+
   it("replays local selection commits on top of new remote commits", () => {
     const other = join(sb.base, "other-pc");
     git(sb.base, "clone", "-q", remote, other);
