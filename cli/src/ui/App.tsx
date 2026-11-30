@@ -3,7 +3,7 @@ import { Box, Text, useApp, useInput } from "ink";
 import { resolve } from "node:path";
 import { AGENTS, agentById, detectAgents, type AgentId } from "../agents.js";
 import { apply, undo } from "../apply.js";
-import { listSkills, searchSkills, type SkillInfo } from "../catalog.js";
+import { listSkills, searchSkills, withCompanions, type SkillInfo } from "../catalog.js";
 import { readKits, suggest, type Kit, type Suggestion } from "../kits.js";
 import { VeyrixError } from "../library.js";
 import { defaultLibrary, isManaged, libraryExists, readMachine, writeMachine, type Machine } from "../machine.js";
@@ -379,7 +379,7 @@ export function App({ cwd, start = "auto" }: AppProps): React.JSX.Element {
   if (screen === "home") {
     const list = rows();
     const total = wanted().length;
-    const appliedNow = ctx.applied ? [...ctx.applied.skills].sort().join(",") === selectedSkills(kitsOn, added, ctx.kits).join(",") : total === 0;
+    const appliedNow = ctx.applied ? [...ctx.applied.skills].sort().join(",") === withCompanions(ctx.machine.library, selectedSkills(kitsOn, added, ctx.kits)).skills.join(",") : total === 0;
     return (
       <Frame>
         {header(ctx.project.name)}

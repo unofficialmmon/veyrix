@@ -1,6 +1,6 @@
 import { statSync } from "node:fs";
 import { join } from "node:path";
-import { listSkills } from "./catalog.js";
+import { listSkills, withCompanions } from "./catalog.js";
 import { listFiles, readJson } from "./fsutil.js";
 import { readKits } from "./kits.js";
 import type { Machine } from "./machine.js";
@@ -41,7 +41,7 @@ export interface Scorecard {
 export function scorecard(m: Machine, project: ProjectRef, days = 30): Scorecard {
   const kits = readKits(m.library);
   const sel = effectiveSelection(m.library, project);
-  const ids = selectedSkills(sel.kits, sel.skills, kits);
+  const ids = withCompanions(m.library, selectedSkills(sel.kits, sel.skills, kits)).skills;
   const info = new Map(listSkills(m.library).map((s) => [s.id, s]));
   const quality = readJson<{ skills?: Record<string, { static?: string; warnings?: string[]; behavior?: string }> }>(join(m.library, "catalog", "quality.json"))?.skills ?? {};
   const usage = skillUsage(project.root, days);
