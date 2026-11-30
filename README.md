@@ -224,6 +224,7 @@ With `veyrix --global` (CLI 0.4.0+), the same rules apply to user-level Skills: 
 Skills they need in their own pin. CLI 0.5.0+ can also render the global instruction baseline
 plus your `~/.agents/AGENTS.local.md` overlay into owned per-host copies with
 `--instruction-host`; it never writes `~/.claude/CLAUDE.md`. See [Global scope](docs/GLOBAL_SCOPE.md).
+Veyrix 2 replaces these commands with `veyrix2 global` ([cli/README.md](cli/README.md#global-scope-v7)).
 
 Existing `.json` OMO files, APM deployments, duplicate same-ID Skills and unknown
 files are **not automatically migrated or adopted**. An explicit ownership

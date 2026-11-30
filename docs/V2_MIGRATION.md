@@ -62,17 +62,49 @@ v1 카탈로그 출처는 `veyrix2 library import-v1`로 `sources/<id>.json`에 
 | microservice | 개인 | 0 | 0 | nothing to do | 없음 (v1 파일 미추적) |
 | smartfarm-flutter | 공유 | 0 | 0 | nothing to do | v1 파일 3개 삭제, `veyrix.json` |
 
-- 프로젝트 저장소에는 커밋하지 않았습니다. 모든 프로젝트에 진행 중인 변경이 있고 일부는 main이 아닌 브랜치에 있어, 이관 변경과 섞이지 않게 사용자가 커밋합니다.
-  예: `git add veyrix.json && git add -u veyrix.yml veyrix.lock.json .agents/veyrix .pi/prompts && git commit -m "chore: migrate to Veyrix 2"`
+- 프로젝트 저장소에는 커밋하지 않았습니다. 모든 프로젝트에 진행 중인 변경이 있고 일부는 main이 아닌 브랜치에 있었습니다.
+- **결정 (2026-12-01): 기존 프로젝트 저장소에는 반영하지 않습니다.** 이관 결과(v1 파일 삭제, `veyrix.json`, `.veyrix/`)는 각 작업 트리에 커밋 없이 남아 있습니다. 공유 모드 5개 프로젝트에는 이관 커밋을 담은 로컬 브랜치 `chore/veyrix2-migrate`가 있습니다(push하지 않음). smartfarm의 브랜치는 v1 설정 커밋이 있는 `docs/benchmarking-method` 위에 있습니다.
 - v1 파일은 `~/.veyrix/backups/<project>/migrate-*`에 백업했습니다.
 - 7개 프로젝트의 선택은 보관함 `projects/`에 커밋되어 원격에 push되었습니다(`e4dea73`).
 
 이관 중 발견해 고친 문제(#41): 새로 clone한 보관함에 Git 이름·이메일이 없어 선택 커밋이 실패했는데 이관이 이를 숨겼습니다. 이제 `GIT_IDENTITY`로 설정 방법을 안내하고, `sync`가 커밋되지 않은 선택을 먼저 커밋합니다. 또 보관함이 도구 저장소이기도 해서 main이 자주 움직이므로, 아직 push하지 않은 로컬 커밋이 선택 파일뿐이면 `sync`가 원격 위로 다시 얹은 뒤 push합니다.
 
-## 5. 남은 일
+## 5. 회고 이후 변경 (2026-12-01)
 
-- 각 프로젝트의 이관 변경 커밋(위 표).
-- 전역 지침·전역 Skill(v1 `--global`)은 아직 v1 CLI가 관리합니다. v2에는 전역 범위가 없습니다.
+다시 검증하면서 찾은 문제와, 그 과정에서 바꾼 선택입니다.
+
+| PR | 내용 |
+| --- | --- |
+| #43 | 필수 동반 Skill(`required_skills`) 자동 포함, 롤백 실패를 성공으로 안내하던 문제, 화면에서 v1 이관 오류 표시, `AGENTS.md`에 v2 규칙 |
+| #44 | 이미 추적 중인 선택 파일을 수정하면 sync가 실패(`runGit`의 trim이 첫 status 경로의 첫 글자를 자름). `git status --porcelain -z`로 읽음 |
+| #45 | #43 이후 status·홈 화면이 동반 Skill을 모른 채 비교해 "아직 적용 안 됨"으로 보이던 문제 |
+| #46 | v2 전역 범위(`veyrix2 global`), 아래 §6 |
+
+선택 변경(사용자 승인, `veyrix2 undo`로 되돌릴 수 있음):
+
+| 프로젝트 | 변경 | 근거 |
+| --- | --- | --- |
+| atelier | Claude Code 켬 | Claude Code 10세션에서 선택된 Skill 호출 0회. v1 설정이 Pi 전용이었고 이관이 그대로 옮겼음 |
+| microservice | Skill 35개 → 3개(+ 동반 `ui-craft`) | 90일 동안 32개 호출 0회, 목록 텍스트 11,949자로 추정 예산(~8,000자) 초과 |
+
+로딩 확인: 7개 프로젝트의 모든 에이전트 경로에서 `SKILL.md`·`name`·`description` 정적 검사 통과(STATIC). Claude Code 기록에 microservice(3개 Skill)와 see-you-later(`no-ai-slop`, `security-review`)의 실제 호출이 있음(ACTUAL). 다른 에이전트는 호출 기록을 남기지 않아 NOT_RUN.
+
+## 6. 전역 상태 이관 (ACTUAL, 2026-12-01)
+
+이 PC의 v1 전역 상태는 Skill 0개, Claude Code 지침 1개(`~/.agents/AGENTS.md`, `~/.claude/rules/veyrix-global.md`)였습니다. 먼저 이 상태를 복사한 가짜 HOME과 bare 원격 보관함에서 리허설한 뒤 실제로 이관했습니다.
+
+| 단계 | 결과 |
+| --- | --- |
+| `veyrix2 global migrate --yes` | v1이 쓴 파일 2개 인계, v1 상태 파일 3개 백업 후 정리(`~/.veyrix/backups/global/migrate-*`), 보관함 `global.json` 커밋 |
+| `veyrix2 global sync --yes` | 사본 2개 다시 렌더링. v1 결과와 다른 곳은 헤더 한 줄(`veyrix2` 안내)뿐, 두 사본은 동일 |
+| 다시 `veyrix2 global sync` | Nothing to change |
+| HOME 전후 비교 | 위 2개 파일과 정리한 v1 상태 파일 3개 외 변경 없음. 다른 도구의 Skill(`~/.agents/skills`, `~/.claude/skills`) 그대로 |
+| 리허설의 `global undo` | v1 렌더링으로 바이트 단위 복원 확인 |
+
+## 7. 남은 일
+
+- 이 PC에서는 프로젝트와 전역 모두 v2가 관리하므로 v1 CLI(`veyrix`)를 실행할 일이 없습니다. v1 코드(`src/veyrix`)와 카탈로그 정리는 별도 결정입니다.
+- 화면과 명령어 출력의 언어 통일(화면은 한국어, 명령어 출력은 영어).
+- Skill 등록 화면(지금은 `veyrix2 library add` 명령어만).
 - 행동 평가 자동 실행(`claude plugin eval`)은 보류(비용, 평가 사례 변환 필요).
-- v1 CLI(`veyrix`)는 전역 범위가 v2로 옮겨질 때까지 유지합니다. 이관한 프로젝트에서는 v1 CLI를 실행하지 않습니다.
-- 각 에이전트의 실제 Skill 로딩: NOT_RUN.
+- Codex, Pi, OpenCode, ZCode, Antigravity의 실제 Skill·지침 로딩: NOT_RUN.

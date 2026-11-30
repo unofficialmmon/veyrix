@@ -11,7 +11,7 @@ Veyrix is a CLI configurator and curated source catalog, not a second harness.
   `docs/VALIDATION.md`. Read the relevant one before changing behavior it describes.
 - Instruction guides: `docs/agents/`. They are documents, not CLI outputs. The global
   baseline `instructions/global/AGENTS.md` is pinned in `catalog/instructions.json` and
-  rendered only by `veyrix --global` with `--instruction-host`.
+  rendered only by the global scope: `veyrix2 global` (v1: `veyrix --global` with `--instruction-host`).
 
 ## Invariants (v1 Python CLI, `src/veyrix`)
 
