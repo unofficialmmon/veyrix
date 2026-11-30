@@ -14,6 +14,7 @@ import { projectFor, readSelection, selectedSkills, selectionPath, writeSelectio
 import { readState, type State } from "../state.js";
 import { effectiveSelection, saveShared, shareProject, unshareProject, SHARE_FILE } from "../share.js";
 import { applyMigration, planMigration, type MigrationPlan } from "../migrate.js";
+import { callsFor, skillUsage, type Usage } from "../usage.js";
 
 type Screen = "agents" | "mode" | "library" | "setupDone" | "home" | "search" | "projAgents" | "confirm" | "done" | "share" | "migrate" | "error";
 
@@ -30,6 +31,8 @@ interface Ctx {
   shared: boolean;
   /** A Veyrix v1 project not migrated yet. */
   v1: MigrationPlan | null;
+  /** Claude Code Skill calls in the last 30 days, when the PC opted in. */
+  usage: Usage | null;
 }
 
 type Row = { kind: "kit"; s: Suggestion } | { kind: "added"; id: string } | { kind: "more"; hidden: number } | { kind: "search" } | { kind: "agents" };
@@ -388,15 +391,17 @@ export function App({ cwd, start = "auto" }: AppProps): React.JSX.Element {
             const sel = i === cursor;
             if (r.kind === "kit") {
               const on = kitsOn.has(r.s.kit.id);
+              const calls = ctx.usage && on ? `  · 30일 ${r.s.kit.skills.reduce((n, id) => n + callsFor(ctx.usage!, id), 0)}회` : "";
               return <Item key={`k-${r.s.kit.id}`} selected={sel} mark={box(on)} on={on} dim={!r.s.matched && !on}
-                label={r.s.kit.id} desc={r.s.matched ? `근거 ${r.s.reason}` : r.s.kit.skills.join(" · ")} />;
+                label={r.s.kit.id} desc={(r.s.matched ? `근거 ${r.s.reason}` : r.s.kit.skills.join(" · ")) + calls} />;
             }
-            if (r.kind === "added") return <Item key={`a-${r.id}`} selected={sel} mark="[x]" on label={r.id} desc="직접 추가" />;
+            if (r.kind === "added") return <Item key={`a-${r.id}`} selected={sel} mark="[x]" on label={r.id} desc={`직접 추가${ctx.usage ? `  · 30일 ${callsFor(ctx.usage, r.id)}회` : ""}`} />;
             if (r.kind === "more") return <Item key="more" selected={sel} mark=" ⋯" label={showAll ? "추천 키트만 보기" : `모든 키트 보기 (${r.hidden}개 더)`} desc="k" />;
             if (r.kind === "search") return <Item key="search" selected={sel} mark=" +" label="Skill 찾아서 추가" desc="s" />;
             return <Item key="agents" selected={sel} mark=" ⚙" label="에이전트" desc={`${projectAgents().map((a) => agentById(a).name).join(" · ") || "없음"}  (a)`} />;
           })}
         </Box>
+        {unusedLine(ctx, wanted())}
         <Box marginTop={1}><Text dimColor>켜질 Skill {total}개 · {appliedNow ? "적용됨" : "아직 적용 안 됨"} · 보관함 {libraryLine(ctx.library)}</Text></Box>
         <Footer keys={`↑↓ 이동   Space 켜기/끄기   Enter 확인 후 적용   s 찾기   a 에이전트   k 모든 키트   ${ctx.library.managed ? "y 동기화   " : ""}${ctx.v1 ? "m 이관   " : ""}t ${ctx.shared ? "공유 끄기" : "팀 공유"}   q 나가기`} />
       </Frame>
@@ -557,6 +562,7 @@ function safeLoad(machine: Machine, cwd: string, setFatal: (s: string) => void):
       applied: readState(project.root), firstVisit: !eff.saved, library: libraryStatus(machine.library, isManaged(machine)),
       shared: eff.shared,
       v1: readState(project.root) ? null : safe(() => planMigration(machine, project, kits), null),
+      usage: machine.usage ? safe(() => skillUsage(project.root, 30), null) : null,
     };
   } catch (e) {
     setFatal(errorText(e));
@@ -583,6 +589,13 @@ function toggle<T>(set: Set<T>, value: T): Set<T> {
 }
 
 const box = (on: boolean | undefined) => (on ? "[x]" : "[ ]");
+
+function unusedLine(ctx: Ctx, wanted: string[]): React.JSX.Element | null {
+  if (!ctx.usage || ctx.usage.sessions < 5) return null;
+  const unused = wanted.filter((id) => callsFor(ctx.usage!, id) === 0);
+  if (!unused.length) return null;
+  return <Text color="yellow">최근 30일 Claude Code에서 안 쓴 Skill {unused.length}개: {unused.slice(0, 6).join(", ")}{unused.length > 6 ? " …" : ""}. Space로 끌 수 있습니다.</Text>;
+}
 
 function libraryLine(l: LibraryStatus): string {
   if (!l.managed) return "직접 관리";

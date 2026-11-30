@@ -87,6 +87,20 @@ for the rehearsal on seven real projects.
 `veyrix2 library import-v1` records the v1 catalog's sources in `sources/<id>.json`; Skills Veyrix
 wrapped or adapted are marked not updatable.
 
+## Usage and evidence (V6)
+
+- `veyrix2 usage [--days 30]` counts Skill calls for the project in this PC's Claude Code transcripts
+  (`~/.claude/projects/…`, or `CLAUDE_CONFIG_DIR`). It reads local files only and sends nothing. Codex, Pi,
+  OpenCode, ZCode and Antigravity do not record which Skill a session used, so they are not counted.
+- `veyrix2 usage --enable` shows the counts on the project screen and, after at least five sessions,
+  names selected Skills not called in 30 days so you can turn them off. `--disable` turns it off.
+- `veyrix2 scorecard` lists each selected Skill's static check, evaluation verdict (`evals/`), calls, size,
+  limits and whether it can be updated, plus the listing text size against a rough Claude Code budget
+  (~8,000 characters, an estimate).
+- Running behavioral evaluations is not automated yet: `claude plugin eval` costs model calls and needs
+  eval cases converted from `evals/skills/*/scenarios.md`. Verdicts recorded in `evals/results/summary.json`
+  already flow into the search screen and the scorecard.
+
 ## Engine (V1)
 
 - Copies `<library>/skills/<id>/` byte for byte into `<project>/.agents/skills/<id>/`.
