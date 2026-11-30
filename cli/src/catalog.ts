@@ -55,12 +55,21 @@ export function searchSkills(all: SkillInfo[], query: string): SkillInfo[] {
   return all.filter((s) => words.every((w) => s.id.includes(w) || s.description.toLowerCase().includes(w)));
 }
 
-/** Companion Skills a Skill needs to work (catalog `required_skills`), e.g. UI Craft lenses need `ui-craft`. */
-export function requiredCompanions(library: string): Record<string, string[]> {
-  const out: Record<string, string[]> = {};
+/**
+ * The selected Skills plus the companions they need to work (catalog `required_skills`, e.g. UI Craft
+ * lenses need `ui-craft`). The engine deploys this set, so every "is it applied?" check compares with it.
+ */
+export function withCompanions(library: string, selected: Iterable<string>): { skills: string[]; added: string[] } {
+  const needs: Record<string, string[]> = {};
   for (const f of ["skills.json", "additions.json"]) {
     const c = readJson<{ skills?: Record<string, { required_skills?: string[] }> }>(join(library, "catalog", f));
-    for (const [id, e] of Object.entries(c?.skills ?? {})) if (e.required_skills?.length) out[id] = e.required_skills;
+    for (const [id, e] of Object.entries(c?.skills ?? {})) if (e.required_skills?.length) needs[id] = e.required_skills;
   }
-  return out;
+  const chosen = new Set(selected);
+  const added = new Set<string>();
+  for (let grew = true; grew;) {
+    grew = false;
+    for (const id of [...chosen]) for (const dep of needs[id] ?? []) if (!chosen.has(dep)) { chosen.add(dep); added.add(dep); grew = true; }
+  }
+  return { skills: [...chosen].sort(), added: [...added].sort() };
 }

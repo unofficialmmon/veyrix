@@ -4,7 +4,9 @@ import { join } from "node:path";
 import { afterEach, beforeEach, describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
 import { render } from "ink-testing-library";
+import { apply } from "../src/apply.js";
 import { listSkills, searchSkills } from "../src/catalog.js";
+import { plan } from "../src/plan.js";
 import { readKits, suggest } from "../src/kits.js";
 import { readMachine, writeMachine } from "../src/machine.js";
 import { readSelection, selectionPath } from "../src/selection.js";
@@ -167,6 +169,22 @@ describe("status without a terminal", () => {
     assert.deepEqual(s.wanted, ["java-style", "jpa-patterns", "spring-boot"]);
     assert.deepEqual(s.applied, []);
     assert.equal(existsSync(selectionPath(sb.library, "github.com/me/order-api")), false, "status writes nothing");
+  });
+});
+
+describe("required companions count as applied", () => {
+  it("status and the home screen treat a deployed companion as part of the selection", async () => {
+    write(join(sb.library, "catalog", "additions.json"), JSON.stringify({ skills: { "jpa-patterns": { required_skills: ["systematic-debugging"] } } }));
+    writeMachine({ agents: ["codex"], mode: "personal", library: sb.library });
+    const s0 = status(sb.project);
+    assert.deepEqual(s0.wanted, ["java-style", "jpa-patterns", "spring-boot", "systematic-debugging"]);
+    const p = plan({ root: sb.project, library: sb.library, skills: s0.wanted.filter((id) => id !== "systematic-debugging"), agents: ["codex"], mode: "personal", linkMode: "symlink" });
+    apply(p);
+    assert.equal(status(sb.project).next, "nothing to do");
+    const app = render(<App cwd={sb.project} />);
+    await tick();
+    assert.match(frame(app), /적용됨/);
+    app.unmount();
   });
 });
 

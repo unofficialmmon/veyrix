@@ -1,4 +1,5 @@
 import { agentById } from "./agents.js";
+import { withCompanions } from "./catalog.js";
 import { readKits, suggest } from "./kits.js";
 import { libraryExists, readMachine } from "./machine.js";
 import { projectFor, selectedSkills } from "./selection.js";
@@ -32,7 +33,7 @@ export function status(cwd: string): Status {
   const eff = effectiveSelection(machine.library, project);
   const saved = eff.saved ? { kits: eff.kits, skills: eff.skills } : null;
   const kitIds = saved ? saved.kits : suggestions.map((s) => s.kit.id);
-  const wanted = selectedSkills(kitIds, saved?.skills ?? [], kits);
+  const wanted = withCompanions(machine.library, selectedSkills(kitIds, saved?.skills ?? [], kits)).skills;
   const inSync = [...applied].sort().join(",") === wanted.join(",");
   return {
     machine, project: { root: project.root, key: project.key },

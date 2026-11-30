@@ -1,6 +1,6 @@
 import { agentById } from "./agents.js";
 import { apply } from "./apply.js";
-import { listSkills } from "./catalog.js";
+import { listSkills, withCompanions } from "./catalog.js";
 import { readKits } from "./kits.js";
 import { VeyrixError } from "./library.js";
 import { commitLibraryFiles, libraryStatus, syncLibrary } from "./libsync.js";
@@ -228,7 +228,7 @@ export function usageCommand(input: CommandInput, out: Out): number {
   const project = projectFor(input.cwd);
   const u = skillUsage(project.root, days);
   const sel = effectiveSelection(m.library, project);
-  const selected = selectedSkills(sel.kits, sel.skills, readKits(m.library));
+  const selected = withCompanions(m.library, selectedSkills(sel.kits, sel.skills, readKits(m.library))).skills;
   if (input.json) { out(JSON.stringify({ project: project.key, ...u, selected: Object.fromEntries(selected.map((id) => [id, callsFor(u, id)])) }, null, 2)); return 0; }
   const lines = [`Skill calls for ${project.key} since ${u.since.slice(0, 10)} (Claude Code, ${u.sessions} session(s); other agents do not record Skill calls)`];
   for (const id of selected) lines.push(`  ${String(callsFor(u, id)).padStart(4)}  ${id}`);
