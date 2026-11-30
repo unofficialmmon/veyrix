@@ -8,10 +8,11 @@ pinned and hashed in `catalog/instructions.json`.
 | --- | --- | --- |
 | Baseline rules | `instructions/global/AGENTS.md` | Veyrix catalog |
 | Personal overlay (language, communication, tools) | `~/.agents/AGENTS.local.md` | You |
-| Rendered copies for hosts | see [Host files](#host-files) | Veyrix, only with `--instruction-host` |
+| Rendered copies for hosts | see [Host files](#host-files) | Veyrix, only for the agents you choose |
 
-With CLI 0.5.0+, `veyrix --global init --profile global-core --instruction-host <host>` renders
-the template plus your overlay into owned copies and keeps them in sync. Details:
+With Veyrix 2, `veyrix2 global instructions <agent>... --yes` renders the template plus your overlay
+into owned copies, and `veyrix2 global sync --yes` keeps them in sync (v1 CLI 0.5.0+:
+`veyrix --global init --profile global-core --instruction-host <host>`). Details:
 [Global scope](../GLOBAL_SCOPE.md#global-instructions). Without Veyrix, copy the template and your
 overlay into each host's global file yourself. For Claude Code, see [GLOBAL_CLAUDE.md](GLOBAL_CLAUDE.md).
 

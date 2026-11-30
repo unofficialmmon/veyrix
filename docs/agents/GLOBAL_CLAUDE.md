@@ -7,8 +7,8 @@ Veyrix never writes it.
 
 Choose one way to get the shared baseline into Claude Code:
 
-- **With Veyrix (0.5.0+):** `veyrix --global init --profile global-core --instruction-host claude-code`
-  renders the baseline plus `~/.agents/AGENTS.local.md` into the Veyrix-owned
+- **With Veyrix:** `veyrix2 global instructions claude --yes` (v1 CLI 0.5.0+:
+  `veyrix --global init --profile global-core --instruction-host claude-code`) renders the baseline plus `~/.agents/AGENTS.local.md` into the Veyrix-owned
   `~/.claude/rules/veyrix-global.md`. Claude Code loads user rules at launch. Then keep only
   the [Claude Code section](#claude-code-section) and tool-managed blocks in `~/.claude/CLAUDE.md`;
   a second copy of the baseline there only duplicates instructions.
