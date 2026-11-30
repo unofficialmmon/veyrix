@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, it } from "node:test";
-import { planEval, recordEval, runEval, verdictOf } from "../src/evalrun.js";
+import { buildEvalPlugin, planEval, recordEval, runEval, verdictOf } from "../src/evalrun.js";
 import { sandbox, write, type Sandbox } from "./helpers.js";
 
 let sb: Sandbox;
@@ -34,6 +34,18 @@ describe("veyrix2 eval", () => {
     assert.throws(() => planEval(sb.library, "bare"), /평가 사례가 없습니다/);
     write(join(sb.library, "evals", "cases", "demo", "S2", "case.yaml"), CASE);
     assert.throws(() => planEval(sb.library, "demo"), /시작 저장소가 없습니다/);
+  });
+
+  it("--force names the Skill in both arms' task text and records a separate result", () => {
+    const p = planEval(sb.library, "demo", { force: true });
+    const root = buildEvalPlugin(sb.library, p);
+    try {
+      assert.match(readFileSync(join(root, "evals", "S1", "case.yaml"), "utf8"), /prompt: "Use the demo skill for this task\. Fix it\."/);
+    } finally { rmSync(root, { recursive: true, force: true }); }
+    const written = recordEval(sb.library, { ...verdictOf("demo", aggregate(0.9, 0.5, true)), forced: true }, {}, "2026-12-01");
+    assert.match(written[0]!, /2026-12-01-plugin-eval-demo-forced\.json$/);
+    const summary = JSON.parse(readFileSync(join(sb.library, "evals", "results", "summary.json"), "utf8"));
+    assert.match(summary.skills.demo.method, /Skill named in the task/);
   });
 
   it("decides the verdict from the with/without difference, and records none when the Skill never fired or the run stopped", () => {

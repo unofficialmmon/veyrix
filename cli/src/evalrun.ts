@@ -1,5 +1,5 @@
 import { spawnSync } from "node:child_process";
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { readJson, writeFileAtomic } from "./fsutil.js";
@@ -26,9 +26,11 @@ export interface EvalPlan {
   agentRuns: number;
   maxCostUsd: number;
   model: string | null;
+  /** Forced activation: both arms get "Use the <id> skill for this task." before the task text. */
+  force: boolean;
 }
 
-export function planEval(library: string, skill: string, opts: { runs?: number; maxCostUsd?: number; model?: string } = {}): EvalPlan {
+export function planEval(library: string, skill: string, opts: { runs?: number; maxCostUsd?: number; model?: string; force?: boolean } = {}): EvalPlan {
   if (!existsSync(join(library, "skills", skill, "SKILL.md"))) throw new VeyrixError("UNKNOWN_SKILL", `보관함에 없는 Skill입니다: ${skill}`, "veyrix2 library list로 ID를 확인하세요.");
   const dir = join(library, ...CASES_DIR.split("/"), skill);
   const cases = existsSync(dir) ? readdirSync(dir).filter((c) => existsSync(join(dir, c, "case.yaml"))).sort() : [];
@@ -40,7 +42,7 @@ export function planEval(library: string, skill: string, opts: { runs?: number; 
   if (!Number.isInteger(runs) || runs < 1 || runs > 10) throw new VeyrixError("USAGE", "--runs는 1에서 10 사이의 정수여야 합니다", "예: --runs 2");
   const maxCostUsd = opts.maxCostUsd ?? 5;
   if (!(maxCostUsd > 0)) throw new VeyrixError("USAGE", "--max-cost-usd는 0보다 커야 합니다", "예: --max-cost-usd 5");
-  return { skill, cases, runs, agentRuns: cases.length * runs * 2, maxCostUsd, model: opts.model ?? null };
+  return { skill, cases, runs, agentRuns: cases.length * runs * 2, maxCostUsd, model: opts.model ?? null, force: !!opts.force };
 }
 
 /** A temporary plugin that holds only this Skill (real files, no links) and its cases with a fixture scaffold. */
@@ -52,6 +54,14 @@ export function buildEvalPlugin(library: string, plan: EvalPlan): string {
   for (const c of plan.cases) {
     const caseDir = join(root, "evals", c);
     cpSync(join(library, ...CASES_DIR.split("/"), plan.skill, c), caseDir, { recursive: true });
+    if (plan.force) {
+      // The prompt is a JSON-quoted YAML scalar; prefix the same sentence for both arms.
+      const file = join(caseDir, "case.yaml");
+      const text = readFileSync(file, "utf8");
+      const forced = text.replace(/^(\s*prompt:\s*")/m, `$1Use the ${plan.skill} skill for this task. `);
+      if (forced === text) throw new VeyrixError("CASE_FORMAT", `${CASES_DIR}/${plan.skill}/${c}/case.yaml에서 prompt를 찾지 못했습니다`, "prompt를 큰따옴표 문자열로 쓰세요.");
+      writeFileSync(file, forced);
+    }
     const fixture = join(library, ...FIXTURES_DIR.split("/"), plan.skill, c);
     // claude plugin eval runs `bash scaffold.sh` in the run's empty workspace with an isolated HOME.
     writeFileSync(join(caseDir, "scaffold.sh"), [
@@ -84,6 +94,7 @@ interface Aggregate {
 
 export interface EvalOutcome {
   skill: string;
+  forced?: boolean;
   behavior: "IMPROVED" | "NO_CLEAR_GAIN" | "WORSE" | null;
   /** Why no verdict was recorded, when behavior is null. */
   reason: string | null;
@@ -151,14 +162,14 @@ function canonical(value: unknown): string {
  * Returns the library files written.
  */
 export function recordEval(library: string, outcome: EvalOutcome, aggregate: unknown, date = localDate()): string[] {
-  const evidence = `evals/results/${date}-plugin-eval-${outcome.skill}.json`;
+  const evidence = `evals/results/${date}-plugin-eval-${outcome.skill}${outcome.forced ? "-forced" : ""}.json`;
   const written = [join(library, ...evidence.split("/"))];
   writeFileAtomic(written[0]!, canonical({ outcome, aggregate }));
   if (!outcome.behavior) return written;
   const summaryPath = join(library, ...SUMMARY.split("/"));
   const summary = readJson<{ schema: 1; skills: Record<string, Record<string, unknown>> }>(summaryPath) ?? { schema: 1, skills: {} };
   summary.skills[outcome.skill] = {
-    behavior: outcome.behavior, evidence, method: "claude plugin eval (with/without)", date,
+    behavior: outcome.behavior, evidence, method: `claude plugin eval (with/without${outcome.forced ? ", Skill named in the task" : ""})`, date,
     mean_delta: outcome.meanDelta, fired_rate: outcome.firedRate, cost_usd: outcome.costUsd,
   };
   writeFileAtomic(summaryPath, canonical(summary));
