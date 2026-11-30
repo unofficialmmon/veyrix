@@ -15,9 +15,10 @@ import { readState, type State } from "../state.js";
 import { effectiveSelection, saveShared, shareProject, unshareProject, SHARE_FILE } from "../share.js";
 import { applyMigration, planMigration, type MigrationPlan } from "../migrate.js";
 import { callsFor, skillUsage, type Usage } from "../usage.js";
+import { AddScreen } from "./AddScreen.js";
 import { GlobalScreen } from "./GlobalScreen.js";
 
-type Screen = "agents" | "mode" | "library" | "setupDone" | "home" | "search" | "projAgents" | "confirm" | "done" | "share" | "migrate" | "global" | "error";
+type Screen = "agents" | "mode" | "library" | "setupDone" | "home" | "search" | "projAgents" | "confirm" | "done" | "share" | "migrate" | "global" | "add" | "error";
 
 interface Ctx {
   machine: Machine;
@@ -206,6 +207,7 @@ export function App({ cwd, start = "auto" }: AppProps): React.JSX.Element {
       else if (input === "q") exit();
     } else if (screen === "search") {
       if (key.escape) { go("home", Math.max(0, rows().length - 2)); return; }
+      if (key.tab) { go("add"); return; }
       if (key.return) {
         const s = results()[cursor];
         if (!s) return;
@@ -439,9 +441,9 @@ export function App({ cwd, start = "auto" }: AppProps): React.JSX.Element {
             return <Item key={s.id} selected={i === cursor} mark={box(on)} on={on} label={s.id}
               desc={`${s.status === "conditional" ? "[제한] " : ""}${badge} · ${s.description}`} />;
           })}
-          {!res.length ? <Text dimColor>맞는 Skill이 없습니다. 새 Skill은 먼저 보관함에 등록하세요.</Text> : null}
+          {!res.length ? <Text dimColor>맞는 Skill이 없습니다. Tab을 누르면 보관함에 새 Skill을 등록합니다.</Text> : null}
         </Box>
-        <Footer keys="입력하면 바로 걸러짐   ↑↓ 이동   Enter 추가/빼기   Esc 홈으로" />
+        <Footer keys="입력하면 바로 걸러짐   ↑↓ 이동   Enter 추가/빼기   Tab 새 Skill 등록   Esc 홈으로" />
       </Frame>
     );
   }
@@ -511,6 +513,18 @@ export function App({ cwd, start = "auto" }: AppProps): React.JSX.Element {
         <Footer keys="↑↓ 이동   Space 켜기/끄기   Esc 홈으로" />
       </Frame>
     );
+  }
+
+  if (screen === "add") {
+    return <AddScreen machine={ctx.machine} initial={/[/:]/.test(query) ? query : ""}
+      onBack={() => go("search")}
+      onDone={(id, committed) => {
+        setCtx({ ...ctx, skills: listSkills(ctx.machine.library) });
+        setAdded((v) => new Set([...v, id]));
+        setQuery(id);
+        go("search");
+        setMessage(`${id}를 보관함에 등록하고 이 프로젝트 선택에 넣었습니다${committed ? " · 로컬 커밋함, 동기화(y) 때 push" : ""}. Esc → Enter로 적용하세요.`);
+      }} />;
   }
 
   if (screen === "confirm" && current) {

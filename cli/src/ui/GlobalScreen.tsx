@@ -2,7 +2,7 @@ import { Box, Text, useInput } from "ink";
 import React, { useState } from "react";
 import { agentById, type AgentId } from "../agents.js";
 import { apply, undo } from "../apply.js";
-import { searchSkills, type SkillInfo } from "../catalog.js";
+import { listSkills, searchSkills, type SkillInfo } from "../catalog.js";
 import { applyGlobalMigration, globalPlan, planGlobalMigration, readGlobal, saveGlobal, type GlobalMigration } from "../global.js";
 import { INSTRUCTION_PATHS, INSTRUCTION_TARGETS } from "../instructions.js";
 import { VeyrixError } from "../library.js";
@@ -10,9 +10,10 @@ import type { Machine } from "../machine.js";
 import type { Plan } from "../plan.js";
 import { userHome } from "../platform.js";
 import { readState } from "../state.js";
+import { AddScreen } from "./AddScreen.js";
 import { Item } from "./App.js";
 
-type View = "list" | "search" | "confirm" | "done" | "migrate";
+type View = "list" | "search" | "add" | "confirm" | "done" | "migrate";
 type Row = { kind: "skill"; id: string } | { kind: "search" } | { kind: "instr"; agent: AgentId };
 
 const LIST_WINDOW = 12;
@@ -24,7 +25,8 @@ function migrationOf(): { mg: GlobalMigration | null; error: string | null } {
 }
 
 /** Skills and instructions for every project. Opened with g from a project, or directly in the home folder. */
-export function GlobalScreen({ machine, skills, onBack }: { machine: Machine; skills: SkillInfo[]; onBack: () => void }): React.JSX.Element {
+export function GlobalScreen({ machine, skills: initialSkills, onBack }: { machine: Machine; skills: SkillInfo[]; onBack: () => void }): React.JSX.Element {
+  const [skills, setSkills] = useState(initialSkills);
   const saved = (() => { try { return readGlobal(machine.library); } catch { return null; } })();
   const [chosen, setChosen] = useState<Set<string>>(new Set(saved?.skills ?? []));
   const [instr, setInstr] = useState<Set<AgentId>>(new Set(saved?.instructions ?? []));
@@ -66,9 +68,12 @@ export function GlobalScreen({ machine, skills, onBack }: { machine: Machine; sk
       }
     } else if (view === "search") {
       if (key.escape) { go("list"); return; }
+      if (key.tab) { go("add"); return; }
       if (key.return) { const s = results()[cursor]; if (s) setChosen((v) => toggle(v, s.id)); return; }
       if (key.backspace || key.delete) { setQuery((q) => q.slice(0, -1)); setCursor(0); }
       else if (input && !key.ctrl && !key.meta && !key.tab) { setQuery((q) => q + input); setCursor(0); }
+    } else if (view === "add") {
+      return; // AddScreen handles its own keys
     } else if (view === "migrate" && v1.mg) {
       if (key.escape) { go("list"); return; }
       if (key.return) {
@@ -105,6 +110,17 @@ export function GlobalScreen({ machine, skills, onBack }: { machine: Machine; sk
     }
   });
 
+  if (view === "add") {
+    return <AddScreen machine={machine} initial={/[/:]/.test(query) ? query : ""} onBack={() => go("search")}
+      onDone={(id, committed) => {
+        setSkills(listSkills(machine.library));
+        setChosen((v) => new Set([...v, id]));
+        setQuery(id);
+        go("search");
+        setMessage(`${id}를 보관함에 등록하고 전역 선택에 넣었습니다${committed ? " · 로컬 커밋함" : ""}. Esc → Enter로 적용하세요.`);
+      }} />;
+  }
+
   if (view === "search") {
     const res = results();
     const startAt = Math.max(0, Math.min(cursor - Math.floor(LIST_WINDOW / 2), res.length - LIST_WINDOW));
@@ -119,7 +135,9 @@ export function GlobalScreen({ machine, skills, onBack }: { machine: Machine; sk
             return <Item key={s.id} selected={i === cursor} mark={on ? "[x]" : "[ ]"} on={on} label={s.id} desc={s.description} />;
           })}
         </Box>
-        <Footer keys="입력하면 바로 걸러짐   ↑↓ 이동   Enter 추가/빼기   Esc 돌아가기" />
+        {!res.length ? <Text dimColor>맞는 Skill이 없습니다. Tab을 누르면 보관함에 새 Skill을 등록합니다.</Text> : null}
+        {message ? <Text color="green">{message}</Text> : null}
+        <Footer keys="입력하면 바로 걸러짐   ↑↓ 이동   Enter 추가/빼기   Tab 새 Skill 등록   Esc 돌아가기" />
       </Box>
     );
   }
