@@ -14,6 +14,12 @@ export interface PlanInput {
   agents: AgentId[];
   mode: Mode;
   linkMode: LinkMode;
+  /**
+   * Share mode: Skill copies are committed with the project. Their exclude lines are dropped, and a
+   * Skill folder that already matches the library byte for byte (for example from a teammate's
+   * commit) is taken as Veyrix's own instead of a conflict.
+   */
+  shared?: boolean;
 }
 
 export type Op =
@@ -88,10 +94,18 @@ export function plan(input: PlanInput): Plan {
 
   // Folders we are about to fill that someone else already created are replaced as a whole.
   const replacedTrees = new Set<string>();
+  const adopted = new Set<string>();
+  const sameAsLibrary = (r: string): boolean => {
+    const onDisk = listFiles(abs(r));
+    const wanted = [...wantFiles.keys()].filter((p) => under(p, r)).map((p) => p.slice(r.length + 1)).sort();
+    if (onDisk.join("\n") !== wanted.join("\n")) return false;
+    return onDisk.every((rel) => { const e = entryAt(abs(`${r}/${rel}`)); return e.type === "file" && e.sha === wantFiles.get(`${r}/${rel}`)!.sha; });
+  };
   for (const r of roots) {
     const e = entryAt(abs(r));
     if (e.type === "missing") continue;
     if (e.type === "dir" && ownsUnder(r)) continue;
+    if (input.shared && e.type === "dir" && r.startsWith(".agents/skills/") && sameAsLibrary(r)) { adopted.add(r); continue; }
     if (e.type === "link" && prevLinks[r] !== undefined) { // owned link from an earlier link mode → copies
       ops.push({ kind: "unlink", path: r });
       replacedTrees.add(r);
@@ -125,6 +139,7 @@ export function plan(input: PlanInput): Plan {
 
   // Wanted files.
   for (const [p, w] of wantFiles) {
+    if ([...adopted].some((t) => under(p, t))) continue; // identical to the library; nothing to write
     if (inReplaced(p)) {
       ops.push({ kind: "write", path: p, ...w, change: "create" });
       continue;
@@ -178,13 +193,13 @@ export function plan(input: PlanInput): Plan {
 
   const linkPaths = [...wantLinks.keys(), ...[...roots].filter((r) => !r.startsWith(".agents/"))];
   const exclude = skills.length
-    ? [...new Set([...skills.map((id) => `/.agents/skills/${id}/`), ...linkPaths.map((p) => `/${p}`), "/.veyrix/"])].sort()
+    ? [...new Set([...(input.shared ? [] : skills.map((id) => `/.agents/skills/${id}/`)), ...linkPaths.map((p) => `/${p}`), "/.veyrix/"])].sort()
     : [];
   const next: State | null = skills.length
     ? {
         schema: 1, tool: "veyrix2", mode: input.mode, linkMode: input.linkMode, agents, skills,
         files: Object.fromEntries([...wantFiles].map(([p, w]) => [p, w.sha])),
-        links: Object.fromEntries(wantLinks), exclude,
+        links: Object.fromEntries(wantLinks), exclude, ...(input.shared ? { shared: true as const } : {}),
       }
     : null;
 
@@ -193,7 +208,7 @@ export function plan(input: PlanInput): Plan {
   if (!excludePath) notes.push("Not a Git repository: nothing to exclude from Git.");
   else {
     const tracked = trackedPaths(root, [...roots, ...wantLinks.keys()]);
-    if (tracked.length) notes.push(`Git already tracks ${tracked.length} file(s) here; exclude rules do not untrack them. Use share mode or untrack them yourself.`);
+    if (tracked.length && !input.shared) notes.push(`Git already tracks ${tracked.length} file(s) here; exclude rules do not untrack them. Use share mode or untrack them yourself.`);
   }
 
   const blocked = conflicts.some((c) => c.resolution === "blocked");

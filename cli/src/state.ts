@@ -18,6 +18,8 @@ export interface State {
   links: Record<string, string>;
   /** Lines of the Veyrix block in `.git/info/exclude`. */
   exclude: string[];
+  /** Present when the project is in share mode (Skill copies committed with the project). */
+  shared?: true;
 }
 
 export const STATE_DIR = ".veyrix";

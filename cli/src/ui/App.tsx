@@ -12,8 +12,9 @@ import { plan, type Plan } from "../plan.js";
 import { userHome, type Mode } from "../platform.js";
 import { projectFor, readSelection, selectedSkills, selectionPath, writeSelection, type ProjectRef } from "../selection.js";
 import { readState, type State } from "../state.js";
+import { effectiveSelection, saveShared, shareProject, unshareProject, SHARE_FILE } from "../share.js";
 
-type Screen = "agents" | "mode" | "library" | "setupDone" | "home" | "search" | "projAgents" | "confirm" | "done" | "error";
+type Screen = "agents" | "mode" | "library" | "setupDone" | "home" | "search" | "projAgents" | "confirm" | "done" | "share" | "error";
 
 interface Ctx {
   machine: Machine;
@@ -24,6 +25,8 @@ interface Ctx {
   applied: State | null;
   firstVisit: boolean;
   library: LibraryStatus;
+  /** Share mode: the team selection in veyrix.json is in force. */
+  shared: boolean;
 }
 
 type Row = { kind: "kit"; s: Suggestion } | { kind: "added"; id: string } | { kind: "more"; hidden: number } | { kind: "search" } | { kind: "agents" };
@@ -71,6 +74,7 @@ export function App({ cwd, start = "auto" }: AppProps): React.JSX.Element {
   const [current, setCurrent] = useState<Plan | null>(null);
   const [lastApplied, setLastApplied] = useState<Plan | null>(null);
   const [selectionCommitted, setSelectionCommitted] = useState(false);
+  const [untrack, setUntrack] = useState(false);
 
   const go = (s: Screen, c = 0) => { setScreen(s); setCursor(c); setMessage(""); };
   const enterProject = (m: Machine) => {
@@ -92,7 +96,7 @@ export function App({ cwd, start = "auto" }: AppProps): React.JSX.Element {
       return plan({
         root: ctx.project.root, library: ctx.machine.library,
         skills: selectedSkills(kitsOn, added, ctx.kits).filter((s) => !skip.has(s)),
-        agents: projectAgents(), mode: ctx.machine.mode, linkMode: ctx.machine.linkMode,
+        agents: projectAgents(), mode: ctx.machine.mode, linkMode: ctx.machine.linkMode, shared: ctx.shared,
       });
     } catch (e) {
       setMessage(errorText(e));
@@ -174,6 +178,7 @@ export function App({ cwd, start = "auto" }: AppProps): React.JSX.Element {
       } else if (input === "s") go("search");
       else if (input === "a") go("projAgents");
       else if (input === "k") setShowAll((v) => !v);
+      else if (input === "t" && ctx) { setUntrack(false); go("share"); }
       else if (input === "y" && ctx) {
         if (!isManaged(ctx.machine)) { setMessage("직접 관리하는 보관함입니다. 그 폴더에서 git으로 동기화하세요."); return; }
         try {
@@ -196,6 +201,24 @@ export function App({ cwd, start = "auto" }: AppProps): React.JSX.Element {
       }
       if (key.backspace || key.delete) { setQuery((q) => q.slice(0, -1)); setCursor(0); }
       else if (input && !key.ctrl && !key.meta && !key.tab) { setQuery((q) => q + input); setCursor(0); }
+    } else if (screen === "share" && ctx) {
+      if (key.escape) { go("home"); return; }
+      if (input === "u" && ctx.shared) { setUntrack((v) => !v); return; }
+      if (key.return) {
+        try {
+          const choice = { kits: [...kitsOn], skills: [...added], agentsOff: [...agentsOff] };
+          const r = ctx.shared
+            ? unshareProject(ctx.machine, ctx.project, ctx.kits, choice.agentsOff, { untrack, dryRun: false })
+            : shareProject(ctx.machine, ctx.project, ctx.kits, choice, false);
+          if (r.plan.blocked) { setMessage("업무 PC 모드라 멈췄습니다. 홈에서 Enter로 충돌을 확인하세요."); return; }
+          const loaded = safeLoad(ctx.machine, cwd, setFatal);
+          if (loaded) setCtx(loaded);
+          go("home");
+          setMessage(ctx.shared
+            ? `공유를 껐습니다. 선택은 보관함으로 옮겼습니다.${r.untracked.length ? " Git 추적에서 뺀 변경을 커밋하세요." : ""}`
+            : `공유 모드로 바꿨습니다. 확인 후 커밋하세요: git add ${SHARE_FILE} .agents/skills`);
+        } catch (e) { setMessage(errorText(e)); }
+      }
     } else if (screen === "projAgents") {
       if (input === " " && ctx) { const a = ctx.machine.agents[cursor]; if (a) setAgentsOff((v) => toggle(v, a) as Set<AgentId>); }
       else if (key.escape) go("home", Math.max(0, rows().length - 1));
@@ -213,6 +236,7 @@ export function App({ cwd, start = "auto" }: AppProps): React.JSX.Element {
         if (current.blocked) { setMessage("업무 PC 모드라 멈췄습니다. x로 충돌한 Skill을 빼거나 Esc로 돌아가세요."); return; }
         try {
           apply(current);
+          if (ctx.shared) saveShared(ctx.project.root, { kits: [...kitsOn], skills: [...added] });
           writeSelection(ctx.machine.library, { key: ctx.project.key, kits: [...kitsOn], skills: [...added], agentsOff: [...agentsOff] });
           let committed = false;
           try {
@@ -339,6 +363,7 @@ export function App({ cwd, start = "auto" }: AppProps): React.JSX.Element {
       <Frame>
         {header(ctx.project.name)}
         <Text dimColor>{ctx.project.key}</Text>
+        {ctx.shared ? <Text color="magenta">팀 공유 중 · {SHARE_FILE}의 선택을 따릅니다</Text> : null}
         {ctx.firstVisit ? <Text dimColor>처음 여는 프로젝트입니다. 근거가 있는 키트를 미리 체크했습니다. 확인하기 전에는 아무것도 쓰지 않습니다.</Text> : null}
         {message ? <Text color="green">{message}</Text> : null}
         <Box flexDirection="column" marginTop={1}>
@@ -356,7 +381,7 @@ export function App({ cwd, start = "auto" }: AppProps): React.JSX.Element {
           })}
         </Box>
         <Box marginTop={1}><Text dimColor>켜질 Skill {total}개 · {appliedNow ? "적용됨" : "아직 적용 안 됨"} · 보관함 {libraryLine(ctx.library)}</Text></Box>
-        <Footer keys={`↑↓ 이동   Space 켜기/끄기   Enter 확인 후 적용   s 찾기   a 에이전트   k 모든 키트   ${ctx.library.managed ? "y 동기화   " : ""}q 나가기`} />
+        <Footer keys={`↑↓ 이동   Space 켜기/끄기   Enter 확인 후 적용   s 찾기   a 에이전트   k 모든 키트   ${ctx.library.managed ? "y 동기화   " : ""}t ${ctx.shared ? "공유 끄기" : "팀 공유"}   q 나가기`} />
       </Frame>
     );
   }
@@ -380,6 +405,34 @@ export function App({ cwd, start = "auto" }: AppProps): React.JSX.Element {
           {!res.length ? <Text dimColor>맞는 Skill이 없습니다. 새 Skill은 먼저 보관함에 등록하세요.</Text> : null}
         </Box>
         <Footer keys="입력하면 바로 걸러짐   ↑↓ 이동   Enter 추가/빼기   Esc 홈으로" />
+      </Frame>
+    );
+  }
+
+  if (screen === "share") {
+    const on = !ctx.shared;
+    return (
+      <Frame>
+        {header(on ? "팀과 공유하기" : "팀 공유 끄기")}
+        <Box flexDirection="column" marginTop={1}>
+          {on ? (
+            <>
+              <Text>· {SHARE_FILE}에 지금 선택(키트·Skill)을 씁니다. 팀원과 같은 선택을 씁니다.</Text>
+              <Text>· .agents/skills/ 사본을 Git에서 더 이상 숨기지 않습니다. 커밋은 직접 합니다.</Text>
+              <Text>· 에이전트 링크(.claude/skills 등)와 .veyrix/는 계속 이 PC에만 둡니다.</Text>
+              <Text dimColor>· Veyrix 없는 팀원: Codex·Pi·OpenCode·Antigravity는 커밋된 사본을 바로 읽습니다.</Text>
+              <Text dimColor>  Claude Code·ZCode는 링크가 필요하므로 veyrix2를 한 번 실행해야 합니다.</Text>
+            </>
+          ) : (
+            <>
+              <Text>· {SHARE_FILE}의 선택을 내 보관함으로 옮기고 {SHARE_FILE}을 지웁니다.</Text>
+              <Text>· .agents/skills/ 사본을 다시 Git에서 숨깁니다.</Text>
+              <Text color={untrack ? ACCENT : undefined}>{untrack ? "[x]" : "[ ]"} 이미 커밋된 사본을 Git 추적에서 빼기 (파일은 남김) <Text dimColor>u</Text></Text>
+            </>
+          )}
+        </Box>
+        {message ? <Text color="red">{message}</Text> : null}
+        <Footer keys={`Enter ${on ? "공유하기" : "공유 끄기"}   ${on ? "" : "u 추적 빼기   "}Esc 취소`} />
       </Frame>
     );
   }
@@ -461,10 +514,11 @@ function safeLoad(machine: Machine, cwd: string, setFatal: (s: string) => void):
     if (!libraryExists(machine.library)) throw new VeyrixError("LIBRARY_MISSING", `보관함을 찾을 수 없습니다: ${machine.library}`, "veyrix2 setup으로 보관함 폴더를 다시 지정하세요.");
     const project = projectFor(resolve(cwd));
     const kits = readKits(machine.library);
-    const saved = readSelection(machine.library, project.key);
+    const eff = effectiveSelection(machine.library, project);
     return {
       machine, project, kits, suggestions: suggest(project.root, kits), skills: listSkills(machine.library),
-      applied: readState(project.root), firstVisit: saved === null, library: libraryStatus(machine.library, isManaged(machine)),
+      applied: readState(project.root), firstVisit: !eff.saved, library: libraryStatus(machine.library, isManaged(machine)),
+      shared: eff.shared,
     };
   } catch (e) {
     setFatal(errorText(e));
@@ -473,7 +527,8 @@ function safeLoad(machine: Machine, cwd: string, setFatal: (s: string) => void):
 }
 
 function savedOf(ctx: Ctx) {
-  return safe(() => readSelection(ctx.machine.library, ctx.project.key), null);
+  const eff = safe(() => effectiveSelection(ctx.machine.library, ctx.project), null);
+  return eff && eff.saved ? eff : null;
 }
 
 function initialKits(ctx: Ctx | null): Set<string> {
