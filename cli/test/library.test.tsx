@@ -160,13 +160,45 @@ describe("library sync", () => {
     assert.equal(st.ahead + st.behind, 0);
   });
 
-  it("stops when both sides have new commits", () => {
+  it("commits selections left uncommitted before pushing, and explains a missing Git identity", () => {
+    writeSelection(lib, { key: "github.com/me/pending", kits: [], skills: ["a"], agentsOff: [] });
+    const ident = { name: process.env.GIT_AUTHOR_NAME, email: process.env.GIT_AUTHOR_EMAIL, cn: process.env.GIT_COMMITTER_NAME, ce: process.env.GIT_COMMITTER_EMAIL };
+    for (const k of ["GIT_AUTHOR_NAME", "GIT_AUTHOR_EMAIL", "GIT_COMMITTER_NAME", "GIT_COMMITTER_EMAIL"]) delete process.env[k];
+    const home = process.env.HOME;
+    process.env.HOME = join(sb.base, "no-git-config");
+    // Some systems derive an identity from the host name; useConfigOnly makes the missing identity explicit.
+    Object.assign(process.env, { GIT_CONFIG_COUNT: "1", GIT_CONFIG_KEY_0: "user.useConfigOnly", GIT_CONFIG_VALUE_0: "true" });
+    try {
+      assert.throws(() => commitLibraryFiles(lib, true, [join(lib, "projects", "github.com__me__pending.json")], "x"), /no name and email/);
+    } finally {
+      for (const k of ["GIT_CONFIG_COUNT", "GIT_CONFIG_KEY_0", "GIT_CONFIG_VALUE_0"]) delete process.env[k];
+      process.env.HOME = home;
+      Object.assign(process.env, { GIT_AUTHOR_NAME: ident.name, GIT_AUTHOR_EMAIL: ident.email, GIT_COMMITTER_NAME: ident.cn, GIT_COMMITTER_EMAIL: ident.ce });
+    }
+    assert.deepEqual(syncLibrary(lib), { pulled: 0, pushed: 1 });
+    assert.match(git(remote, "log", "--oneline", "-1"), /record pending project selections/);
+  });
+
+  it("replays local selection commits on top of new remote commits", () => {
+    const other = join(sb.base, "other-pc");
+    git(sb.base, "clone", "-q", remote, other);
+    repo(other, { "skills/c/SKILL.md": "---\nname: c\ndescription: C.\n---\n" }, "tool change upstream");
+    git(other, "push", "-q", "origin", "HEAD");
+    writeSelection(lib, { key: "github.com/me/x", kits: [], skills: ["a"], agentsOff: [] });
+    commitLibraryFiles(lib, true, [join(lib, "projects", "github.com__me__x.json")], "select x");
+    assert.deepEqual(syncLibrary(lib), { pulled: 1, pushed: 1 });
+    assert.match(git(remote, "log", "--oneline", "-2"), /select x[\s\S]*tool change upstream/);
+    assert.ok(existsSync(join(lib, "skills/c/SKILL.md")));
+  });
+
+  it("stops when both sides have new commits outside projects/", () => {
     const other = join(sb.base, "other-pc");
     git(sb.base, "clone", "-q", remote, other);
     repo(other, { "x.txt": "1\n" }, "remote side");
     git(other, "push", "-q", "origin", "HEAD");
     repo(lib, { "y.txt": "2\n" }, "local side");
     assert.throws(() => syncLibrary(lib), /both have new commits/);
+    assert.equal(git(lib, "status", "--porcelain").trim(), "", "nothing left half-done");
   });
 
   it("never commits in a folder the user manages", () => {

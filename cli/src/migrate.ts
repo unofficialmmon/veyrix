@@ -110,6 +110,8 @@ export function planMigration(m: Machine, project: ProjectRef, kits: Kit[], opts
 export interface MigrationResult {
   backup: string;
   committed: boolean;
+  /** Why the selection could not be committed; it is saved and the next sync commits it. */
+  commitError?: string;
 }
 
 /**
@@ -135,13 +137,16 @@ export function applyMigration(m: Machine, project: ProjectRef, mp: MigrationPla
   if (mp.share) saveShared(root, { kits: mp.selection.kits, skills: mp.selection.skills });
   writeSelection(m.library, { key: project.key, ...mp.selection });
   let committed = false;
+  let commitError: string | undefined;
   try {
     committed = commitLibraryFiles(m.library, isManaged(m), [selectionPath(m.library, project.key)], `veyrix: migrate ${project.key} from v1`);
-  } catch { /* the selection is saved; committing can be retried with the next change */ }
+  } catch (e) {
+    commitError = e instanceof VeyrixError ? `${e.message}. ${e.nextAction}` : (e as Error).message;
+  }
   for (const p of mp.retire) {
     const abs = join(root, ...p.split("/"));
     rmSync(abs, { force: true });
     pruneEmptyDirs(dirname(abs), root);
   }
-  return { backup, committed };
+  return { backup, committed, ...(commitError ? { commitError } : {}) };
 }
