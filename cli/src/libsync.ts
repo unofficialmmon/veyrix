@@ -47,6 +47,9 @@ export interface SyncResult {
 
 /** Fetch, fast-forward only, then push local commits. Never merges or rebases on its own. */
 export function syncLibrary(lib: string): SyncResult {
+  // Selections saved while a commit could not be made (for example, no Git identity yet) are committed first.
+  const pending = runGit(lib, ["status", "--porcelain", "--", "projects"]).out.split("\n").filter(Boolean).map((l) => join(lib, l.slice(3).replace(/^"|"$/g, "")));
+  commitLibraryFiles(lib, true, pending, "veyrix: record pending project selections");
   git(lib, ["fetch", "--quiet", "origin"], "Checking the library for updates");
   const before = libraryStatus(lib, true);
   let pulled = 0;

@@ -198,6 +198,7 @@ export function migrateCommand(input: CommandInput, out: Out): number {
   }
   const r = applyMigration(m, project, mp);
   lines.push(`Migrated. Backup: ${r.backup}`);
+  if (r.commitError) lines.push(`Selection saved in the library but not committed: ${r.commitError}`);
   const sel = effectiveSelection(m.library, project);
   const p = plan({ root: project.root, library: m.library, skills: selectedSkills(sel.kits, sel.skills, kits), agents: m.agents.filter((a) => !sel.agentsOff.includes(a)), mode: m.mode, linkMode: m.linkMode, shared: sel.shared });
   if (p.blocked) {

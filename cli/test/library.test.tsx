@@ -160,6 +160,25 @@ describe("library sync", () => {
     assert.equal(st.ahead + st.behind, 0);
   });
 
+  it("commits selections left uncommitted before pushing, and explains a missing Git identity", () => {
+    writeSelection(lib, { key: "github.com/me/pending", kits: [], skills: ["a"], agentsOff: [] });
+    const ident = { name: process.env.GIT_AUTHOR_NAME, email: process.env.GIT_AUTHOR_EMAIL, cn: process.env.GIT_COMMITTER_NAME, ce: process.env.GIT_COMMITTER_EMAIL };
+    for (const k of ["GIT_AUTHOR_NAME", "GIT_AUTHOR_EMAIL", "GIT_COMMITTER_NAME", "GIT_COMMITTER_EMAIL"]) delete process.env[k];
+    const home = process.env.HOME;
+    process.env.HOME = join(sb.base, "no-git-config");
+    // Some systems derive an identity from the host name; useConfigOnly makes the missing identity explicit.
+    Object.assign(process.env, { GIT_CONFIG_COUNT: "1", GIT_CONFIG_KEY_0: "user.useConfigOnly", GIT_CONFIG_VALUE_0: "true" });
+    try {
+      assert.throws(() => commitLibraryFiles(lib, true, [join(lib, "projects", "github.com__me__pending.json")], "x"), /no name and email/);
+    } finally {
+      for (const k of ["GIT_CONFIG_COUNT", "GIT_CONFIG_KEY_0", "GIT_CONFIG_VALUE_0"]) delete process.env[k];
+      process.env.HOME = home;
+      Object.assign(process.env, { GIT_AUTHOR_NAME: ident.name, GIT_AUTHOR_EMAIL: ident.email, GIT_COMMITTER_NAME: ident.cn, GIT_COMMITTER_EMAIL: ident.ce });
+    }
+    assert.deepEqual(syncLibrary(lib), { pulled: 0, pushed: 1 });
+    assert.match(git(remote, "log", "--oneline", "-1"), /record pending project selections/);
+  });
+
   it("stops when both sides have new commits", () => {
     const other = join(sb.base, "other-pc");
     git(sb.base, "clone", "-q", remote, other);
