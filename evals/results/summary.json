@@ -3,7 +3,12 @@
   "skills": {
     "regression-proof": {
       "behavior": "NO_CLEAR_GAIN",
-      "evidence": "evals/results/2026-11-29-round1.md"
+      "cost_usd": 0.5397249,
+      "date": "2026-12-01",
+      "evidence": "evals/results/2026-12-01-plugin-eval-regression-proof-forced.json",
+      "fired_rate": 1,
+      "mean_delta": 0.11111111111111112,
+      "method": "claude plugin eval (with/without, Skill named in the task)"
     },
     "verification-before-completion": {
       "behavior": "NO_CLEAR_GAIN",

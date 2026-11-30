@@ -919,7 +919,7 @@
     },
     "regression-proof": {
       "behavior": "NO_CLEAR_GAIN",
-      "behavior_evidence": "evals/results/2026-11-29-round1.md",
+      "behavior_evidence": "evals/results/2026-12-01-plugin-eval-regression-proof-forced.json",
       "metrics": {
         "body_lines": 43,
         "body_tokens_estimate": 637,
