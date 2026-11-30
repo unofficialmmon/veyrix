@@ -51,8 +51,8 @@ describe("first run", () => {
     assert.match(frame(app), /보호 수준/);
     await press(app, KEYS.down, KEYS.enter);            // work PC → library
     assert.match(frame(app), /보관함/);
-    await press(app, KEYS.enter);                       // default folder does not exist
-    assert.match(frame(app), /없습니다/);
+    await press(app, KEYS.enter);                       // default folder does not exist and no address yet
+    assert.match(frame(app), /저장소 주소를 입력하세요/);
     assert.equal(readMachine(), null, "nothing saved yet");
     await press(app, KEYS.down, sb.library, KEYS.enter);
     assert.match(frame(app), /이 PC 설정 완료/);

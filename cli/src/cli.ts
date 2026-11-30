@@ -9,16 +9,18 @@ import { plan, type Plan } from "./plan.js";
 import { defaultLinkMode, userHome, type LinkMode, type Mode } from "./platform.js";
 import { gitRoot } from "./project.js";
 import { status, statusText } from "./status.js";
+import { libraryCommand, syncCommand } from "./libcli.js";
 
 export const VERSION = "2.0.0-alpha.0";
 
-interface Args { cmd: string; flags: Map<string, string[]>; bools: Set<string> }
+interface Args { cmd: string; rest: string[]; flags: Map<string, string[]>; bools: Set<string> }
 
 function parse(argv: string[]): Args {
   const flags = new Map<string, string[]>();
   const bools = new Set<string>();
   const BOOL = new Set(["yes", "y", "json", "help", "version"]);
   let cmd = "";
+  const rest: string[] = [];
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i]!;
     if (a.startsWith("-")) {
@@ -28,9 +30,9 @@ function parse(argv: string[]): Args {
       if (value === undefined) throw new VeyrixError("USAGE", `Missing value for ${a}`, "Run veyrix2 --help.");
       flags.set(name, [...(flags.get(name) ?? []), ...value.split(",").filter(Boolean)]);
     } else if (!cmd) cmd = a;
-    else throw new VeyrixError("USAGE", `Unexpected argument: ${a}`, "Run veyrix2 --help.");
+    else rest.push(a);
   }
-  return { cmd, flags, bools };
+  return { cmd, rest, flags, bools };
 }
 
 const HELP = `veyrix2 ${VERSION}
@@ -38,6 +40,14 @@ const HELP = `veyrix2 ${VERSION}
   veyrix2                  Open the project screen (first run opens PC setup). Prints status when not in a terminal.
   veyrix2 setup            Open the PC setup screen: agents, protection level, library.
   veyrix2 status [--json]  Print this project's status without changing anything.
+  veyrix2 sync [--yes]     Update the library (when Veyrix cloned it) and apply this project's saved selection.
+
+  Library:
+  veyrix2 library add <source> [--path DIR] [--ref REF] [--id ID] [--allow CODE,...] [--yes]
+      <source>: https://github.com/o/r/tree/<ref>/<path>, o/r/<path>[@ref], or any Git URL.
+      Scans the Skill first; findings that stop it need an explicit --allow.
+  veyrix2 library update <id> [--ref REF] [--allow CODE,...] [--yes]
+  veyrix2 library outdated | list
 
   For scripts:
   veyrix2 apply --library DIR --skill ID[,ID] [--agent ID[,ID]] [--mode personal|work]
@@ -94,6 +104,10 @@ export function main(argv: string[], out: (s: string) => void = console.log): nu
       out(json ? JSON.stringify(s, null, 2) : statusText(s));
       return 0;
     }
+    const input = { rest: args.rest, flags: args.flags, yes: args.bools.has("yes"), json, cwd: projectRoot(args) };
+    if (args.cmd === "library") return libraryCommand(input, out);
+    if (args.cmd === "sync") return syncCommand(input, out);
+    if (args.rest.length) throw new VeyrixError("USAGE", `Unexpected argument: ${args.rest[0]}`, "Run veyrix2 --help.");
     if (args.cmd === "detect") {
       const found = detectAgents(userHome());
       out(json ? JSON.stringify(found, null, 2) : found.map((a) => `${a.detected ? "found  " : "missing"}  ${a.name.padEnd(12)} ${a.path}`).join("\n"));

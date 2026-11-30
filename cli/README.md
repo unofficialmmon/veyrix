@@ -25,9 +25,35 @@ Keys: `↑↓` move, `Space` on/off, `Enter` next / review and apply, `Esc` back
   (`{"file": ["pom.xml"], "contains": "spring-boot"}`; any rule matches). Only files at the project root
   are read; project code is never run. The initial kits mirror the v1 profiles and add-ons.
 - **Selections** are saved in the library's `projects/<key>.json` (kits, added Skills, agents turned off
-  for this project). Committing and pushing the library is V3.
+  for this project).
 - **Find a Skill** searches IDs and descriptions and shows each Skill's evaluation verdict and `[제한]`
   for Skills with limitations; the review screen prints those limitations before you apply.
+
+## Library (V3)
+
+The library is the veyrix repository. In PC setup, choose one of:
+
+- **Managed by Veyrix** (`~/.veyrix/repo`, cloned from the address you type). Changing a project's
+  selection commits only that `projects/<key>.json` file locally; `y` on the project screen or
+  `veyrix2 sync` fetches, fast-forwards and pushes. If both sides have new commits, Veyrix stops and asks
+  you to resolve it with Git.
+- **A folder you manage** (for example a development checkout). Veyrix writes selections there but never
+  commits or pushes.
+
+```sh
+veyrix2 library add https://github.com/owner/repo/tree/main/skills/name   # preview: source, commit, license, abilities, findings
+veyrix2 library add owner/repo/skills/name@v1.2.0 --yes                     # add (pinned to the exact commit)
+veyrix2 library outdated                                                    # compare each added Skill with its source
+veyrix2 library update name --yes                                           # re-download, rescan, replace
+veyrix2 sync --yes                                                          # update the library, apply this project's saved selection
+```
+
+Adding a Skill downloads one commit, scans it and records `sources/<id>.json` (repository, ref, commit,
+path, license, file hashes). Files are stored without execute bits. A repository-root license is copied
+as `LICENSE.source.txt`. The scan reports abilities (`scripts`, `network`, `native-frontmatter`,
+`binary`) and stops on hidden or direction-changing characters, download-and-run (`curl … | sh`),
+decode-and-run and destructive commands. A stopping finding needs an explicit `--allow <code>`; there is
+no general override. Passing the scan does not prove a Skill is safe.
 
 ## Engine (V1)
 

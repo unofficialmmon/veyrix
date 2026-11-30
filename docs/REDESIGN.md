@@ -281,6 +281,7 @@ Windows 경로와 junction 인식은 V0에서 실측합니다.
 | V2 추천·홈 화면 | 이 PC 설정 화면, 홈 화면, Skill 찾기, 추천 근거 | 화면 스냅샷 테스트, 비TTY 출력 테스트, fixture별 추천 결과 |
 | | **진행 상황 (2026-11-30)**: 구현함. 키트 27개(`kits/`, v1 프로필·add-on 기반 + 감지 규칙), 프로젝트 선택은 `projects/<key>.json`에 저장. 보관함 로컬 커밋·push는 V3로 넘김. | Linux·Windows 테스트, 실제 PTY 실행 확인 |
 | V3 보관함 | 보관함 형식, 등록(라이선스·권한·스캔), 업데이트, 다른 PC 동기화 | 두 HOME fixture에서 같은 프로젝트 설정 재현, 음성 fixture(숨은 유니코드, `curl \| sh`) |
+| | **진행 상황 (2026-11-30)**: 구현함. 설정 화면에서 clone(관리형) 또는 직접 관리 폴더 선택, 선택 변경 시 해당 파일만 로컬 커밋, `y`/`sync`로 fetch·fast-forward·push, `library add/update/outdated/list`, `sources/<id>.json` 출처 기록, 정적 스캔과 `--allow`. 등록 화면(TUI)은 아직 명령어만. | 로컬 bare 원격 테스트, Linux·Windows, 실제 GitHub 미리보기 |
 | V4 공유 모드 | 공유·해제 | Veyrix 없는 clone에서 커밋된 Skill 확인 |
 | V5 이관 | `migrate`, 카탈로그 이전 | 7개 프로젝트 사본에서 전후 비교 |
 | V6 사용량·평가 | 사용량 집계, `claude plugin eval` 연동, 화면 표시 | 로그 fixture 파싱 테스트, 실제 평가 1건 기록 |

@@ -6,10 +6,11 @@ import { apply, undo } from "../apply.js";
 import { listSkills, searchSkills, type SkillInfo } from "../catalog.js";
 import { readKits, suggest, type Kit, type Suggestion } from "../kits.js";
 import { VeyrixError } from "../library.js";
-import { defaultLibrary, libraryExists, readMachine, writeMachine, type Machine } from "../machine.js";
+import { defaultLibrary, isManaged, libraryExists, readMachine, writeMachine, type Machine } from "../machine.js";
+import { cloneLibrary, commitLibraryFiles, libraryStatus, syncLibrary, type LibraryStatus } from "../libsync.js";
 import { plan, type Plan } from "../plan.js";
 import { userHome, type Mode } from "../platform.js";
-import { projectFor, readSelection, selectedSkills, writeSelection, type ProjectRef } from "../selection.js";
+import { projectFor, readSelection, selectedSkills, selectionPath, writeSelection, type ProjectRef } from "../selection.js";
 import { readState, type State } from "../state.js";
 
 type Screen = "agents" | "mode" | "library" | "setupDone" | "home" | "search" | "projAgents" | "confirm" | "done" | "error";
@@ -22,6 +23,7 @@ interface Ctx {
   skills: SkillInfo[];
   applied: State | null;
   firstVisit: boolean;
+  library: LibraryStatus;
 }
 
 type Row = { kind: "kit"; s: Suggestion } | { kind: "added"; id: string } | { kind: "more"; hidden: number } | { kind: "search" } | { kind: "agents" };
@@ -56,6 +58,7 @@ export function App({ cwd, start = "auto" }: AppProps): React.JSX.Element {
   const [setupMode, setSetupMode] = useState<Mode>(initialMachine?.mode ?? "personal");
   const [libChoice, setLibChoice] = useState(0);
   const [libInput, setLibInput] = useState(initialMachine && initialMachine.library !== defaultLibrary() ? initialMachine.library : "");
+  const [urlInput, setUrlInput] = useState("");
 
   // Project
   const [ctx, setCtx] = useState<Ctx | null>(() => (initialMachine && start !== "setup" ? safeLoad(initialMachine, cwd, setFatal) : null));
@@ -67,6 +70,7 @@ export function App({ cwd, start = "auto" }: AppProps): React.JSX.Element {
   const [skipped, setSkipped] = useState<Set<string>>(new Set());
   const [current, setCurrent] = useState<Plan | null>(null);
   const [lastApplied, setLastApplied] = useState<Plan | null>(null);
+  const [selectionCommitted, setSelectionCommitted] = useState(false);
 
   const go = (s: Screen, c = 0) => { setScreen(s); setCursor(c); setMessage(""); };
   const enterProject = (m: Machine) => {
@@ -126,21 +130,32 @@ export function App({ cwd, start = "auto" }: AppProps): React.JSX.Element {
       if (key.return) { setSetupMode(cursor === 1 ? "work" : "personal"); go("library", libChoice); }
       else if (key.escape) go("agents");
     } else if (screen === "library") {
-      if (cursor === 1 && !key.return && !key.escape) {
-        if (key.backspace || key.delete) setLibInput((v) => v.slice(0, -1));
-        else if (input && !key.ctrl && !key.meta && !key.tab) setLibInput((v) => v + input);
+      const def = defaultLibrary();
+      const typingUrl = cursor === 0 && !libraryExists(def);
+      if ((typingUrl || cursor === 1) && !key.return && !key.escape) {
+        const set = typingUrl ? setUrlInput : setLibInput;
+        if (key.backspace || key.delete) set((v) => v.slice(0, -1));
+        else if (input && !key.ctrl && !key.meta && !key.tab) set((v) => v + input);
         return;
       }
       if (key.escape) go("mode", setupMode === "work" ? 1 : 0);
       else if (key.return) {
-        const lib = cursor === 0 ? defaultLibrary() : resolve(libInput.trim());
-        if (cursor === 1 && !libInput.trim()) { setMessage("skills/ 폴더가 있는 위치를 입력하세요."); return; }
-        if (!libraryExists(lib)) {
-          setMessage(cursor === 0 ? `없습니다: ${lib}. 다른 폴더를 지정하세요 (받아오기는 V3에서 지원).` : `skills/ 폴더가 없습니다: ${lib}`);
+        const agents = AGENTS.filter((a) => setupAgents[a.id]).map((a) => a.id);
+        if (cursor === 0) {
+          if (!libraryExists(def)) {
+            if (!urlInput.trim()) { setMessage("veyrix 저장소 주소를 입력하세요. 예: git@github.com:me/veyrix.git"); return; }
+            try { cloneLibrary(urlInput.trim(), def); } catch (e) { setMessage(errorText(e)); return; }
+          }
+          setLibChoice(0);
+          writeMachine({ agents, mode: setupMode, library: def, sync: "git" });
+          go("setupDone");
           return;
         }
-        setLibChoice(cursor);
-        writeMachine({ agents: AGENTS.filter((a) => setupAgents[a.id]).map((a) => a.id), mode: setupMode, library: lib });
+        const lib = resolve(libInput.trim());
+        if (!libInput.trim()) { setMessage("skills/ 폴더가 있는 위치를 입력하세요."); return; }
+        if (!libraryExists(lib)) { setMessage(`skills/ 폴더가 없습니다: ${lib}`); return; }
+        setLibChoice(1);
+        writeMachine({ agents, mode: setupMode, library: lib, sync: "none" });
         go("setupDone");
       }
     } else if (screen === "setupDone") {
@@ -159,6 +174,15 @@ export function App({ cwd, start = "auto" }: AppProps): React.JSX.Element {
       } else if (input === "s") go("search");
       else if (input === "a") go("projAgents");
       else if (input === "k") setShowAll((v) => !v);
+      else if (input === "y" && ctx) {
+        if (!isManaged(ctx.machine)) { setMessage("직접 관리하는 보관함입니다. 그 폴더에서 git으로 동기화하세요."); return; }
+        try {
+          const r = syncLibrary(ctx.machine.library);
+          const loaded = safeLoad(ctx.machine, cwd, setFatal);
+          if (loaded) setCtx(loaded);
+          setMessage(`보관함 동기화: 받음 ${r.pulled} · 올림 ${r.pushed}`);
+        } catch (e) { setMessage(errorText(e)); }
+      }
       else if (input === "q") exit();
     } else if (screen === "search") {
       if (key.escape) { go("home", Math.max(0, rows().length - 2)); return; }
@@ -190,8 +214,13 @@ export function App({ cwd, start = "auto" }: AppProps): React.JSX.Element {
         try {
           apply(current);
           writeSelection(ctx.machine.library, { key: ctx.project.key, kits: [...kitsOn], skills: [...added], agentsOff: [...agentsOff] });
+          let committed = false;
+          try {
+            committed = commitLibraryFiles(ctx.machine.library, isManaged(ctx.machine), [selectionPath(ctx.machine.library, ctx.project.key)], `veyrix: select skills for ${ctx.project.key}`);
+          } catch (e) { setMessage(`선택은 저장했지만 커밋하지 못했습니다: ${errorText(e)}`); }
           setLastApplied(current);
-          setCtx({ ...ctx, applied: readState(ctx.project.root), firstVisit: false });
+          setSelectionCommitted(committed);
+          setCtx({ ...ctx, applied: readState(ctx.project.root), firstVisit: false, library: libraryStatus(ctx.machine.library, isManaged(ctx.machine)) });
           go("done");
         } catch (e) { setMessage(errorText(e)); }
       }
@@ -273,11 +302,14 @@ export function App({ cwd, start = "auto" }: AppProps): React.JSX.Element {
         <Text bold>Veyrix 설정 (3/3) — 보관함</Text>
         <Text dimColor>보관함은 veyrix 저장소입니다: skills/, kits/, projects/</Text>
         <Box flexDirection="column" marginTop={1}>
-          <Text color={cursor === 0 ? ACCENT : undefined}>{cursor === 0 ? "› " : "  "}{def} 사용  <Text dimColor>{libraryExists(def) ? "준비됨" : "아직 받지 않음"}</Text></Text>
-          <Text color={cursor === 1 ? ACCENT : undefined}>{cursor === 1 ? "› " : "  "}다른 폴더: <Text inverse={cursor === 1}>{libInput || " "}</Text></Text>
+          <Text color={cursor === 0 ? ACCENT : undefined}>{cursor === 0 ? "› " : "  "}veyrix 저장소를 {tildify(def)}에 두고 Veyrix가 관리  <Text dimColor>{libraryExists(def) ? "준비됨" : "아직 받지 않음"}</Text></Text>
+          {!libraryExists(def) ? <Text color={cursor === 0 ? ACCENT : undefined}>    저장소 주소: <Text inverse={cursor === 0}>{urlInput || " "}</Text></Text> : null}
+          <Text dimColor>    선택을 바꾸면 로컬 커밋, 동기화(y) 때 push합니다.</Text>
+          <Text color={cursor === 1 ? ACCENT : undefined}>{cursor === 1 ? "› " : "  "}다른 폴더를 직접 관리: <Text inverse={cursor === 1}>{libInput || " "}</Text></Text>
+          <Text dimColor>    Veyrix는 이 폴더에 커밋하지 않습니다 (개발용 checkout 등).</Text>
         </Box>
         {message ? <Text color="red">{message}</Text> : null}
-        <Footer keys={cursor === 1 ? "경로 입력   Enter 저장   Esc 이전" : "↑↓ 선택   Enter 저장   Esc 이전"} />
+        <Footer keys={cursor === 1 || !libraryExists(def) ? "입력   ↑↓ 선택   Enter 저장(받기)   Esc 이전" : "↑↓ 선택   Enter 저장   Esc 이전"} />
       </Frame>
     );
   }
@@ -323,8 +355,8 @@ export function App({ cwd, start = "auto" }: AppProps): React.JSX.Element {
             return <Item key="agents" selected={sel} mark=" ⚙" label="에이전트" desc={`${projectAgents().map((a) => agentById(a).name).join(" · ") || "없음"}  (a)`} />;
           })}
         </Box>
-        <Box marginTop={1}><Text dimColor>켜질 Skill {total}개 · {appliedNow ? "적용됨" : "아직 적용 안 됨"}</Text></Box>
-        <Footer keys="↑↓ 이동   Space 켜기/끄기   Enter 확인 후 적용   s 찾기   a 에이전트   k 모든 키트   q 나가기" />
+        <Box marginTop={1}><Text dimColor>켜질 Skill {total}개 · {appliedNow ? "적용됨" : "아직 적용 안 됨"} · 보관함 {libraryLine(ctx.library)}</Text></Box>
+        <Footer keys={`↑↓ 이동   Space 켜기/끄기   Enter 확인 후 적용   s 찾기   a 에이전트   k 모든 키트   ${ctx.library.managed ? "y 동기화   " : ""}q 나가기`} />
       </Frame>
     );
   }
@@ -407,7 +439,7 @@ export function App({ cwd, start = "auto" }: AppProps): React.JSX.Element {
         <Text>켜진 Skill: {s.after.length ? s.after.join(", ") : "없음"}</Text>
         {lastApplied.conflicts.some((c) => c.resolution === "overwrite") ? <Text color="yellow">덮어쓴 파일은 ~/.veyrix/backups 에 백업했습니다.</Text> : null}
         {lastApplied.excludePath ? <Text>.git/info/exclude로 Git에서 제외했습니다.</Text> : null}
-        <Text>선택을 보관함(projects/)에 저장했습니다.</Text>
+        <Text>선택을 보관함(projects/)에 저장했습니다{selectionCommitted ? " · 로컬 커밋함, 동기화(y) 때 push" : ""}.</Text>
         <Box marginTop={1}><Text dimColor>에이전트를 다시 시작하면 새 Skill을 찾습니다.</Text></Box>
         {message ? <Text color="red">{message}</Text> : null}
         <Footer keys="z 되돌리기   Enter 프로젝트로   q 나가기" />
@@ -432,7 +464,7 @@ function safeLoad(machine: Machine, cwd: string, setFatal: (s: string) => void):
     const saved = readSelection(machine.library, project.key);
     return {
       machine, project, kits, suggestions: suggest(project.root, kits), skills: listSkills(machine.library),
-      applied: readState(project.root), firstVisit: saved === null,
+      applied: readState(project.root), firstVisit: saved === null, library: libraryStatus(machine.library, isManaged(machine)),
     };
   } catch (e) {
     setFatal(errorText(e));
@@ -457,6 +489,13 @@ function toggle<T>(set: Set<T>, value: T): Set<T> {
 }
 
 const box = (on: boolean | undefined) => (on ? "[x]" : "[ ]");
+
+function libraryLine(l: LibraryStatus): string {
+  if (!l.managed) return "직접 관리";
+  if (!l.branch) return "Git 저장소 아님";
+  const parts = [l.ahead ? `push 대기 ${l.ahead}` : "", l.behind ? `받을 변경 ${l.behind}` : ""].filter(Boolean);
+  return parts.length ? parts.join(" · ") : "최신";
+}
 
 function summarize(p: Plan) {
   const before = p.prev?.skills ?? [];
