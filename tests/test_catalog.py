@@ -310,3 +310,40 @@ class InstructionIndexTests(FixtureCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class RegisteredSkillTests(FixtureCase):
+    """Skills added later with `veyrix2 library add` live in skills/ + sources/<id>.json, not in catalog/*.json."""
+
+    def register(self, name='fresh-skill', body=None):
+        files = {'SKILL.md': body or f'---\nname: {name}\ndescription: A newly registered Skill.\n---\nBody\n', 'LICENSE': 'MIT License\n'}
+        for rel, text in files.items():
+            write(self.root, f'skills/{name}/{rel}', text)
+        record = {'schema': 1, 'id': name, 'repository': 'https://example.invalid/r.git', 'ref': None, 'commit': 'a' * 40,
+                  'path': f'skills/{name}', 'license': 'MIT', 'licenseFile': 'LICENSE', 'capabilities': [], 'allowed': [],
+                  'added': '2026-12-01T00:00:00Z',
+                  'files': {rel: hashlib.sha256(text.encode()).hexdigest() for rel, text in files.items()}}
+        write(self.root, f'sources/{name}.json', json.dumps(record))
+
+    def test_registered_skill_passes_and_keeps_quality_fresh(self):
+        self.register()
+        result = checker.check(self.root)
+        self.assertEqual(result['result'], 'PASS')
+        self.assertNotIn('fresh-skill', checker.compute_quality(self.root)['skills'])
+
+    def test_unregistered_folder_and_edited_registered_file_fail(self):
+        write(self.root, 'skills/stray/SKILL.md', '---\nname: stray\ndescription: d\n---\n')
+        self.assert_code('CATALOG', 'neither in the catalog nor registered')
+        (self.root / 'skills/stray/SKILL.md').unlink()
+        (self.root / 'skills/stray').rmdir()
+        self.register()
+        write(self.root, 'skills/fresh-skill/SKILL.md', '---\nname: fresh-skill\ndescription: edited\n---\n')
+        self.assert_code('HASH', 'fresh-skill/SKILL.md')
+
+    def test_verdict_for_registered_skill_is_accepted_without_a_quality_entry(self):
+        self.register()
+        write(self.root, 'evals/results/x.json', '{}\n')
+        summary = read_json(self.root / 'evals/results/summary.json')
+        summary['skills']['fresh-skill'] = {'behavior': 'IMPROVED', 'evidence': 'evals/results/x.json'}
+        write(self.root, 'evals/results/summary.json', json.dumps(summary))
+        self.assertEqual(checker.check(self.root)['result'], 'PASS')

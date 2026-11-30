@@ -105,4 +105,7 @@ v1 카탈로그 출처는 `veyrix2 library import-v1`로 `sources/<id>.json`에 
 
 - 화면·명령어 출력 언어 통일(#49), Skill 등록 화면(#48), 평가 자동 실행(`veyrix2 eval`, #50·#52)은 끝났습니다. 평가 결과는 [evals/results/2026-12-01-round2.md](../evals/results/2026-12-01-round2.md).
 - 실제 로딩(2026-12-01, canary Skill): Claude Code, Codex, Pi(신뢰한 프로젝트에서만), OpenCode, ZCode 0.17.1, Antigravity CLI 모두 ACTUAL. ZCode는 `.agents/skills`를 직접 읽으므로 v2는 `.zcode/skills` 링크를 더 만들지 않고, 이전에 만든 소유 링크는 다음 적용 때 지웁니다.
-- **v1 CLI(`veyrix`)를 제거했습니다 (2026-12-01).** 사용자가 결정했습니다(다른 PC에서 v1을 쓰지 않음). `src/veyrix/`, `pyproject.toml`, v1 래퍼(`commands/`, `pi-prompts/`), `profiles/`, `addons/`, v1 전용 테스트와 문서를 지웠습니다. `veyrix2 migrate`와 `veyrix2 global migrate`는 v1 상태 파일을 계속 읽으므로 남은 v1 프로젝트도 이관할 수 있습니다. 다만 두 명령이 "v1 CLI로 먼저 고치세요"라고 안내하는 경우(OMO 경로, 손상된 v1 전역 lock 등)는 이제 v1 CLI가 없으므로 이전 커밋의 v1 CLI를 쓰거나 손으로 정리해야 합니다.
+- **v1 CLI(`veyrix`)를 제거했습니다 (2026-12-01).** 사용자가 결정했습니다(다른 PC에서 v1을 쓰지 않음). `src/veyrix/`, `pyproject.toml`, v1 래퍼(`commands/`, `pi-prompts/`), `profiles/`, `addons/`, v1 전용 테스트와 문서를 지웠습니다. `veyrix2 migrate`와 `veyrix2 global migrate`는 v1 상태 파일을 계속 읽으므로 남은 v1 프로젝트도 이관할 수 있습니다. 이관할 수 없는 경우(OMO 경로, 손상된 v1 lock 등)의 안내는 v1 CLI 대신 백업·Git 기록에서 복원하거나 v1 파일을 지우고 `veyrix2`로 새로 고르라고 바뀌었습니다.
+- `veyrix2 library add`로 등록한 Skill은 `catalog/*.json`이 아니라 `sources/<id>.json`으로 검사합니다(`tools/check_catalog.py`의 `check_registered`, 파일 sha256 일치). 정적 품질 표(`catalog/quality.json`)는 큐레이션한 카탈로그만 다루고, 등록한 Skill의 평가 판정은 `evals/results/summary.json`에서 읽습니다. 이전에는 등록하면 카탈로그 검사가 실패했습니다.
+
+남은 일은 없습니다.

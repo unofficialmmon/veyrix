@@ -250,8 +250,22 @@ def skill_quality(skill_dir: Path) -> dict:
 BEHAVIOR_VERDICTS = {"NOT_RUN", "IMPROVED", "NO_CLEAR_GAIN", "WORSE"}
 
 
+def catalog_ids(root: Path) -> set[str]:
+    """Skills curated in catalog/skills.json or catalog/additions.json (not ones registered later by veyrix2)."""
+    ids: set[str] = set()
+    for name in ("skills.json", "additions.json"):
+        path = root / "catalog" / name
+        if path.exists():
+            ids |= set(load_json(path.read_bytes()).get("skills", {}))
+    return ids
+
+
 def compute_quality(root: Path) -> dict:
-    skills = {d.name: skill_quality(d) for d in sorted((root / "skills").iterdir()) if (d / "SKILL.md").is_file()}
+    # Static quality covers the curated catalog. Skills registered later with `veyrix2 library add` are
+    # checked against their sources/<id>.json record instead, so registering one never makes this file stale.
+    curated = catalog_ids(root)
+    skills = {d.name: skill_quality(d) for d in sorted((root / "skills").iterdir())
+              if (d / "SKILL.md").is_file() and d.name in curated}
     summary_path = root / "evals/results/summary.json"
     if summary_path.exists():
         # Behavior (T2) verdicts come only from recorded evaluations, never from static checks.
@@ -259,8 +273,11 @@ def compute_quality(root: Path) -> dict:
         require(isinstance(summary, dict) and summary.get("schema") == 1 and isinstance(summary.get("skills"), dict),
                 "QUALITY", "Invalid evals/results/summary.json")
         for name, record in summary["skills"].items():
-            require(name in skills and isinstance(record, dict) and record.get("behavior") in BEHAVIOR_VERDICTS
+            require((root / "skills" / name / "SKILL.md").is_file() and isinstance(record, dict)
+                    and record.get("behavior") in BEHAVIOR_VERDICTS
                     and (root / str(record.get("evidence", ""))).is_file(), "QUALITY", f"Invalid behavior record: {name}")
+            if name not in skills:
+                continue  # a registered (non-catalog) Skill: veyrix2 reads its verdict from summary.json
             skills[name]["behavior"] = record["behavior"]
             skills[name]["behavior_evidence"] = record["evidence"]
     return {"schema": 1, "generated_by": "tools/check_catalog.py --write-quality", "criteria": QUALITY_CRITERIA,
@@ -297,6 +314,28 @@ def check_instructions(root: Path) -> int:
     return len(actual)
 
 
+def check_registered(root: Path, names: set[str]) -> set[str]:
+    """Skill folders outside the curated catalog must be registered by `veyrix2 library add`: a
+    sources/<id>.json record whose sha256 file list matches the folder exactly."""
+    for name in sorted(names):
+        folder = root / "skills" / name
+        record_path = root / "sources" / (name + ".json")
+        require(ID.fullmatch(name) is not None and folder.is_dir() and record_path.is_file(), "CATALOG",
+                f"skills/{name} is neither in the catalog nor registered (sources/{name}.json)")
+        record = load_json(record_path.read_bytes())
+        files = record.get("files")
+        require(record.get("id") == name and isinstance(files, dict) and "SKILL.md" in files, "REGISTERED", name)
+        require(not any(p.is_symlink() for p in folder.rglob("*")), "SYMLINK", name)
+        actual = {p.relative_to(folder).as_posix() for p in folder.rglob("*") if p.is_file()}
+        require(actual == set(files), "INVENTORY", name)
+        for rel, expected in files.items():
+            safe_rel(rel)
+            require(hashlib.sha256((folder / rel).read_bytes()).hexdigest() == expected, "HASH", f"{name}/{rel}")
+        front = load_yaml((folder / "SKILL.md").read_text().split("---", 2)[1])
+        require(front.get("name") == name and isinstance(front.get("description"), str), "FRONTMATTER", name)
+    return names
+
+
 def check(root: Path) -> dict:
     catalog=load_json((root/"catalog/skills.json").read_bytes()); entries=dict(catalog["skills"])
     migration=load_json((root/"catalog/migration.json").read_bytes())
@@ -327,7 +366,8 @@ def check(root: Path) -> dict:
         check_intake(name, entry)
         entries[name]=entry
     roots={p.name for p in (root/"skills").iterdir()}
-    require(roots==set(entries),"CATALOG","Catalog and source directories differ")
+    registered=check_registered(root, roots-set(entries))
+    require(roots==set(entries)|registered,"CATALOG","Catalog and source directories differ")
     count=size=0
     for name,entry in catalog["skills"].items():
         require(bool(ID.fullmatch(name)) and entry["path"]=="skills/"+name,"PATH",name)

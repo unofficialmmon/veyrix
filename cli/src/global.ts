@@ -102,17 +102,17 @@ export function planGlobalMigration(): GlobalMigration | null {
   const receiptPath = join(dir, "managed.json");
   if (!existsSync(lockPath) && !existsSync(receiptPath)) return null;
   if (!existsSync(lockPath) || !existsSync(receiptPath)) {
-    throw new VeyrixError("V1_INCOMPLETE", "v1 전역 lock 파일과 소유 기록이 둘 다 있어야 합니다", "먼저 v1 CLI(veyrix --global sync)로 고치세요.");
+    throw new VeyrixError("V1_INCOMPLETE", "v1 전역 lock 파일과 소유 기록이 둘 다 있어야 합니다", "~/.veyrix/backups나 다른 백업에서 빠진 파일을 복원하세요. v1 상태가 필요 없으면 ~/.agents/veyrix/를 지우고 veyrix2 global로 새로 고르세요.");
   }
-  if (readState(home)) throw new VeyrixError("ALREADY_V2", "Veyrix 2가 이미 전역 범위를 관리합니다", "v1 CLI로 ~/.agents/veyrix를 지우거나, 백업에서 v2 상태를 복원하세요.");
+  if (readState(home)) throw new VeyrixError("ALREADY_V2", "Veyrix 2가 이미 전역 범위를 관리합니다", "~/.agents/veyrix/를 지우거나(이미 이관됨), 백업에서 v2 상태를 복원하세요.");
   const lockRaw = readFileSync(lockPath);
   const receipt = readJson<V1GlobalReceipt>(receiptPath)!;
   if (receipt.lock_sha256 !== sha256(lockRaw)) {
-    throw new VeyrixError("V1_LOCK_MODIFIED", "~/.agents/veyrix/veyrix.lock.json이 Veyrix v1 밖에서 바뀌었습니다", "파일을 복원하거나, 먼저 v1 CLI(veyrix --global sync)를 실행하세요.");
+    throw new VeyrixError("V1_LOCK_MODIFIED", "~/.agents/veyrix/veyrix.lock.json이 Veyrix v1 밖에서 바뀌었습니다", "백업에서 파일을 복원하세요. v1 상태가 필요 없으면 ~/.agents/veyrix/를 지우고 veyrix2 global로 새로 고르세요.");
   }
   const lock = JSON.parse(lockRaw.toString("utf8")) as V1GlobalLock;
   if (!Array.isArray(lock.skills) || typeof receipt.files !== "object") {
-    throw new VeyrixError("V1_INVALID", "v1 전역 상태를 읽을 수 없습니다", "v1 CLI(veyrix --global audit)로 확인하세요.");
+    throw new VeyrixError("V1_INVALID", "v1 전역 상태를 읽을 수 없습니다", "~/.agents/veyrix/의 파일을 확인하세요. 필요 없으면 지우고 veyrix2 global로 새로 고르세요.");
   }
   const owned = { files: {} as Record<string, string>, links: {} as Record<string, string> };
   const changed: string[] = [];
@@ -128,7 +128,7 @@ export function planGlobalMigration(): GlobalMigration | null {
   }
   const hosts = lock.manifest?.instruction_hosts ?? [];
   const unknown = hosts.filter((h) => !V1_HOSTS[h]);
-  if (unknown.length) throw new VeyrixError("V1_UNKNOWN_HOST", `알 수 없는 v1 지침 호스트입니다: ${unknown.join(", ")}`, "먼저 v1 CLI로 지우세요.");
+  if (unknown.length) throw new VeyrixError("V1_UNKNOWN_HOST", `알 수 없는 v1 지침 호스트입니다: ${unknown.join(", ")}`, "~/.agents/veyrix/veyrix.yml에서 그 호스트를 지우거나, v1 상태를 지우고 veyrix2 global로 새로 고르세요.");
   const retire = ["veyrix.yml", "veyrix.lock.json", "managed.json"].map((f) => `${V1_DIR}/${f}`).filter((p) => existsSync(join(home, ...p.split("/"))));
   return {
     selection: { skills: [...lock.skills].sort(), instructions: hosts.map((h) => V1_HOSTS[h]!).sort() },
