@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "key": "local/fms",
+  "kits": [
+    "web-frontend"
+  ],
+  "skills": [
+    "discover-competitive-analysis",
+    "impeccable",
+    "ui-craft",
+    "ui-craft-dense-dashboard",
+    "ui-ux-pro-max"
+  ],
+  "agentsOff": [
+    "antigravity",
+    "codex",
+    "opencode",
+    "pi",
+    "zcode"
+  ]
+}

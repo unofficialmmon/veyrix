@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "key": "github.com/unofficialmmon/atelier",
+  "kits": [
+    "react-vite"
+  ],
+  "skills": [
+    "animate",
+    "design-taste-frontend",
+    "emil-design-eng",
+    "engineering-quality",
+    "fixing-accessibility",
+    "gstack-design-review",
+    "impeccable",
+    "redesign-existing-projects",
+    "regression-proof",
+    "review-animations",
+    "security-review",
+    "ui-ux-pro-max",
+    "web-design-guidelines"
+  ],
+  "agentsOff": [
+    "antigravity",
+    "claude",
+    "codex",
+    "opencode",
+    "zcode"
+  ]
+}

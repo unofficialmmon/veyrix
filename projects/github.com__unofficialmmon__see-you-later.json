@@ -1,0 +1,25 @@
+{
+  "schema": 1,
+  "key": "github.com/unofficialmmon/see-you-later",
+  "kits": [
+    "kotlin-android"
+  ],
+  "skills": [
+    "discover-competitive-analysis",
+    "engineering-quality",
+    "impeccable",
+    "no-ai-slop",
+    "regression-proof",
+    "security-review",
+    "source-driven-development",
+    "swift-testing-expert",
+    "ui-craft",
+    "ui-craft-critique",
+    "ui-craft-heuristic"
+  ],
+  "agentsOff": [
+    "codex",
+    "opencode",
+    "zcode"
+  ]
+}
