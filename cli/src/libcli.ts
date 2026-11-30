@@ -354,9 +354,9 @@ export function evalCommand(input: CommandInput, out: Out): number {
   const skill = input.rest[0];
   if (!skill) throw new VeyrixError("USAGE", "평가할 Skill ID가 필요합니다", "예: veyrix2 eval regression-proof --runs 1");
   const num = (name: string) => { const v = first(input.flags, name); return v === undefined ? undefined : Number(v); };
-  const p = planEval(m.library, skill, { runs: num("runs"), maxCostUsd: num("max-cost-usd"), model: first(input.flags, "model") });
+  const p = planEval(m.library, skill, { runs: num("runs"), maxCostUsd: num("max-cost-usd"), model: first(input.flags, "model"), force: input.flags.has("force") });
   const head = [
-    `평가       ${p.skill}: 사례 ${p.cases.length}개 (${p.cases.join(", ")}) × ${p.runs}회 × 2조건(Skill 있음/없음) = 에이전트 실행 ${p.agentRuns}회 + 채점`,
+    `평가       ${p.skill}: 사례 ${p.cases.length}개 (${p.cases.join(", ")}) × ${p.runs}회 × 2조건(Skill 있음/없음) = 에이전트 실행 ${p.agentRuns}회 + 채점${p.force ? `\n방식       두 조건 모두 작업 앞에 "Use the ${p.skill} skill for this task."를 붙임 (Skill을 썼을 때의 효과)` : ""}`,
     `비용       모델 호출 비용이 듭니다. 상한 ${p.maxCostUsd} USD (넘으면 멈추고 부분 결과만 남김)${p.model ? ` · 모델 ${p.model}` : ""}`,
   ];
   if (!input.yes) {
@@ -365,7 +365,7 @@ export function evalCommand(input: CommandInput, out: Out): number {
   }
   out(head.join("\n"));
   const { aggregate } = runEval(m.library, p);
-  const outcome = verdictOf(p.skill, aggregate);
+  const outcome = { ...verdictOf(p.skill, aggregate), ...(p.force ? { forced: true } : {}) };
   const written = recordEval(m.library, outcome, aggregate);
   let committed = false;
   let commitError: string | undefined;

@@ -110,6 +110,8 @@ wrapped or adapted are marked not updatable.
   goes to `evals/results/<date>-plugin-eval-<id>.json`; the verdict updates `evals/results/summary.json` and
   the matching fields of `catalog/quality.json`, so the search screen and the scorecard show it. It spends
   model calls; without `--yes` it only prints the run count and the cost ceiling.
+  `--force` puts "Use the <id> skill for this task." before the task in both arms, to measure the Skill's
+  effect when it is used (agents often do not invoke a Skill on their own); its result is saved as `…-forced.json`.
   The cases grant Bash, and `claude plugin eval` runs shell tools only inside its OS sandbox: on Linux and
   WSL install `bubblewrap` and `socat` first (on this PC the first attempt was refused in every run for that
   reason; such runs record no verdict). Any run that ends with an error leaves the verdict unchanged.

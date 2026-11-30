@@ -18,7 +18,7 @@ interface Args { cmd: string; rest: string[]; flags: Map<string, string[]>; bool
 function parse(argv: string[]): Args {
   const flags = new Map<string, string[]>();
   const bools = new Set<string>();
-  const BOOL = new Set(["yes", "y", "json", "help", "version", "untrack", "share", "personal", "enable", "disable"]);
+  const BOOL = new Set(["yes", "y", "json", "help", "version", "untrack", "share", "personal", "enable", "disable", "force"]);
   let cmd = "";
   const rest: string[] = [];
   for (let i = 0; i < argv.length; i++) {
@@ -46,7 +46,7 @@ const HELP = `veyrix2 ${VERSION}
   veyrix2 migrate [--share|--personal] [--yes]   Veyrix v1 프로젝트를 Veyrix 2로 이관합니다. Skill은 바꾸지 않습니다.
   veyrix2 usage [--days N] [--enable|--disable]  이 PC의 Claude Code 기록에서 센 Skill 호출 수 (로컬에서만 읽음).
   veyrix2 scorecard [--days N]   이 프로젝트 Skill의 품질, 평가 결과, 호출 수, 크기.
-  veyrix2 eval <id> [--runs N] [--max-cost-usd USD] [--model M] [--yes]
+  veyrix2 eval <id> [--runs N] [--max-cost-usd USD] [--model M] [--force] [--yes]
       Skill 있음/없음을 claude plugin eval로 비교해 판정을 기록합니다 (모델 호출 비용이 듭니다).
 
 전역 (모든 프로젝트에 쓰는 Skill과 지침, 홈 폴더 아래):
@@ -122,7 +122,7 @@ export function main(argv: string[], out: (s: string) => void = console.log): nu
       out(json ? JSON.stringify(s, null, 2) : statusText(s));
       return 0;
     }
-    for (const b of ["untrack", "share", "personal", "enable", "disable"]) if (args.bools.has(b)) args.flags.set(b, ["true"]);
+    for (const b of ["untrack", "share", "personal", "enable", "disable", "force"]) if (args.bools.has(b)) args.flags.set(b, ["true"]);
     const input = { rest: args.rest, flags: args.flags, yes: args.bools.has("yes"), json, cwd: projectRoot(args) };
     if (args.cmd === "library") return libraryCommand(input, out);
     if (args.cmd === "global") return globalCommand(input, out);
