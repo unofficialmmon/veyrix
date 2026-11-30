@@ -219,4 +219,3 @@ export function updateSkill(lib: string, id: string, opts: { ref?: string; allow
     rmSync(p.tmp, { recursive: true, force: true });
   }
 }
-

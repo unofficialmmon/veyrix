@@ -238,4 +238,3 @@ describe("screens with a managed library", () => {
     app.unmount();
   });
 });
-
