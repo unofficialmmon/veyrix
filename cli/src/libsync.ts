@@ -58,6 +58,11 @@ export function libraryStatus(lib: string, managed: boolean): LibraryStatus {
   return { managed, branch: branch.out, ahead: ahead ?? 0, behind: behind ?? 0, dirty, remote: remote.ok ? remote.out : null };
 }
 
+/** Library paths Veyrix commits: selections, `library add/update`, and `eval` results. */
+const VEYRIX_PREFIXES = ["projects/", "skills/", "sources/", "evals/results/"];
+const VEYRIX_FILES = ["global.json", "catalog/quality.json"];
+const isVeyrixWrite = (f: string): boolean => VEYRIX_FILES.includes(f) || VEYRIX_PREFIXES.some((p) => f.startsWith(p));
+
 export interface SyncResult {
   pulled: number;
   pushed: number;
@@ -73,13 +78,14 @@ export function syncLibrary(lib: string): SyncResult {
   let pulled = 0;
   if (before.behind > 0) {
     if (before.ahead > 0) {
-      // Local commits that only record project selections replay cleanly on top of the remote: each file
-      // belongs to one project. Anything else, or a conflict, is left for the user.
+      // Local commits that touch only what Veyrix itself commits (selections, registered Skills and their
+      // sources, evaluation results) are replayed on top of the remote. Anything else, or a conflict, is
+      // left for the user.
       const touched = runGit(lib, ["diff", "--name-only", "@{upstream}...HEAD"]).out.split("\n").filter(Boolean);
-      const onlySelections = touched.length > 0 && touched.every((f) => f.startsWith("projects/") || f === "global.json");
-      const rebased = onlySelections && runGit(lib, ["rebase", "--quiet", "@{upstream}"]).ok;
+      const onlyVeyrix = touched.length > 0 && touched.every(isVeyrixWrite);
+      const rebased = onlyVeyrix && runGit(lib, ["rebase", "--quiet", "@{upstream}"]).ok;
       if (!rebased) {
-        if (onlySelections) runGit(lib, ["rebase", "--abort"]);
+        if (onlyVeyrix) runGit(lib, ["rebase", "--abort"]);
         throw new VeyrixError("LIBRARY_DIVERGED", "이 PC와 원격 보관함 양쪽에 새 커밋이 있습니다", `${lib}에서 git pull --rebase로 해결한 뒤 다시 동기화하세요.`);
       }
     } else {
