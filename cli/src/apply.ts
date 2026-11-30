@@ -41,6 +41,9 @@ export interface ApplyResult {
 /** Applies a plan: backs up whatever it replaces, then writes. Rolls back on failure. */
 export function apply(plan: Plan): ApplyResult {
   if (plan.blocked) {
+    if (plan.input.scope === "global") {
+      throw new VeyrixError("BLOCKED", `${plan.conflicts.length} path(s) in your home folder are not Veyrix's`, "Veyrix never replaces files other tools installed there. Move or remove them yourself, or leave that Skill or agent out.");
+    }
     throw new VeyrixError("BLOCKED", `${plan.conflicts.length} conflict(s) stop this change on a work PC`, "Remove the conflicting Skill from the selection, or mark this project as personal.");
   }
   if (plan.noop) return { applied: false, record: null, changes: 0 };
@@ -84,7 +87,7 @@ export function apply(plan: Plan): ApplyResult {
     for (const op of plan.ops) {
       if (op.kind === "write") {
         const existed = entryAt(abs(op.path)).type !== "missing";
-        writeFileAtomic(abs(op.path), readFileSync(op.source));
+        writeFileAtomic(abs(op.path), op.data !== undefined ? Buffer.from(op.data, "utf8") : readFileSync(op.source));
         if (!existed) record.createdFiles.push(op.path);
       }
     }

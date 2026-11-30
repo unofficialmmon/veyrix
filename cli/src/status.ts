@@ -1,7 +1,9 @@
+import { resolve } from "node:path";
 import { agentById } from "./agents.js";
 import { withCompanions } from "./catalog.js";
 import { readKits, suggest } from "./kits.js";
 import { libraryExists, readMachine } from "./machine.js";
+import { userHome } from "./platform.js";
 import { projectFor, selectedSkills } from "./selection.js";
 import { effectiveSelection } from "./share.js";
 import { readState } from "./state.js";
@@ -24,6 +26,9 @@ export function status(cwd: string): Status {
     return { machine, project: null, suggested: [], saved: null, shared: false, applied: [], wanted: [], next: "veyrix2 setup" };
   }
   const project = projectFor(cwd);
+  if (resolve(project.root) === resolve(userHome())) {
+    return { machine, project: { root: project.root, key: project.key }, suggested: [], saved: null, shared: false, applied: [], wanted: [], next: "veyrix2 global  (your home folder is not a project)" };
+  }
   const applied = readState(project.root)?.skills ?? [];
   if (!libraryExists(machine.library)) {
     return { machine, project, suggested: [], saved: null, shared: false, applied, wanted: [], next: "veyrix2 setup  (library folder not found)" };

@@ -1,5 +1,13 @@
 # Global scope (user-level Skills)
 
+> **Veyrix 2** (`veyrix2 global`, 2026-12-01) replaces the v1 commands below; see
+> [cli/README.md § Global scope](../cli/README.md#global-scope-v7). It keeps the same instruction
+> template, overlay, rendered paths, size limits and relocation refusals. Differences: the selection is
+> `global.json` in the library instead of `~/.agents/veyrix/veyrix.yml`; the ownership record is
+> `~/.veyrix/state.json`; conflicts in the home folder always stop; the rendered header names `veyrix2`;
+> project and global links never share a path, so the v1 cross-scope link exception is not needed.
+> `veyrix2 global migrate` takes over the v1 state. The rest of this page describes the v1 CLI.
+
 CLI 0.4.0 adds an explicit `--global` scope; 0.5.0 adds global instructions. It deploys user-level Skills under HOME with the same
 pin, lock, ownership receipt, preview and rollback rules as a project. It is optional: projects keep
 the Skills they need in their own pin, so a clean HOME (CI, another machine) still works.

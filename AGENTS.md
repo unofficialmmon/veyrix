@@ -31,7 +31,8 @@ Decisions and limits: `docs/REDESIGN.md` §11, `cli/README.md`, `docs/V2_MIGRATI
 - Changed decisions: suggestions read only project-root manifest files and are applied only after the
   user confirms (no silent inference); a personal PC backs up and overwrites conflicting Skill files
   with undo, a work PC stops; scan findings are allowed only per code (`--allow <code>`). There is still
-  no generic override, and CLAUDE.md, AGENTS.md, settings and credentials are never written.
+  no generic override, and project CLAUDE.md/AGENTS.md, `~/.claude/CLAUDE.md`, `~/.codex/AGENTS.md`,
+  settings and credentials are never written.
 - Project writes: selected Skill copies in `.agents/skills/<id>/`, Claude Code/ZCode links (or copies) in
   `.claude/skills/<id>` and `.zcode/skills/<id>`, `.veyrix/state.json`, one marked block in
   `.git/info/exclude`, and `veyrix.json` in share mode. `migrate` removes v1 state files and unchanged
@@ -41,6 +42,10 @@ Decisions and limits: `docs/REDESIGN.md` §11, `cli/README.md`, `docs/V2_MIGRATI
   `~/.veyrix/repo`. In a managed library Veyrix commits `projects/*.json` (and `skills/`, `sources/` via
   `library add/update`), pushes on sync, and rebases only selection-only local commits. It never commits
   a library folder the user manages.
+- Global scope (`veyrix2 global`): the selection is library `global.json`; writes only
+  `~/.agents/skills/<id>/`, links `~/.claude/skills/<id>` and `~/.zcode/skills/<id>`, the rendered
+  instruction copies listed in `docs/GLOBAL_SCOPE.md`, and `~/.veyrix/state.json`. Conflicts there always
+  stop, on any PC. `global migrate` retires `~/.agents/veyrix/` after a backup. The home folder is never a project.
 - Ownership: only files and links recorded in `.veyrix/state.json` are Veyrix's; teammates' committed
   copies count only when byte-identical to the library in share mode.
 - Verify on Linux and with native Windows Node; CI covers macOS. Real-project changes need a
