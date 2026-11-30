@@ -48,8 +48,31 @@ v1 카탈로그 출처는 `veyrix2 library import-v1`로 `sources/<id>.json`에 
 | 커밋이 같은데 v1 카탈로그가 덧붙인 라이선스 파일 때문에 "변경 1개"로 표시 | 혼란스러운 미리보기 | 커밋이 같으면 "최신"으로 표시하고 차이는 참고로만 안내 |
 | YAML 여러 줄 description(`description: |`)을 "1자"로 읽음 | 검색 설명·품질 신호가 틀림 | block scalar 읽기 추가 |
 
-## 4. 남은 일
+## 4. 원본 이관 (ACTUAL, 2026-11-30)
 
-- 원본 7개 프로젝트에 실제로 적용하는 일은 하지 않았습니다. 프로젝트마다 작업 트리 상태를 확인하고, 공유 모드 프로젝트는 이관 후 `git add veyrix.json` 및 v1 파일 삭제를 커밋해야 합니다.
-- v1 CLI(`veyrix`)는 이관이 끝날 때까지 남겨 둡니다. 이관한 프로젝트에서는 v1 CLI를 실행하지 않습니다(상태 파일이 없어 `init`부터 다시 하려 함).
+이 PC(WSL, 개인 PC, 에이전트 6개, 보관함 `~/.veyrix/repo` 관리형)에서 원본 7개를 이관했습니다. 프로젝트마다 이관 전후의 `git status`와 Skill·링크 파일 해시를 비교했고, 예상 밖 변경이 있으면 멈추도록 했습니다.
+
+| 프로젝트 | 모드 | 예상 밖 변경 | Skill·링크 파일 변경 | 이후 상태 | 남은 커밋 대상 |
+| --- | --- | --- | --- | --- | --- |
+| see-you-later | 공유 | 0 | 0 | nothing to do | v1 파일 6개 삭제, `veyrix.json` |
+| atelier | 공유 | 0 | 0 | nothing to do | v1 파일 6개 삭제, `veyrix.json` |
+| dongnemoa | 공유 | 0 | 0 | nothing to do | `veyrix.json` (v1 상태 파일은 원래 미추적) |
+| fms | 공유 | 0 | 0 | nothing to do | v1 파일 3개 삭제, `veyrix.json` |
+| inkmaid | 개인 | 0 | 0 | nothing to do | 없음 (v1 파일 미추적) |
+| microservice | 개인 | 0 | 0 | nothing to do | 없음 (v1 파일 미추적) |
+| smartfarm-flutter | 공유 | 0 | 0 | nothing to do | v1 파일 3개 삭제, `veyrix.json` |
+
+- 프로젝트 저장소에는 커밋하지 않았습니다. 모든 프로젝트에 진행 중인 변경이 있고 일부는 main이 아닌 브랜치에 있어, 이관 변경과 섞이지 않게 사용자가 커밋합니다.
+  예: `git add veyrix.json && git add -u veyrix.yml veyrix.lock.json .agents/veyrix .pi/prompts && git commit -m "chore: migrate to Veyrix 2"`
+- v1 파일은 `~/.veyrix/backups/<project>/migrate-*`에 백업했습니다.
+- 7개 프로젝트의 선택은 보관함 `projects/`에 커밋되어 원격에 push되었습니다(`e4dea73`).
+
+이관 중 발견해 고친 문제(#41): 새로 clone한 보관함에 Git 이름·이메일이 없어 선택 커밋이 실패했는데 이관이 이를 숨겼습니다. 이제 `GIT_IDENTITY`로 설정 방법을 안내하고, `sync`가 커밋되지 않은 선택을 먼저 커밋합니다. 또 보관함이 도구 저장소이기도 해서 main이 자주 움직이므로, 아직 push하지 않은 로컬 커밋이 선택 파일뿐이면 `sync`가 원격 위로 다시 얹은 뒤 push합니다.
+
+## 5. 남은 일
+
+- 각 프로젝트의 이관 변경 커밋(위 표).
+- 전역 지침·전역 Skill(v1 `--global`)은 아직 v1 CLI가 관리합니다. v2에는 전역 범위가 없습니다.
+- 행동 평가 자동 실행(`claude plugin eval`)은 보류(비용, 평가 사례 변환 필요).
+- v1 CLI(`veyrix`)는 전역 범위가 v2로 옮겨질 때까지 유지합니다. 이관한 프로젝트에서는 v1 CLI를 실행하지 않습니다.
 - 각 에이전트의 실제 Skill 로딩: NOT_RUN.
