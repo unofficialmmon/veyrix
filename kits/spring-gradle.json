@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "id": "spring-gradle",
+  "title": "Spring Boot · Gradle",
+  "skills": [
+    "java-style",
+    "spring-boot"
+  ],
+  "match": [
+    {
+      "file": [
+        "build.gradle",
+        "build.gradle.kts"
+      ],
+      "contains": "org.springframework.boot"
+    }
+  ],
+  "source": "profiles/java-spring.json"
+}

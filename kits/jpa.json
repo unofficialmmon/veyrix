@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "id": "jpa",
+  "title": "JPA",
+  "skills": [
+    "jpa-patterns"
+  ],
+  "match": [
+    {
+      "file": [
+        "pom.xml",
+        "build.gradle",
+        "build.gradle.kts"
+      ],
+      "contains": "spring-boot-starter-data-jpa"
+    },
+    {
+      "file": [
+        "pom.xml",
+        "build.gradle",
+        "build.gradle.kts"
+      ],
+      "contains": "jakarta.persistence"
+    }
+  ],
+  "source": "addons/jpa.json"
+}

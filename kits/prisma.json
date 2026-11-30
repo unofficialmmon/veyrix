@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "id": "prisma",
+  "title": "Prisma",
+  "skills": [
+    "prisma-client-api"
+  ],
+  "match": [
+    {
+      "file": [
+        "package.json"
+      ],
+      "contains": "\"@prisma/client\""
+    }
+  ],
+  "source": "addons/prisma-client.json"
+}

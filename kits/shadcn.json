@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "id": "shadcn",
+  "title": "shadcn/ui",
+  "skills": [
+    "shadcn"
+  ],
+  "match": [
+    {
+      "file": [
+        "components.json"
+      ],
+      "contains": "shadcn"
+    }
+  ],
+  "source": "addons/shadcn.json"
+}

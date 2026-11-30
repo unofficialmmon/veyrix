@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "id": "spring-security",
+  "title": "Spring Security",
+  "skills": [
+    "spring-security"
+  ],
+  "match": [
+    {
+      "file": [
+        "pom.xml",
+        "build.gradle",
+        "build.gradle.kts"
+      ],
+      "contains": "spring-boot-starter-security"
+    }
+  ],
+  "source": "addons/spring-security.json"
+}

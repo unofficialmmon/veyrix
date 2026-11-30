@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "id": "java",
+  "title": "Java",
+  "skills": [
+    "java-style"
+  ],
+  "match": [
+    {
+      "file": [
+        "pom.xml"
+      ]
+    },
+    {
+      "file": [
+        "build.gradle"
+      ]
+    }
+  ],
+  "source": "profiles/java.json"
+}

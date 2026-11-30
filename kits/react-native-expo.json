@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "id": "react-native-expo",
+  "title": "React Native · Expo",
+  "skills": [
+    "animate-expo",
+    "ui-ux-pro-max"
+  ],
+  "match": [
+    {
+      "file": [
+        "package.json"
+      ],
+      "contains": "\"expo\""
+    }
+  ],
+  "source": "profiles/react-native-expo.json"
+}

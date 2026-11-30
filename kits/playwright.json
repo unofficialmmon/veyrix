@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "id": "playwright",
+  "title": "Playwright",
+  "skills": [
+    "playwright-cli"
+  ],
+  "match": [
+    {
+      "file": [
+        "package.json"
+      ],
+      "contains": "\"@playwright/test\""
+    }
+  ],
+  "source": "addons/playwright-cli.json"
+}

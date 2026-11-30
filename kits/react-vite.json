@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "id": "react-vite",
+  "title": "React · Vite",
+  "skills": [
+    "vercel-composition-patterns",
+    "vercel-react-best-practices",
+    "vite"
+  ],
+  "match": [
+    {
+      "file": [
+        "package.json"
+      ],
+      "contains": "\"vite\""
+    }
+  ],
+  "source": "profiles/react-vite.json"
+}

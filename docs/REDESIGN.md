@@ -279,6 +279,7 @@ Windows 경로와 junction 인식은 V0에서 실측합니다.
 | V0 검증 | 화면 시안(§3) 리뷰. Windows·macOS에서 6개 에이전트의 Skill 경로와 junction 인식 실측. TS 기술 스택 확정(Ink, Node 버전, 배포 방식) | 사용자 승인, OS별 실측 기록 |
 | V1 핵심 엔진 | 배포·제거·sync, 링크 모드, 소유권, exclude 블록, 보호 수준, 백업·되돌리기 | Linux·macOS·Windows CI에서 임시 Git 저장소 fixture 테스트(음성 케이스 포함) |
 | V2 추천·홈 화면 | 이 PC 설정 화면, 홈 화면, Skill 찾기, 추천 근거 | 화면 스냅샷 테스트, 비TTY 출력 테스트, fixture별 추천 결과 |
+| | **진행 상황 (2026-11-30)**: 구현함. 키트 27개(`kits/`, v1 프로필·add-on 기반 + 감지 규칙), 프로젝트 선택은 `projects/<key>.json`에 저장. 보관함 로컬 커밋·push는 V3로 넘김. | Linux·Windows 테스트, 실제 PTY 실행 확인 |
 | V3 보관함 | 보관함 형식, 등록(라이선스·권한·스캔), 업데이트, 다른 PC 동기화 | 두 HOME fixture에서 같은 프로젝트 설정 재현, 음성 fixture(숨은 유니코드, `curl \| sh`) |
 | V4 공유 모드 | 공유·해제 | Veyrix 없는 clone에서 커밋된 Skill 확인 |
 | V5 이관 | `migrate`, 카탈로그 이전 | 7개 프로젝트 사본에서 전후 비교 |

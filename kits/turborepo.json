@@ -1,0 +1,16 @@
+{
+  "schema": 1,
+  "id": "turborepo",
+  "title": "Turborepo",
+  "skills": [
+    "turborepo"
+  ],
+  "match": [
+    {
+      "file": [
+        "turbo.json"
+      ]
+    }
+  ],
+  "source": "addons/turborepo.json"
+}

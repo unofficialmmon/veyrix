@@ -1,0 +1,58 @@
+import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { join } from "node:path";
+import { readJson } from "./fsutil.js";
+import { SKILL_ID } from "./library.js";
+
+export interface SkillInfo {
+  id: string;
+  description: string;
+  /** `conditional` Skills carry limitations the user must read before enabling them. */
+  status: "available" | "conditional" | "unknown";
+  limitations: string[];
+  /** Behavioral evaluation verdict: IMPROVED, NO_CLEAR_GAIN, WORSE or NOT_RUN. */
+  evidence: string;
+}
+
+interface CatalogEntry { status?: string; limitations?: string[] }
+
+function frontmatterDescription(path: string): string {
+  try {
+    const text = readFileSync(path, "utf8");
+    if (!text.startsWith("---")) return "";
+    const head = text.slice(3, text.indexOf("\n---", 3));
+    const m = /^description:\s*(.+)$/m.exec(head);
+    return m ? m[1]!.trim().replace(/^["']|["']$/g, "") : "";
+  } catch {
+    return "";
+  }
+}
+
+/** Every Skill in the library with what the search screen shows. */
+export function listSkills(library: string): SkillInfo[] {
+  const dir = join(library, "skills");
+  if (!existsSync(dir)) return [];
+  const entries: Record<string, CatalogEntry> = {};
+  for (const f of ["skills.json", "additions.json"]) {
+    const c = readJson<{ skills?: Record<string, CatalogEntry> }>(join(library, "catalog", f));
+    Object.assign(entries, c?.skills ?? {});
+  }
+  const quality = readJson<{ skills?: Record<string, { behavior?: string }> }>(join(library, "catalog", "quality.json"))?.skills ?? {};
+  return readdirSync(dir).filter((id) => SKILL_ID.test(id) && existsSync(join(dir, id, "SKILL.md"))).sort().map((id) => {
+    const e = entries[id];
+    const status = e?.status === "available" || e?.status === "conditional" ? e.status : "unknown";
+    return {
+      id,
+      description: frontmatterDescription(join(dir, id, "SKILL.md")),
+      status,
+      limitations: status === "conditional" ? (e?.limitations ?? []) : [],
+      evidence: quality[id]?.behavior ?? "NOT_RUN",
+    };
+  });
+}
+
+/** Simple search: every word must appear in the ID or description. */
+export function searchSkills(all: SkillInfo[], query: string): SkillInfo[] {
+  const words = query.toLowerCase().split(/\s+/).filter(Boolean);
+  if (!words.length) return all;
+  return all.filter((s) => words.every((w) => s.id.includes(w) || s.description.toLowerCase().includes(w)));
+}

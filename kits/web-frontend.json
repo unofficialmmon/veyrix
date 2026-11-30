@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "id": "web-frontend",
+  "title": "Web frontend",
+  "skills": [
+    "frontend-design",
+    "web-design-guidelines"
+  ],
+  "match": [
+    {
+      "file": [
+        "package.json"
+      ],
+      "contains": "\"react\""
+    },
+    {
+      "file": [
+        "package.json"
+      ],
+      "contains": "\"vue\""
+    },
+    {
+      "file": [
+        "package.json"
+      ],
+      "contains": "\"svelte\""
+    }
+  ],
+  "source": "profiles/frontend-web.json"
+}

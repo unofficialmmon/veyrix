@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "id": "navigation-3",
+  "title": "Navigation 3",
+  "skills": [
+    "navigation-3"
+  ],
+  "match": [
+    {
+      "file": [
+        "build.gradle",
+        "build.gradle.kts"
+      ],
+      "contains": "androidx.navigation3"
+    }
+  ],
+  "source": "addons/navigation-3.json"
+}

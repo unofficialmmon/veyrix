@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "id": "swift-ios",
+  "title": "Swift · iOS",
+  "skills": [
+    "mobile-ios-design"
+  ],
+  "match": [
+    {
+      "file": [
+        "Package.swift"
+      ]
+    },
+    {
+      "file": [
+        "Podfile"
+      ]
+    }
+  ],
+  "source": "profiles/swift-ios.json"
+}

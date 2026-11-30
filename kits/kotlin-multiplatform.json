@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "id": "kotlin-multiplatform",
+  "title": "Kotlin Multiplatform",
+  "skills": [
+    "compose-multiplatform-patterns",
+    "kotlin-patterns"
+  ],
+  "match": [
+    {
+      "file": [
+        "build.gradle.kts"
+      ],
+      "contains": "multiplatform"
+    }
+  ],
+  "source": "profiles/kotlin-kmp.json"
+}

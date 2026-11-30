@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "id": "flutter",
+  "title": "Flutter",
+  "skills": [
+    "flutter-add-widget-test",
+    "flutter-build-responsive-layout",
+    "flutter-setup-declarative-routing"
+  ],
+  "match": [
+    {
+      "file": [
+        "pubspec.yaml"
+      ],
+      "contains": "flutter"
+    }
+  ],
+  "source": "profiles/flutter.json"
+}
