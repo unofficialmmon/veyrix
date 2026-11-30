@@ -180,7 +180,7 @@ export function GlobalScreen({ machine, skills: initialSkills, onBack }: { machi
           ))}
           {current.noop ? <Text dimColor>바꿀 것이 없습니다.</Text> : null}
         </Box>
-        {links ? <Text dimColor>연결   {links}건 (~/.claude/skills, ~/.zcode/skills)</Text> : null}
+        {links ? <Text dimColor>연결   {links}건 (~/.claude/skills)</Text> : null}
         {current.notes.map((n) => <Text key={n} dimColor>참고: {n}</Text>)}
         {message ? <Text color="red">{message}</Text> : null}
         <Footer keys={`${current.blocked ? "Enter 막힘" : "Enter 적용"}   Esc 취소`} />

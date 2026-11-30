@@ -69,7 +69,7 @@ screen or run `veyrix2 share`:
 - `veyrix.json` (kits and Skills) is written at the project root and becomes the selection in force.
 - `.agents/skills/` copies are no longer hidden from Git. Veyrix does not commit the project; you review
   and commit (`git add veyrix.json .agents/skills`).
-- Agent links (`.claude/skills`, `.zcode/skills`) and `.veyrix/` stay on each PC. Windows junctions store
+- Agent links (`.claude/skills`) and `.veyrix/` stay on each PC. Windows junctions store
   absolute paths, so links are never committed.
 - Teammates without Veyrix: Codex, Pi, OpenCode and Antigravity read the committed copies directly.
   Claude Code and ZCode need links, so those teammates run `veyrix2` once.
@@ -119,11 +119,12 @@ wrapped or adapted are marked not updatable.
 ## Agent loading (checked 2026-12-01)
 
 A canary Skill deployed with `veyrix2 apply` to a disposable project was listed and then used (its secret
-word quoted back) by Claude Code 2.1.332, Codex 0.172.0, Pi 1.4.0 and OpenCode 2.0.23. **Pi reads project
+word quoted back) by Claude Code 2.1.332, Codex 0.172.0, Pi 1.4.0, OpenCode 2.0.23, ZCode 0.17.1 (its CLI in
+the Windows app, run with `ZCODE_BUILTIN_PROVIDER_CONFIG_FILE`) and the Antigravity CLI (`agy`). **Pi reads project
 Skills only in trusted projects** (`~/.pi/agent/trust.json`, or `pi -a` for one command); untrusted, it
 sees only `~/.agents/skills`. Claude Code read the global instructions Veyrix rendered; Pi and OpenCode
 read their global files at the paths Veyrix targets (on this PC those files are the user's own, so Veyrix
-does not write them). ZCode and Antigravity were not installed: NOT_RUN.
+does not write them).
 
 ## Global scope (V7)
 
@@ -142,7 +143,7 @@ veyrix2 global undo
 - The selection is `global.json` in the library, so it follows you to every PC; each PC applies it only
   for the agents it uses. The ownership record is `~/.veyrix/state.json`.
 - Skills go to `~/.agents/skills/<id>/` (Codex, Pi and OpenCode read it) with links in
-  `~/.claude/skills/<id>` and `~/.zcode/skills/<id>`. Antigravity's personal Skill folder is not supported yet.
+  `~/.claude/skills/<id>`; ZCode reads `~/.agents/skills` itself. Antigravity's personal Skill folder is not supported yet.
 - Instructions are the library template `instructions/global/AGENTS.md` (hash in
   `catalog/instructions.json`) plus your `~/.agents/AGENTS.local.md`, rendered into owned copies:
   `~/.agents/AGENTS.md` and one per agent (paths in [docs/GLOBAL_SCOPE.md](../docs/GLOBAL_SCOPE.md)).
@@ -159,8 +160,10 @@ veyrix2 global undo
 ## Engine (V1)
 
 - Copies `<library>/skills/<id>/` byte for byte into `<project>/.agents/skills/<id>/`.
-- Links each Skill for agents that do not read `.agents/skills`: Claude Code (`.claude/skills/<id>`) and
-  ZCode (`.zcode/skills/<id>`). Link mode: `symlink` (macOS, Linux, WSL), `junction` (Windows default) or `copy`.
+- Links each Skill for the agent that does not read `.agents/skills`: Claude Code (`.claude/skills/<id>`).
+  Link mode: `symlink` (macOS, Linux, WSL), `junction` (Windows default) or `copy`. ZCode 0.17 reads
+  `.agents/skills` and `~/.agents/skills` itself, so it gets no link (a `.zcode/skills` link only listed every
+  Skill twice); owned links left by earlier versions are removed on the next apply.
 - Hides its files from Git with a block in `.git/info/exclude`, which Git never commits.
 - Records what it wrote in `<project>/.veyrix/state.json` and writes only under `.agents/skills/`,
   `.claude/skills/`, `.zcode/skills/` and `.veyrix/`.

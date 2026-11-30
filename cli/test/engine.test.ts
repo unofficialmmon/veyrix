@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { existsSync, readFileSync, readlinkSync, readdirSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, readlinkSync, readdirSync, renameSync, symlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, it } from "node:test";
 import { apply, undo } from "../src/apply.js";
@@ -138,10 +138,19 @@ describe("protection level", () => {
 });
 
 describe("agents and link modes", () => {
-  it("adds and removes ZCode links when the agent is switched", () => {
-    apply(plan(input()));
+  it("ZCode gets no link (it reads .agents/skills), and an owned link from an earlier version is removed", () => {
     apply(plan(input({ agents: ["claude", "zcode"] })));
-    assert.equal(target(join(sb.project, ".zcode/skills/java-style")), "../../.agents/skills/java-style");
+    assert.equal(existsSync(join(sb.project, ".zcode")), false, "no duplicate .zcode/skills entry");
+    // A link an earlier Veyrix wrote and recorded as its own.
+    symlinkSync("../../.agents/skills/java-style", join(sb.project, ".agents", "..", ".zcode-tmp"), "dir");
+    mkdirSync(join(sb.project, ".zcode", "skills"), { recursive: true });
+    renameSync(join(sb.project, ".zcode-tmp"), join(sb.project, ".zcode", "skills", "java-style"));
+    const st = readState(sb.project)!;
+    writeFileSync(join(sb.project, ".veyrix", "state.json"), JSON.stringify({ ...st, links: { ...st.links, ".zcode/skills/java-style": "../../.agents/skills/java-style" } }));
+    const p = plan(input({ agents: ["claude", "zcode"] }));
+    assert.deepEqual(p.ops.map((o) => [o.kind, o.path]), [["unlink", ".zcode/skills/java-style"]]);
+    apply(p);
+    assert.equal(existsSync(join(sb.project, ".zcode")), false);
     apply(plan(input({ agents: ["codex"] })));
     // Links go away, and so do folders left empty; Codex still reads .agents/skills.
     assert.equal(existsSync(join(sb.project, ".claude")), false);
