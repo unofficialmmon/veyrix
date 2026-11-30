@@ -23,11 +23,11 @@ export interface LibraryStatus {
 }
 
 export function cloneLibrary(url: string, dest: string): void {
-  if (existsSync(dest)) throw new VeyrixError("LIBRARY_EXISTS", `Folder already exists: ${dest}`, "Use it as the library, or move it away and try again.");
+  if (existsSync(dest)) throw new VeyrixError("LIBRARY_EXISTS", `폴더가 이미 있습니다: ${dest}`, "그 폴더를 보관함으로 쓰거나, 다른 곳으로 옮긴 뒤 다시 시도하세요.");
   mkdirSync(dirname(dest), { recursive: true });
-  git(dirname(dest), ["clone", "--quiet", url, dest], "Downloading the library", 600_000);
+  git(dirname(dest), ["clone", "--quiet", url, dest], "보관함 받기", 600_000);
   if (!isLibrary(dest)) {
-    throw new VeyrixError("LIBRARY_INVALID", `Downloaded, but there is no skills/ folder in ${dest}`, "Check that the address points at the veyrix repository.");
+    throw new VeyrixError("LIBRARY_INVALID", `받았지만 ${dest}에 skills/ 폴더가 없습니다`, "주소가 veyrix 저장소를 가리키는지 확인하세요.");
   }
 }
 
@@ -68,7 +68,7 @@ export function syncLibrary(lib: string): SyncResult {
   // Selections saved while a commit could not be made (for example, no Git identity yet) are committed first.
   const pending = changedPaths(lib, ["projects", "global.json"]).map((p) => join(lib, ...p.split("/")));
   commitLibraryFiles(lib, true, pending, "veyrix: record pending project selections");
-  git(lib, ["fetch", "--quiet", "origin"], "Checking the library for updates");
+  git(lib, ["fetch", "--quiet", "origin"], "보관함 업데이트 확인");
   const before = libraryStatus(lib, true);
   let pulled = 0;
   if (before.behind > 0) {
@@ -80,17 +80,17 @@ export function syncLibrary(lib: string): SyncResult {
       const rebased = onlySelections && runGit(lib, ["rebase", "--quiet", "@{upstream}"]).ok;
       if (!rebased) {
         if (onlySelections) runGit(lib, ["rebase", "--abort"]);
-        throw new VeyrixError("LIBRARY_DIVERGED", "This PC and the remote library both have new commits", `Resolve it in ${lib} with git pull --rebase, then sync again.`);
+        throw new VeyrixError("LIBRARY_DIVERGED", "이 PC와 원격 보관함 양쪽에 새 커밋이 있습니다", `${lib}에서 git pull --rebase로 해결한 뒤 다시 동기화하세요.`);
       }
     } else {
-      git(lib, ["merge", "--ff-only", "--quiet", "@{upstream}"], "Updating the library");
+      git(lib, ["merge", "--ff-only", "--quiet", "@{upstream}"], "보관함 업데이트");
     }
     pulled = before.behind;
   }
   const ahead = before.behind > 0 && before.ahead > 0 ? libraryStatus(lib, true).ahead : before.ahead;
   let pushed = 0;
   if (ahead > 0) {
-    git(lib, ["push", "--quiet", "origin", "HEAD"], "Uploading library changes");
+    git(lib, ["push", "--quiet", "origin", "HEAD"], "보관함 변경 올리기");
     pushed = ahead;
   }
   return { pulled, pushed };
@@ -103,10 +103,10 @@ export function syncLibrary(lib: string): SyncResult {
 export function commitLibraryFiles(lib: string, managed: boolean, files: string[], message: string): boolean {
   if (!managed || !files.length) return false;
   const rels = files.map((f) => toPosix(relative(lib, f)));
-  git(lib, ["add", "--", ...rels], "Recording the change in the library");
+  git(lib, ["add", "--", ...rels], "보관함에 변경 기록");
   const staged = runGit(lib, ["diff", "--cached", "--quiet", "--", ...rels]);
   if (staged.ok) return false;
-  git(lib, ["commit", "--quiet", "-m", message, "--", ...rels], "Committing to the library");
+  git(lib, ["commit", "--quiet", "-m", message, "--", ...rels], "보관함에 커밋");
   return true;
 }
 

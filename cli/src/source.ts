@@ -36,11 +36,11 @@ export function parseSource(spec: string, opts: { path?: string; ref?: string } 
 function fetchSource(src: SourceSpec): { tmp: string; commit: string } {
   const tmp = mkdtempSync(join(tmpdir(), "veyrix2-src-"));
   try {
-    git(tmp, ["init", "--quiet"], "Preparing the download");
-    git(tmp, ["remote", "add", "origin", src.url], "Preparing the download");
-    git(tmp, ["fetch", "--quiet", "--depth", "1", "origin", src.ref ?? "HEAD"], `Downloading ${src.url}${src.ref ? `@${src.ref}` : ""}`, 600_000);
-    git(tmp, ["checkout", "--quiet", "FETCH_HEAD"], "Reading the download");
-    return { tmp, commit: git(tmp, ["rev-parse", "HEAD"], "Reading the download") };
+    git(tmp, ["init", "--quiet"], "받기 준비");
+    git(tmp, ["remote", "add", "origin", src.url], "받기 준비");
+    git(tmp, ["fetch", "--quiet", "--depth", "1", "origin", src.ref ?? "HEAD"], `${src.url}${src.ref ? `@${src.ref}` : ""} 받기`, 600_000);
+    git(tmp, ["checkout", "--quiet", "FETCH_HEAD"], "받은 내용 읽기");
+    return { tmp, commit: git(tmp, ["rev-parse", "HEAD"], "받은 내용 읽기") };
   } catch (e) {
     rmSync(tmp, { recursive: true, force: true });
     throw e;
@@ -49,11 +49,11 @@ function fetchSource(src: SourceSpec): { tmp: string; commit: string } {
 
 /** Latest commit of the source's ref without downloading files. */
 export function remoteCommit(src: SourceSpec): string {
-  const out = git(tmpdir(), ["ls-remote", src.url, src.ref ?? "HEAD"], `Checking ${src.url}`);
+  const out = git(tmpdir(), ["ls-remote", src.url, src.ref ?? "HEAD"], `${src.url} 확인`);
   const sha = out.split("\n").map((l) => l.split(/\s+/)).find((p) => p[0] && /^[0-9a-f]{40}$/.test(p[0]))?.[0];
   if (!sha) {
     if (src.ref && /^[0-9a-f]{40}$/.test(src.ref)) return src.ref; // pinned to a commit
-    throw new VeyrixError("REF_NOT_FOUND", `No commit for ${src.ref ?? "HEAD"} at ${src.url}`, "Check the branch, tag or commit.");
+    throw new VeyrixError("REF_NOT_FOUND", `${src.url}에서 ${src.ref ?? "HEAD"}의 커밋을 찾을 수 없습니다`, "브랜치, 태그, 커밋을 확인하세요.");
   }
   return sha;
 }
@@ -111,13 +111,13 @@ function prepare(src: SourceSpec, id: string | undefined, allow: string[]) {
   const dir = src.path ? join(tmp, ...src.path.split("/")) : tmp;
   if (!existsSync(join(dir, "SKILL.md"))) {
     rmSync(tmp, { recursive: true, force: true });
-    throw new VeyrixError("NOT_A_SKILL", `No SKILL.md at ${src.path || "the repository root"}`, "Point at the folder that contains SKILL.md (use --path).");
+    throw new VeyrixError("NOT_A_SKILL", `${src.path || "저장소 루트"}에 SKILL.md가 없습니다`, "SKILL.md가 있는 폴더를 지정하세요 (--path 사용).");
   }
   const fm = /^name:\s*["']?([a-z0-9-]+)["']?\s*$/m.exec(readFileSync(join(dir, "SKILL.md"), "utf8"));
   const skillId = id ?? fm?.[1] ?? basename(dir).toLowerCase();
   if (!SKILL_ID.test(skillId)) {
     rmSync(tmp, { recursive: true, force: true });
-    throw new VeyrixError("SKILL_ID", `Invalid Skill ID: ${skillId}`, "Pass --id with lowercase letters, digits and hyphens.");
+    throw new VeyrixError("SKILL_ID", `올바르지 않은 Skill ID입니다: ${skillId}`, "--id에 소문자, 숫자, 하이픈만 쓰세요.");
   }
   rmSync(join(dir, ".git"), { recursive: true, force: true });
   const scan = scanSkill(dir, skillId);
@@ -163,7 +163,7 @@ export function addSkill(lib: string, src: SourceSpec, opts: { id?: string; allo
   const p = prepare(src, opts.id, allow);
   try {
     if (existsSync(join(lib, "skills", p.skillId))) {
-      throw new VeyrixError("SKILL_EXISTS", `The library already has ${p.skillId}`, `Use veyrix2 library update ${p.skillId}, or pass --id to add it under another name.`);
+      throw new VeyrixError("SKILL_EXISTS", `보관함에 이미 있습니다: ${p.skillId}`, `업데이트하려면 veyrix2 library update ${p.skillId}를 실행하세요. 다른 이름으로 추가하려면 --id를 붙이세요.`);
     }
     const review = reviewOf(p, src);
     if (opts.dryRun || p.blocking.length) return review;
@@ -192,7 +192,7 @@ export function outdatedSkills(lib: string): Outdated[] {
   if (!existsSync(dir)) return [];
   return readdirSync(dir).filter((n) => n.endsWith(".json")).sort().map((n) => {
     const r = readJson<SourceRecord>(join(dir, n))!;
-    if (r.updatable === false) return { id: r.id, ref: r.ref, current: r.commit, latest: null, error: `not updatable (${r.origin ?? "adapted"})` };
+    if (r.updatable === false) return { id: r.id, ref: r.ref, current: r.commit, latest: null, error: `업데이트 불가 (${r.origin ?? "adapted"})` };
     try {
       return { id: r.id, ref: r.ref, current: r.commit, latest: remoteCommit({ url: r.repository, ref: r.ref, path: r.path }) };
     } catch (e) {
@@ -204,9 +204,9 @@ export function outdatedSkills(lib: string): Outdated[] {
 /** Re-downloads a registered Skill from its recorded source and replaces it after the same scan. */
 export function updateSkill(lib: string, id: string, opts: { ref?: string; allow?: string[]; dryRun?: boolean } = {}): Review {
   const rec = readSource(lib, id);
-  if (!rec) throw new VeyrixError("NO_SOURCE", `No source record for ${id}`, "Only Skills added with veyrix2 library add can be updated this way.");
+  if (!rec) throw new VeyrixError("NO_SOURCE", `출처 기록이 없습니다: ${id}`, "veyrix2 library add로 추가한 Skill만 이 방법으로 업데이트할 수 있습니다.");
   if (rec.updatable === false) {
-    throw new VeyrixError("NOT_UPDATABLE", `${id} was wrapped or adapted by Veyrix (${rec.origin ?? "adapted"})`, "Re-downloading the upstream would drop that work; review and replace it by hand.");
+    throw new VeyrixError("NOT_UPDATABLE", `Veyrix가 감싸거나 고친 Skill입니다: ${id} (${rec.origin ?? "adapted"})`, "원본을 다시 받으면 그 작업이 사라집니다. 직접 검토하고 교체하세요.");
   }
   const src: SourceSpec = { url: rec.repository, ref: opts.ref ?? rec.ref, path: rec.path };
   const allow = opts.allow ?? rec.allowed;

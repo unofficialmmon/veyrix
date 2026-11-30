@@ -27,11 +27,11 @@ export function status(cwd: string): Status {
   }
   const project = projectFor(cwd);
   if (resolve(project.root) === resolve(userHome())) {
-    return { machine, project: { root: project.root, key: project.key }, suggested: [], saved: null, shared: false, applied: [], wanted: [], next: "veyrix2 global  (your home folder is not a project)" };
+    return { machine, project: { root: project.root, key: project.key }, suggested: [], saved: null, shared: false, applied: [], wanted: [], next: "veyrix2 global  (홈 폴더는 프로젝트가 아닙니다)" };
   }
   const applied = readState(project.root)?.skills ?? [];
   if (!libraryExists(machine.library)) {
-    return { machine, project, suggested: [], saved: null, shared: false, applied, wanted: [], next: "veyrix2 setup  (library folder not found)" };
+    return { machine, project, suggested: [], saved: null, shared: false, applied, wanted: [], next: "veyrix2 setup  (보관함 폴더를 찾을 수 없음)" };
   }
   const kits = readKits(machine.library);
   const suggestions = suggest(project.root, kits).filter((s) => s.matched);
@@ -45,20 +45,20 @@ export function status(cwd: string): Status {
     suggested: suggestions.map((s) => ({ kit: s.kit.id, reason: s.reason })),
     saved, shared: eff.shared,
     applied, wanted,
-    next: inSync ? "nothing to do" : "veyrix2   (open in a terminal to review and apply)",
+    next: inSync ? "할 일 없음" : "veyrix2   (터미널에서 열어 확인 후 적용)",
   };
 }
 
 export function statusText(s: Status): string {
-  if (!s.machine) return "This PC is not set up yet.\nNext: veyrix2 setup";
+  if (!s.machine) return "이 PC는 아직 설정되지 않았습니다.\n다음: veyrix2 setup";
   const lines = [
-    `PC         ${s.machine.mode === "personal" ? "personal" : "work"} · agents: ${s.machine.agents.map((a) => agentById(a).name).join(", ") || "none"}`,
-    `Library    ${s.machine.library}`,
+    `PC         ${s.machine.mode === "personal" ? "개인 PC" : "업무 PC"} · 에이전트: ${s.machine.agents.map((a) => agentById(a).name).join(", ") || "없음"}`,
+    `보관함     ${s.machine.library}`,
   ];
-  if (s.project) lines.push(`Project    ${s.project.key}  (${s.project.root})${s.shared ? "  [shared: veyrix.json]" : ""}`);
-  if (s.suggested.length) lines.push(`Suggested  ${s.suggested.map((x) => `${x.kit} [${x.reason}]`).join(", ")}`);
-  lines.push(`Selected   ${s.wanted.length ? s.wanted.join(", ") : "none"}${s.saved ? "" : "  (not saved yet)"}`);
-  lines.push(`Applied    ${s.applied.length ? s.applied.join(", ") : "none"}`);
-  lines.push(`Next       ${s.next}`);
+  if (s.project) lines.push(`프로젝트   ${s.project.key}  (${s.project.root})${s.shared ? "  [공유: veyrix.json]" : ""}`);
+  if (s.suggested.length) lines.push(`추천       ${s.suggested.map((x) => `${x.kit} [${x.reason}]`).join(", ")}`);
+  lines.push(`선택       ${s.wanted.length ? s.wanted.join(", ") : "없음"}${s.saved ? "" : "  (아직 저장 안 됨)"}`);
+  lines.push(`적용됨     ${s.applied.length ? s.applied.join(", ") : "없음"}`);
+  lines.push(`다음       ${s.next}`);
   return lines.join("\n");
 }

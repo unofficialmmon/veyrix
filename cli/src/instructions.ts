@@ -52,11 +52,11 @@ export function renderInstructions(library: string, home: string, agents: AgentI
   const templatePath = join(library, ...TEMPLATE.split("/"));
   const index = readJson<{ schema?: number; files?: Record<string, string> }>(join(library, ...INDEX.split("/")));
   if (!existsSync(templatePath) || !index?.files) {
-    throw new VeyrixError("TEMPLATE_MISSING", `The library has no ${TEMPLATE}`, "Update the library (veyrix2 sync) or turn global instructions off.");
+    throw new VeyrixError("TEMPLATE_MISSING", `보관함에 지침 템플릿이 없습니다: ${TEMPLATE}`, "보관함을 업데이트하거나(veyrix2 sync) 전역 지침을 끄세요.");
   }
   const template = readFileSync(templatePath);
   if (index.files[TEMPLATE] !== sha256(template)) {
-    throw new VeyrixError("TEMPLATE_HASH", `${TEMPLATE} does not match ${INDEX}`, "Restore the template, or record its new hash in catalog/instructions.json.");
+    throw new VeyrixError("TEMPLATE_HASH", `지침 템플릿이 ${INDEX}의 해시와 다릅니다: ${TEMPLATE}`, "템플릿을 복원하거나, 새 해시를 catalog/instructions.json에 기록하세요.");
   }
   let text = template.toString("utf8");
   const overlayPath = join(home, ...OVERLAY.split("/"));
@@ -70,7 +70,7 @@ export function renderInstructions(library: string, home: string, agents: AgentI
   for (const [path, data] of Object.entries(out)) {
     const limit = path === INSTRUCTION_TARGETS.antigravity ? ANTIGRAVITY_MAX_BYTES : MAX_BYTES;
     const size = Buffer.byteLength(data, "utf8");
-    if (size > limit) throw new VeyrixError("INSTRUCTIONS_TOO_LARGE", `~/${path} would be ${size} bytes (limit ${limit})`, `Shorten ~/${OVERLAY}.`);
+    if (size > limit) throw new VeyrixError("INSTRUCTIONS_TOO_LARGE", `~/${path} 크기가 ${size}바이트가 됩니다 (한도 ${limit}바이트)`, `~/${OVERLAY}를 줄이세요.`);
   }
   return out;
 }

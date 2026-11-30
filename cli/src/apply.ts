@@ -42,15 +42,15 @@ export interface ApplyResult {
 export function apply(plan: Plan): ApplyResult {
   if (plan.blocked) {
     if (plan.input.scope === "global") {
-      throw new VeyrixError("BLOCKED", `${plan.conflicts.length} path(s) in your home folder are not Veyrix's`, "Veyrix never replaces files other tools installed there. Move or remove them yourself, or leave that Skill or agent out.");
+      throw new VeyrixError("BLOCKED", `홈 폴더의 경로 ${plan.conflicts.length}개는 Veyrix가 만든 것이 아닙니다`, "Veyrix는 다른 도구가 설치한 파일을 바꾸지 않습니다. 직접 옮기거나 지우세요. 또는 해당 Skill·에이전트를 빼세요.");
     }
-    throw new VeyrixError("BLOCKED", `${plan.conflicts.length} conflict(s) stop this change on a work PC`, "Remove the conflicting Skill from the selection, or mark this project as personal.");
+    throw new VeyrixError("BLOCKED", `충돌 ${plan.conflicts.length}건이 있어 업무 PC에서는 이 변경을 멈춥니다`, "충돌한 Skill을 선택에서 빼거나, 개인 PC 모드로 바꾸세요.");
   }
   if (plan.noop) return { applied: false, record: null, changes: 0 };
   const root = plan.root;
   const abs = (p: string) => join(root, ...p.split("/"));
   if (JSON.stringify(readState(root)) !== JSON.stringify(plan.prev)) {
-    throw new VeyrixError("CHANGED", "The project changed after the preview", "Run the command again to see a fresh preview.");
+    throw new VeyrixError("CHANGED", "미리보기 뒤에 프로젝트가 바뀌었습니다", "명령을 다시 실행해 새 미리보기를 확인하세요.");
   }
 
   const dir = join(backupsDir(root), new Date().toISOString().replace(/[:.]/g, "-"));
@@ -109,9 +109,9 @@ export function apply(plan: Plan): ApplyResult {
   } catch (e) {
     let rolledBack = true;
     try { reverse(record, dir); } catch { rolledBack = false; }
-    throw new VeyrixError("APPLY_FAILED", `Apply stopped: ${(e as Error).message}`,
-      rolledBack ? `Changes were rolled back. Backups stay in ${dir}.`
-        : `Rolling back also failed; the project may be half-changed. Restore the files listed in ${join(dir, "record.json")} from ${join(dir, "files")}.`);
+    throw new VeyrixError("APPLY_FAILED", `적용이 멈췄습니다: ${(e as Error).message}`,
+      rolledBack ? `변경을 원래대로 돌렸습니다. 백업은 ${dir}에 남아 있습니다.`
+        : `원래대로 돌리지 못했습니다. 프로젝트가 일부만 바뀌었을 수 있습니다. ${join(dir, "record.json")}에 적힌 파일을 ${join(dir, "files")}에서 복원하세요.`);
   }
   return { applied: true, record: dir, changes: plan.ops.length };
 }
@@ -157,7 +157,7 @@ export function undo(root: string): UndoResult {
     const record = readJson<UndoRecord>(join(dir, "record.json"));
     if (!record || record.status !== "complete") continue;
     if (JSON.stringify(readState(root)) !== JSON.stringify(record.appliedState)) {
-      throw new VeyrixError("UNDO_STALE", "The project changed after the last apply", "Undo only reverses the most recent Veyrix change. Use sync to set the selection again.");
+      throw new VeyrixError("UNDO_STALE", "마지막 적용 뒤에 프로젝트가 바뀌었습니다", "되돌리기는 가장 최근의 Veyrix 변경만 되돌립니다. 동기화로 선택을 다시 적용하세요.");
     }
     reverse(record, dir);
     renameSync(join(dir, "record.json"), join(dir, "undone.json"));

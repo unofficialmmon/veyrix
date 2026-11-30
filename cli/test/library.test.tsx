@@ -96,7 +96,7 @@ describe("library add and update", () => {
     assert.equal(rec.commit, head);
     assert.equal(rec.path, "skills/demo");
     assert.deepEqual(Object.keys(rec.files).sort(), ["LICENSE.source.txt", "SKILL.md", "run.sh"]);
-    assert.throws(() => addSkill(sb.library, src), /already has demo/);
+    assert.throws(() => addSkill(sb.library, src), /보관함에 이미 있습니다: demo/);
   });
 
   it("stops on hidden characters and adds only with an explicit --allow", () => {
@@ -168,7 +168,7 @@ describe("library sync", () => {
     // Some systems derive an identity from the host name; useConfigOnly makes the missing identity explicit.
     Object.assign(process.env, { GIT_CONFIG_COUNT: "1", GIT_CONFIG_KEY_0: "user.useConfigOnly", GIT_CONFIG_VALUE_0: "true" });
     try {
-      assert.throws(() => commitLibraryFiles(lib, true, [join(lib, "projects", "github.com__me__pending.json")], "x"), /no name and email/);
+      assert.throws(() => commitLibraryFiles(lib, true, [join(lib, "projects", "github.com__me__pending.json")], "x"), /Git 이름과 이메일이 없습니다/);
     } finally {
       for (const k of ["GIT_CONFIG_COUNT", "GIT_CONFIG_KEY_0", "GIT_CONFIG_VALUE_0"]) delete process.env[k];
       process.env.HOME = home;
@@ -206,7 +206,7 @@ describe("library sync", () => {
     repo(other, { "x.txt": "1\n" }, "remote side");
     git(other, "push", "-q", "origin", "HEAD");
     repo(lib, { "y.txt": "2\n" }, "local side");
-    assert.throws(() => syncLibrary(lib), /both have new commits/);
+    assert.throws(() => syncLibrary(lib), /양쪽에 새 커밋이 있습니다/);
     assert.equal(git(lib, "status", "--porcelain").trim(), "", "nothing left half-done");
   });
 
@@ -231,7 +231,7 @@ describe("cli library and sync", () => {
     assert.equal(main(["library", "add", url(upstream)], out), 0);
     assert.match(lines.at(-1)!, /--yes/);
     assert.equal(main(["library", "add", url(upstream), "--yes"], out), 0);
-    assert.match(lines.at(-1)!, /committed/);
+    assert.match(lines.at(-1)!, /추가하고 커밋했습니다/);
     assert.equal(libraryStatus(defaultLibrary(), true).ahead, 1);
     assert.equal(main(["library", "add", url(bad), "--yes"], out), 3);
     assert.match(lines.at(-1)!, /--allow pipe-to-shell/);

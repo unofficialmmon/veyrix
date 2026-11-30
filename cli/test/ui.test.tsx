@@ -180,7 +180,7 @@ describe("required companions count as applied", () => {
     assert.deepEqual(s0.wanted, ["java-style", "jpa-patterns", "spring-boot", "systematic-debugging"]);
     const p = plan({ root: sb.project, library: sb.library, skills: s0.wanted.filter((id) => id !== "systematic-debugging"), agents: ["codex"], mode: "personal", linkMode: "symlink" });
     apply(p);
-    assert.equal(status(sb.project).next, "nothing to do");
+    assert.equal(status(sb.project).next, "할 일 없음");
     const app = render(<App cwd={sb.project} />);
     await tick();
     assert.match(frame(app), /적용됨/);

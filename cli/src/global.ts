@@ -31,7 +31,7 @@ export function readGlobal(library: string): GlobalSelection | null {
   const g = readJson<GlobalSelection>(globalPath(library));
   if (g === null) return null;
   if (g.schema !== 1 || !Array.isArray(g.skills) || !Array.isArray(g.instructions) || !g.instructions.every((a) => isAgentId(a))) {
-    throw new VeyrixError("GLOBAL_INVALID", `Unreadable ${GLOBAL_FILE} in the library`, "Fix or remove the file, then try again.");
+    throw new VeyrixError("GLOBAL_INVALID", `보관함의 ${GLOBAL_FILE}을 읽을 수 없습니다`, "파일을 고치거나 지운 뒤 다시 시도하세요.");
   }
   return g;
 }
@@ -58,22 +58,22 @@ const V1_DIR = ".agents/veyrix";
 export function globalPlan(m: Machine, sel: Omit<GlobalSelection, "schema"> | null = readGlobal(m.library)): Plan {
   const home = userHome();
   if (existsSync(join(home, ...V1_DIR.split("/"), "managed.json"))) {
-    throw new VeyrixError("V1_GLOBAL", "Veyrix v1 still manages your global Skills and instructions", "Move them first: veyrix2 global migrate");
+    throw new VeyrixError("V1_GLOBAL", "Veyrix v1이 아직 전역 Skill과 지침을 관리합니다", "먼저 이관하세요: veyrix2 global migrate");
   }
   const skills = sel?.skills ?? [];
   const instructionAgents = (sel?.instructions ?? []).filter((a) => m.agents.includes(a) && INSTRUCTION_TARGETS[a]);
   for (const a of new Set<AgentId>([...instructionAgents, ...(skills.length ? m.agents.filter((x) => agentById(x).projectLink) : [])])) {
     const v = relocated(a, home);
-    if (v) throw new VeyrixError("RELOCATED", `${v} moves ${agentById(a).name}'s user folder away from ~/${agentById(a).home.join("/")}`, `Veyrix 2 writes only the default folders. Unset ${v}, or turn ${agentById(a).name} off for this PC.`);
+    if (v) throw new VeyrixError("RELOCATED", `${agentById(a).name} 사용자 폴더가 기본 위치(~/${agentById(a).home.join("/")})에 있지 않습니다: ${v}`, `Veyrix 2는 기본 폴더에만 씁니다. ${v} 설정을 지우거나, 이 PC에서 ${agentById(a).name} 사용을 끄세요.`);
   }
   const p = plan({
     root: home, scope: "global", library: m.library, skills, agents: m.agents, mode: m.mode, linkMode: m.linkMode,
     extraFiles: renderInstructions(m.library, home, instructionAgents),
   });
-  if (skills.length && m.agents.includes("antigravity")) p.notes.push("Antigravity's personal Skill folder is not supported yet; it sees global Skills only through projects.");
+  if (skills.length && m.agents.includes("antigravity")) p.notes.push("Antigravity의 개인 Skill 폴더는 아직 지원하지 않습니다. Antigravity는 프로젝트를 통해서만 전역 Skill을 봅니다.");
   const skipped = (sel?.instructions ?? []).filter((a) => !instructionAgents.includes(a));
-  if (skipped.length) p.notes.push(`Instructions not written for ${skipped.map((a) => agentById(a).name).join(", ")}: ${skipped.includes("codex") ? "Codex is not an instruction target; " : ""}agents off on this PC are skipped.`);
-  if (instructionAgents.includes("claude")) p.notes.push("Claude Code also loads ~/.claude/CLAUDE.md; keep the baseline in one place to avoid duplicates.");
+  if (skipped.length) p.notes.push(`지침을 쓰지 않은 에이전트: ${skipped.map((a) => agentById(a).name).join(", ")}. ${skipped.includes("codex") ? "Codex는 지침 대상이 아닙니다. " : ""}이 PC에서 끈 에이전트는 건너뜁니다.`);
+  if (instructionAgents.includes("claude")) p.notes.push("Claude Code는 ~/.claude/CLAUDE.md도 읽습니다. 중복을 피하려면 기본 지침을 한 곳에만 두세요.");
   return p;
 }
 
@@ -102,17 +102,17 @@ export function planGlobalMigration(): GlobalMigration | null {
   const receiptPath = join(dir, "managed.json");
   if (!existsSync(lockPath) && !existsSync(receiptPath)) return null;
   if (!existsSync(lockPath) || !existsSync(receiptPath)) {
-    throw new VeyrixError("V1_INCOMPLETE", "The v1 global lock and ownership record must both exist", "Repair it with the v1 CLI (veyrix --global sync) first.");
+    throw new VeyrixError("V1_INCOMPLETE", "v1 전역 lock 파일과 소유 기록이 둘 다 있어야 합니다", "먼저 v1 CLI(veyrix --global sync)로 고치세요.");
   }
-  if (readState(home)) throw new VeyrixError("ALREADY_V2", "Veyrix 2 already manages your global scope", "Remove ~/.agents/veyrix with the v1 CLI, or restore the v2 state from a backup.");
+  if (readState(home)) throw new VeyrixError("ALREADY_V2", "Veyrix 2가 이미 전역 범위를 관리합니다", "v1 CLI로 ~/.agents/veyrix를 지우거나, 백업에서 v2 상태를 복원하세요.");
   const lockRaw = readFileSync(lockPath);
   const receipt = readJson<V1GlobalReceipt>(receiptPath)!;
   if (receipt.lock_sha256 !== sha256(lockRaw)) {
-    throw new VeyrixError("V1_LOCK_MODIFIED", "~/.agents/veyrix/veyrix.lock.json changed outside Veyrix v1", "Restore it, or run the v1 CLI (veyrix --global sync) first.");
+    throw new VeyrixError("V1_LOCK_MODIFIED", "~/.agents/veyrix/veyrix.lock.json이 Veyrix v1 밖에서 바뀌었습니다", "파일을 복원하거나, 먼저 v1 CLI(veyrix --global sync)를 실행하세요.");
   }
   const lock = JSON.parse(lockRaw.toString("utf8")) as V1GlobalLock;
   if (!Array.isArray(lock.skills) || typeof receipt.files !== "object") {
-    throw new VeyrixError("V1_INVALID", "Unreadable v1 global state", "Check it with the v1 CLI (veyrix --global audit).");
+    throw new VeyrixError("V1_INVALID", "v1 전역 상태를 읽을 수 없습니다", "v1 CLI(veyrix --global audit)로 확인하세요.");
   }
   const owned = { files: {} as Record<string, string>, links: {} as Record<string, string> };
   const changed: string[] = [];
@@ -128,7 +128,7 @@ export function planGlobalMigration(): GlobalMigration | null {
   }
   const hosts = lock.manifest?.instruction_hosts ?? [];
   const unknown = hosts.filter((h) => !V1_HOSTS[h]);
-  if (unknown.length) throw new VeyrixError("V1_UNKNOWN_HOST", `Unknown v1 instruction host(s): ${unknown.join(", ")}`, "Remove them with the v1 CLI first.");
+  if (unknown.length) throw new VeyrixError("V1_UNKNOWN_HOST", `알 수 없는 v1 지침 호스트입니다: ${unknown.join(", ")}`, "먼저 v1 CLI로 지우세요.");
   const retire = ["veyrix.yml", "veyrix.lock.json", "managed.json"].map((f) => `${V1_DIR}/${f}`).filter((p) => existsSync(join(home, ...p.split("/"))));
   return {
     selection: { skills: [...lock.skills].sort(), instructions: hosts.map((h) => V1_HOSTS[h]!).sort() },
@@ -148,7 +148,7 @@ export interface GlobalMigrationResult {
  */
 export function applyGlobalMigration(m: Machine, mg: GlobalMigration): GlobalMigrationResult {
   const home = userHome();
-  if (readState(home)) throw new VeyrixError("ALREADY_V2", "Veyrix 2 already manages your global scope", "Use veyrix2 global sync.");
+  if (readState(home)) throw new VeyrixError("ALREADY_V2", "Veyrix 2가 이미 전역 범위를 관리합니다", "veyrix2 global sync를 쓰세요.");
   const backup = join(veyrixHome(), "backups", "global", `migrate-${new Date().toISOString().replace(/[:.]/g, "-")}`);
   for (const p of mg.retire) {
     const to = join(backup, ...p.split("/"));

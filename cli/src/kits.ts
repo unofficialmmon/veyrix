@@ -27,7 +27,7 @@ export function readKits(library: string): Kit[] {
     const ok = k && k.schema === 1 && SKILL_ID.test(k.id) && typeof k.title === "string"
       && Array.isArray(k.skills) && k.skills.every((s) => SKILL_ID.test(s)) && Array.isArray(k.match)
       && k.match.every((r) => Array.isArray(r.file) && r.file.length > 0);
-    if (!ok) throw new VeyrixError("KIT_INVALID", `Unreadable kit: kits/${n}`, "Fix the kit file in the library.");
+    if (!ok) throw new VeyrixError("KIT_INVALID", `키트를 읽을 수 없습니다: kits/${n}`, "보관함의 키트 파일을 고치세요.");
     return k;
   });
 }

@@ -30,6 +30,6 @@ export function readState(root: string): State | null {
   if (s === null) return null;
   const ok = s.schema === 1 && s.tool === "veyrix2" && typeof s.files === "object" && typeof s.links === "object"
     && Array.isArray(s.skills) && Array.isArray(s.agents) && Array.isArray(s.exclude);
-  if (!ok) throw new VeyrixError("STATE_INVALID", `Unreadable ownership record: ${STATE_REL}`, "Restore the file from a backup or remove the project's Veyrix files by hand.");
+  if (!ok) throw new VeyrixError("STATE_INVALID", `소유 기록을 읽을 수 없습니다: ${STATE_REL}`, "백업에서 파일을 복원하거나, 프로젝트의 Veyrix 파일을 직접 지우세요.");
   return s;
 }

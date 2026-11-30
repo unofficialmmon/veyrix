@@ -65,14 +65,15 @@ export function scorecard(m: Machine, project: ProjectRef, days = 30): Scorecard
 }
 
 export function scorecardText(s: Scorecard): string {
-  const head = `${"Skill".padEnd(32)} ${"static".padEnd(7)} ${"effect".padEnd(14)} ${"calls".padStart(5)} ${"KB".padStart(6)}  notes`;
-  const lines = [`Scorecard for ${s.project} (Claude Code calls since ${s.usage.since.slice(0, 10)}, ${s.usage.sessions} session(s))`, "", head];
+  // Korean headers are two columns per character, so the widths (7, 14, 5) are spelled out.
+  const head = `${"Skill".padEnd(32)} 정적    효과            호출 ${"KB".padStart(6)}  참고`;
+  const lines = [`스코어카드: ${s.project} (${s.usage.since.slice(0, 10)}부터 Claude Code 호출, 세션 ${s.usage.sessions}개)`, "", head];
   for (const r of s.rows) {
-    const notes = [r.limits ? "limits" : "", r.updatable === false ? "not updatable" : "", r.warnings.length ? `warn: ${r.warnings[0]}` : ""].filter(Boolean).join("; ");
+    const notes = [r.limits ? "제한" : "", r.updatable === false ? "업데이트 불가" : "", r.warnings.length ? `경고: ${r.warnings[0]}` : ""].filter(Boolean).join("; ");
     lines.push(`${r.id.padEnd(32)} ${r.static.padEnd(7)} ${r.behavior.padEnd(14)} ${String(r.calls).padStart(5)} ${String(r.kb).padStart(6)}  ${notes}`);
   }
-  lines.push("", `Listing text: ${s.listingChars} characters (rough Claude Code budget ~${s.budgetCharsEstimate}; estimate).`);
-  if (s.unused.length) lines.push(`Not called in this period: ${s.unused.join(", ")}. Consider turning them off.`);
-  else if (s.usage.sessions < 5) lines.push("Too few sessions to judge which Skills go unused.");
+  lines.push("", `목록 텍스트: ${s.listingChars}자 (Claude Code 예산은 대략 ~${s.budgetCharsEstimate}자, 추정치).`);
+  if (s.unused.length) lines.push(`이 기간에 호출되지 않음: ${s.unused.join(", ")}. 끄는 것을 고려하세요.`);
+  else if (s.usage.sessions < 5) lines.push("세션이 너무 적어 안 쓰는 Skill을 판단할 수 없습니다.");
   return lines.join("\n");
 }

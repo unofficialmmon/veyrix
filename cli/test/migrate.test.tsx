@@ -78,7 +78,7 @@ describe("planMigration", () => {
 
   it("refuses a tampered v1 lock and OMO routes", () => {
     write(join(sb.project, "veyrix.lock.json"), readFileSync(join(sb.project, "veyrix.lock.json"), "utf8").replace("kotlin-patterns", "kotlin-patternz"));
-    assert.throws(() => planMigration(readMachine()!, project(), readKits(sb.library)), /changed outside Veyrix v1/);
+    assert.throws(() => planMigration(readMachine()!, project(), readKits(sb.library)), /veyrix\.lock\.json이 Veyrix v1 밖에서 바뀌었습니다/);
     sb.cleanup(); sb = sandbox(SKILLS); writeMachine({ agents: ["claude"], mode: "work", library: sb.library });
     makeV1(sb.project, { routes: { fixer: ["kotlin-patterns"] } });
     assert.throws(() => planMigration(readMachine()!, project(), []), /OpenCode\/OMO/);
@@ -121,11 +121,11 @@ describe("migrate command", () => {
     const run = (...a: string[]) => { const out: string[] = []; const code = main([...a, "--project", sb.project], (s) => out.push(s)); return { code, text: out.join("\n") }; };
     const preview = run("migrate");
     assert.equal(preview.code, 0);
-    assert.match(preview.text, /kits \[jpa, kotlin-android\] \+ 1 individual/);
+    assert.match(preview.text, /키트 \[jpa, kotlin-android\] \+ 개별 1개/);
     assert.ok(existsSync(join(sb.project, "veyrix.yml")), "preview writes nothing");
     const done = run("migrate", "--share", "--yes");
     assert.equal(done.code, 0, done.text);
-    assert.match(done.text, /Migrated\./);
+    assert.match(done.text, /이관했습니다\./);
     assert.deepEqual(readShared(sb.project)?.kits, ["jpa", "kotlin-android"]);
     assert.equal(readState(sb.project)!.shared, true);
     assert.equal(run("migrate").code, 2);
@@ -155,7 +155,7 @@ describe("v1 errors on screen", () => {
     write(join(sb.project, "veyrix.lock.json"), readFileSync(join(sb.project, "veyrix.lock.json"), "utf8").replace("kotlin-patterns", "kotlin-patternz"));
     const app = render(<App cwd={sb.project} />);
     await tick();
-    assert.match(app.lastFrame() ?? "", /v1 이관 불가: veyrix\.lock\.json changed outside Veyrix v1/);
+    assert.match(app.lastFrame() ?? "", /v1 이관 불가: veyrix\.lock\.json이 Veyrix v1 밖에서 바뀌었습니다/);
     app.unmount();
   });
 });
@@ -177,9 +177,9 @@ describe("v1 catalog import", () => {
     assert.equal(readSource(sb.library, "security-review")!.origin, "v1-catalog:single-file");
     assert.equal(readSource(sb.library, "kotlin-patterns")!.path, "skills/kotlin-patterns");
     assert.equal(readSource(sb.library, "jpa-patterns")!.path, "jpa");
-    assert.throws(() => updateSkill(sb.library, "edge-to-edge"), /wrapped or adapted/);
+    assert.throws(() => updateSkill(sb.library, "edge-to-edge"), /Veyrix가 감싸거나 고친 Skill입니다: edge-to-edge/);
     const out = outdatedSkills(sb.library).find((o) => o.id === "edge-to-edge")!;
-    assert.match(out.error ?? "", /not updatable/);
+    assert.match(out.error ?? "", /업데이트 불가/);
     assert.deepEqual(importV1Catalog(sb.library).written, [], "existing records are kept");
     assert.ok(readdirSync(join(sb.library, "sources")).length === 4);
   });

@@ -38,7 +38,7 @@ export function readMachine(): Machine | null {
   const ok = m.schema === 1 && Array.isArray(m.agents) && m.agents.every((a) => isAgentId(a))
     && (m.mode === "personal" || m.mode === "work") && typeof m.library === "string"
     && ["symlink", "junction", "copy"].includes(m.linkMode) && (m.sync === undefined || m.sync === "git" || m.sync === "none") && (m.usage === undefined || typeof m.usage === "boolean");
-  if (!ok) throw new VeyrixError("MACHINE_INVALID", `Unreadable PC settings: ${machinePath()}`, "Run veyrix2 setup to write them again.");
+  if (!ok) throw new VeyrixError("MACHINE_INVALID", `PC 설정을 읽을 수 없습니다: ${machinePath()}`, "veyrix2 setup으로 다시 쓰세요.");
   return m;
 }
 
