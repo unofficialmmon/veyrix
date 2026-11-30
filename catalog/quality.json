@@ -2201,8 +2201,8 @@
       "warnings": []
     },
     "verification-before-completion": {
-      "behavior": "NO_CLEAR_GAIN",
-      "behavior_evidence": "evals/results/2026-11-29-round1.md",
+      "behavior": "WORSE",
+      "behavior_evidence": "evals/results/2026-12-01-plugin-eval-verification-before-completion-forced.json",
       "metrics": {
         "body_lines": 117,
         "body_tokens_estimate": 828,
