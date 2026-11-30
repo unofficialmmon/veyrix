@@ -1,3 +1,4 @@
+import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { git, runGit } from "./gitlib.js";
@@ -30,13 +31,30 @@ export function cloneLibrary(url: string, dest: string): void {
   }
 }
 
+/**
+ * Changed paths from `git status --porcelain -z`. The NUL-separated form keeps each entry's leading
+ * status columns intact (runGit trims output) and needs no unquoting.
+ */
+function changedPaths(lib: string, pathspec: string[] = []): string[] {
+  const raw = spawnSync("git", ["status", "--porcelain", "-z", "--", ...pathspec], { cwd: lib, encoding: "utf8" }).stdout ?? "";
+  const out: string[] = [];
+  const parts = raw.split("\0");
+  for (let i = 0; i < parts.length; i++) {
+    const entry = parts[i]!;
+    if (entry.length < 4) continue;
+    out.push(entry.slice(3));
+    if (entry[0] === "R" || entry[0] === "C") i++; // renames carry the old path as the next entry
+  }
+  return out;
+}
+
 export function libraryStatus(lib: string, managed: boolean): LibraryStatus {
   const branch = runGit(lib, ["rev-parse", "--abbrev-ref", "HEAD"]);
   if (!branch.ok) return { managed, branch: null, ahead: 0, behind: 0, dirty: [], remote: null };
   const remote = runGit(lib, ["remote", "get-url", "origin"]);
   const counts = runGit(lib, ["rev-list", "--left-right", "--count", "HEAD...@{upstream}"]);
   const [ahead, behind] = counts.ok ? counts.out.split(/\s+/).map(Number) : [0, 0];
-  const dirty = runGit(lib, ["status", "--porcelain"]).out.split("\n").filter(Boolean).map((l) => l.slice(3));
+  const dirty = changedPaths(lib);
   return { managed, branch: branch.out, ahead: ahead ?? 0, behind: behind ?? 0, dirty, remote: remote.ok ? remote.out : null };
 }
 
@@ -48,7 +66,7 @@ export interface SyncResult {
 /** Fetch, fast-forward only, then push local commits. Never merges or rebases on its own. */
 export function syncLibrary(lib: string): SyncResult {
   // Selections saved while a commit could not be made (for example, no Git identity yet) are committed first.
-  const pending = runGit(lib, ["status", "--porcelain", "--", "projects"]).out.split("\n").filter(Boolean).map((l) => join(lib, l.slice(3).replace(/^"|"$/g, "")));
+  const pending = changedPaths(lib, ["projects"]).map((p) => join(lib, ...p.split("/")));
   commitLibraryFiles(lib, true, pending, "veyrix: record pending project selections");
   git(lib, ["fetch", "--quiet", "origin"], "Checking the library for updates");
   const before = libraryStatus(lib, true);
