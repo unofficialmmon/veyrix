@@ -67,6 +67,9 @@ Veyrix is a CLI configurator and curated source catalog, not a second harness.
   review its diff; after editing `instructions/`, update `catalog/instructions.json`.
   Tests import `veyrix`: install with `python3 -m pip install -e .` (as CI does) or
   set `PYTHONPATH=src`. Without either, every test module fails to import.
+- Veyrix 2 (`cli/`, TypeScript): `cd cli && npm ci --ignore-scripts && npm test`. Link and path
+  behavior differs on Windows (backslash link targets, absolute junctions); run the compiled tests
+  with native Windows Node when touching them.
 - A global Git `core.autocrlf` setting can break unrelated tests. Use
   `GIT_CONFIG_GLOBAL=/dev/null` when that happens (observed in PR #19).
 - Test actual CLI outcomes with disposable local Git remotes. Include negative cases

@@ -1,0 +1,202 @@
+import { readlinkSync } from "node:fs";
+import { dirname, join, resolve } from "node:path";
+import { agentById, type AgentId } from "./agents.js";
+import { entryAt, listFiles } from "./fsutil.js";
+import { readSkill, VeyrixError } from "./library.js";
+import type { LinkMode, Mode } from "./platform.js";
+import { excludeFile, trackedPaths } from "./project.js";
+import { readState, type State } from "./state.js";
+
+export interface PlanInput {
+  root: string;
+  library: string;
+  skills: string[];
+  agents: AgentId[];
+  mode: Mode;
+  linkMode: LinkMode;
+}
+
+export type Op =
+  | { kind: "write"; path: string; source: string; sha: string; change: "create" | "update" | "replace" }
+  | { kind: "delete"; path: string }
+  | { kind: "deleteTree"; path: string }
+  | { kind: "link"; path: string; target: string; junction: boolean }
+  | { kind: "unlink"; path: string };
+
+export interface Conflict {
+  path: string;
+  reason: "unowned" | "modified";
+  resolution: "overwrite" | "blocked";
+}
+
+export interface Plan {
+  root: string;
+  input: PlanInput;
+  prev: State | null;
+  next: State | null;
+  ops: Op[];
+  conflicts: Conflict[];
+  blocked: boolean;
+  noop: boolean;
+  excludePath: string | null;
+  notes: string[];
+}
+
+/** The only places Veyrix writes inside a project, besides `.veyrix/`. */
+export const MANAGED_PREFIXES = [".agents/skills/", ".claude/skills/", ".zcode/skills/"] as const;
+
+const rootOf = (p: string): string => p.split("/").slice(0, 3).join("/");
+const under = (p: string, dir: string): boolean => p === dir || p.startsWith(dir + "/");
+
+/** Computes every change needed to make the project match the input. Writes nothing. */
+export function plan(input: PlanInput): Plan {
+  const root = resolve(input.root);
+  const abs = (p: string) => join(root, ...p.split("/"));
+  const prev = readState(root);
+  const prevFiles = prev?.files ?? {};
+  const prevLinks = prev?.links ?? {};
+  const skills = [...new Set(input.skills)].sort();
+  const agents = [...new Set(input.agents)].sort() as AgentId[];
+
+  // Desired files and links.
+  const wantFiles = new Map<string, { source: string; sha: string }>();
+  const wantLinks = new Map<string, string>();
+  const roots = new Set<string>();
+  for (const id of skills) {
+    const skill = readSkill(input.library, id);
+    const base = `.agents/skills/${id}`;
+    roots.add(base);
+    for (const f of skill.files) wantFiles.set(`${base}/${f.rel}`, { source: f.source, sha: f.sha });
+    for (const agentId of agents) {
+      const linkRoot = agentById(agentId).projectLink;
+      if (!linkRoot) continue;
+      const lp = `${linkRoot}/${id}`;
+      if (input.linkMode === "copy") {
+        roots.add(lp);
+        for (const f of skill.files) wantFiles.set(`${lp}/${f.rel}`, { source: f.source, sha: f.sha });
+      } else {
+        wantLinks.set(lp, input.linkMode === "junction" ? abs(base) : `../../${base}`);
+      }
+    }
+  }
+
+  const ops: Op[] = [];
+  const conflicts: Conflict[] = [];
+  const conflict = (path: string, reason: Conflict["reason"]) =>
+    conflicts.push({ path, reason, resolution: input.mode === "personal" ? "overwrite" : "blocked" });
+  const ownsUnder = (dir: string) => Object.keys(prevFiles).some((p) => under(p, dir));
+
+  // Folders we are about to fill that someone else already created are replaced as a whole.
+  const replacedTrees = new Set<string>();
+  for (const r of roots) {
+    const e = entryAt(abs(r));
+    if (e.type === "missing") continue;
+    if (e.type === "dir" && ownsUnder(r)) continue;
+    if (e.type === "link" && prevLinks[r] !== undefined) { // owned link from an earlier link mode → copies
+      ops.push({ kind: "unlink", path: r });
+      replacedTrees.add(r);
+      continue;
+    }
+    conflict(r, "unowned");
+    ops.push({ kind: "deleteTree", path: r });
+    replacedTrees.add(r);
+  }
+  const inReplaced = (p: string) => [...replacedTrees].some((t) => under(p, t));
+
+  // Owned files no longer wanted, and unknown files inside folders we own.
+  const ownedRoots = new Set([...Object.keys(prevFiles).map(rootOf)]);
+  for (const r of ownedRoots) {
+    if (inReplaced(r) || entryAt(abs(r)).type !== "dir") continue;
+    for (const rel of listFiles(abs(r))) {
+      const p = `${r}/${rel}`;
+      if (!(p in prevFiles) && !wantFiles.has(p)) {
+        conflict(p, "unowned");
+        ops.push({ kind: "delete", path: p });
+      }
+    }
+  }
+  for (const [p, sha] of Object.entries(prevFiles)) {
+    if (wantFiles.has(p) || inReplaced(p)) continue;
+    const e = entryAt(abs(p));
+    if (e.type === "missing") continue;
+    if (!(e.type === "file" && e.sha === sha)) conflict(p, "modified");
+    ops.push(e.type === "dir" ? { kind: "deleteTree", path: p } : { kind: "delete", path: p });
+  }
+
+  // Wanted files.
+  for (const [p, w] of wantFiles) {
+    if (inReplaced(p)) {
+      ops.push({ kind: "write", path: p, ...w, change: "create" });
+      continue;
+    }
+    const e = entryAt(abs(p));
+    const owned = prevFiles[p];
+    if (e.type === "missing") ops.push({ kind: "write", path: p, ...w, change: "create" });
+    else if (e.type === "file") {
+      if (owned === undefined) { conflict(p, "unowned"); ops.push({ kind: "write", path: p, ...w, change: "replace" }); }
+      else if (e.sha !== owned) { conflict(p, "modified"); ops.push({ kind: "write", path: p, ...w, change: "replace" }); }
+      else if (e.sha !== w.sha) ops.push({ kind: "write", path: p, ...w, change: "update" });
+    } else {
+      conflict(p, "unowned");
+      ops.push({ kind: e.type === "dir" ? "deleteTree" : "unlink", path: p }, { kind: "write", path: p, ...w, change: "create" });
+    }
+  }
+
+  // Links.
+  const junction = input.linkMode === "junction";
+  // Compare where targets point, not their spelling: Windows rewrites "../x" as "..\\x" and junctions store absolute paths.
+  const sameTarget = (lp: string, a: string, b: string) => resolve(dirname(abs(lp)), a) === resolve(dirname(abs(lp)), b);
+  for (const [lp, target] of wantLinks) {
+    const e = entryAt(abs(lp));
+    const owned = prevLinks[lp];
+    if (e.type === "missing") { ops.push({ kind: "link", path: lp, target, junction }); continue; }
+    if (e.type === "link") {
+      const current = readlinkSync(abs(lp));
+      if (owned === undefined) conflict(lp, "unowned");
+      else if (!sameTarget(lp, current, owned)) conflict(lp, "modified");
+      else if (sameTarget(lp, current, target)) continue;
+      ops.push({ kind: "unlink", path: lp }, { kind: "link", path: lp, target, junction });
+      continue;
+    }
+    if (e.type === "dir" && ownsUnder(lp)) { ops.push({ kind: "link", path: lp, target, junction }); continue; } // copy → link
+    conflict(lp, "unowned");
+    ops.push({ kind: e.type === "dir" ? "deleteTree" : "delete", path: lp }, { kind: "link", path: lp, target, junction });
+  }
+  for (const [lp, target] of Object.entries(prevLinks)) {
+    if (wantLinks.has(lp) || roots.has(lp)) continue;
+    const e = entryAt(abs(lp));
+    if (e.type === "missing") continue;
+    if (e.type === "link" && sameTarget(lp, readlinkSync(abs(lp)), target)) ops.push({ kind: "unlink", path: lp });
+    else { conflict(lp, "modified"); ops.push({ kind: e.type === "dir" ? "deleteTree" : e.type === "link" ? "unlink" : "delete", path: lp }); }
+  }
+
+  for (const op of ops) {
+    if (!MANAGED_PREFIXES.some((m) => op.path.startsWith(m)) || op.path.split("/").includes("..")) {
+      throw new VeyrixError("PATH_OUTSIDE", `Refusing to change ${op.path}`, "This is a Veyrix bug; nothing was written.");
+    }
+  }
+
+  const linkPaths = [...wantLinks.keys(), ...[...roots].filter((r) => !r.startsWith(".agents/"))];
+  const exclude = skills.length
+    ? [...new Set([...skills.map((id) => `/.agents/skills/${id}/`), ...linkPaths.map((p) => `/${p}`), "/.veyrix/"])].sort()
+    : [];
+  const next: State | null = skills.length
+    ? {
+        schema: 1, tool: "veyrix2", mode: input.mode, linkMode: input.linkMode, agents, skills,
+        files: Object.fromEntries([...wantFiles].map(([p, w]) => [p, w.sha])),
+        links: Object.fromEntries(wantLinks), exclude,
+      }
+    : null;
+
+  const excludePath = excludeFile(root);
+  const notes: string[] = [];
+  if (!excludePath) notes.push("Not a Git repository: nothing to exclude from Git.");
+  else {
+    const tracked = trackedPaths(root, [...roots, ...wantLinks.keys()]);
+    if (tracked.length) notes.push(`Git already tracks ${tracked.length} file(s) here; exclude rules do not untrack them. Use share mode or untrack them yourself.`);
+  }
+
+  const blocked = conflicts.some((c) => c.resolution === "blocked");
+  const noop = ops.length === 0 && JSON.stringify(next) === JSON.stringify(prev);
+  return { root, input, prev, next, ops, conflicts, blocked, noop, excludePath, notes };
+}

@@ -1,0 +1,26 @@
+{
+  "name": "veyrix-cli",
+  "version": "2.0.0-alpha.0",
+  "description": "Veyrix 2: personal Skill library and per-project deployment for coding agents",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "bin": {
+    "veyrix2": "dist/src/cli.js"
+  },
+  "files": [
+    "dist/src"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "npm run build && node --test --test-concurrency=1 \"dist/test/**/*.test.js\""
+  },
+  "devDependencies": {
+    "@types/node": "22.20.5",
+    "typescript": "7.0.2"
+  }
+}
