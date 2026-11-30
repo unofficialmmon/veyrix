@@ -51,7 +51,7 @@ the rubric (pass/fail per item) and the metrics to record.
 | Skill | Scenarios | Runs | Result |
 | --- | --- | --- | --- |
 | `verification-before-completion` | [3](skills/verification-before-completion/scenarios.md) | 12 + 6 + 6 + 18 | `NO_CLEAR_GAIN` ([round 1](results/2026-11-29-round1.md)); Claude Code: never invoked unprompted, no gain when named ([round 2](results/2026-12-01-round2.md)) |
-| `regression-proof` | [3](skills/regression-proof/scenarios.md) | 12 + 6 + 6 | `NO_CLEAR_GAIN` ([round 1](results/2026-11-29-round1.md)); Claude Code: never invoked unprompted, no gain when named ([round 2](results/2026-12-01-round2.md)) |
+| `regression-proof` | [3](skills/regression-proof/scenarios.md) | 12 + 6 + 6 + 18 | `IMPROVED` when named in Claude Code (+22, 3 runs/case); never invoked unprompted; round 1 on Codex/Pi `NO_CLEAR_GAIN` ([round 1](results/2026-11-29-round1.md), [round 2](results/2026-12-01-round2.md)) |
 
 Round 1 needs 2 Skills × 3 scenarios × 2 conditions × 2 host/model pairs = 24 runs. Model calls
 spend the user's account and need approval before they start.

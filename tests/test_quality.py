@@ -1,17 +1,12 @@
-"""P4 quality: static Skill checks (catalog/quality.json) and the read-only project instruction audit."""
+"""Static Skill checks and the freshness of catalog/quality.json (including recorded behavior verdicts)."""
 from __future__ import annotations
 
 import json
-import shutil
 import tempfile
 import unittest
 from pathlib import Path
 
-from veyrix.common import Error, encoded
-from test_catalog import checker
-from test_global_scope import GlobalHomeCase
-from test_stack_additions import copy_repo, inventory
-from test_veyrix import REPO, write
+from test_catalog import REPO, Error, checker, copy_repo, encoded
 
 
 def make_skill(root: Path, directory: str, *, name=None, description='Does one thing. Use when testing.',
@@ -91,52 +86,6 @@ class QualityIndexTests(unittest.TestCase):
             with self.assertRaises(Error) as caught:
                 checker.check(root)
             self.assertEqual(caught.exception.code, 'QUALITY')
-
-
-class QualityViewAndInstructionAuditTests(GlobalHomeCase):
-    def audit(self, project=None):
-        return self.run_cli(['--project', str(project or self.project), 'audit', '--instructions'])
-
-    def codes(self, out):
-        return sorted({f['code'] for f in out['findings']})
-
-    def test_search_shows_static_quality(self):
-        out = self.assert_ok(self.p('search', 'AI-sounding', '--repository', self.source.as_uri(), '--ref', self.pin))
-        match = next(m for m in out['matches'] if m['addon'] == 'humanizer')
-        self.assertEqual(match['quality']['humanizer']['static'], 'WARN')
-        self.assertIn('BODY_TOKENS', match['quality']['humanizer']['warnings'])
-
-    def test_clean_project_passes_without_writes(self):
-        before = inventory(self.project)
-        code, out = self.audit()
-        self.assertEqual((code, out['result']), (0, 'INSTRUCTIONS_OK'), out)
-        self.assertEqual(inventory(self.project), before)
-
-    def test_claude_md_without_import_is_reported(self):
-        write(self.project, 'CLAUDE.md', 'Read AGENTS.md first.\n')
-        code, out = self.audit()
-        self.assertEqual((code, self.codes(out)), (1, ['CLAUDE_SKIPS_AGENTS']))
-        write(self.project, 'CLAUDE.md', '@AGENTS.md\n\n## Claude Code\n')
-        self.assertEqual(self.audit()[1]['result'], 'INSTRUCTIONS_OK')
-
-    def test_override_and_content_patterns_are_reported_with_lines(self):
-        write(self.project, 'AGENTS.override.md', 'override\n')
-        write(self.project, 'AGENTS.md', '# Project\n\nRun veyrix sync after edits.\nFixed in `abc1234`.\n## Model routing\n')
-        code, out = self.audit()
-        self.assertEqual(code, 1)
-        self.assertEqual(self.codes(out), ['COMMIT_HASH', 'PI_OVERRIDE_SHADOWS', 'ROUTING', 'VEYRIX_COMMANDS'])
-        lines = {f['code']: f.get('line') for f in out['findings']}
-        self.assertEqual((lines['VEYRIX_COMMANDS'], lines['COMMIT_HASH'], lines['ROUTING']), (3, 4, 5))
-
-    def test_size_and_missing_files_are_reported(self):
-        write(self.project, 'AGENTS.md', 'x' * 25_000 + '\n')
-        self.assertEqual(self.codes(self.audit()[1]), ['ANTIGRAVITY_SIZE_LIMIT'])
-        empty = self.project.parent / 'empty-project'
-        empty.mkdir()
-        self.assertEqual(self.codes(self.audit(empty)[1]), ['NO_INSTRUCTIONS'])
-
-    def test_global_instruction_audit_is_refused(self):
-        self.assert_blocked(self.run_cli(['--global', 'audit', '--instructions']), 'SCOPE')
 
 
 if __name__ == '__main__':

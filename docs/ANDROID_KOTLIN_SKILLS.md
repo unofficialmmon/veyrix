@@ -1,23 +1,16 @@
 # Android / Kotlin stack add-ons (2026-11-26)
 
-This intake adds five opt-in stack add-ons. It does not change any base profile,
-existing add-on, existing Skill snapshot or project source pin. Catalog presence
-is not activation: a project receives these Skills only when its manifest names
-the add-on.
+> **Note (2026-12-01):** Written for the v1 CLI, which was removed. Its profiles and add-ons became kits (`kits/`) and single Skills, selected in `veyrix2`; the catalog content below still applies.
+
+This intake adds five opt-in stack Skills. It does not change any existing Skill
+snapshot. Catalog presence is not activation: a project receives these Skills only
+when its selection names them.
 
 ## Selection
 
-```sh
-veyrix init --target pi --profile kotlin-android \
-  --addon navigation-3 --addon jetpack-compose-performance \
-  --addon compose-ui-testing-patterns --ref <FULL_REVIEWED_VEYRIX_SHA> --dry-run
-
-veyrix init --target pi --profile java-spring \
-  --addon kotlin-backend-jpa-entity-mapping \
-  --addon kotlin-spring-proxy-compatibility --ref <FULL_REVIEWED_VEYRIX_SHA> --dry-run
-```
-
-Each add-on selects only its named Skill in the `fixer` role. None of them is
+Android projects: `navigation-3` (also a kit), `jetpack-compose-performance`,
+`compose-ui-testing-patterns`. Kotlin Spring projects: `kotlin-backend-jpa-entity-mapping`,
+`kotlin-spring-proxy-compatibility`. Select them in `veyrix2`. None of them is
 `conditional`, so no `accept_limitations` entry is required. Still read the
 limitations in `catalog/additions.json` before you select one.
 

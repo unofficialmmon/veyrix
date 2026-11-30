@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, it } from "node:test";
+import { listSkills } from "../src/catalog.js";
 import { buildEvalPlugin, planEval, recordEval, runEval, verdictOf } from "../src/evalrun.js";
 import { sandbox, write, type Sandbox } from "./helpers.js";
 
@@ -46,6 +47,12 @@ describe("veyrix2 eval", () => {
     assert.match(written[0]!, /2026-12-01-plugin-eval-demo-forced\.json$/);
     const summary = JSON.parse(readFileSync(join(sb.library, "evals", "results", "summary.json"), "utf8"));
     assert.match(summary.skills.demo.method, /Skill named in the task/);
+  });
+
+  it("shows the verdict of a registered Skill (no quality.json entry) from summary.json", () => {
+    write(join(sb.library, "skills", "fresh", "SKILL.md"), "---\nname: fresh\ndescription: New.\n---\n");
+    recordEval(sb.library, { ...verdictOf("fresh", aggregate(0.9, 0.5, true)), skill: "fresh" }, {}, "2026-12-01");
+    assert.equal(listSkills(sb.library).find((s) => s.id === "fresh")?.evidence, "IMPROVED");
   });
 
   it("decides the verdict from the with/without difference, and records none when the Skill never fired or the run stopped", () => {

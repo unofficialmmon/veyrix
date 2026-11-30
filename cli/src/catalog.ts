@@ -35,6 +35,8 @@ export function listSkills(library: string): SkillInfo[] {
     Object.assign(entries, c?.skills ?? {});
   }
   const quality = readJson<{ skills?: Record<string, { behavior?: string }> }>(join(library, "catalog", "quality.json"))?.skills ?? {};
+  // Skills registered with library add are not in quality.json; their verdict lives only in summary.json.
+  const summary = readJson<{ skills?: Record<string, { behavior?: string }> }>(join(library, "evals", "results", "summary.json"))?.skills ?? {};
   return readdirSync(dir).filter((id) => SKILL_ID.test(id) && existsSync(join(dir, id, "SKILL.md"))).sort().map((id) => {
     const e = entries[id];
     const status = e?.status === "available" || e?.status === "conditional" ? e.status : "unknown";
@@ -43,7 +45,7 @@ export function listSkills(library: string): SkillInfo[] {
       description: frontmatterDescription(join(dir, id, "SKILL.md")),
       status,
       limitations: status === "conditional" ? (e?.limitations ?? []) : [],
-      evidence: quality[id]?.behavior ?? "NOT_RUN",
+      evidence: quality[id]?.behavior ?? summary[id]?.behavior ?? "NOT_RUN",
     };
   });
 }

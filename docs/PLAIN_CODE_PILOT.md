@@ -1,11 +1,13 @@
 # plain-code 파일럿 평가
 
+> **참고 (2026-12-01):** 제거된 v1 CLI 기준으로 쓴 기록입니다. v1의 프로필과 add-on은 키트(`kits/`)와 개별 Skill로 바뀌었고 `veyrix2`에서 고릅니다. 아래 카탈로그 내용은 그대로 유효합니다.
+
 이 문서는 `plain-code`의 효과를 확인하는 절차입니다. 아직 실행하지 않았습니다.
 `check_catalog.py`와 unittest는 배포 검증입니다. 이 효과의 증거가 아닙니다.
 
 ## 질문
 
-`java-spring-maven` 기본 선택만으로 `plain-code`가 구현 시점에 쓰이는가?
+`spring-maven` 키트만으로 `plain-code`가 구현 시점에 쓰이는가?
 쓰인다면, 일반 기능과 예외 기능을 올바르게 구분하는가?
 
 "코드가 짧아졌는가"는 질문이 아닙니다. 필요한 경계를 지운 결과가 짧을 수 있습니다.
@@ -16,8 +18,8 @@
 
 | 조건 | 선택 | 배포되는 스킬 |
 | --- | --- | --- |
-| A (스킬 없음) | `--profile java-spring --addon maven` | `java-style`, `maven-build`, `spring-boot` |
-| B (스킬 있음) | `--profile java-spring-maven` | A + `plain-code` |
+| A (스킬 없음) | `java-style`, `maven-build`, `spring-boot`를 개별 선택 | `java-style`, `maven-build`, `spring-boot` |
+| B (스킬 있음) | `spring-maven` 키트 | A + `plain-code` |
 
 - 두 조건은 같은 source pin을 씁니다. 옛 pin과 새 pin을 비교하지 않습니다.
 - 픽스처의 `AGENTS.md`, 코드, 시작 커밋, 모델, 호스트와 버전을 같게 둡니다.

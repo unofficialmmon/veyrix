@@ -1,8 +1,10 @@
 # 목적이 겹치는 스킬 고르기
 
+> **참고 (2026-12-01):** 제거된 v1 CLI 기준으로 쓴 기록입니다. v1의 프로필과 add-on은 키트(`kits/`)와 개별 Skill로 바뀌었고 `veyrix2`에서 고릅니다. 아래 카탈로그 내용은 그대로 유효합니다.
+
 이 문서는 목적이 겹치는 스킬을 함께 고를 때의 기준을 기록합니다.
 겹침은 삭제가 아니라 충돌 규칙과 선택 기준으로 다룹니다.
-삭제는 가치가 낮은 묶음 전체에만 적용합니다. 기준과 기존 manifest 처리 방법은
+삭제는 가치가 낮은 묶음 전체에만 적용합니다. 기준은
 [카탈로그 삭제 정책](CATALOG.md#removed-skills-2026-11-28)을 따릅니다.
 
 ## 원칙: 역할마다 하나
@@ -22,7 +24,7 @@
 
 역할이 다른 스킬은 함께 골라도 됩니다. 예: 방향 1개 + 점검 1개 + 다듬기 1개.
 
-## 충돌 규칙과 CLI 경고
+## 충돌 규칙
 
 `catalog/conflicts.json`은 서로 반대되는 지시를 주는 조합을 기록합니다.
 
@@ -36,14 +38,8 @@
 | `completion-verification-criteria` | `engineering-quality` | `verification-before-completion` | 둘 다 완료 판정 기준을 정합니다. 프로젝트마다 하나를 고릅니다. |
 | `plain-code-vs-ponytail` | `plain-code` | `ponytail` | 둘 다 새 코드 작성 방식을 지시합니다. 하나를 주 구현 지침으로 정합니다. |
 
-양쪽에서 하나 이상씩 선택되면 `init`, `sync`, `update`, `audit`가 경고합니다.
-경고는 출력의 `notes`와 `conflicts` 필드에 나옵니다. `info`도 `conflicts`를 보여줍니다.
-
-- 경고는 배포를 막지 않습니다. 종료 코드와 audit 결과도 바뀌지 않습니다.
-- 경고는 lock에 기록하지 않습니다. 따라서 기존 프로젝트의 일반 `sync`는 계속 `NOOP`입니다.
-- 규칙은 고정된 source pin의 파일에서 읽습니다. 이 파일이 없는 예전 pin에서는 경고가 없습니다.
-- Veyrix는 스택이나 의도를 추정하지 않습니다. 기록된 조합만 확인합니다.
-- `tools/check_catalog.py`는 어떤 프로필이나 add-on 하나도 충돌 조합을 포함하지 않는지 검사합니다.
+v1 CLI는 양쪽에서 하나 이상씩 선택되면 경고했습니다(배포는 막지 않음). `veyrix2`는 이 파일을 읽지 않으므로
+고를 때 이 표를 직접 확인합니다. `tools/check_catalog.py`는 규칙의 형식, 알려진 ID, 정렬, 양쪽이 겹치지 않음을 검사합니다.
 
 Superpowers의 검토·완료 확인·테스트 지침이 프로젝트 규칙과 겹칠 때의 선택 기준은 [도입 문서](SUPERPOWERS_SKILLS.md#겹칠-때-선택하는-기준)를 참고합니다.
 
@@ -54,9 +50,7 @@ Superpowers의 검토·완료 확인·테스트 지침이 프로젝트 규칙과
 | `design-landing` | `design-taste-frontend`, `impeccable` | `design-landing-core` | `design-taste-frontend` + `emil-design-eng` |
 | `design-portfolio` | `frontend-design`, `design-taste-frontend`, `impeccable` | `design-portfolio-core` | `frontend-design` + `emil-design-eng` |
 
-대안 add-on은 조건부 스킬이 없으므로 `accept_limitations`가 필요 없습니다.
-기존 묶음은 호환을 위해 그대로 둡니다. 바꾸려면 manifest에서 기존 묶음을 빼고 대안을 넣습니다.
-add-on 하나를 추가해도 다른 add-on이 고른 스킬은 빠지지 않습니다.
+v1의 묶음 add-on은 v2 키트로 옮기지 않았습니다. `veyrix2`에서는 대안 구성의 Skill을 개별로 고릅니다.
 
 ## 글쓰기
 
@@ -109,12 +103,12 @@ TypeUI add-on 67개는 각각 스타일 하나의 짧은 DESIGN.md(약 1.5KB)를
 
 | 스킬 | 쓰는 시점 | 켜는 방법 |
 | --- | --- | --- |
-| `plain-code` | 구현 전 구조 선택 | `java-spring-maven` 기본 선택(파일럿) |
+| `plain-code` | 구현 전 구조 선택 | `spring-maven` 키트(파일럿) |
 | `ponytail` | 세션 전체(말투 포함) | 사용자가 세션 모드로 켬 |
-| `code-simplification`, `code-simplifier` | 동작하는 코드 정리 | add-on |
+| `code-simplification`, `code-simplifier` | 동작하는 코드 정리 | 개별 선택 |
 
 `plain-code`와 `ponytail`을 함께 고르면 구현 지침이 겹칩니다. 둘 중 하나를 주 지침으로 정합니다.
-CLI는 이 조합과 두 simplifier 조합을 `notes`/`conflicts`로 경고합니다.
+두 조합 모두 `catalog/conflicts.json`에 규칙으로 기록되어 있습니다.
 
 리뷰 계열(`engineering-quality`의 change-review, `requesting-code-review`, `receiving-code-review`,
 `ponytail-review`, `security-review`)과 `test-driven-development`/`regression-proof`는 쓰는 시점과

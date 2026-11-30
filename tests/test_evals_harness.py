@@ -6,7 +6,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from test_veyrix import REPO
+REPO = Path(__file__).resolve().parents[1]
 
 spec = importlib.util.spec_from_file_location('run_evals', REPO / 'tools/run_evals.py')
 run_evals = importlib.util.module_from_spec(spec)

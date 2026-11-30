@@ -1,5 +1,7 @@
 # 전역 범위 P0 실측 기록
 
+> **참고 (2026-12-01):** 제거된 v1 CLI(`src/veyrix`, `veyrix --global`)의 설계·실측 기록입니다. 코드 위치와 명령은 그 시점 기준입니다. 현재 전역 범위는 [GLOBAL_SCOPE.md](GLOBAL_SCOPE.md)(`veyrix2 global`)를 따릅니다.
+
 측정일: 2026-11-29. 계획: [GLOBAL_SCOPE_PLAN.md](GLOBAL_SCOPE_PLAN.md) §10 P0.
 이 단계는 측정만 합니다. 저장소 동작, 실제 HOME, 기존 프로젝트를 바꾸지 않았습니다.
 

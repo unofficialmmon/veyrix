@@ -1,5 +1,7 @@
 # Catalog acceptance
 
+> **Note (2026-12-01):** Written for the v1 CLI, which was removed. Its profiles and add-ons became kits (`kits/`) and single Skills, selected in `veyrix2`; the catalog content below still applies.
+
 `catalog/skills.json` owns exact files, upstream/transfer provenance, preserved
 licenses, status and limitations. `catalog/migration.json` owns all 95 decisions.
 Nothing in this catalog is a blanket claim of correctness or model-output uplift.
@@ -80,9 +82,10 @@ duplicate same-ID copies. See [the design suite](DESIGN_SKILLS.md).
 ## Explicit design-suite intake
 
 The design suite adds 119 snapshots without modifying the existing 52 Skills.
-`catalog/design-suite.json` records the requested scope and source groups.
-`catalog/design-workflows.json` records 15 documentation-only ordered recipes.
-The corresponding add-ons select availability, not runtime execution order.
+The v1 files `catalog/design-suite.json` (scope and source groups) and
+`catalog/design-workflows.json` (ordered recipes) were removed with the v1 CLI on
+2026-12-01. Per-Skill provenance stays in `catalog/additions.json` (`intake`), and the
+recipes stay documented in [DESIGN_SKILLS.md](DESIGN_SKILLS.md#16개-용도별-조합).
 
 The 104 namespace/host wrappers are labelled `external-wrapped`, not unmodified
 upstream entrypoints. Their original SKILL.md bytes are in UPSTREAM_SKILL.md.
@@ -121,12 +124,9 @@ The original 119-design Skill intake stays intact. Four pinned upstream addition
 | `simple-english` | [AminBlg/SimpleEnglish](https://github.com/AminBlg/SimpleEnglish/tree/300432a9e4c473229a7049ab61b8ca2522d9214c/skills/simple-english) | Plain English in the spirit of ASD-STE100. Preserves the complete `skills/simple-english` tree and the root `LICENSE`. Does not install the upstream plugin hook or output style. |
 | `writing-clearly-and-concisely` | [softaworks/agent-toolkit](https://github.com/softaworks/agent-toolkit/tree/3027f20f3181758385a1bb8c022d4041dfb4de84/skills/writing-clearly-and-concisely) | General prose rules from Strunk's *The Elements of Style*. Preserves the complete tree and the root `LICENSE`. Conditional: see the license note below. |
 
-Each add-on selects only its named Skill. No base profile or existing add-on
-selects them. On a Veyrix source pin that includes them, use `--addon <id>`.
-`diagram-design` and `writing-clearly-and-concisely` also need
-`--accept-limitations <id>`. For an existing manifest, add the names to `addons`
-and add the conditional IDs to `accept_limitations` only if selected. Normal
-`sync` does not change the pin.
+Each is selected on its own; no kit includes them. `diagram-design` and
+`writing-clearly-and-concisely` are conditional: read their limitations (the
+`veyrix2` review screen prints them) before you apply.
 
 `writing-clearly-and-concisely` ships `signs-of-ai-writing.md`, a copy of
 Wikipedia's "Signs of AI writing" page. Wikipedia text is CC BY-SA 4.0; the
@@ -164,13 +164,10 @@ Removal policy:
 
 - Remove a Skill only when it is a whole low-value group or a superseded copy,
   not to resolve an overlap. Overlaps get a `catalog/conflicts.json` rule instead.
-- Pins that still contain a removed Skill keep working; normal `sync` stays `NOOP`.
-- `update` to a pin without a selected add-on blocks with `SOURCE_MISSING`
-  (`Source file missing: addons/<id>.json`) and writes nothing. Drop the ID from
-  `addons` and `accept_limitations` in `veyrix.yml`, then run the update again.
-  The update deletes the owned Skill files and the directories they leave empty.
+- Before deleting a Skill from the library, remove it from the project selections
+  (`projects/*.json`, `global.json`) and kits that name it.
 - Provenance stays in Git history: the last commit containing an entry holds its
   repository, commit, tree and blob records.
 
-`tests/test_catalog_removal.py` checks that removed IDs are absent and exercises the
-blocked update and the manifest fix with a disposable local Git remote.
+`tests/test_catalog.py` (`RemovedSkillTests`) checks that removed IDs are absent from the
+catalog, `skills/`, `sources/`, `kits/` and `catalog/conflicts.json`.

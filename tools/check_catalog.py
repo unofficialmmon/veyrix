@@ -1,11 +1,85 @@
 #!/usr/bin/env python3
-"""Offline integrity/selection checks. Does not certify upstream code or host use."""
+"""Offline catalog integrity checks. Does not certify upstream code or host use.
+
+Standalone: needs only Python 3.11+ and PyYAML (for SKILL.md frontmatter).
+"""
 from __future__ import annotations
 import hashlib, json, re, sys
 from collections import Counter
-from pathlib import Path
-sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"src"))
-from veyrix.common import HASH, ID, SHA, Error, digest, encoded, load_json, load_yaml, require, safe_rel
+from pathlib import Path, PurePosixPath
+from typing import Any
+
+import yaml
+
+ID = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*\Z")
+SHA = re.compile(r"[0-9a-f]{40}\Z")
+HASH = re.compile(r"[0-9a-f]{64}\Z")
+
+
+class Error(Exception):
+    def __init__(self, code: str, message: str):
+        self.code = code
+        super().__init__(message)
+
+
+def require(condition: bool, code: str, message: str) -> None:
+    if not condition:
+        raise Error(code, message)
+
+
+def digest(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
+
+
+def encoded(value: Any) -> bytes:
+    """Canonical JSON (sorted keys, two-space indent); cli/src/evalrun.ts writes the same format."""
+    return (json.dumps(value, ensure_ascii=False, indent=2, sort_keys=True) + "\n").encode()
+
+
+def _unique_pairs(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+    result: dict[str, Any] = {}
+    for key, value in pairs:
+        require(key not in result, "DUPLICATE_KEY", f"Duplicate key: {key}")
+        result[key] = value
+    return result
+
+
+def load_json(data: bytes | str) -> Any:
+    try:
+        return json.loads(data, object_pairs_hook=_unique_pairs,
+                          parse_constant=lambda x: (_ for _ in ()).throw(ValueError(x)))
+    except (ValueError, UnicodeError) as exc:
+        raise Error("INVALID_JSON", str(exc)) from exc
+
+
+class _StrictLoader(yaml.SafeLoader):
+    pass
+
+
+def _mapping(loader: _StrictLoader, node: yaml.MappingNode, deep: bool = False) -> dict:
+    return _unique_pairs([(loader.construct_object(k, deep=deep),
+                           loader.construct_object(v, deep=deep)) for k, v in node.value])
+
+
+_StrictLoader.add_constructor(yaml.resolver.BaseResolver.DEFAULT_MAPPING_TAG, _mapping)
+
+
+def load_yaml(data: bytes | str) -> Any:
+    try:
+        return yaml.load(data, Loader=_StrictLoader)
+    except (yaml.YAMLError, TypeError, UnicodeError, RecursionError) as exc:
+        raise Error("INVALID_YAML", str(exc)) from exc
+
+
+def safe_rel(text: str) -> str:
+    require(isinstance(text, str) and bool(text), "UNSAFE_PATH", "Empty/non-string path")
+    p = PurePosixPath(text)
+    require(not p.is_absolute() and str(p) == text and
+            all(part not in (".", "..", ".git") for part in p.parts) and
+            not any(c in text for c in ("\\", ":", "\0", "\n", "\r")),
+            "UNSAFE_PATH", f"Unsafe relative path: {text!r}")
+    return text
+
 
 def git_blob(data: bytes) -> str:
     return hashlib.sha1(b"blob "+str(len(data)).encode()+b"\0"+data).hexdigest()
@@ -74,97 +148,22 @@ def check_intake(name: str, entry: dict) -> None:
         require(bool(entry.get("limitations")), "EVIDENCE", name)
 
 
-def check_design_recipes(root: Path, entries: dict) -> None:
-    suite_path = root / "catalog/design-suite.json"
-    recipes_path = root / "catalog/design-workflows.json"
-    if not suite_path.exists() and not recipes_path.exists():
-        return
-    require(suite_path.exists() and recipes_path.exists(), "PROFILE", "Incomplete design suite metadata")
-    suite = load_json(suite_path.read_bytes())
-    recipes = load_json(recipes_path.read_bytes())
-    require(suite.get("schema") == recipes.get("schema") == 1, "SCHEMA", "Invalid design metadata")
-    new = set(suite["new_skills"])
-    # Full intake provenance is shared by independent catalog additions.
-    require(new <= {n for n, e in entries.items() if e.get("intake")}, "ORIGIN", "Design suite Skill missing intake provenance")
-    require(set(suite["reused_skills"]) <= set(entries) - new, "ORIGIN", "Invalid preserved design IDs")
-    grouped = set()
-    for repo, source in suite["sources"].items():
-        for name in source["skills"]:
-            require(name in new and name not in grouped, "ORIGIN", name)
-            require(entries[name]["origin"]["repository"] == repo and
-                    entries[name]["origin"]["commit"] == source["commit"], "ORIGIN", name)
-            grouped.add(name)
-    require(grouped == new, "ORIGIN", "Missing design source group")
-    seen = set()
-    for recipe in recipes["workflows"]:
-        require(recipe["id"] not in seen, "PROFILE", "Duplicate design recipe")
-        seen.add(recipe["id"])
-        spec = load_json((root / "addons" / (safe_rel(recipe["addon"]) + ".json")).read_bytes())
-        selected = set().union(*(set(v) for v in spec["roles"].values()))
-        require(sorted(selected) == recipe["selected_skills"], "PROFILE", recipe["id"])
-        refs = set()
-        for step in recipe["steps"]:
-            if isinstance(step, str): refs.add(step)
-            elif isinstance(step, list): refs.update(step)
-            elif isinstance(step, dict): refs.add(step.get("skill", step.get("optional")))
-            else: require(False, "PROFILE", "Invalid design recipe step")
-        require(refs <= selected, "PROFILE", "Unselected recipe step: " + recipe["id"])
-        require(recipe["accept_limitations"] == sorted(n for n in selected if entries[n]["status"] == "conditional"),
-                "PROFILE", "Recipe limitation acceptance differs: " + recipe["id"])
-
-
-
-def design_selection(name: str, entries: dict, trail: tuple = ()) -> set[str]:
-    """Compute only declared companions; never infer stylistic dependencies."""
-    require(name in entries, "PROFILE", "Unknown design Skill: " + name)
-    require(name not in trail, "PROFILE", "Cyclic design companions: " + name)
-    companions = entries[name].get("required_skills", [])
-    require(isinstance(companions, list) and
-            all(isinstance(n, str) and ID.fullmatch(n) for n in companions),
-            "PROFILE", "Invalid design companions: " + name)
+def companions(name: str, entries: dict, trail: tuple = ()) -> set[str]:
+    """A Skill plus its declared `required_skills`, transitively (cli/src/catalog.ts withCompanions)."""
+    require(name in entries, "COMPANION", "Unknown companion Skill: " + name)
+    require(name not in trail, "COMPANION", "Cyclic companions: " + name)
+    required = entries[name].get("required_skills", [])
+    require(isinstance(required, list) and
+            all(isinstance(n, str) and ID.fullmatch(n) for n in required),
+            "COMPANION", "Invalid companions: " + name)
     selected = {name}
-    for companion in companions:
-        selected.update(design_selection(companion, entries, (*trail, name)))
+    for companion in required:
+        selected.update(companions(companion, entries, (*trail, name)))
     return selected
 
 
-def check_design_selectors(root: Path, entries: dict) -> None:
-    """Require a minimal explicit add-on for each design-suite Skill."""
-    suite_path = root / "catalog/design-suite.json"
-    path = root / "catalog/design-selectors.json"
-    if not suite_path.exists():
-        require(not path.exists(), "PROFILE", "Design selectors have no suite")
-        return
-    require(path.exists(), "PROFILE", "Missing individual design selectors")
-    suite = load_json(suite_path.read_bytes())
-    index = load_json(path.read_bytes())
-    require(isinstance(index, dict) and set(index) == {"schema", "selectors"} and
-            index["schema"] == 1 and isinstance(index["selectors"], dict),
-            "SCHEMA", "Invalid design selectors")
-    scope = set(suite["new_skills"]) | set(suite["reused_skills"])
-    require(set(index["selectors"]) == scope, "PROFILE", "Incomplete design selectors")
-    for name, addon in index["selectors"].items():
-        require(isinstance(addon, str) and ID.fullmatch(addon) is not None,
-                "PROFILE", "Invalid individual design add-on: " + name)
-        definition = root / "addons" / (addon + ".json")
-        require(definition.is_file(), "PROFILE", "Missing individual design add-on: " + addon)
-        spec = load_json(definition.read_bytes())
-        require(isinstance(spec, dict) and set(spec) == {"schema", "roles"} and
-                spec["schema"] == 1 and isinstance(spec["roles"], dict),
-                "PROFILE", "Invalid individual design add-on: " + addon)
-        selected = set()
-        for role, names in spec["roles"].items():
-            require(role in ("fixer", "designer", "oracle", "librarian") and
-                    isinstance(names, list) and
-                    all(isinstance(n, str) and ID.fullmatch(n) for n in names) and
-                    names == sorted(set(names)), "PROFILE", addon)
-            selected.update(names)
-        require(selected == design_selection(name, entries), "PROFILE",
-                "Individual design add-on includes unrelated or missing Skills: " + addon)
-
-
 def check_conflicts(root: Path, entries: dict) -> int:
-    """Validate warning-only conflict rules; no single definition may ship a conflict."""
+    """Validate the recorded conflict rules (docs/SKILL_OVERLAP.md): known IDs, sorted, disjoint sides."""
     path = root / "catalog/conflicts.json"
     if not path.exists():
         return 0
@@ -188,12 +187,6 @@ def check_conflicts(root: Path, entries: dict) -> int:
             sides.append(set(names))
         require(not (sides[0] & sides[1]), "CONFLICT", "Overlapping conflict sides: " + name)
         rules.append((name, *sides))
-    for folder in ("profiles", "addons"):
-        for definition in sorted((root / folder).glob("*.json")):
-            selected = set().union(*(set(v) for v in load_json(definition.read_bytes())["roles"].values()))
-            for name, left, right in rules:
-                require(not (selected & left and selected & right), "CONFLICT",
-                        f"{folder}/{definition.name} ships conflict {name}")
     return len(rules)
 
 
@@ -257,8 +250,22 @@ def skill_quality(skill_dir: Path) -> dict:
 BEHAVIOR_VERDICTS = {"NOT_RUN", "IMPROVED", "NO_CLEAR_GAIN", "WORSE"}
 
 
+def catalog_ids(root: Path) -> set[str]:
+    """Skills curated in catalog/skills.json or catalog/additions.json (not ones registered later by veyrix2)."""
+    ids: set[str] = set()
+    for name in ("skills.json", "additions.json"):
+        path = root / "catalog" / name
+        if path.exists():
+            ids |= set(load_json(path.read_bytes()).get("skills", {}))
+    return ids
+
+
 def compute_quality(root: Path) -> dict:
-    skills = {d.name: skill_quality(d) for d in sorted((root / "skills").iterdir()) if (d / "SKILL.md").is_file()}
+    # Static quality covers the curated catalog. Skills registered later with `veyrix2 library add` are
+    # checked against their sources/<id>.json record instead, so registering one never makes this file stale.
+    curated = catalog_ids(root)
+    skills = {d.name: skill_quality(d) for d in sorted((root / "skills").iterdir())
+              if (d / "SKILL.md").is_file() and d.name in curated}
     summary_path = root / "evals/results/summary.json"
     if summary_path.exists():
         # Behavior (T2) verdicts come only from recorded evaluations, never from static checks.
@@ -266,8 +273,11 @@ def compute_quality(root: Path) -> dict:
         require(isinstance(summary, dict) and summary.get("schema") == 1 and isinstance(summary.get("skills"), dict),
                 "QUALITY", "Invalid evals/results/summary.json")
         for name, record in summary["skills"].items():
-            require(name in skills and isinstance(record, dict) and record.get("behavior") in BEHAVIOR_VERDICTS
+            require((root / "skills" / name / "SKILL.md").is_file() and isinstance(record, dict)
+                    and record.get("behavior") in BEHAVIOR_VERDICTS
                     and (root / str(record.get("evidence", ""))).is_file(), "QUALITY", f"Invalid behavior record: {name}")
+            if name not in skills:
+                continue  # a registered (non-catalog) Skill: veyrix2 reads its verdict from summary.json
             skills[name]["behavior"] = record["behavior"]
             skills[name]["behavior_evidence"] = record["evidence"]
     return {"schema": 1, "generated_by": "tools/check_catalog.py --write-quality", "criteria": QUALITY_CRITERIA,
@@ -304,6 +314,28 @@ def check_instructions(root: Path) -> int:
     return len(actual)
 
 
+def check_registered(root: Path, names: set[str]) -> set[str]:
+    """Skill folders outside the curated catalog must be registered by `veyrix2 library add`: a
+    sources/<id>.json record whose sha256 file list matches the folder exactly."""
+    for name in sorted(names):
+        folder = root / "skills" / name
+        record_path = root / "sources" / (name + ".json")
+        require(ID.fullmatch(name) is not None and folder.is_dir() and record_path.is_file(), "CATALOG",
+                f"skills/{name} is neither in the catalog nor registered (sources/{name}.json)")
+        record = load_json(record_path.read_bytes())
+        files = record.get("files")
+        require(record.get("id") == name and isinstance(files, dict) and "SKILL.md" in files, "REGISTERED", name)
+        require(not any(p.is_symlink() for p in folder.rglob("*")), "SYMLINK", name)
+        actual = {p.relative_to(folder).as_posix() for p in folder.rglob("*") if p.is_file()}
+        require(actual == set(files), "INVENTORY", name)
+        for rel, expected in files.items():
+            safe_rel(rel)
+            require(hashlib.sha256((folder / rel).read_bytes()).hexdigest() == expected, "HASH", f"{name}/{rel}")
+        front = load_yaml((folder / "SKILL.md").read_text().split("---", 2)[1])
+        require(front.get("name") == name and isinstance(front.get("description"), str), "FRONTMATTER", name)
+    return names
+
+
 def check(root: Path) -> dict:
     catalog=load_json((root/"catalog/skills.json").read_bytes()); entries=dict(catalog["skills"])
     migration=load_json((root/"catalog/migration.json").read_bytes())
@@ -334,7 +366,8 @@ def check(root: Path) -> dict:
         check_intake(name, entry)
         entries[name]=entry
     roots={p.name for p in (root/"skills").iterdir()}
-    require(roots==set(entries),"CATALOG","Catalog and source directories differ")
+    registered=check_registered(root, roots-set(entries))
+    require(roots==set(entries)|registered,"CATALOG","Catalog and source directories differ")
     count=size=0
     for name,entry in catalog["skills"].items():
         require(bool(ID.fullmatch(name)) and entry["path"]=="skills/"+name,"PATH",name)
@@ -371,24 +404,8 @@ def check(root: Path) -> dict:
         front=load_yaml((folder/"SKILL.md").read_text().split("---",2)[1])
         require(front["name"]==name and isinstance(front["description"],str),"FRONTMATTER",name)
         require(entry["status"] in ("available","conditional") and entry["host_runtime"]=="NOT_RUN","EVIDENCE",name)
-    reachable=set()
-    for folder in ("profiles","addons"):
-        for path in sorted((root/folder).glob("*.json")):
-            spec=load_json(path.read_bytes()); require(spec["schema"]==1 and isinstance(spec["roles"],dict),"PROFILE",path.name)
-            selected=set().union(*(set(v) for v in spec["roles"].values()))
-            for name in selected:
-                if name in entries:
-                    require(set(entries[name].get("required_skills", [])) <= selected,
-                            "PROFILE", "Missing explicitly selected companion: " + path.name + "/" + name)
-            for role,names in spec["roles"].items():
-                require(role in ("fixer","designer","oracle","librarian"),"ROLE",role)
-                require(names==sorted(set(names)) and set(names)<=set(entries),"PROFILE",path.name)
-                if folder=="profiles":
-                    require(all(entries[n]["status"]=="available" for n in names),"PROFILE","Conditional IDs must remain opt-in")
-                reachable.update(names)
-    require(reachable==set(entries),"PROFILE","Unreachable catalog entries")
-    check_design_recipes(root, entries)
-    check_design_selectors(root, entries)
+    for name in entries:
+        companions(name, entries)
     conflicts = check_conflicts(root, entries)
     instruction_files = check_instructions(root)
     kept={n for n,e in migration["decisions"].items() if e["decision"]=="KEEP"}
@@ -409,16 +426,12 @@ def check(root: Path) -> dict:
                 "MIGRATION","Unreviewed historical reintroduction")
     require(all(e["decision"] in ("KEEP","EXCLUDE","DEFER") and e.get("reason") for e in migration["decisions"].values()),
             "MIGRATION","Every decision needs a reason")
-    for name in ("setup","sync","audit"):
-        for folder in ("commands", "pi-prompts"):
-            text=(root/folder/f"veyrix-{name}.md").read_text()
-            require(text.startswith("---\n") and "$ARGUMENTS" in text,"COMMAND",f"{folder}/{name}")
     require(not (root/".apm").exists(),"SCOPE","No APM mirrors in Veyrix")
     # Last: staleness of derived quality data must not mask integrity or provenance errors.
     quality = check_quality(root)
     return {"result":"PASS","skills":len(entries),"files":count+sum(len(e["files_git_blob"]) for e in additions["skills"].values()),
-            "bytes":size+sum((root/e["path"]/rel).stat().st_size for e in additions["skills"].values() for rel in e["files_git_blob"]),"profiles":len(list((root/"profiles").glob("*.json"))),
-            "addons":len(list((root/"addons").glob("*.json"))),"conflicts":conflicts,"instructions":instruction_files,"quality":quality,
+            "bytes":size+sum((root/e["path"]/rel).stat().st_size for e in additions["skills"].values() for rel in e["files_git_blob"]),
+            "conflicts":conflicts,"instructions":instruction_files,"quality":quality,
             "conditional":[n for n,e in entries.items() if e["status"]=="conditional"],
             "origins":dict(Counter(e.get("upstream",{}).get("sourceType","local-derived") for e in entries.values())),
             "migration":dict(Counter(e["decision"] for e in migration["decisions"].values())),

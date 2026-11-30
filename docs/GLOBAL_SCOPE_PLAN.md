@@ -1,8 +1,10 @@
 # Veyrix 전역 범위 설계 계획 (초안)
 
+> **참고 (2026-12-01):** 제거된 v1 CLI(`src/veyrix`, `veyrix --global`)의 설계·실측 기록입니다. 코드 위치와 명령은 그 시점 기준입니다. 현재 전역 범위는 [GLOBAL_SCOPE.md](GLOBAL_SCOPE.md)(`veyrix2 global`)를 따릅니다.
+
 작성: 2026-11-29. 상태: **P0 완료, P1 구현(CLI 0.4.0), P2 구현(CLI 0.5.0), P3 구현(CLI 0.6.0), P4 구현(CLI 0.7.0)**. P5 1차 평가 완료(두 후보 모두 명확한 개선 없음). P6은 프로젝트별 PR로 진행합니다.
 이 문서는 Veyrix가 프로젝트 범위에 더해 **전역(사용자) 범위**의 지침과 Skill을 관리하는 설계입니다(B안).
-P1은 [GLOBAL_SCOPE.md](GLOBAL_SCOPE.md)에 사용법과 규칙을 기록했습니다. 전역 기본 설치(`global-core`는 비어 있음)와 기존 프로젝트 이관은 계속 보류합니다.
+전역 기본 설치(`global-core`는 비어 있음)와 기존 프로젝트 이관은 계속 보류합니다.
 P0 결과는 [GLOBAL_SCOPE_P0.md](GLOBAL_SCOPE_P0.md)에 기록합니다.
 
 ---

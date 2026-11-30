@@ -1,8 +1,0 @@
-{
-  "roles": {
-    "fixer": [
-      "subagent-driven-development"
-    ]
-  },
-  "schema": 1
-}

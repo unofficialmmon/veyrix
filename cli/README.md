@@ -1,7 +1,7 @@
 # Veyrix 2 CLI (`veyrix2`)
 
-TypeScript rewrite described in [docs/REDESIGN.md](../docs/REDESIGN.md). The Python v1 CLI (`veyrix`,
-`src/veyrix`) stays until projects are migrated.
+TypeScript rewrite described in [docs/REDESIGN.md](../docs/REDESIGN.md). It replaced the Python v1 CLI
+(`veyrix`), which was removed on 2026-12-01.
 
 ## Screens (V2)
 

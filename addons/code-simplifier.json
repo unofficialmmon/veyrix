@@ -1,8 +1,0 @@
-{
-  "roles": {
-    "fixer": [
-      "code-simplifier"
-    ]
-  },
-  "schema": 1
-}

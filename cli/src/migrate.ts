@@ -28,16 +28,16 @@ export function readV1(root: string): V1State | null {
   const receiptPath = join(root, ".agents/veyrix/managed.json");
   if (!existsSync(lockPath) && !existsSync(receiptPath)) return null;
   if (!existsSync(lockPath) || !existsSync(receiptPath)) {
-    throw new VeyrixError("V1_INCOMPLETE", "v1 lock 파일과 소유 기록이 둘 다 있어야 합니다", "먼저 v1 CLI(veyrix sync)로 프로젝트를 고치세요.");
+    throw new VeyrixError("V1_INCOMPLETE", "v1 lock 파일과 소유 기록이 둘 다 있어야 합니다", "Git 기록에서 빠진 파일을 복원하세요. v1 상태가 필요 없으면 v1 파일을 지우고 veyrix2로 새로 고르세요.");
   }
   const lockRaw = readFileSync(lockPath);
   const lock = JSON.parse(lockRaw.toString("utf8")) as V1Lock;
   const receipt = readJson<V1Receipt>(receiptPath)!;
   if (receipt.lock_sha256 !== sha256(lockRaw)) {
-    throw new VeyrixError("V1_LOCK_MODIFIED", "veyrix.lock.json이 Veyrix v1 밖에서 바뀌었습니다", "파일을 복원하거나, 이관하기 전에 v1 CLI(veyrix sync)를 실행하세요.");
+    throw new VeyrixError("V1_LOCK_MODIFIED", "veyrix.lock.json이 Veyrix v1 밖에서 바뀌었습니다", "Git 기록에서 veyrix.lock.json을 복원하세요(git checkout -- veyrix.lock.json). 필요 없으면 v1 파일을 지우고 veyrix2로 새로 고르세요.");
   }
   if (!Array.isArray(lock.skills) || typeof lock.files !== "object" || typeof receipt.files !== "object") {
-    throw new VeyrixError("V1_INVALID", "v1 상태를 읽을 수 없습니다", "v1 CLI(veyrix audit)로 프로젝트를 확인하세요.");
+    throw new VeyrixError("V1_INVALID", "v1 상태를 읽을 수 없습니다", "Git 기록에서 v1 파일을 복원하거나, v1 파일을 지우고 veyrix2로 새로 고르세요.");
   }
   const manifest = lock.manifest ?? readJson<V1Manifest>(join(root, "veyrix.yml"))!;
   return { manifest, lock, receipt };
@@ -67,7 +67,7 @@ export function planMigration(m: Machine, project: ProjectRef, kits: Kit[], opts
   const v1 = readV1(project.root);
   if (!v1) throw new VeyrixError("NO_V1", "이 프로젝트에는 Veyrix v1 상태가 없습니다", "이관할 것이 없습니다. veyrix2를 열어 Skill을 고르세요.");
   if (Object.values(v1.receipt.routes ?? {}).some((r) => r.length)) {
-    throw new VeyrixError("V1_OMO_ROUTES", "v1이 OpenCode/OMO 에이전트 설정에 Skill을 추가했습니다", "먼저 v1 CLI로 프로젝트의 target을 skills-only로 바꾸세요. Veyrix 2는 OMO 설정을 고치지 않습니다.");
+    throw new VeyrixError("V1_OMO_ROUTES", "v1이 OpenCode/OMO 에이전트 설정에 Skill을 추가했습니다", "이 프로젝트는 이관할 수 없습니다. OMO 설정(.opencode/oh-my-opencode-slim.jsonc)의 Veyrix skills_add 항목과 v1 파일(veyrix.yml, veyrix.lock.json, .agents/veyrix/)을 직접 지운 뒤 veyrix2로 새로 고르세요. Veyrix 2는 OMO 설정을 고치지 않습니다.");
   }
   const root = project.root;
   const v1Skills = [...v1.lock.skills].sort();

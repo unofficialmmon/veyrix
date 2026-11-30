@@ -1,11 +1,13 @@
 # Frontend design skill suite
 
+> **참고 (2026-12-01):** 제거된 v1 CLI 기준으로 쓴 기록입니다. v1의 프로필과 add-on은 키트(`kits/`)와 개별 Skill로 바뀌었고 `veyrix2`에서 고릅니다. 아래 카탈로그 내용은 그대로 유효합니다.
+
 이 문서는 요청된 12개 디자인 프로젝트와 16개 개발 용도 조합의 Veyrix 배포 범위를 기록합니다.
 기존 스킬 52개는 변경하지 않았습니다. 새 스킬 119개를 추가했습니다.
 카탈로그에는 총 190개 스킬, 14개 명시적 프로필, 194개 선택형 add-on이 있습니다.
 이 중 디자인 외 스택 add-on은 [Profiles](PROFILES.md)에서 설명합니다.
 최초 스킬 추가에는 add-on 97개가 포함되었습니다. 15개는 용도별 조합이고, 67개는 개별 TypeUI 스타일입니다.
-이후 빠진 개별 선택 add-on 50개를 추가했습니다. [개별 선택과 안전한 전환](DESIGN_SELECTION.md)을 참고합니다.
+이후 빠진 개별 선택 add-on 50개를 추가했습니다.
 기존 프로젝트의 manifest, source pin, 전역 설정, 사용자 AGENTS 또는 애플리케이션은 변경하지 않습니다.
 
 ## 원본 및 배포 범위
@@ -31,7 +33,7 @@
 
 화살표는 권장 작업 순서입니다. Veyrix가 스킬을 자동 실행하거나 순서를 강제하지 않습니다.
 add-on은 필요한 스킬을 사용 가능한 상태로 배포합니다. 실제 작업에서는 필요한 본문만 읽습니다.
-정렬된 `roles` 배열은 실행 순서가 아닙니다. 아래 순서는 `catalog/design-workflows.json`에 보존합니다.
+정렬된 `roles` 배열은 실행 순서가 아닙니다. 아래 순서를 담았던 `catalog/design-workflows.json`은 v1 CLI와 함께 지웠고, 이 표가 기록입니다. 이 조합들은 v2 키트로 옮기지 않았습니다.
 
 | 용도 | add-on | 권장 순서 | 명시적으로 수락할 제한 |
 | --- | --- | --- | --- |
@@ -61,7 +63,7 @@ add-on은 필요한 스킬을 사용 가능한 상태로 배포합니다. 실제
 [목적이 겹치는 스킬 고르기](SKILL_OVERLAP.md)를 참고합니다.
 
 묶음은 선택된 모든 스킬을 배포합니다. "또는"과 "선택"은 작업 시 사용 기준이지 설치 제외 기능이 아닙니다.
-Taste를 배포하지 않으려면 [개별 add-on](DESIGN_SELECTION.md)으로 묶음을 대체합니다.
+Taste를 배포하지 않으려면 묶음 대신 필요한 Skill만 개별로 고릅니다.
 포트폴리오 조합에서는 Frontend Design과 Taste 중 하나를 아트 디렉션의 주 기준으로 선택합니다.
 리디자인 조합의 Taste 스킬은 승인된 리디자인에서만 사용합니다. 단순 polish에 전체 재설계를 적용하지 않습니다.
 Stitch 조합은 generate-design이 참조하는 두 동반 스킬을 명시적으로 포함합니다.
@@ -69,49 +71,10 @@ Stitch 조합은 generate-design이 참조하는 두 동반 스킬을 명시적�
 
 ## 사용 예시
 
-먼저 `veyrix addons`와 이 문서의 제한을 확인합니다. 아래 SHA는 검토한 **전체 Veyrix commit SHA**로 교체합니다.
-스킬별 upstream SHA를 `--ref`에 넣지 않습니다. 기존 프로젝트는 현재 source pin을 유지하므로 새 add-on을 쓰기 전에 검토한 Veyrix pin으로 명시적으로 업데이트해야 합니다.
-
-### 새 Pi 랜딩페이지 프로젝트
-
-```sh
-veyrix init --target pi --profile frontend-web \
-  --addon design-landing --accept-limitations impeccable \
-  --ref <FULL_REVIEWED_VEYRIX_SHA> --dry-run
-```
-
-검토 후 같은 명령에서 `--dry-run`만 제거합니다. Veyrix는 Impeccable engine 설치를 수행하지 않습니다.
-
-### 기존 React/Vite 기반 관리자 화면
-
-```sh
-veyrix init --target pi --profile react-vite \
-  --addon design-admin --accept-limitations impeccable \
-  --ref <FULL_REVIEWED_VEYRIX_SHA> --dry-run
-```
-
-`init`은 새 Veyrix 관리 프로젝트 예시입니다. 이미 관리 중이면 manifest의 add-on을 수정하고 `sync --dry-run`으로 확인합니다.
-
-### React Native / Expo
-
-```sh
-veyrix init --target pi --profile react-native-expo \
-  --addon design-react-native --accept-limitations vercel-react-native-skills \
-  --ref <FULL_REVIEWED_VEYRIX_SHA> --dry-run
-```
-
-새 `react-native-expo` 기본 프로필은 UI/UX와 Expo 모션 스킬만 선택합니다.
-조건부 Vercel 스킬은 위 add-on과 명시적 수락으로 추가합니다. Expo나 네이티브 의존성을 설치하는 명령이 아닙니다.
-
-### TypeUI 스타일 하나 선택
-
-```sh
-veyrix init --target pi --profile frontend-web --addon typeui-editorial \
-  --ref <FULL_REVIEWED_VEYRIX_SHA> --dry-run
-```
-
-`frontend-web`은 프레임워크를 추정하지 않는 새 디자인 프로필입니다. 기존 스택 프로필을 그대로 사용해도 됩니다.
-기존 OpenCode/OMO 대상은 `--target opencode-omo`를 명시합니다. Pi를 선택하면 OMO 파일은 생성하거나 편집하지 않습니다.
+`veyrix2`의 Skill 찾기(`s`)에서 위 표의 권장 순서에 있는 Skill을 개별로 고릅니다. 예를 들어 랜딩페이지는
+`design-taste-frontend`, `emil-design-eng`, `impeccable`을, TypeUI 스타일은 `typeui-<style>` 하나를 고릅니다.
+조건부 Skill(`impeccable`, `vercel-react-native-skills`, Stitch Skill 등)은 검토 화면에 표시되는 제한을 읽은 뒤 적용합니다.
+동반 Skill(`required_skills`)은 자동으로 함께 배포됩니다. Veyrix는 Impeccable engine, Expo, 네이티브 의존성을 설치하지 않습니다.
 
 ## 이름 충돌과 원본 보존
 
@@ -239,11 +202,11 @@ Veyrix는 스킬 파일만 배포합니다. 실제 도구 실행은 프로젝트
 
 ```sh
 python3 tools/check_catalog.py
-PYTHONPATH=src python3 -m unittest discover -s tests -v
+python3 -m unittest discover -s tests -v
 ```
 
-검사는 완전한 파일 inventory, source blob/tree identity, 라이선스/보충 출처, 충돌 방지용 이름, 명시적 동반 선택, 16개 조합의 selection/acceptance 일치를 확인합니다.
-통합 테스트는 폐기 가능한 로컬 Git 저장소에서 16개 조합을 Pi와 legacy 양쪽 대상으로 배포하고, 파일 바이트·offline NOOP·audit·사용자 파일 보존·조건부 차단을 확인합니다.
+검사는 완전한 파일 inventory, source blob/tree identity, 라이선스/보충 출처, 충돌 방지용 이름, 동반 Skill(`required_skills`)을 확인합니다.
+v1 시점에는 16개 조합을 폐기 가능한 Git 저장소에 배포하는 통합 테스트도 있었습니다. 이 테스트는 v1 CLI와 함께 지웠습니다.
 원본 스크립트와 upstream 테스트는 실행하지 않습니다. 실제 Pi/OpenCode 로딩, 브라우저 QA, cloud generation, 디자인 결과, 모바일 실기기 테스트는 **NOT_RUN**입니다.
 
 ## Non-executable distribution

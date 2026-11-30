@@ -1,9 +1,0 @@
-{
-  "roles": {
-    "oracle": [
-      "codebase-design",
-      "improve-codebase-architecture"
-    ]
-  },
-  "schema": 1
-}

@@ -1,8 +1,8 @@
 # Common quality layer
 
-`engineering-quality` is an explicit add-on, not a workflow engine. It makes
-exactly three Skills available to fixer and oracle through owned `skills_add`
-contributions. No base profile selects them automatically.
+`engineering-quality` is an explicit selection, not a workflow engine. Together with
+`regression-proof` and `security-review` it forms an opt-in quality layer. No kit
+selects them automatically.
 
 | Scope | Reference |
 | --- | --- |
@@ -26,23 +26,18 @@ broken criteria. The criteria come from the Agent Skills specification and Anthr
 authoring guidance: name rules, description length, body length (500 lines, about 5000 tokens),
 links that leave the Skill, missing or chained references, and backslash paths.
 `tools/check_catalog.py --write-quality` regenerates the file; the normal check fails when it is
-stale. Preserved Skill bodies are reported, never edited. `veyrix search` and `veyrix addons`
-show the result at the selected pin.
+stale. Preserved Skill bodies are reported, never edited. `veyrix2 scorecard` shows the result
+for each selected Skill.
 
 A static `PASS` says nothing about whether a Skill improves results. Behavioral (T2) evaluations
 compare runs with and without the Skill; the format and round-1 scenarios are in
 [evals/](../evals/README.md). `behavior` stays `NOT_RUN` until a verdict is recorded in
 `evals/results/summary.json`. Round 1 (2026-11-29) found `NO_CLEAR_GAIN` for
-`verification-before-completion` and `regression-proof`.
-
-`veyrix audit --instructions` lints a project's `AGENTS.md`/`CLAUDE.md` without Veyrix state:
-missing `@AGENTS.md` import, Pi override shadowing, Codex and Antigravity size limits, length,
-Veyrix commands, commit hashes and routing headings. Findings are proposals; nothing is written.
+`verification-before-completion` and `regression-proof`. `veyrix2 eval` records later rounds.
 
 ## Ownership
 
-OpenCode owns host loading and permissions; OMO Slim owns agent roles and
-orchestration. Project `AGENTS.md` and repository contracts define local policy;
+Each agent owns Skill loading and permissions. Project `AGENTS.md` and repository contracts define local policy;
 Veyrix supplies reusable technical/quality guidance. Global and project AGENTS
 remain user/project-owned. Optional templates in `docs/agents/` are documents,
 not CLI-managed outputs.
@@ -61,15 +56,9 @@ Security review is likewise scoped evidence, not blanket certification.
 
 ## Adoption and removal
 
-New projects select `--addon engineering-quality` during init. Existing projects
-first preview/apply an explicit reviewed source update containing the add-on, then
-add it to `veyrix.yml`, preview `sync --dry-run`, and sync. Removing it removes
-only Veyrix-owned contributions; user edits still block unsafe removal, and manual
-OMO settings remain user-owned.
-
-No additional OpenCode command, custom agent, global installation or model eval is
-introduced. The three management wrappers remain setup/sync/audit. Comparative
-model-output evaluation is intentionally deferred.
+Select the three Skills in `veyrix2` for a project (or globally). Turning them off
+removes only Veyrix-owned copies and links. No custom agent or global installation
+is introduced.
 
 ## Derivation and limits
 
@@ -80,5 +69,5 @@ The new content is a bounded rewrite inspired by
 `security-and-hardening`. These are conceptual inputs, not reactivated workflow
 bundles. The historical migration decisions remain unchanged.
 
-Deterministic tests cover configuration, deployment, protection and metadata.
-Actual OpenCode/OMO loads, delegation and comparative model output remain NOT_RUN.
+Catalog tests cover metadata and hashes; `cli/` tests cover deployment and protection.
+Delegation and comparative model output beyond the recorded evaluations remain NOT_RUN.

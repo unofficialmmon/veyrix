@@ -1,14 +1,10 @@
 # Profiles and add-ons
 
+> **Note (2026-12-01):** This page describes the v1 profiles and add-ons, removed with the v1 CLI. Veyrix 2 uses kits (`kits/`; the initial kits mirror these profiles and stack add-ons) and single Skills selected in `veyrix2`. The selection guidance still applies; `--addon`, `--accept-limitations` and `veyrix.yml` no longer exist.
+
 Profiles are explicit, versioned inputs. No stack is inferred. All IDs below
 are availability/routing contributions, not instructions to eagerly load them.
 A profile name alone does not prove runtime or complete language expertise.
-
-## Global profile
-
-`global-core` is for `veyrix --global` only and is refused for projects. It is intentionally
-empty until candidate Skills pass behavioral evaluation; select global Skills with `--addon`.
-See [Global scope](GLOBAL_SCOPE.md).
 
 ## Base profiles
 
@@ -118,33 +114,29 @@ Use add-ons only where the project actually uses the relevant technology.
 The initial suite added 97 design add-ons without altering the original 26
 add-ons above. The independent selectors below add a further 50. See
 [all 16 ordered recipes, vendor choices and 67 TypeUI style choices](DESIGN_SKILLS.md).
-`catalog/design-workflows.json` maps every recipe to its exact add-on and required
-limitation acceptance. UI Craft command lenses explicitly select their core
+UI Craft command lenses explicitly select their core
 companion; Stitch generate explicitly selects its design-system/prompt companions.
 There is no implicit dependency installer or automatic pipeline.
 
-Use `veyrix addons` to inspect the complete pinned catalog. Select one style
-packet with `--addon typeui-<style>`, not every visual style at once. Choose the
-base profile from the actual project stack; `frontend-web` does not assume Vite
+Select one style packet (`typeui-<style>`), not every visual style at once. Choose the
+base kit from the actual project stack; `frontend-web` does not assume Vite
 and `react-native-expo` does not install Expo or native modules.
 
 ## Independent design add-ons
 
-All 133 design-suite Skills have a minimal explicit selector in
-`catalog/design-selectors.json`. Of these selectors, 103 select one Skill and 30
-include only declared required companions.
+All 133 design-suite Skills had a minimal explicit v1 selector: 103 selected one
+Skill and 30 included only declared required companions.
 
-Use `--addon emil-design-eng` without Taste, and select `animate`,
+Select `emil-design-eng` without Taste, and select `animate`,
 `review-animations`, `design-taste-frontend`, `redesign-existing-projects` or
-`web-design-guidelines` independently. Existing aliases such as `mobile-web` and
-`expo-motion` remain valid. `gstack-design-review` remains the historical two-Skill
-bundle; `gstack-design-review-only` is the single live-review alternative.
+`web-design-guidelines` independently. The v1 add-on `gstack-design-review` was a
+two-Skill bundle; `gstack-design-review` alone is the live-review Skill.
 
 UI Craft lenses retain their `ui-craft` core. Stitch generation retains only its
 declared prompt/design-system companions. Conditional acceptance still applies.
-See [the complete selector index and existing-project migration](DESIGN_SELECTION.md).
-Replace unwanted bundles in the manifest before applying a source update; adding
-an individual add-on does not subtract Skills selected by other add-ons/profiles.
+The v1 selector index (`catalog/design-selectors.json`) was removed with the v1 CLI;
+in `veyrix2` each design Skill is selected on its own and its `required_skills` companions
+are added automatically.
 
 ## Android / Kotlin stack add-ons
 
@@ -158,7 +150,7 @@ equality and ID modeling.
 
 ## Simplicity and architecture
 
-Each ID below is a separate `--addon`. Pick by task, not popularity. None changes
+Each ID below is selected on its own. Pick by task, not popularity. None changes
 `AGENTS.md` or selects a simplification policy for an existing profile.
 
 | Add-on | Task | Pinned source |
@@ -180,8 +172,7 @@ described above: a short implementation-time default without a session mode or
 response style. `ponytail` is a session mode that the user turns on; the two
 simplifiers clean up code that already works.
 
-Use `--addon improve-codebase-architecture --accept-limitations improve-codebase-architecture`
-only after reviewing its limitations. The upstream workflow calls for delegation,
+Select `improve-codebase-architecture` only after reviewing its limitations. The upstream workflow calls for delegation,
 writes a temporary HTML report and opens it with remote Tailwind/Mermaid scripts.
 Selection does not authorize those actions. The interactive follow-up needs
 `grilling` and `domain-modeling`, which are not bundled. Stop at the report if the

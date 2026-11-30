@@ -1,5 +1,7 @@
 # Worpsense 디자인 Skill 도입
 
+> **참고 (2026-12-01):** 제거된 v1 CLI 기준으로 쓴 기록입니다. v1의 프로필과 add-on은 키트(`kits/`)와 개별 Skill로 바뀌었고 `veyrix2`에서 고릅니다. 아래 카탈로그 내용은 그대로 유효합니다.
+
 [Worpsense 글](https://worpsense.com/클로드-디자인-결과물이-어색한-이유-퀄리티-높이는-42/)의 42개 항목을 대조했습니다. 글은 작업 분류를 소개하며 개별 원본을 연결하지 않습니다. 아래 대응은 upstream 저장소의 파일과 설명을 확인한 결과입니다. [같은 명칭을 다룬 별도 목록](https://kaandogan.com.tr/kaynak-42-tasarim-skill)은 이름을 찾는 단서로만 사용했습니다.
 
 처음에는 32개를 새 개별 add-on으로 추가했습니다. 2026-11-28에 #23–42의 20개를 삭제했습니다([삭제 기록](#삭제-기록-2026-11-28)). 현재 12개는 새 개별 add-on, 4개는 기존 add-on, 6개는 미배포, 20개는 삭제입니다. 기존 프로필과 add-on의 선택을 변경하지 않습니다. 표의 ID는 Skill ID와 add-on ID가 같습니다. **조건부** 항목은 카탈로그의 사용 제한을 읽고 명시적으로 수락해야 합니다.
@@ -66,19 +68,11 @@
 - `constraint-specification` 같은 넓은 description은 관계없는 작업에서도 선택될 수 있습니다.
 - 코딩 에이전트의 규칙은 [전역 템플릿](agents/GLOBAL_AGENTS.md)과 프로젝트 `AGENTS.md`가 맡습니다.
 
-이 20개를 포함한 pin을 쓰는 기존 프로젝트는 그대로 동작합니다. 삭제 후 pin으로 `update`하면
-`SOURCE_MISSING`으로 쓰기 없이 막힙니다. 먼저 `veyrix.yml`의 `addons`에서 해당 ID를 빼고 다시 실행합니다.
 원본 출처와 해시는 삭제 전 커밋의 `catalog/additions.json`에 남아 있습니다. 절차는
 [카탈로그 삭제 정책](CATALOG.md#removed-skills-2026-11-28)을 따릅니다.
 
 ## 선택 예시
 
-새 프로젝트에서 이 목록을 포함하는 Veyrix 전체 커밋 SHA를 사용합니다. 기존 프로젝트에서는 필요할 때만 `veyrix update --ref`로 pin을 변경하고, `veyrix.yml`의 `addons`와 필요한 `accept_limitations`를 명시합니다.
+`veyrix2`에서 필요한 Skill만 개별로 고릅니다(예: `theme-factory`, 조건부 `nano-banana`). 조건부 Skill은 검토 화면의 제한을 읽은 뒤 적용합니다.
 
-```sh
-veyrix init --target pi --profile frontend-web \
-  --addon theme-factory --addon nano-banana --accept-limitations nano-banana \
-  --ref <FULL_REVIEWED_VEYRIX_SHA> --dry-run
-```
-
-카탈로그 검사는 원본 inventory와 배포 파일을 확인합니다. 로컬 Git fixture 테스트는 CLI 배포와 소유권을 확인합니다. 실제 호스트 Skill 로딩, 외부 도구 실행, 모델 출력과 디자인 품질은 **NOT_RUN**입니다.
+카탈로그 검사는 원본 inventory와 배포 파일을 확인합니다. 실제 호스트 Skill 로딩, 외부 도구 실행, 모델 출력과 디자인 품질은 **NOT_RUN**입니다.

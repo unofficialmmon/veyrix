@@ -62,15 +62,12 @@ supported scope.
 
 - Do not redefine host permissions, tools, models, extensions, subagents, or OMO Slim
   agent and delegation policy in the project file.
-- If Veyrix is present, `veyrix.yml` is the user-selected desired state. The lock and
-  receipt are resolution and ownership evidence, not proof of host activation. Do not
-  assume all of `.agents/skills/` is Veyrix-owned.
-- Inspect its `target`. `pi`, `opencode-omo`, and `skills-only` with `hosts` produce
-  different host outputs. An absent target means legacy `opencode-omo`.
-- `.pi/prompts/` files are prompt templates, not proof of automatic execution.
-  Distinguish selected, deployed, allowed, loaded, and actually used Skills.
+- If Veyrix is present, its selection (`veyrix.json` in share mode, otherwise the
+  user's library) is the desired state. `.veyrix/state.json` is ownership evidence,
+  not proof of host activation. Do not assume all of `.agents/skills/` is Veyrix-owned.
+- Distinguish selected, deployed, allowed, loaded, and actually used Skills.
 - Do not copy Skill selection lists, Veyrix operating commands, or role-routing
-  tables into the project file. They belong in `veyrix.yml` and Veyrix documentation.
+  tables into the project file. They belong in the Veyrix selection and documentation.
 - If Veyrix is absent, continue. Installing Veyrix or widening permissions is outside
   this task.
 
@@ -127,8 +124,7 @@ headers, or instructions to regenerate the file on every task.
 
 In `AUDIT` mode, write nothing. Check the existing files against sections 3–5 and
 report each finding with its file, line or heading, the rule it breaks, and a
-proposed change. `veyrix audit --instructions` (CLI 0.7.0+) runs the mechanical part;
-judge the rest by reading. Check at least:
+proposed change. Judge by reading. Check at least:
 
 - Content that section 5 excludes, such as Skill lists, Veyrix commands, agent roles,
   model routing, commit hashes, or remaining-work lists.
