@@ -10,6 +10,9 @@ import { projectFor, selectedSkills } from "./selection.js";
 import { effectiveSelection, readShared, shareProject, unshareProject, SHARE_FILE } from "./share.js";
 import { addSkill, importV1Catalog, outdatedSkills, parseSource, readSource, updateSkill, type Review } from "./source.js";
 import { applyMigration, planMigration } from "./migrate.js";
+import { writeMachine } from "./machine.js";
+import { scorecard, scorecardText } from "./scorecard.js";
+import { callsFor, skillUsage } from "./usage.js";
 import { join } from "node:path";
 
 type Out = (s: string) => void;
@@ -207,5 +210,38 @@ export function migrateCommand(input: CommandInput, out: Out): number {
     : p.ops.length ? `Brought in line with the library: ${p.ops.length} file change(s). Undo the last step with veyrix2 undo.`
     : "Skill files already match the library; recorded ownership and the Git exclude block.");
   out(input.json ? JSON.stringify({ migrated: true, ...applied, backup: r.backup }, null, 2) : lines.join("\n"));
+  return 0;
+}
+
+/** veyrix2 usage: Skill calls in this PC's Claude Code transcripts for the project. Local files only. */
+export function usageCommand(input: CommandInput, out: Out): number {
+  const m = machineOrThrow();
+  if (input.flags.has("enable") || input.flags.has("disable")) {
+    const on = input.flags.has("enable");
+    writeMachine({ ...m, usage: on });
+    out(on ? "The project screen now shows Skill calls from this PC's Claude Code transcripts (read locally, never sent)." : "Usage display turned off.");
+    return 0;
+  }
+  const days = Number(input.flags.get("days")?.[0] ?? 30);
+  if (!Number.isFinite(days) || days <= 0) throw new VeyrixError("USAGE", "--days must be a positive number", "Example: --days 30");
+  const project = projectFor(input.cwd);
+  const u = skillUsage(project.root, days);
+  const sel = effectiveSelection(m.library, project);
+  const selected = selectedSkills(sel.kits, sel.skills, readKits(m.library));
+  if (input.json) { out(JSON.stringify({ project: project.key, ...u, selected: Object.fromEntries(selected.map((id) => [id, callsFor(u, id)])) }, null, 2)); return 0; }
+  const lines = [`Skill calls for ${project.key} since ${u.since.slice(0, 10)} (Claude Code, ${u.sessions} session(s); other agents do not record Skill calls)`];
+  for (const id of selected) lines.push(`  ${String(callsFor(u, id)).padStart(4)}  ${id}`);
+  const other = Object.entries(u.calls).filter(([k]) => !selected.some((id) => k === id || k.endsWith(`:${id}`)));
+  if (other.length) lines.push("  Other Skills called (plugins or not managed by Veyrix):", ...other.sort((a, b) => b[1] - a[1]).map(([k, v]) => `  ${String(v).padStart(4)}  ${k}`));
+  out(lines.join("\n"));
+  return 0;
+}
+
+/** veyrix2 scorecard: what each selected Skill costs and what is known about its effect. */
+export function scorecardCommand(input: CommandInput, out: Out): number {
+  const m = machineOrThrow();
+  const days = Number(input.flags.get("days")?.[0] ?? 30);
+  const s = scorecard(m, projectFor(input.cwd), days);
+  out(input.json ? JSON.stringify(s, null, 2) : scorecardText(s));
   return 0;
 }

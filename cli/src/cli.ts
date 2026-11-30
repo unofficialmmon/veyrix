@@ -9,7 +9,7 @@ import { plan, type Plan } from "./plan.js";
 import { defaultLinkMode, userHome, type LinkMode, type Mode } from "./platform.js";
 import { gitRoot } from "./project.js";
 import { status, statusText } from "./status.js";
-import { libraryCommand, migrateCommand, shareCommand, syncCommand } from "./libcli.js";
+import { libraryCommand, migrateCommand, scorecardCommand, shareCommand, syncCommand, usageCommand } from "./libcli.js";
 
 export const VERSION = "2.0.0-alpha.0";
 
@@ -18,7 +18,7 @@ interface Args { cmd: string; rest: string[]; flags: Map<string, string[]>; bool
 function parse(argv: string[]): Args {
   const flags = new Map<string, string[]>();
   const bools = new Set<string>();
-  const BOOL = new Set(["yes", "y", "json", "help", "version", "untrack", "share", "personal"]);
+  const BOOL = new Set(["yes", "y", "json", "help", "version", "untrack", "share", "personal", "enable", "disable"]);
   let cmd = "";
   const rest: string[] = [];
   for (let i = 0; i < argv.length; i++) {
@@ -44,6 +44,8 @@ const HELP = `veyrix2 ${VERSION}
   veyrix2 share [--yes]    Share this project's Skills with the team: writes veyrix.json, stops hiding .agents/skills/.
   veyrix2 unshare [--untrack] [--yes]   Back to personal mode; --untrack also removes the copies from Git's index.
   veyrix2 migrate [--share|--personal] [--yes]   Move a Veyrix v1 project to Veyrix 2 without changing its Skills.
+  veyrix2 usage [--days N] [--enable|--disable]  Skill calls from this PC's Claude Code transcripts (local only).
+  veyrix2 scorecard [--days N]   Quality, evaluation verdict, calls and size of this project's Skills.
 
   Library:
   veyrix2 library add <source> [--path DIR] [--ref REF] [--id ID] [--allow CODE,...] [--yes]
@@ -108,12 +110,14 @@ export function main(argv: string[], out: (s: string) => void = console.log): nu
       out(json ? JSON.stringify(s, null, 2) : statusText(s));
       return 0;
     }
-    for (const b of ["untrack", "share", "personal"]) if (args.bools.has(b)) args.flags.set(b, ["true"]);
+    for (const b of ["untrack", "share", "personal", "enable", "disable"]) if (args.bools.has(b)) args.flags.set(b, ["true"]);
     const input = { rest: args.rest, flags: args.flags, yes: args.bools.has("yes"), json, cwd: projectRoot(args) };
     if (args.cmd === "library") return libraryCommand(input, out);
     if (args.cmd === "sync") return syncCommand(input, out);
     if (args.cmd === "share" || args.cmd === "unshare") return shareCommand(input, out, args.cmd === "share");
     if (args.cmd === "migrate") return migrateCommand(input, out);
+    if (args.cmd === "usage") return usageCommand(input, out);
+    if (args.cmd === "scorecard") return scorecardCommand(input, out);
     if (args.rest.length) throw new VeyrixError("USAGE", `Unexpected argument: ${args.rest[0]}`, "Run veyrix2 --help.");
     if (args.cmd === "detect") {
       const found = detectAgents(userHome());

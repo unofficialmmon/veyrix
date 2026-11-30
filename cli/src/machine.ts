@@ -14,6 +14,8 @@ export interface Machine {
   linkMode: LinkMode;
   /** "git" when Veyrix cloned the library and may commit and push selections; "none" for a folder you manage. */
   sync?: "git" | "none";
+  /** Show Skill call counts from this PC's Claude Code transcripts on the project screen (opt-in). */
+  usage?: boolean;
 }
 
 export const machinePath = (): string => join(veyrixHome(), "machine.json");
@@ -35,13 +37,13 @@ export function readMachine(): Machine | null {
   if (m === null) return null;
   const ok = m.schema === 1 && Array.isArray(m.agents) && m.agents.every((a) => isAgentId(a))
     && (m.mode === "personal" || m.mode === "work") && typeof m.library === "string"
-    && ["symlink", "junction", "copy"].includes(m.linkMode) && (m.sync === undefined || m.sync === "git" || m.sync === "none");
+    && ["symlink", "junction", "copy"].includes(m.linkMode) && (m.sync === undefined || m.sync === "git" || m.sync === "none") && (m.usage === undefined || typeof m.usage === "boolean");
   if (!ok) throw new VeyrixError("MACHINE_INVALID", `Unreadable PC settings: ${machinePath()}`, "Run veyrix2 setup to write them again.");
   return m;
 }
 
 export function writeMachine(m: Omit<Machine, "schema" | "linkMode"> & { linkMode?: LinkMode }): Machine {
-  const value: Machine = { schema: 1, agents: m.agents, mode: m.mode, library: m.library, linkMode: m.linkMode ?? defaultLinkMode(), sync: m.sync ?? "none" };
+  const value: Machine = { schema: 1, agents: m.agents, mode: m.mode, library: m.library, linkMode: m.linkMode ?? defaultLinkMode(), sync: m.sync ?? "none", ...(m.usage ? { usage: true } : {}) };
   writeJson(machinePath(), value);
   return value;
 }
