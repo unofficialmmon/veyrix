@@ -2,7 +2,6 @@ import assert from "node:assert/strict";
 import { symlinkSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, it } from "node:test";
-import React from "react";
 import { render } from "ink-testing-library";
 import { main } from "../src/cli.js";
 import { readMachine, writeMachine } from "../src/machine.js";

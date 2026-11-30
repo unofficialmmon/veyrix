@@ -3,7 +3,6 @@ import { cpSync, existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { afterEach, beforeEach, describe, it } from "node:test";
-import React from "react";
 import { render } from "ink-testing-library";
 import { main } from "../src/cli.js";
 import { writeMachine } from "../src/machine.js";

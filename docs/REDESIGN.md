@@ -187,15 +187,16 @@
 
 ```text
 ~/.veyrix/                         Windows: %USERPROFILE%\.veyrix\
-├── library/                       보관함 Git 저장소 (clone)
-│   ├── veyrix-library.yml         보관함 설정, 외부 소스 목록(pin)
-│   ├── skills/<id>/               Skill 원본 + provenance.json
-│   ├── kits/<kit>.yml             키트 정의와 추천 조건
-│   ├── projects/<key>.yml         프로젝트별 선택
-│   └── instructions/              전역 지침 원본 + 개인 오버레이
-├── machine.yml                    이 PC 전용 (에이전트, 경로, 링크 방식, 보호 수준)
-├── backups/                       덮어쓰기 백업 (되돌리기용)
-└── store/<sha256>/                내용 주소 저장소 (배포용 캐시)
+├── repo/                          보관함 = veyrix 저장소 clone (관리형). 저장소 루트에:
+│   ├── skills/<id>/               Skill 원본
+│   ├── sources/<id>.json          출처(저장소·커밋·경로·라이선스·해시)
+│   ├── kits/<kit>.json            키트 정의와 추천 조건
+│   ├── projects/<key>.json        프로젝트별 선택
+│   └── catalog/, instructions/    v1 카탈로그·전역 지침 (v1 CLI가 계속 사용)
+├── machine.json                   이 PC 전용 (에이전트, 보관함, 링크 방식, 보호 수준, 사용량 표시)
+└── backups/                       덮어쓰기·이관 백업 (되돌리기용)
+
+(2026-11-30 구현 기준. 초안의 `library/` 하위 폴더, YAML 파일, `store/`는 쓰지 않습니다.)
 
 <project>/
 ├── .agents/skills/<id>/           배포된 Skill (기본: 커밋 안 함)

@@ -196,6 +196,16 @@ describe("undo", () => {
   });
 });
 
+describe("required companions", () => {
+  it("deploys a Skill's required companion and says so", () => {
+    write(join(sb.library, "skills", "lens", "SKILL.md"), "---\nname: lens\ndescription: A lens.\n---\n");
+    write(join(sb.library, "catalog", "additions.json"), JSON.stringify({ skills: { lens: { required_skills: ["java-style"] } } }));
+    const p = plan(input({ skills: ["lens"] }));
+    assert.deepEqual(p.next!.skills, ["java-style", "lens"]);
+    assert.match(p.notes.join(" "), /required companion Skill\(s\): java-style/);
+  });
+});
+
 describe("input errors", () => {
   it("rejects a Skill missing from the library before writing anything", () => {
     const before = inventory(sb.project);

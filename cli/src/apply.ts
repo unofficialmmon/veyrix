@@ -104,8 +104,11 @@ export function apply(plan: Plan): ApplyResult {
     record.status = "complete";
     writeJson(join(dir, "record.json"), record);
   } catch (e) {
-    try { reverse(record, dir); } catch { /* the recovery folder stays for manual repair */ }
-    throw new VeyrixError("APPLY_FAILED", `Apply stopped: ${(e as Error).message}`, `Changes were rolled back. Backups stay in ${dir}.`);
+    let rolledBack = true;
+    try { reverse(record, dir); } catch { rolledBack = false; }
+    throw new VeyrixError("APPLY_FAILED", `Apply stopped: ${(e as Error).message}`,
+      rolledBack ? `Changes were rolled back. Backups stay in ${dir}.`
+        : `Rolling back also failed; the project may be half-changed. Restore the files listed in ${join(dir, "record.json")} from ${join(dir, "files")}.`);
   }
   return { applied: true, record: dir, changes: plan.ops.length };
 }

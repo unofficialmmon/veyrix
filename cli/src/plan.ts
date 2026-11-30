@@ -1,6 +1,7 @@
 import { readlinkSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { agentById, type AgentId } from "./agents.js";
+import { requiredCompanions } from "./catalog.js";
 import { entryAt, listFiles } from "./fsutil.js";
 import { readSkill, VeyrixError } from "./library.js";
 import type { LinkMode, Mode } from "./platform.js";
@@ -61,7 +62,15 @@ export function plan(input: PlanInput): Plan {
   const prev = readState(root);
   const prevFiles = prev?.files ?? {};
   const prevLinks = prev?.links ?? {};
-  const skills = [...new Set(input.skills)].sort();
+  // Pull in companions a selected Skill needs (for example, UI Craft lenses need ui-craft).
+  const needs = requiredCompanions(input.library);
+  const chosen = new Set(input.skills);
+  const companions: string[] = [];
+  for (let grew = true; grew;) {
+    grew = false;
+    for (const id of [...chosen]) for (const dep of needs[id] ?? []) if (!chosen.has(dep)) { chosen.add(dep); companions.push(dep); grew = true; }
+  }
+  const skills = [...chosen].sort();
   const agents = [...new Set(input.agents)].sort() as AgentId[];
 
   // Desired files and links.
@@ -205,6 +214,7 @@ export function plan(input: PlanInput): Plan {
 
   const excludePath = excludeFile(root);
   const notes: string[] = [];
+  if (companions.length) notes.push(`Added required companion Skill(s): ${[...new Set(companions)].sort().join(", ")}.`);
   if (!excludePath) notes.push("Not a Git repository: nothing to exclude from Git.");
   else {
     const tracked = trackedPaths(root, [...roots, ...wantLinks.keys()]);

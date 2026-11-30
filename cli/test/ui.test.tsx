@@ -3,7 +3,6 @@ import { existsSync, mkdirSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
-import React from "react";
 import { render } from "ink-testing-library";
 import { listSkills, searchSkills } from "../src/catalog.js";
 import { readKits, suggest } from "../src/kits.js";

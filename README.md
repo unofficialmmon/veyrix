@@ -14,6 +14,14 @@ reviewed Git commit -> private bare-object cache -> explicit profile + add-ons
                                               -> legacy: OMO skills_add
 ```
 
+## Veyrix 2 (`veyrix2`)
+
+A TypeScript rewrite in [`cli/`](cli/README.md): run `veyrix2` in a project folder and pick Skills with
+the keyboard. It keeps one library (this repository) across PCs, suggests kits from the project's files,
+supports Claude Code, Codex, Pi, OpenCode, ZCode and Antigravity on Linux, macOS, Windows and WSL, and
+does not commit deployed Skills unless you turn on share mode. v1 projects move with `veyrix2 migrate`.
+Design and status: [docs/REDESIGN.md](docs/REDESIGN.md), migration record: [docs/V2_MIGRATION.md](docs/V2_MIGRATION.md).
+The v1 CLI below stays for global instructions until Veyrix 2 has a global scope.
 ## Install or update the CLI
 
 Use a reviewed **full Veyrix commit SHA**, not an unrelated PyPI package with a
