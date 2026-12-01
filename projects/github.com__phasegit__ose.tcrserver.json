@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "key": "github.com/phasegit/ose.tcrserver",
+  "kits": [],
+  "skills": [
+    "engineering-quality",
+    "generated-code",
+    "java-style",
+    "maven-build",
+    "mybatis",
+    "mybatis-generator",
+    "regression-proof",
+    "security-review",
+    "spring-boot"
+  ],
+  "agentsOff": [
+    "antigravity",
+    "claude",
+    "codex"
+  ]
+}
