@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "key": "local/fts-web",
+  "kits": [
+    "react-vite"
+  ],
+  "skills": [
+    "api-contract",
+    "code-simplification",
+    "codebase-design",
+    "diagram-design",
+    "engineering-quality",
+    "fixing-accessibility",
+    "humanizer",
+    "no-ai-slop",
+    "regression-proof",
+    "security-review",
+    "ui-craft",
+    "ui-craft-adapt",
+    "ui-craft-audit",
+    "ui-craft-unhappy",
+    "ui-ux-pro-max",
+    "web-design-guidelines"
+  ],
+  "agentsOff": [
+    "antigravity",
+    "claude",
+    "codex"
+  ]
+}
