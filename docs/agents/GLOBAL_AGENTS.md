@@ -1,6 +1,6 @@
 # Global Agent Instructions
 
-Revision: 2026-11-29. This guide explains the global instruction baseline. The baseline
+Revision: 2026-12-01. This guide explains the global instruction baseline. The baseline
 rules themselves live in one place: [`instructions/global/AGENTS.md`](../../instructions/global/AGENTS.md),
 pinned and hashed in `catalog/instructions.json`.
 
@@ -16,6 +16,41 @@ into owned copies, and `veyrix2 global sync --yes` keeps them in sync. Details:
 overlay into each host's global file yourself. For Claude Code, see [GLOBAL_CLAUDE.md](GLOBAL_CLAUDE.md).
 
 Write agent-facing instructions in concise English. Put the response language in the overlay.
+
+## Layers
+
+Instructions and Skills come in four layers. Each layer holds only what is true at its level, and a
+lower layer does not repeat a higher one. Precedence follows the baseline's "Scope and authority":
+the current request, then project instructions, then the global baseline, then Skill guidance.
+
+| Layer | Holds | Where | Owner | How to change |
+| --- | --- | --- | --- | --- |
+| 1. Global instructions | Working rules that hold for every host and project | Baseline + overlay, rendered per host (see [Host files](#host-files)). Codex: a manual copy of `~/.agents/AGENTS.md` in `~/.codex/AGENTS.md`. Claude Code loading mechanics: `~/.claude/CLAUDE.md` ([GLOBAL_CLAUDE.md](GLOBAL_CLAUDE.md)) | Catalog (baseline), you (overlay, Codex and Claude files) | Baseline by pull request; edit the overlay; then `veyrix2 global sync --yes` |
+| 2. Global Skills | Procedures that every project uses | Library `global.json` → `~/.agents/skills/<id>/`, links in `~/.claude/skills/<id>` | Library | `veyrix2 global add\|remove <id> --yes` |
+| 3. Project Skills | Stack and role Skills for one repository | Library `projects/<key>.json` (kits and Skills) | Library | Project screen, then `veyrix2 sync` on each PC |
+| 4. Project instructions | Durable facts and contracts of one repository | Project `AGENTS.md`; `CLAUDE.md` absent or starting with `@AGENTS.md` | Project | [PROJECT_AGENTS_AUTHORING_PROMPT.md](PROJECT_AGENTS_AUTHORING_PROMPT.md) |
+
+- Rules go in instructions; procedures go in Skills. "Attach evidence before claiming completion" is a
+  rule. How to check a change is a Skill.
+- Write one baseline for every host. Do not write host-specific behavior rules. A host gets its own
+  section only for loading mechanics; today that is Claude Code. Codex is not a Veyrix target, so
+  re-copy its file after each global sync.
+- Use the same overlay on every PC.
+- A global Skill must help in every project whatever the stack, must not share a role with another
+  selected Skill ([SKILL_OVERLAP.md](../SKILL_OVERLAP.md), `catalog/conflicts.json`), and needs
+  evidence or broad existing use. The set chosen on 2026-12-01 is `engineering-quality`,
+  `regression-proof`, `security-review` and `source-driven-development`. Left out:
+  `systematic-debugging` (Claude Code already has it from the superpowers plugin),
+  `verification-before-completion` (`NO_CLEAR_GAIN`, and it conflicts with `engineering-quality`),
+  `test-driven-development` (conflicts with projects that do not commit tests) and `plain-code`
+  (repeats the baseline's "Simplicity").
+- A Skill in `global.json` is not repeated in a project selection.
+- Project Skills: kits for the stack, then one Skill per role.
+- Project instructions follow the authoring prompt's criteria: its sections, 50–120 lines, concise
+  English. Project rules that override Skill defaults go under project-specific constraints. Examples
+  are fonts, environment variable policy, generated code and framework upgrades. Facts shared by
+  several repositories, such as the service topology, go in each repository's `AGENTS.md`, not in a
+  parent-folder file, because hosts differ in whether they read parent folders.
 
 ## Overlay example
 
