@@ -2,6 +2,7 @@
   "schema": 1,
   "key": "github.com/xebec-inc/fts-api",
   "kits": [
+    "archunit",
     "mariadb",
     "mybatis",
     "spring-maven",

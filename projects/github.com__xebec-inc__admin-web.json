@@ -4,6 +4,7 @@
   "kits": [
     "playwright",
     "react-vite",
+    "storybook",
     "vitest"
   ],
   "skills": [

@@ -2,8 +2,10 @@
   "schema": 1,
   "key": "github.com/xebec-inc/fts-web",
   "kits": [
+    "kakao-maps",
     "playwright",
     "react-vite",
+    "storybook",
     "vitest"
   ],
   "skills": [

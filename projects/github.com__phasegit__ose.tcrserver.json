@@ -4,7 +4,9 @@
   "kits": [
     "mybatis",
     "postgresql",
+    "quartz",
     "redis",
+    "spring-batch",
     "spring-maven",
     "spring-security"
   ],

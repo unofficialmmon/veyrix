@@ -2,6 +2,7 @@
   "schema": 1,
   "key": "github.com/phasegit/ose.topserver-fe",
   "kits": [
+    "i18next",
     "pnpm",
     "react-vite",
     "turborepo"

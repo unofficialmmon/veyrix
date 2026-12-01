@@ -2,6 +2,7 @@
   "schema": 1,
   "key": "github.com/xebec-inc/admin-api",
   "kits": [
+    "archunit",
     "mariadb",
     "mybatis",
     "spring-maven",
