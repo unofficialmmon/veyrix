@@ -1,6 +1,11 @@
 {
   "schema": 1,
-  "skills": [],
+  "skills": [
+    "engineering-quality",
+    "regression-proof",
+    "security-review",
+    "source-driven-development"
+  ],
   "instructions": [
     "claude"
   ]
