@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "id": "spring-batch",
+  "repository": "https://github.com/rrezartprebreza/spring-boot-skills.git",
+  "ref": "b90c3dbd9699c0d0bfb81660c857ef58262168e6",
+  "commit": "b90c3dbd9699c0d0bfb81660c857ef58262168e6",
+  "path": "skills/spring-boot-3/spring-batch",
+  "license": "MIT",
+  "licenseFile": "LICENSE.source.txt",
+  "files": {
+    "LICENSE.source.txt": "f2e39a8c0495e2852a52d4a0c5b0fd7fba9e655816fbb969b4d571ef0c175026",
+    "SKILL.md": "01ab367f30dcd002a2cab9f84af035c7a3ea50a24a54e1c7cd35386207840d77",
+    "agents/openai.yaml": "7f0af404e9f9dc36576831fcdfaef4214990ece14543a91c1dcba697e7d35329",
+    "examples/bad-batch-config.java": "2f85787a44d8041a45f8e90386dbb0c02631b890d25dfee722e219584acb1a4b",
+    "examples/good-batch-config.java": "5ef71a8c9a1f7884256be19eb3d66da21ff3419909cdb85fbbcd3829d6a49a5c",
+    "templates/ChunkJobConfig.java": "13f2173f0d90b6e247f6d6309282080a9958115c2c95acc417bf8edcd09c429b",
+    "templates/JobScheduler.java": "e5b639eb02f85792eea7972af056dee698c4bc6edc9a5923b74fcc6ede62a84a"
+  },
+  "capabilities": [],
+  "allowed": [],
+  "added": "2026-12-01T09:22:02.951Z"
+}

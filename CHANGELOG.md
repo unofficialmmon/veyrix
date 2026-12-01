@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased — stack Skills and kits (2026-12-01)
+
+- Register `spring-batch`, `i18next` and `storybook` with `veyrix2 library add` (pinned commits, licenses
+  and scans in `sources/`).
+- Add official-doc-derived local Skills `spring-quartz`, `archunit` and `kakao-maps`, registered in
+  `sources/` with `origin: local:official-doc-derived`.
+- Add kits `spring-batch`, `quartz`, `archunit`, `i18next`, `storybook` and `kakao-maps`.
+- `docs/CATALOG.md` records sources, kit signals and known limits.
+
 ## Unreleased — fixes from the Mac v1 migration (2026-12-01)
 
 - `veyrix2 status` shows the project's agents and the ones turned off for it. An agent change that is

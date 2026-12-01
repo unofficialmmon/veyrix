@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "id": "spring-quartz",
+  "repository": "unofficialmmon/veyrix",
+  "ref": null,
+  "commit": "local-authored-2026-12-01",
+  "path": "skills/spring-quartz",
+  "license": "MIT",
+  "licenseFile": "LICENSE",
+  "files": {
+    "LICENSE": "d378d94c0cf947be88331bdb3e8b73f270ac093582f1013887454b7e45a2e4d0",
+    "SKILL.md": "458e523095d407a739763abb9f3a468cdcc522172ac4c0f80ea95a17e4ee425e",
+    "references/properties.md": "87c08f91946eef5ff7b4cc9b180767300f98d51514d3b96acd9e190f0dd6dacb",
+    "references/triggers-and-misfires.md": "777aa38c189f9b1bc63c921d3226aec7c0136da2f5397fee28cdc0b47c70106a"
+  },
+  "capabilities": [],
+  "allowed": [],
+  "added": "2026-12-01",
+  "updatable": false,
+  "origin": "local:official-doc-derived"
+}

@@ -1,0 +1,16 @@
+{
+  "schema": 1,
+  "id": "i18next",
+  "title": "i18next",
+  "skills": [
+    "i18next"
+  ],
+  "match": [
+    {
+      "file": [
+        "package.json"
+      ],
+      "contains": "\"i18next\""
+    }
+  ]
+}

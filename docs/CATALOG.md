@@ -153,6 +153,48 @@ Five pinned upstream Skills are opt-in add-ons. No base profile selects them.
 historical `swift-concurrency` deferral and `swiftui-expert-skill` exclusion
 remain after re-review. See [ANDROID_KOTLIN_SKILLS.md](ANDROID_KOTLIN_SKILLS.md).
 
+## Stack Skills for Batch, Quartz, i18n, Storybook, ArchUnit and Kakao Maps (2026-12-01)
+
+Six Skills fill stack gaps found while re-selecting the Mac projects. Each has a kit, so the project
+screen suggests it from a root build file. None is in `catalog/skills.json` or `additions.json`; each is
+registered in `sources/<id>.json`, which `tools/check_catalog.py` verifies file by file. Behavior is
+`NOT_RUN` for all six.
+
+| Skill | Kind | Source | Kit signal |
+| --- | --- | --- | --- |
+| `spring-batch` | external, `library add` | `rrezartprebreza/spring-boot-skills` `skills/spring-boot-3/spring-batch` @ `b90c3dbd`, MIT | `spring-boot-starter-batch` |
+| `i18next` | external, `library add` | `TerminalSkills/skills` `skills/i18next` @ `33b765f0`, Apache-2.0 | `"i18next"` in `package.json` |
+| `storybook` | external, `library add` | `TerminalSkills/skills` `skills/storybook` @ `33b765f0`, Apache-2.0 | `"storybook"` in `package.json` |
+| `spring-quartz` | local, official-doc-derived | Spring Boot 3.5/4.x reference, Spring Framework 6.2 javadoc, Quartz 2.5 docs | `spring-boot-starter-quartz` |
+| `archunit` | local, official-doc-derived | ArchUnit 1.5.1 user guide and javadoc | `com.tngtech.archunit` |
+| `kakao-maps` | local, official-doc-derived | Kakao Maps Web API guide and reference, Kakao Developers key docs, react-kakao-maps-sdk 1.2.2 docs | `"react-kakao-maps-sdk"` in `package.json`, or `dapi.kakao.com` in root `index.html` |
+
+Local Skills were written for this catalog on 2026-12-01 from the official documents listed in each
+`## Sources` section, under the repository MIT license. Their records say
+`origin: local:official-doc-derived` and `updatable: false`; edit them in this repository and record the
+new hashes with the same scan, never by hand. Statements the documents do not make are marked in the Skill
+as unverified or as recommendations.
+
+Known limits (upstream bytes are preserved, so they stay in place):
+
+- `spring-batch`: "adding `@EnableBatchProcessing` ... you lose all the wired beans" overstates it; Boot's
+  batch auto-configuration backs off and the annotation's own configuration applies. Links such as
+  `[[transactional-patterns]]` and `[[flyway-migrations]]` name sibling Skills that are not in this catalog.
+- `storybook`, `i18next`: the bodies show install commands (`npm create storybook@latest`,
+  `npx storybook add`, `npm install ...`). The global baseline still applies: agents do not run installers
+  without approval. `i18next` and `storybook` ship an upstream `_scores.json` that agents can ignore.
+- `storybook` targets Storybook 10. Storybook's official plugin Skills need Storybook 11 and defer to
+  `npx storybook skills`, so they were not taken.
+- `kakao-maps`: Kakao documents `MarkerClusterer` for `Marker` only; clustering `CustomOverlay`, re-clustering
+  after `setPosition`, and `Polyline` paths with gaps are marked unverified. Its tracking defaults (no
+  coordinate interpolation, keys server side, adapters) yield to a project's `AGENTS.md`.
+- `spring-quartz`: the Spring Boot reference injects a job bean through a plain setter, but the job factory
+  populates only annotated members, so the Skill asks for `@Autowired`. Not run against a real scheduler.
+
+Not taken: Kakao `k-skill` (consumer place search through `npx -y` and a third-party proxy), Storybook
+official plugin Skills (Storybook 11), `i18next/i18n-best-practices` (single commit, promotional closing
+paragraph), and ArchUnit/Quartz candidates that were project-specific, wrong in examples or unlicensed.
+
 ## Removed Skills (2026-11-28)
 
 The 20 `Owl-Listener/ai-design-skills` snapshots (Worpsense items #23–42) were
