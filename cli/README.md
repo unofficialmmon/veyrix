@@ -20,13 +20,20 @@ out conflicting Skills (work PC), `z` undo, `q` quit. In Find a Skill, `Tab` reg
 - **PC setup** (`~/.veyrix/machine.json`, never synced): which of the six agents this PC uses, the
   protection level (personal: back up and overwrite; work: stop), and the library folder.
 - **Project screen**: the project is identified by its Git remote (`github.com/owner/repo`), so every PC
-  finds the same selection. On a first visit, kits whose signals match are pre-checked with their
+  finds the same selection. Without a remote the key is `local/<folder name>`: another PC finds it only
+  under the same folder name, and `veyrix2 status` says so. When such a project later gets a remote, the
+  project screen loads the `local/<folder name>` selection; confirming it saves it under the new key and
+  removes the old entry in one library commit. `status` and `sync` point to the screen and move nothing
+  themselves. On a first visit, kits whose signals match are pre-checked with their
   evidence, e.g. `pom.xml: spring-boot`. Nothing is written until you confirm.
 - **Kits** live in the library's `kits/<id>.json`: a list of Skills plus `match` rules
   (`{"file": ["pom.xml"], "contains": "spring-boot"}`; any rule matches). Only files at the project root
   are read; project code is never run. The initial kits mirror the v1 profiles and add-ons.
 - **Selections** are saved in the library's `projects/<key>.json` (kits, added Skills, agents turned off
   for this project).
+- **Agents for this project** (`a`): a change takes effect only after Enter on the home screen and the
+  review. Until then the home screen says `아직 적용 안 됨`. `veyrix2 status` lists the project's agents
+  and the ones turned off here, and reports an agent change that is not applied yet.
 - **Find a Skill** searches IDs and descriptions and shows each Skill's evaluation verdict and `[제한]`
   for Skills with limitations; the review screen prints those limitations before you apply.
 - **Register a new Skill** (`Tab` in Find a Skill, on the project or global screen): type a GitHub folder
@@ -53,6 +60,9 @@ veyrix2 library outdated                                                    # co
 veyrix2 library update name --yes                                           # re-download, rescan, replace
 veyrix2 sync --yes                                                          # update the library, apply this project's saved selection
 ```
+
+Run `sync` from a project folder. In the library folder itself it syncs the library and skips the project
+step.
 
 Adding a Skill downloads one commit, scans it and records `sources/<id>.json` (repository, ref, commit,
 path, license, file hashes). Files are stored without execute bits. A repository-root license is copied

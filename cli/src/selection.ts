@@ -25,8 +25,26 @@ export interface ProjectRef {
 export function projectFor(dir: string): ProjectRef {
   const root = gitRoot(dir) ?? dir;
   const remote = gitRoot(dir) ? gitRemote(root) : null;
-  const key = remote ? projectKey(remote, resolveSshHost) : `local/${basename(root).toLowerCase()}`;
+  const key = remote ? projectKey(remote, resolveSshHost) : localKey(root);
   return { root, key, name: basename(root) };
+}
+
+/** The key of a project without a Git remote: its folder name. Other PCs find it only by the same name. */
+export const localKey = (root: string): string => `local/${basename(root).toLowerCase()}`;
+
+export const isLocalKey = (key: string): boolean => key.startsWith("local/");
+
+/**
+ * A selection saved under the folder-name key before the project got a Git remote.
+ * Null when the project has no remote, already has a selection, or the old entry is missing or unreadable.
+ */
+export function previousSelection(library: string, project: ProjectRef): Selection | null {
+  if (isLocalKey(project.key)) return null;
+  try {
+    return readSelection(library, localKey(project.root));
+  } catch {
+    return null;
+  }
 }
 
 export const selectionPath = (library: string, key: string): string =>

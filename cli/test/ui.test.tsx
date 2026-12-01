@@ -9,10 +9,11 @@ import { listSkills, searchSkills } from "../src/catalog.js";
 import { plan } from "../src/plan.js";
 import { readKits, suggest } from "../src/kits.js";
 import { readMachine, writeMachine } from "../src/machine.js";
-import { readSelection, selectionPath } from "../src/selection.js";
+import { readSelection, selectionPath, writeSelection } from "../src/selection.js";
 import { status, statusText } from "../src/status.js";
 import { App, Item, tildify } from "../src/ui/App.js";
-import { sandbox, write, type Sandbox } from "./helpers.js";
+import { main } from "../src/cli.js";
+import { git, sandbox, write, type Sandbox } from "./helpers.js";
 
 const SKILLS = {
   "spring-boot": { "SKILL.md": "---\nname: spring-boot\ndescription: Spring Boot guidance.\n---\n" },
@@ -126,6 +127,90 @@ describe("project screen", () => {
     assert.deepEqual(readSelection(sb.library, "github.com/me/order-api")!.agentsOff, ["claude"]);
     assert.deepEqual(readMachine()!.agents, ["claude", "codex"], "the PC setting is unchanged");
     app.unmount();
+  });
+});
+
+describe("agents per project", () => {
+  beforeEach(() => { writeMachine({ agents: ["claude", "codex"], mode: "personal", library: sb.library }); });
+  const applyWith = (agents: ("claude" | "codex")[]) => apply(plan({ root: sb.project, library: sb.library, skills: ["java-style", "jpa-patterns", "spring-boot"], agents, mode: "personal", linkMode: "symlink" }));
+
+  it("status names the agents turned off here and reports an agent change as not applied", () => {
+    writeSelection(sb.library, { key: "github.com/me/order-api", kits: ["jpa", "spring-maven"], skills: [], agentsOff: ["claude"] });
+    applyWith(["codex"]);
+    let s = status(sb.project);
+    assert.deepEqual(s.agents, { wanted: ["codex"], off: ["claude"], applied: ["codex"] });
+    assert.equal(s.next, "할 일 없음");
+    assert.match(statusText(s), /에이전트\s+Codex\s+\(이 프로젝트에서 끔: Claude Code\)/);
+    writeSelection(sb.library, { key: "github.com/me/order-api", kits: ["jpa", "spring-maven"], skills: [], agentsOff: [] });
+    s = status(sb.project);
+    assert.notEqual(s.next, "할 일 없음", "Claude Code is selected but has no links yet");
+    assert.match(statusText(s), /에이전트\s+Claude Code, Codex\s+· 적용된 에이전트: Codex/);
+  });
+
+  it("the home screen stops saying 적용됨 after an agent toggle until Enter applies it", async () => {
+    writeSelection(sb.library, { key: "github.com/me/order-api", kits: ["jpa", "spring-maven"], skills: [], agentsOff: ["claude"] });
+    applyWith(["codex"]);
+    const app = render(<App cwd={sb.project} />);
+    assert.match(frame(app), /적용됨/);
+    await press(app, "a");
+    assert.match(frame(app), /Enter로 확인하고 적용해야 저장됩니다/);
+    await press(app, " ", KEYS.esc);                    // Claude Code back on, not saved yet
+    assert.match(frame(app), /아직 적용 안 됨/);
+    assert.deepEqual(readSelection(sb.library, "github.com/me/order-api")!.agentsOff, ["claude"], "nothing saved by the toggle");
+    await press(app, KEYS.up, KEYS.up, KEYS.up, KEYS.up, KEYS.enter, KEYS.enter);
+    assert.match(frame(app), /적용 완료/);
+    assert.deepEqual(readSelection(sb.library, "github.com/me/order-api")!.agentsOff, []);
+    assert.ok(existsSync(join(sb.project, ".claude/skills/spring-boot/SKILL.md")));
+    await press(app, KEYS.enter);
+    assert.match(frame(app), /적용됨/);
+    app.unmount();
+  });
+});
+
+describe("project without a Git remote", () => {
+  beforeEach(() => {
+    writeMachine({ agents: ["claude", "codex"], mode: "personal", library: sb.library });
+    git(sb.project, "remote", "remove", "origin");
+  });
+
+  it("uses the folder name, then moves that selection to the remote key on the next confirm", async () => {
+    assert.match(statusText(status(sb.project)), /local\/project .*Git 원격 없음/);
+    writeSelection(sb.library, { key: "local/project", kits: ["spring-maven"], skills: ["vitest"], agentsOff: ["claude"] });
+    apply(plan({ root: sb.project, library: sb.library, skills: ["java-style", "spring-boot", "vitest"], agents: ["codex"], mode: "personal", linkMode: "symlink" }));
+    assert.equal(status(sb.project).next, "할 일 없음");
+
+    git(sb.project, "remote", "add", "origin", "git@github.com:me/order-api.git");
+    const s = status(sb.project);
+    assert.equal(s.movedFrom, "local/project");
+    assert.deepEqual(s.wanted, ["java-style", "spring-boot", "vitest"], "the old selection, not fresh suggestions");
+    assert.match(s.next, /local\/project의 선택을 이 키로 옮깁니다/);
+    const lines: string[] = [];
+    assert.equal(main(["sync", "--project", sb.project, "--yes"], (x) => lines.push(x)), 0);
+    assert.match(lines.at(-1)!, /local\/project의 선택을 이 키로 옮깁니다/);
+    assert.equal(existsSync(selectionPath(sb.library, "github.com/me/order-api")), false, "sync does not move it");
+
+    const app = render(<App cwd={sb.project} />);
+    const home = frame(app);
+    assert.match(home, /Git 원격이 생겨 키가 바뀌었습니다/);
+    assert.doesNotMatch(home, /처음 여는 프로젝트/);
+    assert.match(home, /\[x\] spring-maven/);
+    assert.doesNotMatch(home, /\[x\] jpa/, "suggestions do not replace the moved selection");
+    await press(app, KEYS.enter, KEYS.enter);
+    assert.match(frame(app), /적용 완료/);
+    app.unmount();
+    assert.deepEqual(readSelection(sb.library, "github.com/me/order-api"), { schema: 1, key: "github.com/me/order-api", kits: ["spring-maven"], skills: ["vitest"], agentsOff: ["claude"] });
+    assert.equal(existsSync(selectionPath(sb.library, "local/project")), false, "the old entry is removed");
+    assert.equal(existsSync(join(sb.project, ".claude")), false, "Claude Code stays off");
+    assert.equal(status(sb.project).next, "할 일 없음");
+  });
+
+  it("leaves an existing remote-key selection alone", () => {
+    writeSelection(sb.library, { key: "local/project", kits: [], skills: ["vitest"], agentsOff: [] });
+    git(sb.project, "remote", "add", "origin", "git@github.com:me/order-api.git");
+    writeSelection(sb.library, { key: "github.com/me/order-api", kits: ["jpa"], skills: [], agentsOff: [] });
+    const s = status(sb.project);
+    assert.equal(s.movedFrom, null);
+    assert.deepEqual(s.saved, { kits: ["jpa"], skills: [] });
   });
 });
 
