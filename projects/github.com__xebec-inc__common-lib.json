@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "key": "github.com/xebec-inc/common-lib",
+  "kits": [
+    "spring-security"
+  ],
+  "skills": [
+    "api-contract",
+    "code-simplification",
+    "codebase-design",
+    "engineering-quality",
+    "java-style",
+    "maven-build",
+    "regression-proof",
+    "security-review",
+    "spring-boot"
+  ],
+  "agentsOff": [
+    "antigravity",
+    "claude",
+    "codex"
+  ]
+}
