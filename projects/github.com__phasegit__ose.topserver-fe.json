@@ -3,18 +3,22 @@
   "key": "github.com/phasegit/ose.topserver-fe",
   "kits": [
     "pnpm",
-    "react-vite"
+    "react-vite",
+    "turborepo"
   ],
   "skills": [
     "api-contract",
-    "engineering-quality",
-    "regression-proof",
-    "security-review",
-    "source-driven-development"
+    "fixing-accessibility",
+    "ui-craft",
+    "ui-craft-adapt",
+    "ui-craft-audit",
+    "ui-craft-clarify",
+    "ui-craft-dense-dashboard",
+    "ui-craft-harden",
+    "ui-craft-polish",
+    "web-design-guidelines"
   ],
   "agentsOff": [
-    "antigravity",
-    "claude",
-    "codex"
+    "antigravity"
   ]
 }

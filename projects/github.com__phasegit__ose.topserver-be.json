@@ -3,20 +3,13 @@
   "key": "github.com/phasegit/ose.topserver-be",
   "kits": [
     "redis",
+    "spring-maven",
     "spring-security"
   ],
   "skills": [
-    "api-contract",
-    "engineering-quality",
-    "java-style",
-    "maven-build",
-    "regression-proof",
-    "security-review",
-    "spring-boot"
+    "api-contract"
   ],
   "agentsOff": [
-    "antigravity",
-    "claude",
-    "codex"
+    "antigravity"
   ]
 }

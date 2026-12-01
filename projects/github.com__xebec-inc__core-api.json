@@ -3,27 +3,18 @@
   "key": "github.com/xebec-inc/core-api",
   "kits": [
     "mariadb",
+    "mybatis",
     "spring-maven",
     "spring-security"
   ],
   "skills": [
     "api-contract",
-    "code-simplification",
     "codebase-design",
-    "diagram-design",
-    "engineering-quality",
     "generated-code",
-    "humanizer",
-    "mybatis",
     "mybatis-dynamic-sql",
-    "mybatis-generator",
-    "regression-proof",
-    "security-review",
-    "source-driven-development"
+    "mybatis-generator"
   ],
   "agentsOff": [
-    "antigravity",
-    "claude",
-    "codex"
+    "antigravity"
   ]
 }

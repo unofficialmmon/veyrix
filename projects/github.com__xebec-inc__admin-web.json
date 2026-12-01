@@ -2,29 +2,24 @@
   "schema": 1,
   "key": "github.com/xebec-inc/admin-web",
   "kits": [
+    "playwright",
     "react-vite",
     "vitest"
   ],
   "skills": [
     "api-contract",
-    "code-simplification",
-    "codebase-design",
-    "diagram-design",
-    "engineering-quality",
     "fixing-accessibility",
-    "humanizer",
-    "no-ai-slop",
-    "regression-proof",
-    "security-review",
+    "react-testing",
     "ui-craft",
+    "ui-craft-adapt",
     "ui-craft-audit",
+    "ui-craft-clarify",
     "ui-craft-dense-dashboard",
-    "ui-ux-pro-max",
+    "ui-craft-harden",
+    "ui-craft-polish",
     "web-design-guidelines"
   ],
   "agentsOff": [
-    "antigravity",
-    "claude",
-    "codex"
+    "antigravity"
   ]
 }
