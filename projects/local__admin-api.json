@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "key": "local/admin-api",
+  "kits": [
+    "mariadb",
+    "spring-maven",
+    "spring-security"
+  ],
+  "skills": [
+    "api-contract",
+    "code-simplification",
+    "codebase-design",
+    "engineering-quality",
+    "generated-code",
+    "mybatis",
+    "mybatis-dynamic-sql",
+    "mybatis-generator",
+    "regression-proof",
+    "security-review",
+    "source-driven-development"
+  ],
+  "agentsOff": [
+    "antigravity",
+    "claude",
+    "codex"
+  ]
+}
