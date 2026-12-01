@@ -108,7 +108,10 @@ export function syncLibrary(lib: string): SyncResult {
  */
 export function commitLibraryFiles(lib: string, managed: boolean, files: string[], message: string): boolean {
   if (!managed || !files.length) return false;
-  const rels = files.map((f) => toPosix(relative(lib, f)));
+  // A removed path is staged only if Git knew it; an untracked file that is already gone has nothing to record.
+  const rels = files.map((f) => toPosix(relative(lib, f)))
+    .filter((r) => existsSync(join(lib, r)) || runGit(lib, ["ls-files", "--error-unmatch", "--", r]).ok);
+  if (!rels.length) return false;
   git(lib, ["add", "--", ...rels], "보관함에 변경 기록");
   const staged = runGit(lib, ["diff", "--cached", "--quiet", "--", ...rels]);
   if (staged.ok) return false;

@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { Box, Text, useApp, useInput } from "ink";
+import { rmSync } from "node:fs";
 import { resolve } from "node:path";
 import { AGENTS, agentById, detectAgents, type AgentId } from "../agents.js";
 import { apply, undo } from "../apply.js";
@@ -37,6 +38,8 @@ interface Ctx {
   v1Error: string | null;
   /** Claude Code Skill calls in the last 30 days, when the PC opted in. */
   usage: Usage | null;
+  /** The folder-name key whose selection is loaded because the project got a Git remote; moved on apply. */
+  movedFrom: string | null;
 }
 
 type Row = { kind: "kit"; s: Suggestion } | { kind: "added"; id: string } | { kind: "more"; hidden: number } | { kind: "search" } | { kind: "agents" };
@@ -266,13 +269,20 @@ export function App({ cwd, start = "auto" }: AppProps): React.JSX.Element {
           apply(current);
           if (ctx.shared) saveShared(ctx.project.root, { kits: [...kitsOn], skills: [...added] });
           writeSelection(ctx.machine.library, { key: ctx.project.key, kits: [...kitsOn], skills: [...added], agentsOff: [...agentsOff] });
+          const files = [selectionPath(ctx.machine.library, ctx.project.key)];
+          if (ctx.movedFrom) {
+            const old = selectionPath(ctx.machine.library, ctx.movedFrom);
+            rmSync(old, { force: true });
+            files.push(old);
+          }
           let committed = false;
           try {
-            committed = commitLibraryFiles(ctx.machine.library, isManaged(ctx.machine), [selectionPath(ctx.machine.library, ctx.project.key)], `veyrix: select skills for ${ctx.project.key}`);
+            committed = commitLibraryFiles(ctx.machine.library, isManaged(ctx.machine), files,
+              ctx.movedFrom ? `veyrix: move selection ${ctx.movedFrom} to ${ctx.project.key}` : `veyrix: select skills for ${ctx.project.key}`);
           } catch (e) { setMessage(`선택은 저장했지만 커밋하지 못했습니다: ${errorText(e)}`); }
           setLastApplied(current);
           setSelectionCommitted(committed);
-          setCtx({ ...ctx, applied: readState(ctx.project.root), firstVisit: false, library: libraryStatus(ctx.machine.library, isManaged(ctx.machine)) });
+          setCtx({ ...ctx, applied: readState(ctx.project.root), firstVisit: false, movedFrom: null, library: libraryStatus(ctx.machine.library, isManaged(ctx.machine)) });
           go("done");
         } catch (e) { setMessage(errorText(e)); }
       }
@@ -393,7 +403,11 @@ export function App({ cwd, start = "auto" }: AppProps): React.JSX.Element {
   if (screen === "home") {
     const list = rows();
     const total = wanted().length;
-    const appliedNow = ctx.applied ? [...ctx.applied.skills].sort().join(",") === withCompanions(ctx.machine.library, selectedSkills(kitsOn, added, ctx.kits)).skills.join(",") : total === 0;
+    // Agents count too: turning one on or off changes links and the record, so it needs Enter like a Skill.
+    const appliedNow = ctx.applied
+      ? [...ctx.applied.skills].sort().join(",") === withCompanions(ctx.machine.library, selectedSkills(kitsOn, added, ctx.kits)).skills.join(",")
+        && [...ctx.applied.agents].sort().join(",") === [...projectAgents()].sort().join(",")
+      : total === 0;
     return (
       <Frame>
         {header(ctx.project.name)}
@@ -401,6 +415,7 @@ export function App({ cwd, start = "auto" }: AppProps): React.JSX.Element {
         {ctx.v1Error ? <Text color="red">v1 이관 불가: {ctx.v1Error}</Text> : null}
         {ctx.v1 ? <Text color="yellow">Veyrix v1으로 관리하던 프로젝트입니다. m을 눌러 이관하세요. Skill 파일은 바꾸지 않습니다.</Text> : null}
         {ctx.shared ? <Text color="magenta">팀 공유 중 · {SHARE_FILE}의 선택을 따릅니다</Text> : null}
+        {ctx.movedFrom ? <Text color="yellow">Git 원격이 생겨 키가 바뀌었습니다. {ctx.movedFrom}에 저장된 선택을 불러왔습니다. 확인 후 적용하면 이 키로 옮기고 이전 항목을 지웁니다.</Text> : null}
         {ctx.firstVisit ? <Text dimColor>처음 여는 프로젝트입니다. 근거가 있는 키트를 미리 체크했습니다. 확인하기 전에는 아무것도 쓰지 않습니다.</Text> : null}
         {message ? <Text color="green">{message}</Text> : null}
         <Box flexDirection="column" marginTop={1}>
@@ -419,7 +434,7 @@ export function App({ cwd, start = "auto" }: AppProps): React.JSX.Element {
           })}
         </Box>
         {unusedLine(ctx, wanted())}
-        <Box marginTop={1}><Text dimColor>켜질 Skill {total}개 · {appliedNow ? "적용됨" : "아직 적용 안 됨"} · 보관함 {libraryLine(ctx.library)}</Text></Box>
+        <Box marginTop={1}><Text dimColor>켜질 Skill {total}개 · {ctx.movedFrom ? "새 키로 저장 안 됨" : appliedNow ? "적용됨" : "아직 적용 안 됨"} · 보관함 {libraryLine(ctx.library)}</Text></Box>
         <Footer keys={`↑↓ 이동   Space 켜기/끄기   Enter 확인 후 적용   s 찾기   a 에이전트   g 전역   k 모든 키트   ${ctx.library.managed ? "y 동기화   " : ""}${ctx.v1 ? "m 이관   " : ""}t ${ctx.shared ? "공유 끄기" : "팀 공유"}   q 나가기`} />
       </Frame>
     );
@@ -510,6 +525,7 @@ export function App({ cwd, start = "auto" }: AppProps): React.JSX.Element {
           })}
           {!ctx.machine.agents.length ? <Text dimColor>이 PC에 켠 에이전트가 없습니다. veyrix2 setup으로 켜세요.</Text> : null}
         </Box>
+        <Text dimColor>바꾼 뒤 홈에서 Enter로 확인하고 적용해야 저장됩니다.</Text>
         <Footer keys="↑↓ 이동   Space 켜기/끄기   Esc 홈으로" />
       </Frame>
     );
@@ -588,8 +604,8 @@ function safeLoad(machine: Machine, cwd: string, setFatal: (s: string) => void):
     const eff = effectiveSelection(machine.library, project);
     return {
       machine, project, kits, suggestions: suggest(project.root, kits), skills: listSkills(machine.library),
-      applied: readState(project.root), firstVisit: !eff.saved, library: libraryStatus(machine.library, isManaged(machine)),
-      shared: eff.shared,
+      applied: readState(project.root), firstVisit: !eff.saved && !eff.movedFrom, library: libraryStatus(machine.library, isManaged(machine)),
+      shared: eff.shared, movedFrom: eff.movedFrom,
       ...v1Of(machine, project, kits),
       usage: machine.usage ? safe(() => skillUsage(project.root, 30), null) : null,
     };
@@ -608,9 +624,10 @@ function v1Of(machine: Machine, project: ProjectRef, kits: Kit[]): { v1: Migrati
   }
 }
 
+/** The selection to start from: the saved one, or the one saved under the folder-name key before a remote. */
 function savedOf(ctx: Ctx) {
   const eff = safe(() => effectiveSelection(ctx.machine.library, ctx.project), null);
-  return eff && eff.saved ? eff : null;
+  return eff && (eff.saved || eff.movedFrom) ? eff : null;
 }
 
 function initialKits(ctx: Ctx | null): Set<string> {

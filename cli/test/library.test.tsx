@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { existsSync, mkdirSync, readFileSync, statSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, rmSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { afterEach, beforeEach, describe, it } from "node:test";
@@ -138,6 +138,18 @@ describe("library sync", () => {
     cloneLibrary(url(remote), lib);
   });
 
+  it("records a removed selection file and skips one Git never knew", () => {
+    writeSelection(lib, { key: "local/app", kits: [], skills: ["a"], agentsOff: [] });
+    const old = join(lib, "projects", "local__app.json");
+    assert.equal(commitLibraryFiles(lib, true, [old], "select"), true);
+    writeSelection(lib, { key: "github.com/me/app", kits: [], skills: ["a"], agentsOff: [] });
+    rmSync(old);
+    const gone = join(lib, "projects", "local__never.json");
+    assert.equal(commitLibraryFiles(lib, true, [join(lib, "projects", "github.com__me__app.json"), old, gone], "move"), true);
+    assert.equal(git(lib, "show", "--no-renames", "--name-status", "--format=", "HEAD").trim().split("\n").sort().join("|"), "A\tprojects/github.com__me__app.json|D\tprojects/local__app.json");
+    assert.equal(commitLibraryFiles(lib, true, [gone], "nothing"), false);
+  });
+
   it("commits only the named file, pushes it, and pulls changes from another PC", () => {
     write(join(lib, "notes.txt"), "user's own uncommitted change\n");
     const sel = writeSelection(lib, { key: "github.com/me/app", kits: [], skills: ["a"], agentsOff: [] });
@@ -253,6 +265,15 @@ describe("cli library and sync", () => {
     assert.equal(main(["library", "add", url(bad), "--yes"], out), 3);
     assert.match(lines.at(-1)!, /--allow pipe-to-shell/);
     assert.equal(existsSync(join(defaultLibrary(), "skills", "bad")), false);
+  });
+
+  it("sync in the library folder syncs the library and skips the project step", () => {
+    writeMachine({ agents: ["codex"], mode: "work", library: sb.library });
+    const lines: string[] = [];
+    assert.equal(main(["sync", "--project", sb.library, "--yes"], (x) => lines.push(x)), 0);
+    assert.match(lines.at(-1)!, /보관함 폴더라 건너뜁니다/);
+    assert.doesNotMatch(lines.at(-1)!, /저장된 선택이 없습니다/);
+    assert.equal(existsSync(join(sb.library, ".agents")), false);
   });
 
   it("sync applies the saved selection after a preview", () => {

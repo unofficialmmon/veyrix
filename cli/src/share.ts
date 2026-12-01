@@ -9,7 +9,7 @@ import { SKILL_ID, VeyrixError } from "./library.js";
 import { commitLibraryFiles } from "./libsync.js";
 import { isManaged, type Machine } from "./machine.js";
 import { plan, type Plan } from "./plan.js";
-import { readSelection, selectedSkills, selectionPath, writeSelection, type ProjectRef } from "./selection.js";
+import { previousSelection, readSelection, selectedSkills, selectionPath, writeSelection, type ProjectRef } from "./selection.js";
 
 /** The team's selection, committed with the project in share mode. */
 export const SHARE_FILE = "veyrix.json";
@@ -41,15 +41,23 @@ export interface Effective {
   agentsOff: AgentId[];
   shared: boolean;
   saved: boolean;
+  /**
+   * The folder-name key (`local/<name>`) whose selection fills in for this project, because the project got
+   * a Git remote after it was saved. Not saved under the new key until the user confirms on the project screen.
+   */
+  movedFrom: string | null;
 }
 
 /** The selection in force: the team file in share mode, otherwise this person's library entry. */
 export function effectiveSelection(lib: string, project: ProjectRef): Effective {
   const team = readShared(project.root);
   const own = readSelection(lib, project.key);
-  if (team) return { kits: team.kits, skills: team.skills, agentsOff: own?.agentsOff ?? [], shared: true, saved: true };
-  if (own) return { kits: own.kits, skills: own.skills, agentsOff: own.agentsOff, shared: false, saved: true };
-  return { kits: [], skills: [], agentsOff: [], shared: false, saved: false };
+  const prev = own ? null : previousSelection(lib, project);
+  const movedFrom = prev ? prev.key : null;
+  if (team) return { kits: team.kits, skills: team.skills, agentsOff: (own ?? prev)?.agentsOff ?? [], shared: true, saved: true, movedFrom };
+  if (own) return { kits: own.kits, skills: own.skills, agentsOff: own.agentsOff, shared: false, saved: true, movedFrom: null };
+  if (prev) return { kits: prev.kits, skills: prev.skills, agentsOff: prev.agentsOff, shared: false, saved: false, movedFrom };
+  return { kits: [], skills: [], agentsOff: [], shared: false, saved: false, movedFrom: null };
 }
 
 export interface Choice {

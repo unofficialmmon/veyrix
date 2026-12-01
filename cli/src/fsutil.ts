@@ -1,8 +1,14 @@
 import { createHash, randomBytes } from "node:crypto";
-import { lstatSync, mkdirSync, readFileSync, readdirSync, renameSync, rmdirSync, writeFileSync } from "node:fs";
-import { dirname, join, relative, sep } from "node:path";
+import { lstatSync, mkdirSync, readFileSync, readdirSync, realpathSync, renameSync, rmdirSync, writeFileSync } from "node:fs";
+import { dirname, join, relative, resolve, sep } from "node:path";
 
 export const toPosix = (p: string): string => p.split(sep).join("/");
+
+/** True when both paths name the same folder, after following links (macOS /tmp → /private/tmp). */
+export function sameDir(a: string, b: string): boolean {
+  const real = (p: string) => { try { return realpathSync.native(p); } catch { return resolve(p); } };
+  return real(a) === real(b);
+}
 
 export function sha256(data: Buffer | string): string {
   return createHash("sha256").update(data).digest("hex");

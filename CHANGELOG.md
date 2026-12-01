@@ -1,5 +1,19 @@
 # Changelog
 
+## Unreleased — fixes from the Mac v1 migration (2026-12-01)
+
+- `veyrix2 status` shows the project's agents and the ones turned off for it. An agent change that is
+  not applied yet counts as work to do; before, a Pi-only migration that left Claude Code off looked
+  identical to a fully applied project.
+- The project screen no longer says `적용됨` after an agent toggle (`a`) that has not been applied. The
+  agent screen says the change needs Enter and the review.
+- A project saved under `local/<folder name>` (no Git remote) keeps its selection when it gets a remote:
+  the project screen loads the old entry, and confirming it saves it under the new key and removes the
+  old file in one library commit. `status` and `sync` point to the screen instead of showing fresh
+  suggestions. `docs/REDESIGN.md` §11 #5 now records the folder-name key as the decided behavior.
+- `veyrix2 sync` in the library folder syncs the library and skips the project step instead of
+  reporting the library as a project without a selection.
+
 ## Unreleased — remove the v1 Python CLI (2026-12-01)
 
 - Remove the v1 CLI (`veyrix`, `src/veyrix/`, `pyproject.toml`), its wrapper prompts (`commands/`,

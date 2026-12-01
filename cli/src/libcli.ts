@@ -4,6 +4,7 @@ import { MIN_DELTA, planEval, recordEval, runEval, verdictOf } from "./evalrun.j
 import { applyGlobalMigration, globalPlan, planGlobalMigration, readGlobal, saveGlobal } from "./global.js";
 import { INSTRUCTION_PATHS, INSTRUCTION_TARGETS } from "./instructions.js";
 import { userHome } from "./platform.js";
+import { sameDir } from "./fsutil.js";
 import { listSkills, withCompanions } from "./catalog.js";
 import { readKits } from "./kits.js";
 import { VeyrixError } from "./library.js";
@@ -119,10 +120,17 @@ export function syncCommand(input: CommandInput, out: Out): number {
     lines.push(`보관함     직접 관리 (${m.library}) · Veyrix가 동기화하지 않음${st.ahead ? ` · 로컬 커밋 ${st.ahead}개` : ""}`);
   }
   const project = projectFor(input.cwd);
+  if (sameDir(project.root, m.library)) {
+    lines.push("프로젝트   보관함 폴더라 건너뜁니다. 프로젝트 폴더에서 실행하면 그 프로젝트의 선택도 적용합니다.");
+    out(input.json ? JSON.stringify({ library, project: null }, null, 2) : lines.join("\n"));
+    return 0;
+  }
   const sel = effectiveSelection(m.library, project);
   if (!sel.saved) {
-    lines.push(`프로젝트   ${project.key}: 저장된 선택이 없습니다. 터미널에서 veyrix2를 열어 고르세요.`);
-    out(input.json ? JSON.stringify({ library, project: project.key, saved: false }, null, 2) : lines.join("\n"));
+    lines.push(sel.movedFrom
+      ? `프로젝트   ${project.key}: Git 원격이 생겨 키가 바뀌었습니다. 터미널에서 veyrix2를 열어 확인하면 ${sel.movedFrom}의 선택을 이 키로 옮깁니다.`
+      : `프로젝트   ${project.key}: 저장된 선택이 없습니다. 터미널에서 veyrix2를 열어 고르세요.`);
+    out(input.json ? JSON.stringify({ library, project: project.key, saved: false, movedFrom: sel.movedFrom }, null, 2) : lines.join("\n"));
     return 0;
   }
   const agents = m.agents.filter((a) => !sel.agentsOff.includes(a));
