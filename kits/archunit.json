@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "id": "archunit",
+  "title": "ArchUnit",
+  "skills": [
+    "archunit"
+  ],
+  "match": [
+    {
+      "file": [
+        "pom.xml",
+        "build.gradle",
+        "build.gradle.kts"
+      ],
+      "contains": "com.tngtech.archunit"
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "id": "storybook",
+  "repository": "https://github.com/TerminalSkills/skills.git",
+  "ref": "33b765f0904561257112a98d21df5383a6e77113",
+  "commit": "33b765f0904561257112a98d21df5383a6e77113",
+  "path": "skills/storybook",
+  "license": "Apache-2.0",
+  "licenseFile": "LICENSE.source.txt",
+  "files": {
+    "LICENSE.source.txt": "e4d43109bf742885e5080b7008c8acbb19ef7f156938f08e3eaede4ed093e1a2",
+    "SKILL.md": "1486a0c739aa40f1409f906871e85390d17579670b932096dbd770731e1157ff",
+    "_scores.json": "45fe9c52c8579fbc2c13dbd32ee2b2e89cf92db500dc8ffaa302aa1f0cee3d50"
+  },
+  "capabilities": [],
+  "allowed": [],
+  "added": "2026-12-01T09:22:07.203Z"
+}

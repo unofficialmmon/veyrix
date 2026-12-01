@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "id": "quartz",
+  "title": "Quartz Scheduler",
+  "skills": [
+    "spring-quartz"
+  ],
+  "match": [
+    {
+      "file": [
+        "pom.xml",
+        "build.gradle",
+        "build.gradle.kts"
+      ],
+      "contains": "spring-boot-starter-quartz"
+    }
+  ]
+}

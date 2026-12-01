@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "id": "archunit",
+  "repository": "unofficialmmon/veyrix",
+  "ref": null,
+  "commit": "local-authored-2026-12-01",
+  "path": "skills/archunit",
+  "license": "MIT",
+  "licenseFile": "LICENSE",
+  "files": {
+    "LICENSE": "d378d94c0cf947be88331bdb3e8b73f270ac093582f1013887454b7e45a2e4d0",
+    "SKILL.md": "0dec10d1c061f83ce1dea4a47f486730123e39db69a71daf63235b1fc4464287",
+    "references/freezing.md": "54c5219bffa09045621f205d327e1d45c847ea86b247f16459712259f17854b8",
+    "references/library-rules.md": "2c2122a6b269c445c8da5139d1dfab6a3f535ca15b61a9f02c6531e113e4e239"
+  },
+  "capabilities": [],
+  "allowed": [],
+  "added": "2026-12-01",
+  "updatable": false,
+  "origin": "local:official-doc-derived"
+}

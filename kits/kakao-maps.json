@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "id": "kakao-maps",
+  "title": "Kakao Maps",
+  "skills": [
+    "kakao-maps"
+  ],
+  "match": [
+    {
+      "file": [
+        "package.json"
+      ],
+      "contains": "\"react-kakao-maps-sdk\""
+    },
+    {
+      "file": [
+        "index.html"
+      ],
+      "contains": "dapi.kakao.com"
+    }
+  ]
+}

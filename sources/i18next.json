@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "id": "i18next",
+  "repository": "https://github.com/TerminalSkills/skills.git",
+  "ref": "33b765f0904561257112a98d21df5383a6e77113",
+  "commit": "33b765f0904561257112a98d21df5383a6e77113",
+  "path": "skills/i18next",
+  "license": "Apache-2.0",
+  "licenseFile": "LICENSE.source.txt",
+  "files": {
+    "LICENSE.source.txt": "e4d43109bf742885e5080b7008c8acbb19ef7f156938f08e3eaede4ed093e1a2",
+    "SKILL.md": "260502427f5571048ccdd84b7439b56e0c1e1f9a256c4e0597d3fd70b6f8b139",
+    "_scores.json": "8bb6d8a64aee502c961545ee98dd593ba9003d764e3e9d094f66314900922a62"
+  },
+  "capabilities": [],
+  "allowed": [],
+  "added": "2026-12-01T09:22:05.090Z"
+}

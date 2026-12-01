@@ -1,0 +1,16 @@
+{
+  "schema": 1,
+  "id": "storybook",
+  "title": "Storybook",
+  "skills": [
+    "storybook"
+  ],
+  "match": [
+    {
+      "file": [
+        "package.json"
+      ],
+      "contains": "\"storybook\""
+    }
+  ]
+}

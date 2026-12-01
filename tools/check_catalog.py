@@ -429,8 +429,12 @@ def check(root: Path) -> dict:
     require(not (root/".apm").exists(),"SCOPE","No APM mirrors in Veyrix")
     # Last: staleness of derived quality data must not mask integrity or provenance errors.
     quality = check_quality(root)
-    return {"result":"PASS","skills":len(entries),"files":count+sum(len(e["files_git_blob"]) for e in additions["skills"].values()),
-            "bytes":size+sum((root/e["path"]/rel).stat().st_size for e in additions["skills"].values() for rel in e["files_git_blob"]),
+    # Skills registered with `veyrix2 library add` (sources/<id>.json) count toward files and bytes too.
+    registered_files=[p for n in registered for p in (root/"skills"/n).rglob("*") if p.is_file()]
+    return {"result":"PASS","skills":len(entries),"registered":len(registered),
+            "files":count+sum(len(e["files_git_blob"]) for e in additions["skills"].values())+len(registered_files),
+            "bytes":size+sum((root/e["path"]/rel).stat().st_size for e in additions["skills"].values() for rel in e["files_git_blob"])
+                    +sum(p.stat().st_size for p in registered_files),
             "conflicts":conflicts,"instructions":instruction_files,"quality":quality,
             "conditional":[n for n,e in entries.items() if e["status"]=="conditional"],
             "origins":dict(Counter(e.get("upstream",{}).get("sourceType","local-derived") for e in entries.values())),

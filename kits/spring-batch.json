@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "id": "spring-batch",
+  "title": "Spring Batch",
+  "skills": [
+    "spring-batch"
+  ],
+  "match": [
+    {
+      "file": [
+        "pom.xml",
+        "build.gradle",
+        "build.gradle.kts"
+      ],
+      "contains": "spring-boot-starter-batch"
+    }
+  ]
+}

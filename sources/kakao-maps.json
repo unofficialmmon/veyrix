@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "id": "kakao-maps",
+  "repository": "unofficialmmon/veyrix",
+  "ref": null,
+  "commit": "local-authored-2026-12-01",
+  "path": "skills/kakao-maps",
+  "license": "MIT",
+  "licenseFile": "LICENSE",
+  "files": {
+    "LICENSE": "d378d94c0cf947be88331bdb3e8b73f270ac093582f1013887454b7e45a2e4d0",
+    "SKILL.md": "22ec35c57efcd4bd3a451bf9929b09a6304f2252379706abc9648b168c22e9da",
+    "references/api-reference.md": "61601e23f0a8982f624fe48196edd7e29d0764ba9d3b56cf32ec594a112c7da3",
+    "references/react-kakao-maps-sdk.md": "afe202714fdfab3dcf975d627a53e75c863e1e2b7d9d85b20c37e25dfd244d0e"
+  },
+  "capabilities": [],
+  "allowed": [],
+  "added": "2026-12-01",
+  "updatable": false,
+  "origin": "local:official-doc-derived"
+}
