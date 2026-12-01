@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "key": "local/fts-web",
+  "key": "github.com/xebec-inc/fts-web",
   "kits": [
     "react-vite"
   ],

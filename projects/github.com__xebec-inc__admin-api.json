@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "key": "local/fts-api",
+  "key": "github.com/xebec-inc/admin-api",
   "kits": [
     "mariadb",
     "spring-maven",

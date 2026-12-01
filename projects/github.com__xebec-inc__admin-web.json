@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "key": "local/admin-web",
+  "key": "github.com/xebec-inc/admin-web",
   "kits": [
     "react-vite",
     "vitest"
