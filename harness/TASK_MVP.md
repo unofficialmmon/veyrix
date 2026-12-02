@@ -43,17 +43,17 @@ STOPPED/횟수 소진 상태의 역사 자료도 검토할 수 있으며 새 실
 
 ```sh
 # 실제 하네스 위치. $PWD로 지정하지 않는다.
-VH=/home/lunardev/development/tools/veyrix-harness/dist/src/cli.js
+
 
 # 기억하기 쉬운 작업 ID를 직접 정한다. workspace별로 중복 불가.
-node "$VH" task start --id unit-check --goal '현재 단위 테스트 결과 추적'
+veyrix2 harness task start --id unit-check --goal '현재 단위 테스트 결과 추적'
 # 작업/명령/한도/비격리 실행을 확인하고 y + Enter. 이때 테스트는 실행하지 않는다.
 
-node "$VH" task run --id unit-check
-node "$VH" task status --id unit-check
+veyrix2 harness task run --id unit-check
+veyrix2 harness task status --id unit-check
 
 # 더 이상 이 작업으로 실행하지 않을 때
-node "$VH" task stop --id unit-check
+veyrix2 harness task stop --id unit-check
 ```
 
 검증이 실패하면 기존 host에서 코드를 수정한 다음 **같은 `task run`**을 다시 호출한다. 고정된 계약/설정과 남은 횟수 안에서는 확인을 반복하지 않는다. 한 번에 Gate 하나를 실행하며, 여러 Gate가 선택되어 있으면 `--gate ID`를 명시한다.

@@ -70,7 +70,7 @@ node "$PKG/tools/candidate-review.mjs" --packet-pin "$PACKET_PIN" --receipt-pin 
 [세션 밖 인계](DETACHED_REVIEW.md)에서 확보한 패킷과 별도 기대 지문이 있고, 리뷰어가 **이미 제공한** 작은 제안 파일이 있으면 아래처럼 참조만 확인한다. 두 파일은 현재 사용자 소유 비공개 일반 파일이다. 입력은 경로나 명령으로 해석하지 않는다. 평가 대상 패킷이나 일반 사용자 프로필을 임의의 외부 서비스에 자동 전송하지 않는다.
 
 ```bash
-node "$VH" review-suggestion --expect "$EXPECTED_PIN" < packet.json 3< suggestion.json
+veyrix2 harness review-suggestion --expect "$EXPECTED_PIN" < packet.json 3< suggestion.json
 ```
 
 `suggestion.json` 예시(지문은 실제 송신 pin으로 대체):

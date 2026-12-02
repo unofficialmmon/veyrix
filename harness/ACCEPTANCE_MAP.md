@@ -24,7 +24,7 @@
 CLI는 `task start/create`에만 **inline JSON**을 받는다. 파일 경로를 읽거나 source/문서에서 주장을 추출하지 않는다. 아래 Gate ID는 실제 준비한 config/선택 목록에 있어야 한다.
 
 ```sh
-node "$VH" task start --id cart-fix --goal '수량 0 회귀 수정' \
+veyrix2 harness task start --id cart-fix --goal '수량 0 회귀 수정' \
   --gates unit-cart \
   --acceptance-json '{"profile":"test-gate-claims-v1","criteria":[{"id":"cart-zero","claim":"수량 0 회귀 검사","gateIds":["unit-cart"]}]}'
 ```

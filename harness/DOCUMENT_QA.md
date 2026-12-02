@@ -14,10 +14,10 @@
 기존 [코딩 파일럿 준비 조건](PILOT.md)과 같은 **승인된** 로컬 Docker endpoint·고정 이미지·Linux x64·Node 24.15.0이 필요하다. 모델/로그인/네트워크 서비스는 필요하지 않다. `VH_DOCKER_CLIENT`, `VH_DOCKER_SOCKET`, `VH_DOCKER_DAEMON_ID`를 설정한 후 추출한 패키지 디렉터리(로컬 runtime deps 준비) 또는 빌드된 소스 루트에서 실행한다. `prepare.mjs`는 `/tmp`에 새 작업공간만 만든다.
 
 ```sh
-KIT="$PWD/examples/document-qa"; VH="$PWD/dist/src/cli.js"
+KIT="$PWD/examples/document-qa"
 R=$(node "$KIT/prepare.mjs") || exit 1
 W="$R/workspace"; S="$R/state"
-task() { node "$VH" task "$1" --workspace "$W" --state-dir "$S" --id customer-notice "${@:2}"; } # bash
+task() { veyrix2 harness task "$1" --workspace "$W" --state-dir "$S" --id customer-notice "${@:2}"; } # bash
 
 task start --goal '고객 공지의 일시와 영향 표 정정' --scope notice/customer.md \
   --gates window,impact --max-attempts 5 --trust-profile local-operator-v1 \

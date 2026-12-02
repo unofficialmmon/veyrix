@@ -19,7 +19,7 @@
 
 **평소 CLI 이름으로 자동 시작:** [한 번 연결하는 방법](AUTO_START.md). 활성화한 Bash에서 프로젝트 폴더나 그 하위에서 CLI를 열면 기존 작업을 찾거나 새 검사 계획을 제안한다. 검증을 지원하지 않는 프로젝트는 일반 CLI로 계속할 수 있으며 `NOT_RUN`을 표시한다.
 
-**명시적으로 편집 작업방 등록하기:** [프로젝트 작업방 등록과 사용](WORK_SESSION.md). 검토한 프로젝트에서 `vh work init` 후 활성화한 Bash의 프로젝트 루트에서 `claude`, `codex`, `pi`, `opencode`를 열면 승인 파일의 사본으로 작업한다. 정상 종료하면 변경 파일을 원본에 반영하고 고정 Gate를 실행한다. 검증 실패 시 원본에 쓴 내용은 남는다. 전역 감시나 샌드박스가 아니다.
+**명시적으로 편집 작업방 등록하기:** [프로젝트 작업방 등록과 사용](WORK_SESSION.md). 검토한 프로젝트에서 `veyrix2 harness work init` 후 활성화한 Bash의 프로젝트 루트에서 `claude`, `codex`, `pi`, `opencode`를 열면 승인 파일의 사본으로 작업한다. 정상 종료하면 변경 파일을 원본에 반영하고 고정 Gate를 실행한다. 검증 실패 시 원본에 쓴 내용은 남는다. 전역 감시나 샌드박스가 아니다.
 
 **편집 권한 없이 상태만 연결:** [한 작업에 연결하는 절차](HOST_LINK.md). 개인 작업 방을 한 번 준비하면 Claude/Codex/Pi는 프로젝트 MCP, OpenCode는 `./vh-status`로 같은 작업을 조회한다. 일반 호스트의 원본 편집이나 Gate 실행 권한을 자동으로 부여하지 않는다.
 
@@ -39,6 +39,8 @@
 
 ## 설치·검사
 
+사용자 진입점은 `veyrix2 harness`다. [통합 빌드](../README.md#install)는 `vh` 별칭을 설치하지 않는다. 아래 명령은 `harness/`에서 실행하는 독립 개발 빌드다.
+
 Node **24.15.0**, Linux가 필요하다. 현재 실제 검사는 WSL2의 Linux 파일시스템에서 수행했다. 다른 OS/Node는 실행 전 차단하며, 다른 Linux 파일시스템은 인증하지 않았다.
 
 ```sh
@@ -48,16 +50,16 @@ npm run build
 npm test
 ```
 
-일반 테스트는 CPU/파일 I/O 경합이 시간 한도 시험을 교란하지 않도록 Node test file worker를 최대 **2개**로 고정한다. 테스트 내부의 명시적 동시 실행·취소·fault는 그대로 검사하고 제품 timeout/예산은 늘리지 않는다. 일반 테스트에는 실제 PTY를 사용하는 CLI 회귀가 포함되어 **Python 3**가 필요하다. Python은 테스트 드라이버 전용이며 제품 CLI의 runtime 의존성은 아니다. 새 ownership 상호운용 회귀는 현재 설치된 sibling Veyrix source(`/home/lunardev/development/tools/veyrix/src`)와 그 기존 Python 의존성(PyYAML)을 읽기 전용으로 사용한다. 없으면 실패하며 자동 설치하거나 다른 Veyrix로 fallback하지 않는다. 자동 설치나 미실행을 PASS로 처리하는 fallback은 없다.
+일반 테스트는 CPU/파일 I/O 경합이 시간 한도 시험을 교란하지 않도록 Node test file worker를 최대 **2개**로 고정한다. 테스트 내부의 명시적 동시 실행·취소·fault는 그대로 검사하고 제품 timeout/예산은 늘리지 않는다. 일반 테스트에는 실제 PTY를 사용하는 CLI 회귀가 포함되어 **Python 3**가 필요하다. Python은 테스트 드라이버 전용이며 제품 CLI의 runtime 의존성은 아니다. v1 reader 시험은 저장소 안의 고정 fixture를 사용한다. v2 상호운용 시험은 `cli/`를 빌드한 다음 `node --test test/veyrix2-ownership.integration.ts`로 실행한다. 기존 checkout이나 사용자 HOME은 필요 없다.
 
 `dist/`는 TypeScript 컴파일 결과다. 직접 수정하지 않는다. runtime 의존성은 Ajv다. 개발 의존성은 TypeScript, Node 타입, 회귀검사용 `tsx@4.23.15`이다. 실제 Gate는 하네스의 개발 의존성이 아니라 대상 workspace에 설치된 tsx를 사용한다. Pi는 이 패키지가 설치하거나 번들링하지 않는다.
 
 ## 가장 간단한 실행: `run`
 
-이미 설정한 **대상 프로젝트 디렉터리**에서 다음 한 줄을 실행한다. 하네스 경로는 현재 디렉터리(`$PWD`)가 아니라 하네스 설치 위치다.
+이미 설정한 **대상 프로젝트 디렉터리**에서 다음 한 줄을 실행한다. `veyrix2 harness`는 현재 디렉터리의 설정을 사용한다.
 
 ```sh
-node /home/lunardev/development/tools/veyrix-harness/dist/src/cli.js run
+veyrix2 harness run
 ```
 
 프로젝트·Gate·실제 실행 파일/인자·환경 변수 이름·한도·격리 부재를 표시한다. 내용을 확인하고 **`y` 또는 `yes` + Enter**를 입력하면 그 계획을 한 번 실행한다. digest를 복사하거나 입력할 필요가 없다. 결과도 JSON 대신 통과/실패 개수, 시간, 기록 ID로 표시한다.
@@ -72,7 +74,7 @@ node /home/lunardev/development/tools/veyrix-harness/dist/src/cli.js run
 - 현재 호출에서 선택한 Gate 하나만 허용한다. 영구 승인, Pi 승인 수집, v0.2 TaskContract/Admission을 추가한 것이 아니다.
 - 기본 동작과 기록 형식은 아래 `verify`와 같다. `--state-dir`을 사용했다면 기록 조회에도 같은 값을 준다. 자동화용 `inspect`/`verify`/`report`의 JSON 인터페이스는 유지한다.
 
-도움말: `node /path/to/veyrix-harness/dist/src/cli.js --help`.
+도움말: `veyrix2 harness --help`.
 
 ## CLI JSON 인터페이스: 계획 확인 → 고정 Gate 실행 → 보고서
 
@@ -81,16 +83,16 @@ node /home/lunardev/development/tools/veyrix-harness/dist/src/cli.js run
 [설정 예제](examples/verifier-config.json)를 **운영자가 승인한 workspace**의 `.veyrix-harness/config.json`에 준비한다. 예제의 `trustedProjectCode: false`는 의도적인 실행 차단 기본값이다. 해당 코드를 OS 사용자 권한으로 실행해도 되는 경우에만 운영자가 `true`로 바꾼다. 필요한 `requiredControls`를 제거해 통과시키면 안 된다.
 
 ```sh
-node dist/src/cli.js inspect \
+veyrix2 harness inspect \
   --workspace /approved/workspace --config .veyrix-harness/config.json
 
 # 원본 설정의 명령·인자·환경값·프로젝트 코드 위험을 검토한 뒤 planDigest를 명시한다.
 # inspect 출력을 무조건 approve로 연결하는 자동 승인 스크립트는 승인 근거가 아니다.
-node dist/src/cli.js verify \
+veyrix2 harness verify \
   --workspace /approved/workspace --config .veyrix-harness/config.json \
   --gate node-unit --approve sha256:REVIEWED_PLAN_DIGEST
 
-node dist/src/cli.js report --id EVIDENCE_UUID
+veyrix2 harness report --id EVIDENCE_UUID
 ```
 
 - `verify` 종료 코드: **0** 관측 PASS / **1** 관측 FAIL / **2** BLOCKED·입력·저장 오류.
@@ -121,8 +123,8 @@ node dist/src/cli.js report --id EVIDENCE_UUID
 Atelier의 현재 `npm test` 파일 목록을 반영한 [설정 예제](examples/atelier-verifier-config.json)를 제공한다. **단위 테스트만** 포함하며 build·DB 통합 테스트·e2e·`.env` 로딩은 포함하지 않는다. 하네스 개발 회귀는 임시 fixture에서 수행하며 실제 Atelier 테스트를 자동으로 실행하지 않는다.
 
 ```sh
-HARNESS=/home/lunardev/development/tools/veyrix-harness
-PROJECT=/home/lunardev/development/private/atelier
+HARNESS=/path/to/veyrix/harness
+PROJECT=/approved/atelier-copy
 
 # 이전 기본 예제만 복사한 경우: 내용을 먼저 확인하고 덮어쓰기 질문에 직접 응답한다.
 cp -i "$HARNESS/examples/atelier-verifier-config.json" \
@@ -132,7 +134,7 @@ cp -i "$HARNESS/examples/atelier-verifier-config.json" \
 기존 사용자 정책이 있으면 전체 덮어쓰기 대신 병합한다. 필요한 `requiredControls`를 없애지 않는다. 예제는 `trustedProjectCode: false`이며, 운영자가 **코드 실행을 신뢰한다고 판단한 경우에만** true로 수정한다. 그 다음:
 
 ```sh
-node "$HARNESS/dist/src/cli.js" run --workspace "$PROJECT"
+veyrix2 harness run --workspace "$PROJECT"
 # 계획을 검토하고 y + Enter. digest 복사 불필요.
 ```
 
@@ -143,12 +145,11 @@ node "$HARNESS/dist/src/cli.js" run --workspace "$PROJECT"
 현재 프로젝트의 고정 계획을 한 번 확인하고, 같은 작업 ID로 검증 이력을 묶을 수 있다. 기본 task 명령 자체는 코드 수정/모델 실행을 하지 않는다. 아래 verifier-only flags 또는 별도 opt-in coding task의 `code` 명령으로 기존 Pi에 명시적으로 연결한다.
 
 ```sh
-VH=/home/lunardev/development/tools/veyrix-harness/dist/src/cli.js
-node "$VH" task start --id unit-check --goal '현재 단위 테스트 결과 추적'
+veyrix2 harness task start --id unit-check --goal '현재 단위 테스트 결과 추적'
 # 목표·필수 Gate·한도·비격리 실행을 검토하고 y + Enter. 아직 테스트는 실행하지 않음.
-node "$VH" task run --id unit-check
-node "$VH" task status --id unit-check
-node "$VH" task stop --id unit-check
+veyrix2 harness task run --id unit-check
+veyrix2 harness task status --id unit-check
+veyrix2 harness task stop --id unit-check
 ```
 
 - workspace는 현재 디렉터리다. 다른 위치에서는 `--workspace DIR`, 별도 저장소면 **모든 명령에 같은 `--state-dir DIR`**을 사용한다.
@@ -164,7 +165,7 @@ node "$VH" task stop --id unit-check
 
 개인 로컬에서 별도 operator CLI를 신뢰하는 새 작업은 `--trust-profile local-operator-v1 --max-verification-ms 300000 --attempt-window-ms 60000`으로 세션 결합과 누적 검증 window를 선택할 수 있다. **v2 입력 정책이 필요**하고 기존 작업은 자동 변경하지 않는다. [LOCAL_OPERATOR.md](LOCAL_OPERATOR.md)의 전제/제한을 먼저 확인한다.
 
-전체 사용법·상태·crash/중단·저장 계약은 [TASK_MVP.md](TASK_MVP.md), 도움말은 `node "$VH" task --help`를 참고한다. 기존 단발 `run`과 JSON 인터페이스는 유지한다.
+전체 사용법·상태·crash/중단·저장 계약은 [TASK_MVP.md](TASK_MVP.md), 도움말은 `veyrix2 harness task --help`를 참고한다. 기존 단발 `run`과 JSON 인터페이스는 유지한다.
 
 ### 입력 변경 감지 (선택)
 
@@ -197,11 +198,10 @@ node "$VH" task stop --id unit-check
 운영자가 준비한 **v2 입력 정책 + 고정 Docker Node Gate**의 새 작업에서만 가능하다. 기존 Pi 모델/로그인/TUI를 사용하되 `read`, `write`, `edit`, `vh_verify` 네 도구를 승인 범위에 연결한다. `code`가 고정 task/digest를 넘기므로 digest 복사가 필요 없다.
 
 ```sh
-VH=/home/lunardev/development/tools/veyrix-harness/dist/src/cli.js
-node "$VH" task start --id fix-01 --goal '소스 수정 및 고정 테스트 재검증' \
+veyrix2 harness task start --id fix-01 --goal '소스 수정 및 고정 테스트 재검증' \
   --trust-profile local-operator-v1 --coding-scope src,tests --max-mutations 50
 # 범위·한도·Gate/Docker 복사 조건을 검토하고 y + Enter. 아직 모델/테스트 실행 없음.
-node "$VH" code --id fix-01 --pi /absolute/pi/dist/bundle/cli.js \
+veyrix2 harness code --id fix-01 --pi /absolute/pi/dist/bundle/cli.js \
   --agent-dir /private/dedicated-pi-agent --model provider/model-id
 ```
 

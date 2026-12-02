@@ -42,16 +42,14 @@ PI_CODING_AGENT_DIR="$AGENT" node "$PI"
 **준비한 대상 프로젝트 디렉터리**에서:
 
 ```sh
-VH=/home/lunardev/development/tools/veyrix-harness/dist/src/cli.js
-
-node "$VH" task start --id fix-01 --goal '해당 버그를 수정하고 고정 테스트로 재검증' \
+veyrix2 harness task start --id fix-01 --goal '해당 버그를 수정하고 고정 테스트로 재검증' \
   --trust-profile local-operator-v1 --coding-scope src,tests \
   --max-mutations 50 --max-attempts 5 \
   --max-verification-ms 300000 --attempt-window-ms 60000
 # 표시한 실제 쓰기 범위/예산/Gate/Docker 복사 조건을 검토한 뒤 y + Enter.
 # 아직 모델이나 Gate를 실행하지 않는다.
 
-node "$VH" code --id fix-01 --pi "$PI" --agent-dir "$AGENT" \
+veyrix2 harness code --id fix-01 --pi "$PI" --agent-dir "$AGENT" \
   --model provider/model-id
 ```
 
@@ -66,8 +64,8 @@ Pi 안에서는 평소처럼 목표를 말한다. 활성 도구는 `read`, `writ
 다른 터미널에서:
 
 ```sh
-node "$VH" task status --id fix-01
-node "$VH" task stop --id fix-01
+veyrix2 harness task status --id fix-01
+veyrix2 harness task stop --id fix-01
 ```
 
 별도 `--workspace`/`--state-dir`을 사용했다면 모든 명령에 동일하게 지정한다. 정상 종료는 Pi의 Ctrl+D다. 새 Pi 세션은 새 admission/epoch를 만들되 최초 baseline·검증/수정 누계를 유지한다. 임의 resume/adopt/takeover는 제공하지 않는다.

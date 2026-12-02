@@ -6,7 +6,7 @@
 
 ```sh
 # 검토한 v2 설정이 있는 대상 프로젝트에서 새 DRAFT만 만든다.
-node /path/to/veyrix-harness/dist/src/cli.js task create \
+veyrix2 harness task create \
   --id fix-with-usage --goal '고정 Gate를 통한 회귀 수정' \
   --trust-profile local-operator-v1 \
   --usage-profile pi-live-usage-v1 --max-usage-samples 32 --json

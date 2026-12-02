@@ -5,8 +5,7 @@
 기존 검증 예약/evidence와 새 Docker journal을 **읽고 설명**한다. 검증을 다시 실행하거나 복구 결정을 대신하지 않는다. 성공 종료 코드 0은 조사 출력 생성 성공이지 Gate PASS·owner 종료·안전한 복구를 뜻하지 않는다.
 
 ```sh
-VH=/home/lunardev/development/tools/veyrix-harness/dist/src/cli.js
-node "$VH" diagnose --workspace /approved/workspace \
+veyrix2 harness diagnose --workspace /approved/workspace \
   --state-dir /private/evidence-root --id RUN_UUID
 ```
 
@@ -15,7 +14,7 @@ node "$VH" diagnose --workspace /approved/workspace \
 명시적으로 로컬 Docker의 기록된 자원을 조회하려면:
 
 ```sh
-node "$VH" diagnose --workspace /approved/workspace \
+veyrix2 harness diagnose --workspace /approved/workspace \
   --state-dir /private/evidence-root --id RUN_UUID \
   --config .veyrix-harness/config.json --backend-check read-only
 ```
@@ -48,7 +47,7 @@ node "$VH" diagnose --workspace /approved/workspace \
 파일 수정 기록의 별도 **읽기 전용** 명령:
 
 ```sh
-node "$VH" task diagnose --workspace /approved/workspace \
+veyrix2 harness task diagnose --workspace /approved/workspace \
   --state-dir /private/evidence-root --id TASK_ID --operation MUTATION_UUID --json
 ```
 

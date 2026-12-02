@@ -10,7 +10,7 @@
 
 ```bash
 cd /home/lunardev/development/tools/veyrix-harness
-VH="$PWD/dist/src/cli.js"
+
 KIT="$PWD/examples/pilot"
 export VH_DOCKER_CLIENT=/home/lunardev/bin/docker
 export VH_DOCKER_SOCKET=/run/user/1000/docker.sock
@@ -23,7 +23,7 @@ ROOT=$(node "$KIT/prepare.mjs") && printf '실습 디렉터리: %s\n' "$ROOT"
 
 ```bash
 W="$ROOT/workspace"
-pilot() { node "$VH" task "$1" --workspace "$W" --state-dir "$ROOT/state" --id cart-pilot "${@:2}"; }
+pilot() { veyrix2 harness task "$1" --workspace "$W" --state-dir "$ROOT/state" --id cart-pilot "${@:2}"; }
 ```
 
 ## 2. 승인하고 수정 전 상태 확인

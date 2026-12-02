@@ -13,8 +13,7 @@
 기존 설정과 작업을 자동 변환하지 않는다. v2 입력 정책을 검토해 준비한 새 task에서 선택한다.
 
 ```sh
-VH=/home/lunardev/development/tools/veyrix-harness/dist/src/cli.js
-node "$VH" task start --id local-check --goal '고정 Gate 검증 이력' \
+veyrix2 harness task start --id local-check --goal '고정 Gate 검증 이력' \
   --trust-profile local-operator-v1 \
   --max-verification-ms 300000 --attempt-window-ms 60000
 ```
@@ -34,9 +33,9 @@ node "$VH" task start --id local-check --goal '고정 Gate 검증 이력' \
 ### 운영자 CLI
 
 ```sh
-node "$VH" task run --id local-check
-node "$VH" task status --id local-check
-node "$VH" task stop --id local-check
+veyrix2 harness task run --id local-check
+veyrix2 harness task status --id local-check
+veyrix2 harness task stop --id local-check
 ```
 
 각 `task run` 프로세스가 새 session/admission을 획득하고 검증한 뒤 정상 종료 시 해제한다. 짧은 `start` 명령을 영구 owner로 남기지 않는다. 범위·계획·남은 예산 안에서의 반복 검증은 새 확인을 요구하지 않는다.

@@ -1,6 +1,6 @@
 # Veyrix maintenance
 
-Veyrix is a CLI configurator and curated source catalog, not a second harness. The CLI is
+Veyrix contains a Skill CLI, curated source catalog and an independently built task verifier (`harness/`). The CLI is
 Veyrix 2 (`cli/`, TypeScript, binary `veyrix2`). The Python v1 CLI was removed on 2026-12-01;
 `cli/src/migrate.ts` and `cli/src/global.ts` still read v1 state files to migrate them.
 
@@ -42,6 +42,12 @@ Veyrix 2 (`cli/`, TypeScript, binary `veyrix2`). The Python v1 CLI was removed o
   copies count only when byte-identical to the library in share mode.
 - Verify on Linux and with native Windows Node; CI covers macOS. Real-project changes need a
   rehearsal on copies first.
+
+## Harness (`harness/`)
+
+- `veyrix2 harness` is the only installed verifier entry point. Keep its Linux / Node 24.15.0 requirement out of ordinary `veyrix2` commands. Do not merge the two packages' lockfiles or authority.
+- See `harness/AUTHORITY_BOUNDARY.md` and `harness/MANAGED_WORKSPACE.md` before changing approvals or file access. Do not run deployment or sync on a real project to test Harness.
+- Build both packages before the cross-package tests. In `harness/` run `npm test`, `node --test test/auto-plan.test.mjs test/veyrix2-ownership.integration.ts`; in `cli/` run `npm run build:integrated && python3 test/installed-harness.py` on the supported runtime.
 
 ## Catalog
 

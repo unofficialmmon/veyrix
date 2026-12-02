@@ -1,4 +1,4 @@
-# Veyrix 관리 workspace의 제한된 Pi coding — `veyrix-receipt-v1`
+# Veyrix 관리 workspace의 제한된 Pi coding — v1 receipt 및 v2 프로젝트 상태
 
 ## 제공하는 것 / 제공하지 않는 것
 
@@ -12,19 +12,17 @@
 
 홈 전역 상태, junction, 공유 선택만 있고 상태가 없는 사본, v1/v2 혼합 상태는 지원하지 않는다. 제외 경로가 우선이며 Skill 본문을 추가로 읽거나 `sync`를 실행하지 않는다. 상태가 달라지면 새 계약이 필요하다. v2와 공동 쓰기 잠금은 없다. 작업 중 `apply`, `sync`, `undo`, `migrate`를 동시에 실행하지 않는다. 자동 시작과 room coding에는 예외가 없다. 아래 `veyrix-receipt-v1`은 v1 전용이다.
 
-## 새 작업에서 명시적으로 선택
+## v1 receipt를 새 작업에서 명시적으로 선택
 
 먼저 운영자가 프로젝트의 v2 입력 정책과 고정 Docker Node Gate를 준비한다. [PI_CODING.md](PI_CODING.md)의 기존 제한을 유지한다. tsx는 [DOCKER_INPUTS.md](DOCKER_INPUTS.md)의 별도 `tsx-esbuild-linux-x64-v1`/명시 설치·의존성 읽기 부분집합만 가능하며 ownership opt-in으로 자동 허용되지 않는다. 기존 task는 자동 승격하지 않는다.
 
 ```sh
-VH=/home/lunardev/development/tools/veyrix-harness/dist/src/cli.js
-
-node "$VH" task start --id fix-managed-01 --goal '일반 소스 수정과 고정 테스트 재검증' \
+veyrix2 harness task start --id fix-managed-01 --goal '일반 소스 수정과 고정 테스트 재검증' \
   --trust-profile local-operator-v1 --coding-scope src \
   --coding-ownership veyrix-receipt-v1 --max-mutations 50
 # 추가 control 읽기/두 metadata 지문/실제 쓰기 범위/한도/Gate를 검토한 뒤 y + Enter.
 
-node "$VH" code --id fix-managed-01 --pi /absolute/pi/dist/bundle/cli.js \
+veyrix2 harness code --id fix-managed-01 --pi /absolute/pi/dist/bundle/cli.js \
   --agent-dir /private/dedicated-pi-agent --model provider/model-id
 ```
 

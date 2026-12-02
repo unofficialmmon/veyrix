@@ -9,7 +9,7 @@
 ```bash
 umask 077
 OUT=$(mktemp -d) || exit 1
-node "$VH" task export-review --workspace "$W" --state-dir "$S" \
+veyrix2 harness task export-review --workspace "$W" --state-dir "$S" \
   --id customer-notice --current-inputs observe >"$OUT/packet.json" 2>"$OUT/sender-pin" || exit 1
 ```
 
@@ -22,7 +22,7 @@ node "$VH" task export-review --workspace "$W" --state-dir "$S" \
 같은 사용자가 관리하는 별도 로컬 폴더에 `packet.json`을 비공개 일반 파일(예: `0600`)로 두고, **신뢰하는 송신 결과에서 따로 보관한 pin**을 사용한다. 보낸 쪽의 경로나 현재 파일을 읽어 다시 pin을 계산할 필요가 없다. 수신한 패킷에서 방금 계산한 지문을 기대값으로 주면 바꿔치기 검사의 의미가 없다. 파일과 pin을 같이 바꿀 수 있다면 방어하지 못한다. 자동 전송이나 서명·신원 인증은 제공하지 않는다.
 
 ```bash
-node "$VH" review-handoff --expect "$EXPECTED_PIN" < packet.json
+veyrix2 harness review-handoff --expect "$EXPECTED_PIN" < packet.json
 ```
 
 수신자는 stdin에 리다이렉트한 본인 소유 비공개 일반 파일만 읽는다(최대 128 KiB, 파이프·TTY 불가). 다른 workspace/state/계정 입력은 받지 않는다. 패킷 안의 경로는 **표시용 이름**이고 열거나 실행하지 않는다. 지문, 형식, 필수 필드, 중복·교차 참조를 검사하고 exit 0이면 보고서를 반환한다. 읽기 실패·형식 위반·버전 불명·pin 불일치는 exit 2다. pretty print, 개행 수정도 pin을 바꾼다.
