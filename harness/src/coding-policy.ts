@@ -4,7 +4,7 @@ import * as fs from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { relative, Rejected, ID, within, digest } from './config.ts';
 import type { Plan, SnapshotPolicy } from './config.ts';
-import { ownershipGrantSchema, observeOwnership } from './managed-ownership.ts';
+import { ownershipGrantSchema, observeOwnership, observeProjectState } from './managed-ownership.ts';
 import type { OwnershipGrant, OwnershipBinding } from './managed-ownership.ts';
 import { objectSchema, hashSchema, uuidSchema } from './local-policy.ts';
 export const CODING_LIMITS = { fileBytes: 1048576, requestBytes: 131072, edits: 32 } as const;
@@ -82,10 +82,11 @@ export async function checkCodingWorkspace(workspace: string, policy?: CodingPol
   const installed = path.basename(path.dirname(directory)) === 'dist' ? path.resolve(directory, '../..') : path.resolve(directory, '..');
   if (within(installed, workspace) || within(workspace, installed)) throw new Rejected('CODING_SELF_MODIFICATION_UNSUPPORTED');
   if (!/^[A-Za-z0-9._/+\-]+$/u.test(workspace)) throw new Rejected('UNSUPPORTED_CODING_PATH');
-  await rejectVeyrix2Project(workspace);
+  const projectState = policy?.ownership?.profile === 'veyrix2-project-state-v1';
+  if (!projectState) await rejectVeyrix2Project(workspace);
   if (policy?.ownership) {
     if (snapshot?.profile !== 'workspace-inputs-v2' || !configPath) throw new Rejected('CODING_OWNERSHIP_POLICY_REQUIRED');
-    const observed = await observeOwnership(workspace, snapshot, path.relative(workspace, configPath));
+    const observed = await (projectState ? observeProjectState : observeOwnership)(workspace, snapshot, path.relative(workspace, configPath));
     if (expected && digest(expected) !== digest(observed)) throw new Rejected('CODING_OWNERSHIP_CHANGED');
     return observed;
   }

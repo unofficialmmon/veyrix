@@ -1,6 +1,6 @@
 # Veyrix 2와 Harness 통합 실행 계획
 
-작성: 2026-12-01 · 상태: **PR 1 변경·로컬 검증 완료 · 커밋 승인 대기** · 대상 저장소: `unofficialmmon/veyrix`
+작성: 2026-12-01 · 상태: **PR 2 프로젝트 상태 계약 · 격리 상호운용 검증** · 대상 저장소: `unofficialmmon/veyrix`
 
 **목표:** 기존 `veyrix2` 사용자는 설치나 사용법을 바꾸지 않고 Skill 관리를 계속한다. 지원 환경에서는 같은 진입점에서 `veyrix2 harness …`로 검증을 실행한다. 두 기능은 한 저장소에 두되 **Skill 배포 권한과 작업 승인·수정 권한을 합치지 않는다.**
 
@@ -72,10 +72,10 @@
 
 ### PR 2 — v2 상태로부터 허용할 읽기와 수정을 좁게 정의한다
 
-- [ ] **2.1 계약.** 제안 이름은 `--coding-ownership veyrix2-project-state-v1`이다. 새 Pi coding task에서만 선택한다. 기본은 계속 차단한다. `veyrix-receipt-v1` 및 그 과거 contract는 재해석하지 않는다. 고정 control 읽기는 프로젝트의 `.veyrix/state.json` 한 파일뿐이다. 기존 제외 규칙 우선, 크기·깊이·항목 수 한도, 일반 파일·소유자·링크 검사와 중복 키 거부를 유지한다. 계약에는 profile·상태 바이트의 digest·필요한 개수만 저장한다. 본문·Skill 내용·홈 상태를 읽거나 기록하지 않는다.
-- [ ] **2.2 지원 표.** `cli/src/state.ts`, `plan.ts`, `apply.ts`가 실제로 만드는 `tool`, schema, mode, linkMode, agents, skills, files, links, exclude, 선택적 `shared`를 기준으로 지원 부분집합을 고정한다. Linux project의 personal/work 및 개인/공유 선택에서 `.agents/skills/`와 해당 Claude 상대 링크 또는 관리 사본만 허용한다. ZCode는 현재 `.agents/skills`를 직접 읽는다. HOME/global·junction·알 수 없는 필드나 소유 경로·v1/v2 혼합·state 없는 공유 프로젝트는 차단한다. `veyrix.json` 내용이나 `.git/info/exclude`를 추가로 읽는 권한은 없다. 배포기가 파일을 소유한다는 선언은 harness의 수정 권한이 아니다.
-- [ ] **2.3 수명주기.** 생성 때 고정한 digest를 승인·세션 진입·Gate 예약·guarded write 직전에 대조한다. 상태 소실이나 변경은 새 계약 없이 수용하지 않는다. 효과 이후 차이가 나면 기존 불명 효과·복구 장벽과 불변 evidence를 유지한다. DRAFT/list/stop이 control 본문을 읽게 하지 않는다. v2 배포기와 원자적인 공동 잠금이 있다고 가정하지 않는다. 동시 `apply/sync/undo/migrate`를 지원한다고 문서화하지 않는다.
-- [ ] **2.4 완료 검사.** 격리한 현행 `cli`로 `apply`한 실제 출력과 공유 프로젝트 출력을 Harness에 입력한다. opt-in 없이 차단, opt-in 후 허가한 일반 소스 하나만 변경, 관리 파일 바이트·모드·링크와 Git index/exclude 불변을 확인한다. 상태 drift, 혼합 상태, 잘못된 metadata 및 읽기 제외는 거부한다. 기존 v1 fixture와 과거 task/evidence 읽기도 통과해야 한다. 공유 프로젝트의 tracked 파일·링크 때문에 Gate 입력 범위를 증명하지 못하면 **그 Gate는 `BLOCKED`가 정답**이다. 통과를 위해 ignore/index/readPaths를 바꾸지 않는다.
+- [x] **2.1 계약.** 제안 이름은 `--coding-ownership veyrix2-project-state-v1`이다. 새 Pi coding task에서만 선택한다. 기본은 계속 차단한다. `veyrix-receipt-v1` 및 그 과거 contract는 재해석하지 않는다. 고정 control 읽기는 프로젝트의 `.veyrix/state.json` 한 파일뿐이다. 기존 제외 규칙 우선, 크기·깊이·항목 수 한도, 일반 파일·소유자·링크 검사와 중복 키 거부를 유지한다. 계약에는 profile·상태 바이트의 digest·필요한 개수만 저장한다. 본문·Skill 내용·홈 상태를 읽거나 기록하지 않는다.
+- [x] **2.2 지원 표.** `cli/src/state.ts`, `plan.ts`, `apply.ts`가 실제로 만드는 `tool`, schema, mode, linkMode, agents, skills, files, links, exclude, 선택적 `shared`를 기준으로 지원 부분집합을 고정한다. Linux project의 personal/work 및 개인/공유 선택에서 `.agents/skills/`와 해당 Claude 상대 링크 또는 관리 사본만 허용한다. ZCode는 현재 `.agents/skills`를 직접 읽는다. HOME/global·junction·알 수 없는 필드나 소유 경로·v1/v2 혼합·state 없는 공유 프로젝트는 차단한다. `veyrix.json` 내용이나 `.git/info/exclude`를 추가로 읽는 권한은 없다. 배포기가 파일을 소유한다는 선언은 harness의 수정 권한이 아니다.
+- [x] **2.3 수명주기.** 생성 때 고정한 digest를 승인·세션 진입·Gate 예약·guarded write 직전에 대조한다. 상태 소실이나 변경은 새 계약 없이 수용하지 않는다. 효과 이후 차이가 나면 기존 불명 효과·복구 장벽과 불변 evidence를 유지한다. DRAFT/list/stop이 control 본문을 읽게 하지 않는다. v2 배포기와 원자적인 공동 잠금이 있다고 가정하지 않는다. 동시 `apply/sync/undo/migrate`를 지원한다고 문서화하지 않는다.
+- [x] **2.4 완료 검사.** 격리한 현행 `cli`로 `apply`한 실제 출력과 공유 프로젝트 출력을 Harness에 입력한다. opt-in 없이 차단, opt-in 후 허가한 일반 소스 하나만 변경, 관리 파일 바이트·모드·링크와 Git index/exclude 불변을 확인한다. 상태 drift, 혼합 상태, 잘못된 metadata 및 읽기 제외는 거부한다. 기존 v1 fixture와 과거 task/evidence 읽기도 통과해야 한다. 공유 프로젝트의 tracked 파일·링크 때문에 Gate 입력 범위를 증명하지 못하면 **그 Gate는 `BLOCKED`가 정답**이다. 통과를 위해 ignore/index/readPaths를 바꾸지 않는다.
 
 ### PR 3 — 두 개발 패키지를 유지하면서 한 진입점으로 배포한다
 
@@ -92,6 +92,6 @@
 ## 4. 실행 권한과 중단 조건
 
 - 권장 실행 방식은 한 작업 흐름에서 위 순서를 따르는 것이다. 최초 착수 때 기준 SHA·작업 위치·PR 2 지원 범위를 확인한다. 이 계획의 작성은 실행·위임 승인이 아니다.
-- 커밋·push·PR 생성·병합은 단계마다 별도 확인을 받는다. 실제 배포·설치 교체는 **임시 prefix 검증과 롤백 확인 이후 별도 승인**을 받는다. 다른 세션 checkout, 원본 Harness, 실제 프로젝트, `~/.veyrix`, 사용자 PATH는 변경하지 않는다.
+- 후속 사용자 승인: 이 통합 계획의 커밋·push·PR 생성·병합은 단계별로 재질문하지 않고 검증 후 진행한다. 실제 배포·설치 교체는 **임시 prefix 검증과 롤백 확인 이후 별도 승인**을 받는다. 다른 세션 checkout, 원본 Harness, 실제 프로젝트, `~/.veyrix`, 사용자 PATH는 변경하지 않는다.
 - 원본 접근이 필요한 테스트, 설명되지 않은 기준선 차이, v2 플랫폼 회귀, 사용자 보관함/원격으로 나가는 쓰기, 관리 경로 변경, 구버전 기록 재해석이 하나라도 나오면 다음 단계로 넘어가지 않는다. 원인과 가장 작은 재검사 범위를 보고한다.
 - 각 PR 결과는 `ACTUAL_PASS` / `ACTUAL_FAIL` / `STATIC` / `NOT_RUN` / `BLOCKED`로 구분한다. 체크한 항목의 근거와 한계는 실행 기록에 남긴다. 미체크 항목은 아직 통과한 것이 아니다.

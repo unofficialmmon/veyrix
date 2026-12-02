@@ -31,13 +31,16 @@ export async function managedTree(f: { put(p: string, s: string): Promise<unknow
   return { lock, receipt, encode, files, links, omo };
 }
 export async function managedFixture(schema: 1 | 2 = 2, target?: string) {
+  const f = await codingFixture(ownership);
+  return { ...f, ...await managedTree(f, schema, target) };
+}
+export async function codingFixture(grant: {profile:'veyrix-receipt-v1'|'veyrix2-project-state-v1'}) {
   const f = await dockerFixture(); await f.put('src/value.mjs', 'export const value = 1;\n');
   f.config.snapshot = { profile: 'workspace-inputs-v2', readPaths: ['src', 'test'], excludePaths: [], dependencyRoots: [], outputPaths: [] }; await f.save();
-  const tree = await managedTree(f, schema, target);
   const context = { workspace: f.workspace, stateRoot: f.state, configPath: f.configPath };
   const input = { id: 'managed', title: 'managed source', goal: 'source only; no managed artifact changes', declaredModifyPaths: ['src'], gateIds: ['unit'], maxAttempts: 5,
     localPolicy: { profile: 'local-operator-v1' as const, maxVerificationMs: 30000, attemptWindowMs: 10000 },
-    codingPolicy: { profile: 'pi-coding-v1' as const, writePaths: ['src'], maxMutations: 5, ownership } };
+    codingPolicy: { profile: 'pi-coding-v1' as const, writePaths: ['src'], maxMutations: 5, ownership: grant } };
   const create = (id = 'managed') => createTask(context, { ...input, id });
   const approve = (c: Awaited<ReturnType<typeof create>>) => approveTask(context, c.id, c.integrityDigest, undefined, { channel: 'operator-cli', processNonce: randomUUID() });
   const open = async (c: Awaited<ReturnType<typeof create>>) => {
@@ -48,6 +51,6 @@ export async function managedFixture(schema: 1 | 2 = 2, target?: string) {
   };
   const store = new TaskStore(f.state, f.workspace);
   const archive = async (name: string) => { if (process.env.VH_LOCAL_ARTIFACTS) { const dir = path.join(process.env.VH_LOCAL_ARTIFACTS, 'managed-' + name); await fs.mkdir(path.dirname(dir), { recursive: true }); await fs.cp(f.root, dir, { recursive: true }); } await f.clean(); };
-  return { ...f, ...tree, context, input, create, approve, open, store, archive };
+  return { ...f, context, input, create, approve, open, store, archive };
 }
 export async function write(p: FileRequest, ops: FileOperations): Promise<NativeResult> { await ops.mkdir(path.dirname(p.path)); await ops.writeFile(p.path, p.content!); return { content: [{ type: 'text', text: 'trusted unit simulation' }] }; }

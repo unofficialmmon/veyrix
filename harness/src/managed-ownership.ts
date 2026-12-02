@@ -2,15 +2,21 @@ import * as fs from 'node:fs/promises';
 import { constants } from 'node:fs';
 import type { BigIntStats } from 'node:fs';
 import path from 'node:path';
+import { homedir } from 'node:os';
 import { byteDigest, canonical, relative, Rejected, exact } from './config.ts';
 import type { SnapshotPolicy } from './config.ts';
 import { excluded } from './observation.ts';
 import { objectSchema, hashSchema } from './local-policy.ts';
-export interface OwnershipGrant { profile: 'veyrix-receipt-v1' }
-export interface OwnershipBinding extends OwnershipGrant { lockDigest: string; receiptDigest: string; schema: 1 | 2; files: number; links: number }
-export const ownershipGrantSchema = objectSchema({ profile: { const: 'veyrix-receipt-v1' } });
-export const ownershipBindingSchema = objectSchema({ ...ownershipGrantSchema.properties, lockDigest: hashSchema, receiptDigest: hashSchema,
-  schema: { enum: [1, 2] }, files: { type: 'integer', minimum: 1, maximum: 4096 }, links: { type: 'integer', minimum: 0, maximum: 1024 } });
+export interface OwnershipGrant { profile: 'veyrix-receipt-v1' | 'veyrix2-project-state-v1' }
+interface ReceiptBinding { profile: 'veyrix-receipt-v1'; lockDigest: string; receiptDigest: string; schema: 1 | 2; files: number; links: number }
+interface ProjectStateBinding { profile: 'veyrix2-project-state-v1'; stateDigest: string; schema: 1; files: number; links: number }
+export type OwnershipBinding = ReceiptBinding | ProjectStateBinding;
+export const ownershipGrantSchema = objectSchema({ profile: { enum: ['veyrix-receipt-v1', 'veyrix2-project-state-v1'] } });
+const counts = { files: { type: 'integer', minimum: 1, maximum: 4096 }, links: { type: 'integer', minimum: 0, maximum: 1024 } };
+export const ownershipBindingSchema = { oneOf: [
+  objectSchema({ profile: { const: 'veyrix-receipt-v1' }, lockDigest: hashSchema, receiptDigest: hashSchema, schema: { enum: [1, 2] }, ...counts }),
+  objectSchema({ profile: { const: 'veyrix2-project-state-v1' }, stateDigest: hashSchema, schema: { const: 1 }, ...counts }),
+] };
 export const OWNERSHIP_LIMITS = { fileBytes: 2097152, files: 4096, links: 1024, pathBytes: 262144, depth: 32 } as const;
 export const OWNERSHIP_READS = ['veyrix.lock.json', '.agents/veyrix/managed.json'] as const;
 export const OWNERSHIP_PRESENCE = ['veyrix.yml', 'veyrix.yaml', '.agents/veyrix/write.lock'] as const;
@@ -20,7 +26,7 @@ const hosts = new Set(['pi', 'opencode-omo', 'claude-code', 'zcode', 'antigravit
 function fail(code = 'CODING_OWNERSHIP_INVALID'): never { throw new Rejected(code); }
 const record = (v: unknown): v is Record<string, any> => !!v && typeof v === 'object' && !Array.isArray(v);
 function keys(v: unknown, expected: string[]): asserts v is Record<string, any> {
-  if (!record(v) || Object.keys(v).sort().join('\0') !== [...expected].sort().join('\0')) fail();
+  if (!record(v) || Object.keys(v).length !== expected.length || expected.some(k => !Object.hasOwn(v, k))) fail();
 }
 function ids(v: unknown): string[] {
   if (!Array.isArray(v) || v.length > 512 || v.some(n => typeof n !== 'string' || n.length > 128 || !vid.test(n)) || new Set(v).size !== v.length) fail();
@@ -79,7 +85,7 @@ function repository(v: unknown): void {
     (url.protocol === 'file:' ? !!url.hostname || !url.pathname.startsWith('/') : !url.hostname || url.pathname === '/' || !url.pathname) ||
     (url.protocol === 'https:' && url.username)) fail();
 }
-function validatePair(lockBytes: Buffer, receiptBytes: Buffer): OwnershipBinding {
+function validatePair(lockBytes: Buffer, receiptBytes: Buffer): ReceiptBinding {
   const lock = strictJson(lockBytes), receipt = strictJson(receiptBytes);
   if (!record(lock) || ![1, 2].includes(lock.schema)) fail('CODING_OWNERSHIP_UNSUPPORTED_SCHEMA');
   const shared = lock.schema === 2;
@@ -125,9 +131,65 @@ function validatePair(lockBytes: Buffer, receiptBytes: Buffer): OwnershipBinding
   }
   return { profile: 'veyrix-receipt-v1', lockDigest: byteDigest(lockBytes), receiptDigest: byteDigest(receiptBytes), schema: lock.schema, files: files.length, links };
 }
+const projectState = '.veyrix/state.json';
+const legacyMarkers = ['veyrix.yaml', 'veyrix.yml', 'veyrix.lock.json', '.agents/veyrix'];
+const v2Agents = new Set(['claude', 'codex', 'pi', 'opencode', 'zcode', 'antigravity']);
+
+function validateProjectState(bytes: Buffer, shared: boolean): ProjectStateBinding {
+  const state = strictJson(bytes);
+  keys(state, ['tool', 'schema', 'mode', 'linkMode', 'agents', 'skills', 'exclude', 'files', 'links', ...(shared ? ['shared'] : [])]);
+  if (state.tool !== 'veyrix2' || state.schema !== 1 || (shared && state.shared !== true) ||
+      !['personal','work'].includes(state.mode) || !['symlink','copy'].includes(state.linkMode)) fail();
+  const agents = ids(state.agents), names = state.skills;
+  if (!Array.isArray(names) || names.length > 512 || names.some(n => typeof n !== 'string' || !/^[a-z0-9](?:[a-z0-9-]{0,62}[a-z0-9])?(?![\s\S])/u.test(n)) || new Set(names).size !== names.length) fail();
+  if (agents.some(a => !v2Agents.has(a)) || !names.length || !record(state.files) || !record(state.links)) fail();
+  const files = Object.keys(state.files);
+  if (!files.length || files.length > OWNERSHIP_LIMITS.files) fail('CODING_OWNERSHIP_LIMIT');
+  const claude = agents.includes('claude'), copy = claude && state.linkMode === 'copy';
+  let pathBytes = 0;
+  for (const p of files) {
+    relative(p); const [root, folder, name, ...tail] = p.split('/');
+    if (!(root === '.agents' || (copy && root === '.claude')) || folder !== 'skills' || !names.includes(name) ||
+        !tail.length || tail.some(s => !s || s === '.' || s.toLowerCase() === '.git') || /[\x7f]/u.test(p)) fail('CODING_OWNERSHIP_UNSUPPORTED_PATH');
+    if (typeof state.files[p] !== 'string' || !hash.test(state.files[p])) fail();
+    if (copy && state.files[(root === '.agents' ? '.claude' : '.agents') + p.slice(root.length)] !== state.files[p]) fail();
+    pathBytes += Buffer.byteLength(p);
+  }
+  if (pathBytes > OWNERSHIP_LIMITS.pathBytes) fail('CODING_OWNERSHIP_LIMIT');
+  if (names.some(n => !Object.hasOwn(state.files, `.agents/skills/${n}/SKILL.md`))) fail();
+  const roots = claude ? names.map(n => `.claude/skills/${n}`) : [];
+  const linkNames = copy ? [] : roots;
+  keys(state.links, linkNames);
+  if (linkNames.some((p,i) => state.links[p] !== `../../.agents/skills/${names[i]}`)) fail();
+  const exclude = ['/.veyrix/', ...roots.map(p => '/' + p), ...(shared ? [] : names.map(n => `/.agents/skills/${n}/`))].sort();
+  if (canonical(state.exclude) !== canonical(exclude)) fail();
+  return { profile:'veyrix2-project-state-v1', schema:1, stateDigest:byteDigest(bytes), files:files.length, links:linkNames.length };
+}
+
+/** Only the state file may be opened. The team manifest and legacy markers are presence checks. */
+export async function observeProjectState(workspace: string, policy: SnapshotPolicy, configRelative: string): Promise<ProjectStateBinding> {
+  if (process.platform !== 'linux' || [homedir(), process.env.VEYRIX_USER_HOME].some(h => h && path.resolve(h) === workspace)) fail('CODING_OWNERSHIP_UNSUPPORTED');
+  if ([projectState, 'veyrix.json', ...legacyMarkers].some(p => excluded(p, policy, configRelative))) fail('CODING_OWNERSHIP_READ_DENIED');
+  try {
+    await exact(workspace, 'directory'); await exact(path.join(workspace, '.agents'), 'directory');
+    async function presence() {
+      for (const p of legacyMarkers) {
+        try { await fs.lstat(path.join(workspace,p)); } catch (e) { if ((e as NodeJS.ErrnoException).code === 'ENOENT') continue; throw e; }
+        fail('CODING_OWNERSHIP_AMBIGUOUS');
+      }
+      try { await exact(path.join(workspace, 'veyrix.json'), 'file'); return true; }
+      catch (e) { if (e instanceof Rejected && e.code === 'PATH_NOT_FOUND') return false; throw e; }
+    }
+    const shared = await presence(), file = await controlledFile(workspace, projectState);
+    const binding = validateProjectState(file.bytes, shared);
+    if (await presence() !== shared || !stable(file.stat, await fs.lstat(file.target, {bigint:true}))) fail('CODING_OWNERSHIP_CHANGED');
+    return binding;
+  } catch (e) { if (e instanceof Rejected && e.code.startsWith('CODING_OWNERSHIP_')) throw e; return fail('CODING_OWNERSHIP_UNOBSERVED'); }
+}
+
 /** Explicit fixed control-metadata grant only. Never read Skill bodies, follow
  * owned aliases, execute Veyrix/Git, parse YAML, adopt files or change receipts. */
-export async function observeOwnership(workspace: string, policy: SnapshotPolicy, configRelative: string): Promise<OwnershipBinding> {
+export async function observeOwnership(workspace: string, policy: SnapshotPolicy, configRelative: string): Promise<ReceiptBinding> {
   if ([...OWNERSHIP_READS, ...OWNERSHIP_PRESENCE].some(p => excluded(p, policy, configRelative))) fail('CODING_OWNERSHIP_READ_DENIED');
   try {
     await exact(workspace, 'directory');

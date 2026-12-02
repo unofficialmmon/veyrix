@@ -8,7 +8,9 @@
 
 ## Veyrix 2 프로젝트
 
-이 문서의 opt-in은 **v1 전용**이다. `.veyrix/` 또는 `veyrix.json`이 있으면 상태 본문을 열지 않고 coding과 자동 시작을 차단한다. v1 파일도 함께 남아 있어도 마찬가지다. 차단을 해제하려고 관리 파일을 지우지 않는다. 일반 `veyrix2` 명령과 과거 작업 기록 조회에는 이 opt-in이 필요하지 않다.
+기본값에서는 `.veyrix/` 또는 `veyrix.json` 표식이 있으면 coding과 자동 시작을 차단한다. Linux에서 새 Pi coding 작업을 만들 때만 `--coding-ownership veyrix2-project-state-v1`을 선택할 수 있다. 이 계약은 `.veyrix/state.json` 한 파일만 열어 상태 바이트의 지문과 파일·링크 개수를 기록한다. 공유 파일은 존재만 확인한다. `.agents/skills/` 및 Claude의 상대 링크·사본을 관리하는 프로젝트의 personal/work 모드를 지원한다. 수정 범위는 별도로 승인된 일반 소스뿐이다.
+
+홈 전역 상태, junction, 공유 선택만 있고 상태가 없는 사본, v1/v2 혼합 상태는 지원하지 않는다. 제외 경로가 우선이며 Skill 본문을 추가로 읽거나 `sync`를 실행하지 않는다. 상태가 달라지면 새 계약이 필요하다. v2와 공동 쓰기 잠금은 없다. 작업 중 `apply`, `sync`, `undo`, `migrate`를 동시에 실행하지 않는다. 자동 시작과 room coding에는 예외가 없다. 아래 `veyrix-receipt-v1`은 v1 전용이다.
 
 ## 새 작업에서 명시적으로 선택
 
