@@ -1,0 +1,15 @@
+{
+  "accept_limitations": [],
+  "addons": [],
+  "hosts": [
+    "antigravity",
+    "claude-code",
+    "opencode-omo",
+    "pi",
+    "zcode"
+  ],
+  "profile": "fixture",
+  "repository": "file:///tmp/vh-test-capture/veyrix-source",
+  "schema": 1,
+  "target": "skills-only"
+}

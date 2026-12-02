@@ -17,6 +17,9 @@ library (this repository, one per user, synced across PCs)
         └─ global:   ~/.agents/skills/<id>/, ~/.claude/skills/<id>, rendered global instructions
 ```
 
+The [`harness/`](harness/README.md) directory contains the separate task verification tools.
+It builds independently of `cli/`; the current `veyrix2` install and commands are unchanged.
+
 ## Install
 
 Node.js 22 or later and Git are required.

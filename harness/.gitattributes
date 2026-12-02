@@ -1,0 +1,2 @@
+# Unified diff context lines start with a space, including empty lines.
+examples/document-qa/correction.patch whitespace=-blank-at-eol

@@ -1,0 +1,77 @@
+{
+  "name": "veyrix-harness",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Local task contracts, guarded Pi coding and evidence-based verification for Veyrix Harness",
+  "engines": {
+    "node": "24.15.0"
+  },
+  "bin": {
+    "vh": "./dist/src/cli.js"
+  },
+  "exports": {
+    ".": "./dist/src/verifier.js",
+    "./pi": "./dist/pi/extension.js"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "TASK_MVP.md",
+    "INPUT_OBSERVATION.md",
+    "INPUT_DOMAIN.md",
+    "DOCKER_INPUTS.md",
+    "INVESTIGATION.md",
+    "AUTHORITY_BOUNDARY.md",
+    "LOCAL_OPERATOR.md",
+    "PI_CODING.md",
+    "WORK_SESSION.md",
+    "AUTO_START.md",
+    "MICROSERVICE_COPY.md",
+    "PI_WEB_COPY.md",
+    "tools/web-copy.mjs",
+    "tools/auto.mjs",
+    "tools/auto-plan.mjs",
+    "tools/package-plan.mjs",
+    "tools/package-files.mjs",
+    "tools/package-run.mjs",
+    "MANAGED_WORKSPACE.md",
+    "HOST_USAGE.md",
+    "TEST_EXPECTATIONS.md",
+    "ACCEPTANCE_MAP.md",
+    "FIXED_TEST_INPUTS.md",
+    "USER_HANDOFF.md",
+    "PRODUCT_DIRECTION.md",
+    "ROADMAP_CHECKPOINT.md",
+    "PAIRED_EVALUATION.md",
+    "tools/paired-evaluation.py",
+    "tools/file-candidate.py",
+    "tools/candidate-review.mjs",
+    "tools/gate-history.mjs",
+    "tools/host-link.mjs",
+    "HOST_LINK.md",
+    "PLATFORM_REVIEW.md",
+    "PILOT.md",
+    "examples/bundled-case.mjs",
+    "examples/pilot",
+    "DOCUMENT_QA.md",
+    "DETACHED_REVIEW.md",
+    "SECOND_HOST.md",
+    "examples/document-qa"
+  ],
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build": "tsc -p tsconfig.build.json",
+    "test": "node --test --test-concurrency=2 --test-reporter=tap test/*.test.ts",
+    "test:pi": "node --test --test-reporter=tap test/pi.integration.ts",
+    "test:docker": "node --test --test-reporter=tap test/docker.integration.ts"
+  },
+  "dependencies": {
+    "ajv": "8.17.1"
+  },
+  "devDependencies": {
+    "@types/node": "24.10.1",
+    "tsx": "4.23.15",
+    "typescript": "5.9.3"
+  }
+}

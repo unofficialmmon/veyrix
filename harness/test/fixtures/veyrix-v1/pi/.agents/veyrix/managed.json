@@ -1,0 +1,11 @@
+{
+  "files": {
+    ".agents/skills/demo/SKILL.md": "5f4d957ae3b8d1eadd06be9e3f9e91e0ffedeba10313673d4a58ade3120bd1e5",
+    ".pi/prompts/veyrix-audit.md": "55d444d81333a4c7b3dde3691299b7041876884f0fc392d882f89cd9bcf3e8c4",
+    ".pi/prompts/veyrix-setup.md": "55d444d81333a4c7b3dde3691299b7041876884f0fc392d882f89cd9bcf3e8c4",
+    ".pi/prompts/veyrix-sync.md": "55d444d81333a4c7b3dde3691299b7041876884f0fc392d882f89cd9bcf3e8c4"
+  },
+  "lock_sha256": "9b8cc35e9f5343f86f45219f6384c0c0311bbd26be4f13044fd3610f6ac3f88b",
+  "routes": {},
+  "schema": 1
+}

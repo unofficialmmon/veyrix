@@ -1,0 +1,32 @@
+{
+  "catalog_sha256": "dd92223a4363ddd96b65f9ffdafcb1b7b304b3ea7b0b2e5f9b90f47e499dd6ea",
+  "commit": "0365d9ea3670e79c20274a4e6f4f61e931832163",
+  "definitions": {
+    "profiles/fixture.json": "b03d1e491c5c8974fee030cce67e64828f07ad1b63fa6bddda0cd38b6dacd283"
+  },
+  "files": {
+    ".agents/skills/demo/SKILL.md": "5f4d957ae3b8d1eadd06be9e3f9e91e0ffedeba10313673d4a58ade3120bd1e5",
+    ".pi/prompts/veyrix-audit.md": "55d444d81333a4c7b3dde3691299b7041876884f0fc392d882f89cd9bcf3e8c4",
+    ".pi/prompts/veyrix-setup.md": "55d444d81333a4c7b3dde3691299b7041876884f0fc392d882f89cd9bcf3e8c4",
+    ".pi/prompts/veyrix-sync.md": "55d444d81333a4c7b3dde3691299b7041876884f0fc392d882f89cd9bcf3e8c4"
+  },
+  "limitations": {},
+  "manifest": {
+    "accept_limitations": [],
+    "addons": [],
+    "profile": "fixture",
+    "repository": "file:///tmp/vh-test-capture/veyrix-source",
+    "schema": 1,
+    "target": "pi"
+  },
+  "repository": "file:///tmp/vh-test-capture/veyrix-source",
+  "routes": {
+    "fixer": [
+      "demo"
+    ]
+  },
+  "schema": 1,
+  "skills": [
+    "demo"
+  ]
+}
