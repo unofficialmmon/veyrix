@@ -15,7 +15,7 @@ import { reviewStdin, reviewSuggestionInputs } from './detached-review.ts';
 const help = `Veyrix Harness — 검증 CLI + 제한된 Pi coding
 
 프로젝트 디렉터리에서:
-  node /path/to/veyrix-harness/dist/src/cli.js run
+  veyrix2 harness run
 
 run      계획을 표시하고 y/yes 확인 후 한 번 실행 (TTY 전용)
          --workspace DIR --config FILE --state-dir DIR --gate ID

@@ -7,9 +7,6 @@
   "engines": {
     "node": "24.15.0"
   },
-  "bin": {
-    "vh": "./dist/src/cli.js"
-  },
   "exports": {
     ".": "./dist/src/verifier.js",
     "./pi": "./dist/pi/extension.js"
@@ -52,6 +49,8 @@
     "HOST_LINK.md",
     "PLATFORM_REVIEW.md",
     "PILOT.md",
+    "examples/verifier-config.json",
+    "examples/atelier-verifier-config.json",
     "examples/bundled-case.mjs",
     "examples/pilot",
     "DOCUMENT_QA.md",

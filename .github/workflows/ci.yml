@@ -47,6 +47,9 @@ jobs:
         working-directory: cli
         run: npm ci --ignore-scripts --no-audit --no-fund && npm run build
       - run: node --test test/veyrix2-ownership.integration.ts
+      - name: Test the installed veyrix2 artifact outside the checkout
+        working-directory: cli
+        run: npm run build:integrated && python3 test/installed-harness.py
 
   cli-v2:
     name: cli-v2 (${{ matrix.os }}, node ${{ matrix.node }})

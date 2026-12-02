@@ -42,7 +42,7 @@ export async function supportedCli(): Promise<boolean> {
 export default function extension(pi: PiPort): void {
   for (const [name, description] of [
     ['vh-config', 'Explicit verifier-only config inside this workspace'],
-    ['vh-approve', 'Operator-reviewed plan digest from vh inspect; not a human-authentication token'],
+    ['vh-approve', 'Operator-reviewed plan digest from veyrix2 harness inspect; not a human-authentication token'],
     ['vh-gates', 'Comma-separated operator-selected gate IDs'],
     ['vh-state-dir', 'Private evidence root (outside workspace)'],
     ['vh-task', 'Optional operator-selected existing bootstrap task ID; verifier-only bookkeeping, not Admission'],

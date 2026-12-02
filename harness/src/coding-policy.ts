@@ -79,7 +79,9 @@ export async function rejectVeyrix2Project(workspace: string): Promise<void> {
 export async function checkCodingWorkspace(workspace: string, policy?: CodingPolicy, snapshot?: SnapshotPolicy,
   configPath?: string, expected?: OwnershipBinding): Promise<OwnershipBinding | undefined> {
   const directory = path.dirname(fileURLToPath(import.meta.url));
-  const installed = path.basename(path.dirname(directory)) === 'dist' ? path.resolve(directory, '../..') : path.resolve(directory, '..');
+  const harness = path.basename(path.dirname(directory)) === 'dist' ? path.resolve(directory, '../..') : path.resolve(directory, '..');
+  // In the integrated package the verifier lives below <package>/dist/harness/.
+  const installed = harness.endsWith(path.join(path.sep, 'dist', 'harness')) ? path.resolve(harness, '../..') : harness;
   if (within(installed, workspace) || within(workspace, installed)) throw new Rejected('CODING_SELF_MODIFICATION_UNSUPPORTED');
   if (!/^[A-Za-z0-9._/+\-]+$/u.test(workspace)) throw new Rejected('UNSUPPORTED_CODING_PATH');
   const projectState = policy?.ownership?.profile === 'veyrix2-project-state-v1';

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Optional interactive Bash router. Authority and verification stay in vh work, not here.
+// Optional interactive Bash router. Authority and verification stay in veyrix2 harness work, not here.
 import fs from 'node:fs/promises';
 import {createReadStream} from 'node:fs';
 import {createHash} from 'node:crypto';
