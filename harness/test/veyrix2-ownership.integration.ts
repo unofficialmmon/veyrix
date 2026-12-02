@@ -38,7 +38,12 @@ for (const shared of [false, true]) test(`opt-in binds actual v2 ${shared ? 'sha
     const created=await exec(process.execPath,[taskCLI,'task','create','--id','via-cli','--goal','source only','--workspace',f.workspace,'--state-dir',f.state,'--trust-profile','local-operator-v1','--coding-scope','src','--coding-ownership',profile,'--json'],{env});
     assert.equal(JSON.parse(created.stdout).coding.ownership.binding.profile,profile);
     const c=await f.create(); assert.equal(c.codingOwnership?.profile,profile); assert.deepEqual(c.snapshotPolicy?.readPaths,['src','test']);
-    await f.approve(c); const s=await f.open(c);
+    await fs.appendFile(statePath,'\n');
+    await assert.rejects(f.approve(c),/CODING_OWNERSHIP_CHANGED/);
+    await fs.writeFile(statePath,bytes); await f.approve(c);
+    await fs.appendFile(statePath,'\n');
+    await assert.rejects(f.open(c),/CODING_OWNERSHIP_CHANGED/);
+    await fs.writeFile(statePath,bytes); const s=await f.open(c);
     await assert.rejects(s.call('read',{path:'.veyrix/state.json'}),/CODING_PATH_DENIED/);
     await assert.rejects(s.call('write',{path:'.agents/skills/demo/SKILL.md',content:'no'}),/CODING_PATH_DENIED/);
     await s.call('write',{path:'src/value.mjs',content:'export const value = 2;\n'});
