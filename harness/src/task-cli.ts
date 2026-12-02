@@ -46,7 +46,7 @@ start/create: --goal TEXT [--title TEXT] [--scope path1,path2]
               [--trust-profile local-operator-v1 --max-verification-ms N --attempt-window-ms N]
               [--run-binding task-gate-run-v1] (새 v2 계약, Gate 예약/실행의 읽기 전용 진단 연결)
               [--coding-scope src,test --max-mutations N] (새 local/Docker 작업만)
-              [--coding-ownership veyrix-receipt-v1] (고정 Veyrix lock/receipt 추가 읽기 opt-in)
+              [--coding-ownership veyrix-receipt-v1|veyrix2-project-state-v1] (고정 소유 기록 추가 읽기 opt-in)
               [--usage-profile pi-live-usage-v1 --max-usage-samples N] (새 local 작업만; 기본32/최대64; 관찰 개수, 모델 예산 아님)
               [--usage-stop-profile observed-usage-stop-v1 --stop-known-tokens N]
               [--stop-positive-cost-estimate N] (usage opt-in 필요; 관측 경계 중단, 실제 과금 hard cap 아님)
@@ -183,7 +183,8 @@ export async function approveGuided(context: TaskContext, id: string, signal: Ab
   if (c.runBinding) console.log('Gate 예약/실행 연결: task-gate-run-v1 (v2 계약, 양측 관측 일치 시 진단만 가능; 재실행·복구 없음)');
   if (c.codingPolicy?.profile === 'room-coding-v1') console.log(`작업방 opt-in: 정상 호스트 종료 후 지정 파일을 원본에 자동 반영하고 모든 Gate를 실행합니다. 실패해도 자동 롤백하지 않습니다.\n작업방에 복사할 추가 문맥: ${c.codingPolicy.roomContext!.map(p=>preview(p)).join(', ') || '없음'}; 실제 모델에 전달될 수 있습니다.`);
   if (c.codingPolicy) console.log(`${c.codingPolicy.profile==='pi-coding-v1'?'Pi coding':'Room coding'} opt-in: ${c.codingPolicy.profile}\n실제 허용 쓰기: ${c.codingPolicy.writePaths.map(p => preview(p)).join(', ')} / 수정 예약 최대 ${c.codingPolicy.maxMutations}회\n허용 read/write/edit는 승인한 부분 범위의 UTF-8 일반 파일만 사용합니다. 부모 directory 자동 생성/삭제/임의 bash는 없습니다.\nGit/host/Harness/알려진 secret·관리 경로와 launcher는 보호합니다. Veyrix metadata workspace는 별도 ownership opt-in과 불변 binding이 필요합니다.\n워크스페이스 metadata 존재 여부를 확인합니다. 외부 writer/악의적 rename/동일 UID 프로그램에 대한 격리는 아닙니다. 검증은 고정 Docker image에서만 실행합니다.`);
-  if (c.codingOwnership) console.log(`Veyrix ownership opt-in: ${c.codingOwnership.profile}\n추가 control-metadata 읽기: veyrix.lock.json, .agents/veyrix/managed.json (각 2 MiB 이하; snapshot readPaths 자동 확대 없음; exclusions 우선).\n이 명시적 선택은 계획/초안 생성 단계의 두 파일 읽기도 허용합니다.\nlock ${c.codingOwnership.lockDigest}\nreceipt ${c.codingOwnership.receiptDigest}\nschema ${c.codingOwnership.schema}; 파일 ${c.codingOwnership.files} / 링크 ${c.codingOwnership.links}. 구조/쌍 바인딩만 확인하며 YAML/Skill 본문/실제 link target/Veyrix audit는 읽거나 실행하지 않습니다.\n.agents/.pi/.opencode/.claude/.zcode/.agent 및 manifest/lock은 계속 수정 금지. metadata 변경/write.lock 존재 시 차단하며 새 계약 없이 재바인딩하지 않습니다.`);
+  if (c.codingOwnership?.profile === 'veyrix2-project-state-v1') console.log(`Veyrix 2 프로젝트 상태 opt-in: .veyrix/state.json만 읽습니다.\nstate ${c.codingOwnership.stateDigest}; 파일 ${c.codingOwnership.files} / 링크 ${c.codingOwnership.links}. 관리 파일 수정·Skill 본문 읽기·sync는 허용하지 않습니다. 상태가 바뀌면 중단합니다.`);
+  else if (c.codingOwnership) console.log(`Veyrix ownership opt-in: ${c.codingOwnership.profile}\n추가 control-metadata 읽기: veyrix.lock.json, .agents/veyrix/managed.json (각 2 MiB 이하; snapshot readPaths 자동 확대 없음; exclusions 우선).\n이 명시적 선택은 계획/초안 생성 단계의 두 파일 읽기도 허용합니다.\nlock ${c.codingOwnership.lockDigest}\nreceipt ${c.codingOwnership.receiptDigest}\nschema ${c.codingOwnership.schema}; 파일 ${c.codingOwnership.files} / 링크 ${c.codingOwnership.links}. 구조/쌍 바인딩만 확인하며 YAML/Skill 본문/실제 link target/Veyrix audit는 읽거나 실행하지 않습니다.\n.agents/.pi/.opencode/.claude/.zcode/.agent 및 manifest/lock은 계속 수정 금지. metadata 변경/write.lock 존재 시 차단하며 새 계약 없이 재바인딩하지 않습니다.`);
   if (c.usagePolicy) console.log(`Pi live usage opt-in: ${c.usagePolicy.profile}; task 누적 최대 ${c.usagePolicy.maxSamples}개 metadata 관찰.\nturn_end의 숫자/stop reason만 기록하며 대화 원문·인증·session history를 읽지 않습니다.\n0/누락/잘못된 값은 알려진 무료 사용이 아닙니다. 부분 token/host 비용 추정만 표시하고 전체 사용량·과금은 UNKNOWN입니다.\n관찰 한도는 모델 호출/비용 한도가 아니며 자동 compaction/누락·중단/다른 host의 사용은 포함하지 않습니다.`);
   if (c.usagePolicy?.stopPolicy) console.log(`관측 경계 중단 정책: ${JSON.stringify(c.usagePolicy.stopPolicy)}\n누적 token/선택한 양수 비용 추정 한도 이상, 불명 metadata, 관찰 capacity 도달이면 작업을 영구 중단합니다.\n현재 응답과 도구 효과는 이미 발생할 수 있고 token/실제 청구액 hard cap이 아닙니다. 누락 hook/compaction/retry 사용량 전체는 닫히지 않습니다.`);
   if (review.plan.config.taskGatePolicy) console.log(`프로젝트 필수 고정 test Gates: ${review.plan.config.taskGatePolicy.requiredGateIds.join(', ')} (누락/면제/자동 축소 불가)`);
@@ -254,7 +255,8 @@ export async function taskMain(argv: string[]): Promise<number> {
       if (!flags['trust-profile'] && (flags['max-verification-ms'] || flags['attempt-window-ms'])) throw new Rejected('LOCAL_POLICY_REQUIRED');
       for (const key of ['max-verification-ms', 'attempt-window-ms']) if (flags[key] && !/^[0-9]+$/u.test(flags[key])) throw new Rejected('INVALID_LOCAL_POLICY');
       if (flags['max-mutations'] && (!flags['coding-scope'] || !/^[0-9]+$/u.test(flags['max-mutations']))) throw new Rejected('INVALID_CODING_POLICY');
-      if (flags['coding-ownership'] && (!flags['coding-scope'] || flags['coding-ownership'] !== 'veyrix-receipt-v1')) throw new Rejected('INVALID_CODING_OWNERSHIP');
+      const ownership = flags['coding-ownership'];
+      if (ownership && (!flags['coding-scope'] || (ownership !== 'veyrix-receipt-v1' && ownership !== 'veyrix2-project-state-v1'))) throw new Rejected('INVALID_CODING_OWNERSHIP');
       if (flags['usage-profile'] && flags['usage-profile'] !== 'pi-live-usage-v1') throw new Rejected('INVALID_USAGE_POLICY');
       if (flags['max-usage-samples'] && (!flags['usage-profile'] || !/^[0-9]+$/u.test(flags['max-usage-samples']))) throw new Rejected('INVALID_USAGE_POLICY');
       const stopProfile=flags['usage-stop-profile'];
@@ -276,7 +278,7 @@ export async function taskMain(argv: string[]): Promise<number> {
         ...(flags['usage-profile'] ? { usagePolicy: { profile: 'pi-live-usage-v1', maxSamples: Number(flags['max-usage-samples'] ?? 32),
           ...(stopProfile?{stopPolicy:{profile:stopProfile,maxKnownTokens:Number(flags['stop-known-tokens']),...(flags['stop-positive-cost-estimate']?{maxPositiveCostEstimate:Number(flags['stop-positive-cost-estimate'])}:{})}}:{}) } } : {}),
         ...(flags['coding-scope'] ? { codingPolicy: { profile: 'pi-coding-v1', writePaths: flags['coding-scope'].split(','), maxMutations: Number(flags['max-mutations'] ?? 50),
-          ...(flags['coding-ownership'] ? { ownership: { profile: 'veyrix-receipt-v1' } } : {}) } } : {}) });
+          ...(ownership ? { ownership: { profile: ownership } } : {}) } } : {}) });
       if (action === 'create') { output(await taskStatus(context, flags.id)); return 0; }
       console.log(`초안 등록: ${flags.id}. 확인을 취소하면 DRAFT로 남습니다.`);
     }

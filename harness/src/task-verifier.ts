@@ -64,7 +64,7 @@ export async function createTaskVerifier(options: {
       `Task: ${taskId}; goal: ${JSON.stringify(review.contract.goal)}`,
       `Read scope: ${JSON.stringify(review.contract.snapshotPolicy!.readPaths)}`,
       `Write scope: ${JSON.stringify(review.contract.codingPolicy!.writePaths)}; max mutations: ${review.contract.codingPolicy!.maxMutations}`,
-      ...(review.contract.codingOwnership ? ['Veyrix receipt/lock binding is fixed. Managed paths/control metadata stay protected; no Skill activation or Veyrix commands.'] : []),
+      ...(review.contract.codingOwnership ? ['Veyrix ownership metadata binding is fixed. Managed paths/control metadata stay protected; no Skill activation or Veyrix commands.'] : []),
       `Known input files (partial): ${JSON.stringify(paths).slice(0, 4096)}`,
       ...(review.contract.usagePolicy ? ['Live assistant usage metadata observation is partial; task totals/billing remain UNKNOWN; no hard billing cap.',
         ...(review.contract.usagePolicy.stopPolicy ? ['An operator-fixed observed-usage threshold can permanently stop this task, including on unknown metadata. Do not reset counts, retry stopped work, or infer a hard cost cap.'] : [])] : []),

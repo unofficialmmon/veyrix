@@ -181,7 +181,7 @@ export class TaskStore {
     validateAcceptanceBinding(contract.acceptancePolicy, contract.acceptanceBinding);
     if (contract.id !== id || contract.workspace !== this.workspace || !within(this.workspace, contract.configPath) || !path.isAbsolute(contract.configPath) || path.resolve(contract.configPath) !== contract.configPath ||
       state.taskId !== id || state.contractDigest !== contract.integrityDigest) throw new Rejected('TASK_BINDING_MISMATCH');
-    if (!!contract.codingPolicy?.ownership !== !!contract.codingOwnership) throw new Rejected('CODING_OWNERSHIP_BINDING_MISSING');
+    if (contract.codingPolicy?.ownership?.profile !== contract.codingOwnership?.profile) throw new Rejected('CODING_OWNERSHIP_BINDING_MISSING');
     if (contract.snapshotPolicy) validateSnapshotPaths(contract.snapshotPolicy);
     await this.validateState(contract, state);
     return { contract, state };

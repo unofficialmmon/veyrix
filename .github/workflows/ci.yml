@@ -43,6 +43,10 @@ jobs:
       - run: npm run typecheck && npm run build
       - run: npm test
       - run: node --test test/auto-plan.test.mjs
+      - name: Build the v2 producer for ownership interoperability
+        working-directory: cli
+        run: npm ci --ignore-scripts --no-audit --no-fund && npm run build
+      - run: node --test test/veyrix2-ownership.integration.ts
 
   cli-v2:
     name: cli-v2 (${{ matrix.os }}, node ${{ matrix.node }})
