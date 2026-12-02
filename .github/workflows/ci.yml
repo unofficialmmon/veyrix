@@ -27,6 +27,23 @@ jobs:
       - name: Authored whitespace (vendor bytes are hash-checked separately)
         run: git diff --check HEAD^ -- . ':!skills'
 
+  harness:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: harness
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: '24.15.0'
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm run typecheck && npm run build
+      - run: npm test
+      - run: node --test test/auto-plan.test.mjs
+
   cli-v2:
     name: cli-v2 (${{ matrix.os }}, node ${{ matrix.node }})
     runs-on: ${{ matrix.os }}

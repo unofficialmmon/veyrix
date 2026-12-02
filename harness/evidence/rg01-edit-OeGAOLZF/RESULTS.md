@@ -1,0 +1,16 @@
+# RG-01 · 배포한 공개 사본에서 제출까지
+
+**결론:** 실제 `vh code` → Pi 1.4.0 TUI → native `edit` → Docker Gate → 정상 종료 → handoff → 별도 대조 검사를 연결했다. `src/free-slots.mjs` 한 파일만 변경됐다. 새 프로필·workspace였으나 **독립 작업자는 아니었다**. 응답과 수정 방법은 과제를 아는 작성자가 정한 loopback fixture이고, 새 사람이 어느 부분을 어려워하는지나 모델이 스스로 결함을 발견하는 능력은 측정하지 않았다.
+
+|순서|이번에 직접 관찰한 값|
+|---|---|
+|시작 사본|공개 tar (원본 보관: `../room-gaps-zxZPMZnL/RG-01-public.tar`) SHA256 `5ef9163e4540805ee7653b57dc0f112a71f1f4e40044ca2904fda53c7d65914c`. 작업자 입력: TASK.md, src 하나, 공개 test 하나. 원래 `operator/`, 저장소, 이전 임시 대조 수정본은 편집 세션의 작업 공간에 제공하지 않음|
+|운영자 준비|동결한 C tar SHA256 `ba631b829520ee3b5bbc53471824f31def5c31629ebc8ddf6bb40032f8620907` 실제 추출본 + 기존 로컬 runtime 의존성. 기존 endpoint/daemon·image 식별 확인 후 [config](../../studies/room-gaps/operator/harness-config.local.json)와 세 파일 Git index 준비. 명시적 `public-slots`/고정 테스트·과제 지문/필수 leaf 5개. 범위 `src/free-slots.mjs`, 수정 1회, 검증 2회. 새 v2 `task-gate-run-v1` 계약을 실험 PTY에서 확인함. `NO_STATIC_BLOCK`나 PTY 응답을 인간 인증이라 주장하지 않음|
+|실제 편집 세션|새 minimal Pi agent/HOME, 설치된 CLI bundle `e79626f2dd6f94aa45d30f3fa63cd84319a6eefcd150b353cfaf274366926774`. 도구 `read/edit/write/vh_verify`, 실제 사용: 지시·소스 읽기 → Gate → edit → 같은 Gate. loopback 응답 6개, 원격 provider 요청/실계정 로그인 없음. 편집 전에 실제 assertion failure와 원본 소스가 돌아온 것을 확인함|
+|실행|첫 Gate **ACTUAL_FAIL**, 통과 4·실패 1. native edit 1회 `written`. 두 번째 Gate **ACTUAL_PASS**, 통과 5·실패 0. 동일한 Gate, 수정 슬롯/시도 재생성 없음. Git diff의 유일한 tracked 파일과 `file-operation.json` 경로 일치. config·공개 test·지시서 bytes 유지. 두 run journal 모두 `cleaned`, 사후 정확한 run label별 container/image 조회 각각 0. 전역 정리/효과 부재 증명이 아님|
+|인계|TUI 정상 종료, task/workspace/session barrier 없음. `handoff.json`: `REVIEW_INPUTS_AVAILABLE`, `MATCHED_OBSERVATIONS`; `workflow.json`: `HUMAN_ARTIFACT_REVIEW`, 새 Gate 슬롯 0. `submission/review.json`을 export해서 pin 검증. 최종 Gate 복사본의 `src/free-slots.mjs` 지문과 제출 파일·편집 후 기록·검사 사본이 모두 `sha256:fd959de02e9bbb9e92150de7f1ea70e222e9b36cad9ab14f6447dfc035203080`. 인계/워크플로는 별도 조회라 보고서 자체의 지문 일치를 요구하지 않음|
+|제출 후 검사|제출 지문과 원래 grid 검사 지문 `384d87a9b478a87d93b3f7602dc3aea788dc557838378507541e45db1433f43e` 확인. 별도 읽기 전용 사본·네트워크 namespace에서 원래 편집 workspace/state/승인된 Docker socket·저장소 접근 경로 없이 grid 검사 **ACTUAL_PASS** (1개 test 안의 2,315개 입력 모두 일치). 제출한 수정 (원본 보관: `submission/submission.patch`) · 검사 TAP (원본 보관: `submission-grid.tap`). 이는 해당 지문과 유한한 입력에 대한 결과이며 독립 인간 승인이나 일반적 정답 증명이 아님|
+
+**실제로 걸린 지점과 수정:** (1) 최초 containment 준비에서 가린 `/tmp` 때문에 stage가 보이지 않아 시험 명령이 task 생성 전 종료했다. private mount namespace에서 원래 stage를 먼저 bind한 뒤 가리고 그 stage만 다시 노출하여 확인. (2) `inspect --json`은 `INVALID_CLI_ARGUMENTS`이고 `inspect` 단독은 기본 JSON이다. 신규 공개 사본에서는 올바른 `inspect`도 `PATH_NOT_FOUND` (config 없음). 기존 endpoint를 바꾸거나 통제를 완화하는 대신, 운영자 전용 설정과 Git index 준비를 [절차](../../studies/room-gaps/operator/HARNESS_REHEARSAL.md)에 추가했다. (3) 검증 한도 소진과 종료한 admission의 `STALE` 표시는 인계 실패와 다르다. 상태의 `ATTEMPT_LIMIT`을 이유로 작업을 초기화하지 않았다.
+
+**보존/제외:** 새 stage에만 실행. 시작 전 파일 487개 중 기존 변경은 `STUDY_INTAKE.md`만. 기존 공개 starter·이전 evidence·TS·dist·패키지·lockfile 그대로. 원본 프로젝트나 실제 사용자 설정에 쓰지 않았다. raw Pi 대화/TTY와 임시 agent 프로필은 evidence에 넣지 않았다. 디렉터리의 `SHA256SUMS`는 정적 비교용이다. 과제 한 건의 작동 리허설일 뿐 실모델 A/B/C, 독립 채점, 생산성·비용, 전체 TS/Docker/Pi 회귀 suite는 이번 턴에 **NOT_RUN**. `freshness: UNKNOWN`, `completion: UNAVAILABLE`, `claimTruth: NOT_ESTABLISHED`.

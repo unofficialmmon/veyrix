@@ -1,0 +1,10 @@
+{
+  "changeId": "CHG-014",
+  "startUTC": "2027-01-31T15:30:00Z",
+  "endUTC": "2027-01-31T16:00:00Z",
+  "audienceTimeZone": "Asia/Seoul",
+  "services": {
+    "보고서 조회": "정상 이용 가능",
+    "보고서 내보내기": "일시 중단"
+  }
+}

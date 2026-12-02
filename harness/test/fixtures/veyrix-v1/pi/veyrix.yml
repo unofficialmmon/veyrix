@@ -1,0 +1,8 @@
+{
+  "accept_limitations": [],
+  "addons": [],
+  "profile": "fixture",
+  "repository": "file:///tmp/vh-test-capture/veyrix-source",
+  "schema": 1,
+  "target": "pi"
+}

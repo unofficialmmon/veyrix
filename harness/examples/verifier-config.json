@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "recordType": "verifier-config",
+  "projectId": "example-project",
+  "execution": {
+    "trustedProjectCode": false,
+    "requiredControls": []
+  },
+  "gates": {
+    "node-unit": {
+      "kind": "command",
+      "claimKind": "test",
+      "executable": "node",
+      "argv": ["--test", "--test-reporter=tap", "test/unit.test.mjs"],
+      "cwd": ".",
+      "env": {},
+      "envPassthrough": [],
+      "home": "temp",
+      "parser": "node-test-tap-v1",
+      "minimumTests": 1,
+      "timeoutMs": 10000,
+      "maxOutputBytes": 1048576,
+      "waivable": false
+    }
+  }
+}

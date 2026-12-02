@@ -1,0 +1,13 @@
+{
+  "format": "vh-bundled-qa-case-v1",
+  "projectId": "pilot-cart",
+  "files": {
+    "src/cart.mjs": "8a36d7c2456d98844405a29042dcd6ce6a61cb0afcbf59020ded376f4e57cefa",
+    "test/cart-remove.test.mjs": "daedbe2181cb16c0e1566aa822332c0fd6ac37ca075434a153d4555255f51dd9",
+    "test/cart-update.test.mjs": "4264177ec5cb50822d059ff2220494290d1fcc81145f0ce3fb485b5b96007070"
+  },
+  "gates": [
+    {"id":"remove-zero","test":"test/cart-remove.test.mjs","leaves":["zero removes the existing item","zero for an absent item leaves the cart unchanged"],"facts":[]},
+    {"id":"positive-quantity","test":"test/cart-update.test.mjs","leaves":["positive quantity replaces the existing quantity without mutating input","positive quantity adds an absent item"],"facts":[]}
+  ]
+}

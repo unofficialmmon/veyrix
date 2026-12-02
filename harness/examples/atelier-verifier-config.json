@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "recordType": "verifier-config",
+  "projectId": "atelier",
+  "execution": {
+    "trustedProjectCode": false,
+    "requiredControls": []
+  },
+  "gates": {
+    "node-unit": {
+      "kind": "command",
+      "claimKind": "test",
+      "executable": "node",
+      "argv": [
+        "--import", "tsx",
+        "--test", "--test-reporter=tap",
+        "tests/config.test.ts",
+        "tests/core.unit.test.ts",
+        "tests/r2.unit.test.ts",
+        "tests/r3.unit.test.ts",
+        "tests/r4.unit.test.ts",
+        "tests/recovery.unit.test.ts",
+        "tests/navigation.unit.test.ts",
+        "tests/paging.unit.test.ts",
+        "tests/reading.unit.test.ts",
+        "tests/browser-navigation.unit.test.ts",
+        "tests/resource-store.unit.test.ts",
+        "tests/focus.unit.test.ts"
+      ],
+      "cwd": ".",
+      "env": {},
+      "envPassthrough": [],
+      "home": "temp",
+      "parser": "node-test-tap-v1",
+      "minimumTests": 1,
+      "timeoutMs": 30000,
+      "maxOutputBytes": 1048576,
+      "waivable": false
+    }
+  }
+}
