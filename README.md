@@ -4,8 +4,8 @@ A personal Skill library and per-project Skill deployment for coding agents: **C
 **Pi**, **OpenCode**, **ZCode** and **Google Antigravity**, on Linux, macOS, Windows and WSL.
 
 This repository is both the CLI (`veyrix2`, TypeScript, in [`cli/`](cli/README.md)) and the curated
-library it deploys from: complete, pinned Skill snapshots with their licenses and provenance. Veyrix is
-not an agent harness. It does not install tools, change agent settings or write project
+library it deploys from: complete, pinned Skill snapshots with their licenses and provenance. Skill
+deployment does not authorize a Harness task, install tools, change agent settings or write project
 `AGENTS.md`/`CLAUDE.md`.
 
 ```text
@@ -17,8 +17,7 @@ library (this repository, one per user, synced across PCs)
         └─ global:   ~/.agents/skills/<id>/, ~/.claude/skills/<id>, rendered global instructions
 ```
 
-The [`harness/`](harness/README.md) directory contains the separate task verification tools.
-It builds independently of `cli/`; the current `veyrix2` install and commands are unchanged.
+`veyrix2 harness` runs the separate [task verifier](harness/README.md). Unlike `veyrix2 eval`, which evaluates a Skill with a model, `veyrix2 harness verify` runs one operator-reviewed project Gate. It neither deploys Skills nor approves a task.
 
 ## Install
 
@@ -30,6 +29,24 @@ cd veyrix/cli
 npm ci --ignore-scripts && npm run build
 npm install -g .      # puts `veyrix2` on PATH
 ```
+
+This source build installs the Skill CLI only. For **one tarball with both commands**, build on Linux with Node **24.15.0**. From the repository root:
+
+```sh
+npm --prefix harness ci --ignore-scripts
+cd cli && npm ci --ignore-scripts && npm run build:integrated
+npm pack --ignore-scripts            # veyrix-cli-<version>.tgz; does not install or publish
+```
+
+To try the tarball without replacing your current install, stay in `cli/` and use a temporary prefix on the supported Linux runtime:
+
+```sh
+prefix=$(mktemp -d)
+npm install --global --prefix "$prefix" --ignore-scripts "./veyrix-cli-$(node -p 'require("./package.json").version').tgz"
+"$prefix/bin/veyrix2" harness --help
+```
+
+The tarball exposes only `veyrix2`. Replace `vh <args>` in external scripts with `veyrix2 harness <args>`. Do not rename Pi's `/vh` command, `vh_verify` tool, flags, or stored records. The Harness runtime restriction does not apply to ordinary `veyrix2` commands. For rollback, select the previous CLI prefix and standalone Harness build; keep the same evidence directory. Pending tasks are not resumed, and old readers do not support tasks created with the new v2 ownership profile. No automatic migration, release or uninstall is required.
 
 The Python v1 CLI (`veyrix`) was removed on 2026-12-01. v1 projects and v1 global state move with
 `veyrix2 migrate` and `veyrix2 global migrate`; see [docs/V2_MIGRATION.md](docs/V2_MIGRATION.md).

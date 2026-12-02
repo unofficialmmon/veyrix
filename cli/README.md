@@ -3,6 +3,10 @@
 TypeScript rewrite described in [docs/REDESIGN.md](../docs/REDESIGN.md). It replaced the Python v1 CLI
 (`veyrix`), which was removed on 2026-12-01.
 
+## Optional Harness command
+
+The [integrated tarball](../README.md#install) provides `veyrix2 harness --help` on Linux with Node 24.15.0. It has no `vh` bin. A standalone CLI build keeps all Skill commands and the no-argument TUI; it prints installation guidance only when `harness` is requested. Harness receives the arguments after `harness` unchanged. `veyrix2 harness verify` does not perform a Skill evaluation, `sync`, or task approval.
+
 ## Screens (V2)
 
 Run in a terminal:

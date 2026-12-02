@@ -1,6 +1,6 @@
 # Veyrix 2와 Harness 통합 실행 계획
 
-작성: 2026-12-01 · 상태: **PR 2 프로젝트 상태 계약 · 격리 상호운용 검증** · 대상 저장소: `unofficialmmon/veyrix`
+작성: 2026-12-01 · 상태: **통합 설치물·사본 리허설 검증 완료 · 병합 및 CI는 아래 PR 참조** · 대상 저장소: `unofficialmmon/veyrix`
 
 **목표:** 기존 `veyrix2` 사용자는 설치나 사용법을 바꾸지 않고 Skill 관리를 계속한다. 지원 환경에서는 같은 진입점에서 `veyrix2 harness …`로 검증을 실행한다. 두 기능은 한 저장소에 두되 **Skill 배포 권한과 작업 승인·수정 권한을 합치지 않는다.**
 
@@ -19,6 +19,26 @@
 | `NOT_RUN` | 원격 CI, 실제 Docker/Pi, 실프로젝트 사본 리허설, 명령 통합·설치 교체. 커밋·push·PR·병합 없음. |
 
 원시 로그와 백업은 저장소 밖 `../veyrix-merge-baseline/`에만 둔다. 반입 대상 23개 요약 중 Markdown 링크가 가리킨 것은 14개다. 개인 경로가 있는 요약 하나를 제외한 13개를 포함했다. 비공개 산출물 링크는 보관 경로 표기로 바꿨고 원본은 보존했다.
+
+### 후속 실행 기록 — 통합 설치물과 복귀 리허설
+
+독립 반입 [#59](https://github.com/unofficialmmon/veyrix/pull/59) → 소유권 [#60](https://github.com/unofficialmmon/veyrix/pull/60) → CLI·설치물 [#61](https://github.com/unofficialmmon/veyrix/pull/61) 순서다. 문서·리허설은 마지막 PR로 분리한다. 병합 후 최종 `main`에서 통합 tarball을 다시 검사하며, 사용자 설치 교체나 Release는 포함하지 않는다.
+
+- `ACTUAL_PASS` — PR 1 [#59](https://github.com/unofficialmmon/veyrix/pull/59), head `adde2bd`: 원격 7개 job 성공. 최초 macOS job은 runner 미배정으로 취소됐고, 설정 변경 없이 해당 job만 재실행해 성공했다. 후속 로컬 변경의 원격 CI 결과가 아니다.
+- `ACTUAL_PASS` — 로컬 Harness 기본 491/491, auto 계획 5/5, v2 소유권 통합 2/2, CLI 105 pass / Windows 전용 1 skip, 카탈로그 검사·Python 46개 통과. Linux의 다른 Node `24.14.1`에서는 CLI 버전·상태가 정상이고 Harness만 2로 종료했다.
+- `ACTUAL_PASS` — Linux / Node 24.15.0. 현행 v2 producer의 개인 링크 및 공유 사본에서 일반 소스 수정과 metadata drift 차단을 확인했다. v1 전용 시험도 유지했다.
+- `ACTUAL_PASS` — 두 패키지를 각각 빌드해 tarball을 만들었다. 소스 트리 밖 임시 prefix의 bin은 `veyrix2` 하나였다. 설치한 bin으로 무인자 TTY 설정 화면·비TTY 상태·버전·Harness 도움말·TTY 확인 전 SIGINT 취소(기록 없음)·FD 3 전달·Gate의 0/1/2 및 같은 evidence의 report를 확인했다. 설치물 자체에 대한 coding은 차단됐다. 임시 설치물에서 Harness를 분리해도 v2 상태·버전은 정상이고, 업무 모드의 충돌 미리보기는 기존대로 exit 3이며 파일은 불변이었다. Pi profile digest 계산은 실제 실행했고, 실제 Pi 실행은 하지 않았다.
+- `ACTUAL_PASS` — 네트워크와 실제 HOME을 마운트하지 않은 namespace에서 이전/새 tarball을 별도 prefix에 설치했다. 실제 프로젝트에서는 고정 control 파일과 관리 소유 목록에 포함된 파일·상대 링크만 복사했다. 원본 Git 설정·index·hook·원격·애플리케이션 소스는 가져오지 않았다. 별도 Git index·로컬 bare 원격·보관함을 만들었다. 같은 사본에서 두 bin의 status 및 미리보기 종료 코드·JSON 전체가 같았다. 선택된 파일 바이트·mode·링크, 사본의 index/exclude, 격리 HOME/보관함/원격은 그대로였다.
+
+| 익명 분류 | 수 | 검사한 범위 |
+|---|---:|---|
+| v2 개인 상태 | 5 | status / apply 미리보기 / Harness 상태 reader. 1개는 기존 Harness config도 함께 복사. |
+| v2 공유 상태 | 1 | 같은 검사. 사본의 index에 공유 파일을 넣었다. 실제 프로젝트 Gate를 돌리거나 index를 고치지 않았다. |
+| v1 기록만 | 1 | status / migrate **미리보기**만 비교. 이관하지 않았다. |
+| 지정 경로 없음 | 2 | `NOT_RUN`. 성공 건수에 포함하지 않는다. |
+
+- `ACTUAL_PASS` — 합성 Gate에서 이전 빌드·설치된 bin·기준선 결과 일치. UUID, 시각·실행 시간과 시간 문자열에 따른 TAP 길이만 비교에서 제외했다. 구버전/신버전에서 같은 evidence와 이전 미승인 task를 변환 없이 조회했다. 재승인·재개는 하지 않았다.
+- `NOT_RUN` — 실제 Docker/Pi, 프로젝트 전체 실행, 사용자 설치 교체, 배포. 사본 리허설은 실제 프로젝트 수정 권한이나 9곳의 실행 성공을 증명하지 않는다.
 
 ## 1. 계획 당시 무엇이 달라졌는가 (`STATIC`)
 
@@ -79,19 +99,19 @@
 
 ### PR 3 — 두 개발 패키지를 유지하면서 한 진입점으로 배포한다
 
-- [ ] **3.1 명령 분배.** `cli/src/cli.ts`의 기존 옵션 파싱 **전**, 첫 토큰이 정확히 `harness`인 호출만 위임한다. 나머지 인자는 재파싱하지 않는다. Harness는 해당 분기에서만 설치물 내부의 고정된 ESM 엔트리를 읽고 `main(argv)`를 호출한다. PATH의 `vh`, CWD의 코드, shell, 자동 설치로 대체하지 않는다. Harness 설정이나 v2 PC 설정이 없는 경우에도 서로의 명령이 상대 설정을 요구하지 않게 한다. 내부 빌드 경로 `dist/src/cli.js`는 공개 bin 이름과 무관하므로 유지한다. `--help`, TTY, stdin/추가 FD, 신호·취소와 `0/1/2` 의미를 유지한다. v2의 무인자 TUI, 비TTY 상태 출력, 기존 오류·충돌 exit(예: `apply` 충돌 `3`)는 v2에 맡긴다.
-- [ ] **3.2 패키징.** 양쪽을 자기 lockfile로 빌드한다. 권장 배치는 v2의 `dist/src` 옆 `dist/harness/`에 Harness의 `dist/src`, `dist/pi`, 필요한 `tools/`, `examples/`, 운영 문서를 상대 경로 그대로 staging하는 것이다. `cli`의 `files`와 production 의존성에 필요한 항목만 명시한다(예: Harness의 `ajv`). 컴파일러·개발 의존성을 통합하거나 install hook으로 빌드하지 않는다. 통합 패키지의 `bin`에는 `veyrix2`만 선언한다. 임시 staging에서 `npm pack` 목록과 tarball의 `package.json`을 검토한다. 양쪽의 기존 소스 빌드 방식도 남긴다. CLI 단독 빌드에 Harness가 없을 때는 `harness` 분기만 설치 안내로 종료한다. 새 패키지에서도 자기 설치물 수정 차단 범위가 `dist/harness`에만 좁혀지지 않는지 확인한다.
-- [ ] **3.3 완료 검사.** 임시 prefix에 tarball을 `--ignore-scripts`로 설치한다. 소스 트리 밖에서 실제 설치된 bin으로 `veyrix2 --version`, 비TTY 무인자/`status --json`, TTY 무인자 화면, `veyrix2 harness --help`를 확인한다. 새 prefix에 `vh` 실행 파일이나 shim이 생기지 않았는지 확인한다(사용자의 기존 PATH와 별개). Linux 고정 런타임에서 0.2와 같은 합성 Gate 입력으로 `veyrix2 harness`를 실행해 통합 전 Harness의 exit·판정·구조화 출력과 대조한다. 생성 ID·시각 등 실행마다 달라지는 값은 비교에서 구분한다. `inspect`의 설정 위치, `review-suggestion`의 추가 FD, Pi extension·도구의 상대 경로도 검사한다. 기존 CI matrix에서는 v2가 Harness를 불러오지 않고 동작해야 한다. 미지원 OS/Node에서 제한되는 것은 Harness 실행 경로뿐이다. 실제 Pi/Docker 실행 없이 파일 존재만 확인했다면 `STATIC`으로 남긴다.
+- [x] **3.1 명령 분배.** `cli/src/cli.ts`의 기존 옵션 파싱 **전**, 첫 토큰이 정확히 `harness`인 호출만 위임한다. 나머지 인자는 재파싱하지 않는다. Harness는 해당 분기에서만 설치물 내부의 고정된 ESM 엔트리를 읽고 `main(argv)`를 호출한다. PATH의 `vh`, CWD의 코드, shell, 자동 설치로 대체하지 않는다. Harness 설정이나 v2 PC 설정이 없는 경우에도 서로의 명령이 상대 설정을 요구하지 않게 한다. 내부 빌드 경로 `dist/src/cli.js`는 공개 bin 이름과 무관하므로 유지한다. `--help`, TTY, stdin/추가 FD, 신호·취소와 `0/1/2` 의미를 유지한다. v2의 무인자 TUI, 비TTY 상태 출력, 기존 오류·충돌 exit(예: `apply` 충돌 `3`)는 v2에 맡긴다.
+- [x] **3.2 패키징.** 양쪽을 자기 lockfile로 빌드한다. 권장 배치는 v2의 `dist/src` 옆 `dist/harness/`에 Harness의 `dist/src`, `dist/pi`, 필요한 `tools/`, `examples/`, 운영 문서를 상대 경로 그대로 staging하는 것이다. `cli`의 `files`와 production 의존성에 필요한 항목만 명시한다(예: Harness의 `ajv`). 컴파일러·개발 의존성을 통합하거나 install hook으로 빌드하지 않는다. 통합 패키지의 `bin`에는 `veyrix2`만 선언한다. 임시 staging에서 `npm pack` 목록과 tarball의 `package.json`을 검토한다. 양쪽의 기존 소스 빌드 방식도 남긴다. CLI 단독 빌드에 Harness가 없을 때는 `harness` 분기만 설치 안내로 종료한다. 새 패키지에서도 자기 설치물 수정 차단 범위가 `dist/harness`에만 좁혀지지 않는지 확인한다.
+- [x] **3.3 완료 검사.** 임시 prefix에 tarball을 `--ignore-scripts`로 설치한다. 소스 트리 밖에서 실제 설치된 bin으로 `veyrix2 --version`, 비TTY 무인자/`status --json`, TTY 무인자 화면, `veyrix2 harness --help`를 확인한다. 새 prefix에 `vh` 실행 파일이나 shim이 생기지 않았는지 확인한다(사용자의 기존 PATH와 별개). Linux 고정 런타임에서 0.2와 같은 합성 Gate 입력으로 `veyrix2 harness`를 실행해 통합 전 Harness의 exit·판정·구조화 출력과 대조한다. 생성 ID·시각 등 실행마다 달라지는 값은 비교에서 구분한다. `inspect`의 설정 위치, `review-suggestion`의 추가 FD, Pi extension·도구의 상대 경로도 검사한다. 기존 CI matrix에서는 v2가 Harness를 불러오지 않고 동작해야 한다. 미지원 OS/Node에서 제한되는 것은 Harness 실행 경로뿐이다. 실제 Pi/Docker 실행 없이 파일 존재만 확인했다면 `STATIC`으로 남긴다.
 
 ### PR 4 — 사본 리허설과 사용자 문서
 
-- [ ] **4.1 대조.** 같은 시작 상태에서 기존 v2와 통합 설치물을 각각 실행한다. `status --json` 및 `apply` 미리보기의 exit·선택·작업 목록, 파일 바이트·모드·링크, Git index/exclude, 홈/보관함 변경을 대조한다. 경로가 달라지는 필드만 사전에 명시해 정규화한다. v2 상태와 harness config가 **함께 있는 사본**을 우선한다. v1 잔존 사본은 v1 reader 또는 기존 `migrate` **미리보기** 검증용이지 v2 coding 성공 사례가 아니다. `sync`는 `--yes`가 없어도 관리 보관함에서 fetch/push할 수 있다(`cli/src/libcli.ts:109`, `cli/src/libsync.ts:72`). 기본 대조에서 제외하며 꼭 필요할 때만 일회용 로컬 원격에서 실행한다. 원본 변경·유료 eval은 하지 않는다.
-- [ ] **4.2 결과와 문서.** `README.md`, `cli/README.md`, `harness/README.md`, `harness/MANAGED_WORKSPACE.md`, `harness/PRODUCT_DIRECTION.md`와 승인된 저장소 유지보수 지침에 명령 표·지원 환경·소유권 표·제한을 반영한다. 현행 예제와 실행 스크립트의 `vh …` 호출을 `veyrix2 harness …`로 바꾸고, 저장소 밖 스크립트 사용자에게도 이 치환을 안내한다. 과거 실행 기록은 고치지 않는다. `veyrix2 eval`의 Skill 행동 평가와 `veyrix2 harness verify`의 작업 Gate를 구별한다. `skills/`, `instructions/`, 실제 보관함 선택은 고치지 않는다. PR에는 익명화한 분류·기대/관측·변경 유무만 싣는다. 경로가 없는 곳은 `NOT_RUN`, 격리 불가나 미지원은 사유와 함께 `BLOCKED`로 남긴다. **9/9 성공을 만들어내지 않는다.**
-- [ ] **4.3 복귀 연습.** 임시 prefix 두 개로 기존 v2 설치물과 통합 설치물을 번갈아 선택한다. 기존 `veyrix2` 설치물과 0.2의 독립 Harness 빌드로 돌아가 통합 전 기록을 변환 없이 읽을 수 있는지 확인한다. 사용자 PC에 남아 있는 구버전 실행 파일은 삭제하지 않는다. 새 opt-in으로 만든 task는 구버전 reader의 지원 대상으로 소급하지 않는다. pending 작업은 보존하고 자동 재개·삭제하지 않는다. 버전·tag·Release·실제 prefix 교체는 여기서 실행하지 않는다.
+- [x] **4.1 대조.** 같은 시작 상태에서 기존 v2와 통합 설치물을 각각 실행한다. `status --json` 및 `apply` 미리보기의 exit·선택·작업 목록, 파일 바이트·모드·링크, Git index/exclude, 홈/보관함 변경을 대조한다. 경로가 달라지는 필드만 사전에 명시해 정규화한다. v2 상태와 harness config가 **함께 있는 사본**을 우선한다. v1 잔존 사본은 v1 reader 또는 기존 `migrate` **미리보기** 검증용이지 v2 coding 성공 사례가 아니다. `sync`는 `--yes`가 없어도 관리 보관함에서 fetch/push할 수 있다(`cli/src/libcli.ts:109`, `cli/src/libsync.ts:72`). 기본 대조에서 제외하며 꼭 필요할 때만 일회용 로컬 원격에서 실행한다. 원본 변경·유료 eval은 하지 않는다.
+- [x] **4.2 결과와 문서.** `README.md`, `cli/README.md`, `harness/README.md`, `harness/MANAGED_WORKSPACE.md`, `harness/PRODUCT_DIRECTION.md`와 승인된 저장소 유지보수 지침에 명령 표·지원 환경·소유권 표·제한을 반영한다. 현행 예제와 실행 스크립트의 `vh …` 호출을 `veyrix2 harness …`로 바꾸고, 저장소 밖 스크립트 사용자에게도 이 치환을 안내한다. 과거 실행 기록은 고치지 않는다. `veyrix2 eval`의 Skill 행동 평가와 `veyrix2 harness verify`의 작업 Gate를 구별한다. `skills/`, `instructions/`, 실제 보관함 선택은 고치지 않는다. PR에는 익명화한 분류·기대/관측·변경 유무만 싣는다. 경로가 없는 곳은 `NOT_RUN`, 격리 불가나 미지원은 사유와 함께 `BLOCKED`로 남긴다. **9/9 성공을 만들어내지 않는다.**
+- [x] **4.3 복귀 연습.** 임시 prefix 두 개로 기존 v2 설치물과 통합 설치물을 번갈아 선택한다. 기존 `veyrix2` 설치물과 0.2의 독립 Harness 빌드로 돌아가 통합 전 기록을 변환 없이 읽을 수 있는지 확인한다. 사용자 PC에 남아 있는 구버전 실행 파일은 삭제하지 않는다. 새 opt-in으로 만든 task는 구버전 reader의 지원 대상으로 소급하지 않는다. pending 작업은 보존하고 자동 재개·삭제하지 않는다. 버전·tag·Release·실제 prefix 교체는 여기서 실행하지 않는다.
 
 ## 4. 실행 권한과 중단 조건
 
 - 권장 실행 방식은 한 작업 흐름에서 위 순서를 따르는 것이다. 최초 착수 때 기준 SHA·작업 위치·PR 2 지원 범위를 확인한다. 이 계획의 작성은 실행·위임 승인이 아니다.
-- 후속 사용자 승인: 이 통합 계획의 커밋·push·PR 생성·병합은 단계별로 재질문하지 않고 검증 후 진행한다. 실제 배포·설치 교체는 **임시 prefix 검증과 롤백 확인 이후 별도 승인**을 받는다. 다른 세션 checkout, 원본 Harness, 실제 프로젝트, `~/.veyrix`, 사용자 PATH는 변경하지 않는다.
+- 로컬 구현·검증은 중간 질문 없이 계속한다. 커밋·push·PR 생성·병합의 승인 및 CI 상태는 각각 구분해 기록한다. 실제 배포·설치 교체는 **임시 prefix 검증과 롤백 확인 이후 별도 승인**을 받는다. 다른 세션 checkout, 원본 Harness, 실제 프로젝트, `~/.veyrix`, 사용자 PATH는 변경하지 않는다.
 - 원본 접근이 필요한 테스트, 설명되지 않은 기준선 차이, v2 플랫폼 회귀, 사용자 보관함/원격으로 나가는 쓰기, 관리 경로 변경, 구버전 기록 재해석이 하나라도 나오면 다음 단계로 넘어가지 않는다. 원인과 가장 작은 재검사 범위를 보고한다.
 - 각 PR 결과는 `ACTUAL_PASS` / `ACTUAL_FAIL` / `STATIC` / `NOT_RUN` / `BLOCKED`로 구분한다. 체크한 항목의 근거와 한계는 실행 기록에 남긴다. 미체크 항목은 아직 통과한 것이 아니다.

@@ -16,7 +16,7 @@ source "$HOME/.veyrix-auto/activate.bash"
 - **기존 Node 프로젝트의 사본 검증:** 이미 신뢰된 로컬 Node 테스트 Gate가 있고 아래의 npm 스크립트 형식이면, 설정을 교체하지 않고 기존 Gate **그리고** `npm test`와 `npm run build`를 별도 검사로 제안한다. 이 경로는 작업방과 달리 **원본에 반영하지 않는다**.
 - **다른 프로젝트:** Python, Go, Rust, Make, 별도 npm 스크립트 등은 프로젝트 신호를 알려 준다. 지원하는 검사 계획이 없으면 **이번만 원래 폴더에서 일반 CLI로 작업할지** 묻는다. `y`면 편집은 가능하지만 원본에 직접 작업하며 Harness 검증은 `NOT_RUN`이다. 취소하면 호스트를 열지 않는다. `pytest`, `cargo test`, 임의의 npm 스크립트를 자동 실행한다는 뜻은 아니다.
 
-`vh work` 작업방 경로가 표시되면 그 방의 승인 파일 사본에서 편집한다. 정상 종료 후 변경분을 원본에 반영하고 고정된 Gate를 실행한다. 돌아온 파일에 변화가 없으면 검사하지 않는다. **검사가 실패해도 이미 반영한 파일은 그대로다.** 결과는 실제 실행의 증거이지 수정의 의미나 작업 완료 보증이 아니다. [상세 동작과 실패 처리](WORK_SESSION.md).
+`veyrix2 harness work` 작업방 경로가 표시되면 그 방의 승인 파일 사본에서 편집한다. 정상 종료 후 변경분을 원본에 반영하고 고정된 Gate를 실행한다. 돌아온 파일에 변화가 없으면 검사하지 않는다. **검사가 실패해도 이미 반영한 파일은 그대로다.** 결과는 실제 실행의 증거이지 수정의 의미나 작업 완료 보증이 아니다. [상세 동작과 실패 처리](WORK_SESSION.md).
 
 ### 큰 Node 프로젝트: 사본에서 수정하고 기존 검사로 확인하기
 
@@ -38,7 +38,7 @@ source "$HOME/.veyrix-auto/activate.bash"
 
 ### 기존 승인 및 차단
 
-기존 Harness 작업이 같은 state root에 있으면 어느 작업을 쓸지 추측하지 않는다. 원래 승인한 `vh work` 프로필을 명시적으로 연결하려면:
+기존 Harness 작업이 같은 state root에 있으면 어느 작업을 쓸지 추측하지 않는다. 원래 승인한 `veyrix2 harness work` 프로필을 명시적으로 연결하려면:
 
 ```bash
 node tools/auto.mjs attach "$HOME/.veyrix-auto" SETTINGS_PIN WORK_PROFILE ORIGINAL_WORK_PROFILE_PIN

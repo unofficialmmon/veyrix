@@ -53,16 +53,15 @@
 필요하면 운영자가 **기존 승인 task**에 대해 다음 읽기 전용 명령을 직접 실행할 수 있다. 변수는 실제 승인된 값으로 바꾼다.
 
 ```sh
-VH=/home/lunardev/development/tools/veyrix-harness/dist/src/cli.js
 WORKSPACE=/absolute/approved/project
 STATE_DIR=/absolute/private/state
 TASK_ID=existing-approved-task
 
 # 기록만: source/config/daemon/model/Gate 실행 없음
-node "$VH" task handoff --workspace "$WORKSPACE" --state-dir "$STATE_DIR" --id "$TASK_ID"
+veyrix2 harness task handoff --workspace "$WORKSPACE" --state-dir "$STATE_DIR" --id "$TASK_ID"
 
 # 동결된 기존 snapshot scope 안의 현재 입력도 관찰
-node "$VH" task handoff --workspace "$WORKSPACE" --state-dir "$STATE_DIR" --id "$TASK_ID" --current-inputs observe --json
+veyrix2 harness task handoff --workspace "$WORKSPACE" --state-dir "$STATE_DIR" --id "$TASK_ID" --current-inputs observe --json
 ```
 
 `handoff`의 exit 0은 **보고서를 성공적으로 만들었다**는 뜻이다. `INCOMPLETE`도 exit 0일 수 있다. 이를 `&& deploy` 같은 완료 허가로 쓰지 않는다. 손상된 기록/부적절한 인자는 BLOCKED/exit2다.
@@ -92,7 +91,7 @@ node "$VH" task handoff --workspace "$WORKSPACE" --state-dir "$STATE_DIR" --id "
 **미해결 예약을 조사할 때:** JSON의 `pendingInvestigation`을 먼저 본다. `ACTIVE_FILE_RESERVATION`이면 `target.taskId`와 `target.operationId`를 사용해 **같은 workspace와 state-dir에서** 아래 명령으로 기록을 조회할 수 있다. 인계 자체는 이 명령을 실행하지 않는다. 대상이 있어도 결과 파일은 없거나 손상됐을 수 있다.
 
 ```sh
-node "$VH" task diagnose --workspace "$WORKSPACE" --state-dir "$STATE_DIR" --id "$TASK_ID" --operation "$OPERATION_ID" --json
+veyrix2 harness task diagnose --workspace "$WORKSPACE" --state-dir "$STATE_DIR" --id "$TASK_ID" --operation "$OPERATION_ID" --json
 ```
 
 새 task에서 `--run-binding task-gate-run-v1`을 선택한 경우 `MATCHED_GATE_RESERVATION`이면 `target.runId`로만 같은 workspace/state-dir의 `diagnose --id <runId>`를 조회한다. `RUN_BINDING_UNCONFIRMED`면 양측 대응을 확인할 수 없어 연결하지 않는다. v1의 `GATE_RUN_NOT_BOUND`면 Gate **예약**만 확인한 것이다. `task.pendingGateAttempt`나 같은 Gate의 마지막 PASS ID를 `diagnose --id`에 대신 넣지 않는다. `BARRIER_WITHOUT_RESERVATION`은 해당 작업을 식별할 수 없는 잠금/세션이고, `HANDOFF_RECORDS_CHANGED`면 인계를 다시 **조회**한다(재실행 아님). `NO_PENDING_RESERVATION`도 모든 외부 효과가 끝났다는 뜻은 아니다. 어느 경우도 복구 승인이나 완료 판정이 아니다.

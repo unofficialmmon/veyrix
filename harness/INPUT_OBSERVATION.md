@@ -34,11 +34,11 @@
 
 ```sh
 # 대상 프로젝트 디렉터리에서, 설정을 직접 검토·준비한 후:
-VH=/home/lunardev/development/tools/veyrix-harness/dist/src/cli.js
-node "$VH" task start --id input-check --goal '입력 변경과 검증 이력 추적'
+
+veyrix2 harness task start --id input-check --goal '입력 변경과 검증 이력 추적'
 # 명령·한도·추가 읽기·격리 부재를 확인하고 y + Enter. 테스트는 아직 실행하지 않음.
-node "$VH" task run --id input-check
-node "$VH" task status --id input-check
+veyrix2 harness task run --id input-check
+veyrix2 harness task status --id input-check
 ```
 
 여러 Gate면 `task run --gate ID`로 하나를 지정한다. 확인 후에는 고정 계획/한도 안에서 같은 명령을 반복할 수 있다. digest 복사는 필요하지 않다. Atelier 설정/소스나 실제 테스트를 이 기능 설치 과정에서 변경·실행하지 않는다.

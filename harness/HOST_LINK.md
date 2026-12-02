@@ -8,7 +8,7 @@
 
 ```bash
 # Bash. 먼저 내 작업의 계약과 권한을 별도로 확인한다.
-node "$PKG/dist/src/cli.js" task status --workspace "$WORKSPACE" --state-dir "$STATE" --id "$TASK" --json
+veyrix2 harness task status --workspace "$WORKSPACE" --state-dir "$STATE" --id "$TASK" --json
 binding=("$WORKSPACE" "$STATE" "$TASK" "$CONTRACT_DIGEST")
 link="$PKG/tools/host-link.mjs"
 node "$link" status "${binding[@]}"  # 호스트 없이 먼저 확인
@@ -37,6 +37,6 @@ node "$link" room "$ROOM" "${binding[@]}" && cd "$ROOM"
 - `vh_task_status({})` 하나만 노출한다. 응답은 단계, 시도 수/상한, 중단·작업 대기 여부, Gate별 **기록된** 상태와 계약 지문이다. 목표 자유 본문, 경로, 대화나 상세 로그는 출력하지 않는다. 출력 메타데이터도 모델에 전송될 수 있으므로 외부 provider 사용 여부/전송 범위는 별도로 결정한다. 신뢰 결정은 host의 것, 계약 승인이나 사람 인증이 아니다.
 - `executionAuthority: NONE`, `currentInputs: NOT_OBSERVED`, `completion: UNAVAILABLE`. 시점 사이에 상태는 바뀔 수 있다. 과거 `ACTUAL_PASS`는 현재 파일을 다시 테스트했다는 뜻이 아니다. 기록이 없거나 결합이 맞지 않으면 실패하며 직전 성공을 돌려주지 않는다. 모델은 다른 경로·작업 ID·argv·Gate·예산을 지정하지 못한다.
 - **Claude/Codex에서 파일을 수정했다고 Harness가 그 수정을 중재하거나 기록하지 않는다.** 원본에 Harness가 통제하는 편집·테스트가 필요하면 [전용 Pi의 `code` 경로](PI_CODING.md)를 사용한다. 외부 편집 결과는 따로 허용된 사본과 [후보 대조/반영 후 Gate](SECOND_HOST.md) 절차를 이용한다. 상태 도구 자체에는 편집 기능이 없다. 별도 [RG-01 사본 편집 실험](SECOND_HOST.md)에서는 Claude의 `Read`/`Edit`, Codex의 `apply_patch` 후보가 각각 전용 Pi를 거쳐 재검증되는 것까지 확인했다. 일반 사용자의 Claude/Codex 세션이 원본에 쓰거나 Gate를 직접 실행할 수 있다는 뜻은 아니다. 일반 호스트의 shell·다른 MCP 도구·같은 UID 프로세스까지 격리하지 않는다.
-- 프로젝트 연결 해제는 해당 호스트를 닫고 운영자가 추가한 엔트리만 제거하면 된다. 작업 중단은 별도의 `vh task stop`이다. 방을 닫거나 서버가 종료돼도 승인·예산·잠금·task state를 바꾸지 않는다.
+- 프로젝트 연결 해제는 해당 호스트를 닫고 운영자가 추가한 엔트리만 제거하면 된다. 작업 중단은 별도의 `veyrix2 harness task stop`이다. 방을 닫거나 서버가 종료돼도 승인·예산·잠금·task state를 바꾸지 않는다.
 
 실험 재현(해당 고정 Linux 환경): `bash test/run-host-link.sh`. 버전/바이너리가 맞지 않으면 중단한다. 사용자 HOME 및 외부 네트워크 없이 폐기 namespace에서 새 작업/프로필을 사용한다. 실제 계정·유료 모델·Docker는 사용하지 않는다.

@@ -1,14 +1,14 @@
 # 평소 CLI에서 편집하고 종료할 때 검증하기
 
-`vh work`는 개인용 Linux/Bash 프로젝트에서 **편집 사본 → 승인된 원본 파일 → 같은 프로젝트의 테스트**를 연결한다. 예전 [상태 조회](HOST_LINK.md)나 [후보 파일 전달](SECOND_HOST.md)과 달리, 이 경로에서는 별도 Pi 세션에 변경을 다시 입력할 필요가 없다. 검증 시점은 매 도구 호출이 아니라 **CLI가 정상 종료한 뒤**다.
+`veyrix2 harness work`는 개인용 Linux/Bash 프로젝트에서 **편집 사본 → 승인된 원본 파일 → 같은 프로젝트의 테스트**를 연결한다. 예전 [상태 조회](HOST_LINK.md)나 [후보 파일 전달](SECOND_HOST.md)과 달리, 이 경로에서는 별도 Pi 세션에 변경을 다시 입력할 필요가 없다. 검증 시점은 매 도구 호출이 아니라 **CLI가 정상 종료한 뒤**다.
 
 ## 첫 등록 (작업마다 한 번)
 
-1. 원본 대신 수정 권한이 있는 작업 복사본으로 시작한다. Node 24.15.0, Bash 4 이상, 추적할 파일이 있는 지원 Git 인덱스, 고정 로컬 Docker 데몬/이미지 및 `PATH`에 신뢰하는 호스트 CLI가 필요하다. `vh`가 PATH에 없으면 아래 명령의 `vh`를 `node /절대경로/veyrix-harness/dist/src/cli.js`로 바꾼다. 전역 설치할 필요가 없다.
+1. 원본 대신 수정 권한이 있는 작업 복사본으로 시작한다. Node 24.15.0, Bash 4 이상, 추적할 파일이 있는 지원 Git 인덱스, 고정 로컬 Docker 데몬/이미지 및 `PATH`에 신뢰하는 호스트 CLI가 필요하다. 통합 설치물은 `veyrix2`만 제공한다. 독립 개발 빌드는 `veyrix2 harness` 대신 `node /절대경로/harness/dist/src/cli.js`로 실행할 수 있다.
 2. 프로젝트 `.veyrix-harness/config.json`을 검토한다. 기존 설정을 덮어쓰지 않는다. Node 내장 테스트가 있는 작은 프로젝트라면 다음 명령이 **설정 후보를 stdout에만 출력**한다. 자리표시자는 실제 경로, 이름, 소켓·데몬 ID로 바꾼다.
 
    ```bash
-   vh work config --id demo --scope src/add.mjs --test test/add.test.mjs \
+   veyrix2 harness work config --id demo --scope src/add.mjs --test test/add.test.mjs \
      --leaf 'adds two numbers' --docker-client /absolute/path/to/docker \
      --docker-socket /absolute/path/to/docker.sock --daemon-id SELECTED_DAEMON_ID
    ```
@@ -17,7 +17,7 @@
 3. 프로젝트 루트의 대화형 Bash에서 새 작업을 등록한다. `PROFILE_PARENT`는 **프로젝트 및 state 바깥의 본인 전용(0700) 디렉터리**다. `add-01` 프로필은 아직 없어야 한다. 다음 예는 `src/add.mjs`만 수정 가능하고 테스트는 문맥으로만 읽힌다.
 
    ```bash
-   vh work init --id add-01 --goal '덧셈 오류 수정' \
+   veyrix2 harness work init --id add-01 --goal '덧셈 오류 수정' \
      --profile "$PROFILE_PARENT/add-01" \
      --scope src/add.mjs --context test/add.test.mjs
    ```
@@ -36,7 +36,7 @@
 
 - 변경 없음: `NO_OBSERVED_EDIT`, Gate **미실행**. 변경 있음: 고정한 원본과 반환 목록/바이트를 대조하고, 승인된 경로별로 쓰기를 기록한 뒤 모든 Gate를 시도한다. 관측 입력과 Docker가 실제 사용한 manifest가 일치해야 결과를 연결한다. 출력되는 Gate별 `ACTUAL_PASS` / `ACTUAL_FAIL`과 evidence ID를 확인한다. PASS는 목표 달성 판정이 아니다.
 - 호스트 오류 종료, 문맥 변경, 추가/누락/링크 파일, 원본 drift 등은 가져오지 않는다. **검증 실패나 적용 도중 중단되면 이미 쓴 원본은 자동 복구하지 않는다.** 여러 파일은 하나의 트랜잭션이 아니다. 차단되면 뒤 Gate가 실행되지 않을 수 있다. 예산·기존 승인을 초기화하거나 불명 효과를 재시도하지 않는다.
-- private profile에 세션 작업방과 정상 정산 경로의 `<session-id>.json` 요약을 남긴다. 강제 종료 시 요약은 없을 수 있다. `vh task status --id add-01` / `vh task handoff --id add-01`로 같은 workspace/state의 작업 기록을 확인하고 원본 diff를 직접 검토한다. 새로운 전송이나 모델 호출은 아니다. 사본은 코드일 수 있으므로 보관 위치와 보존 기간을 직접 관리한다.
+- private profile에 세션 작업방과 정상 정산 경로의 `<session-id>.json` 요약을 남긴다. 강제 종료 시 요약은 없을 수 있다. `veyrix2 harness task status --id add-01` / `veyrix2 harness task handoff --id add-01`로 같은 workspace/state의 작업 기록을 확인하고 원본 diff를 직접 검토한다. 새로운 전송이나 모델 호출은 아니다. 사본은 코드일 수 있으므로 보관 위치와 보존 기간을 직접 관리한다.
 
 ### 수정 전후 테스트 기록만 비교하기
 
