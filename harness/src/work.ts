@@ -25,15 +25,15 @@ import { redact } from './redact.ts';
 const hosts = ['claude','codex','pi','opencode'] as const;
 type Host = typeof hosts[number];
 const textLimit=64*1024, totalLimit=2*1024*1024;
-const help=`vh work config --id PROJECT --scope FILES --test TEST_FILES --leaf TEST_NAME --docker-client FILE --docker-socket FILE --daemon-id ID
+const help=`veyrix2 harness work config --id PROJECT --scope FILES --test TEST_FILES --leaf TEST_NAME --docker-client FILE --docker-socket FILE --daemon-id ID
   [--context FILES] [--inputs EXTRA_FILES] [--workspace PROJECT]  # prints a reviewable Node test template only
-vh work init --profile NEW_PRIVATE_DIR --id TASK --goal TEXT --scope FILE[,FILE...] [--context FILE[,FILE...]]
+veyrix2 harness work init --profile NEW_PRIVATE_DIR --id TASK --goal TEXT --scope FILE[,FILE...] [--context FILE[,FILE...]]
   [--workspace PROJECT] [--config FILE] [--state-dir DIR] [--hosts claude,codex,pi,opencode]
   [--max-attempts N] [--max-mutations N] [--max-verification-ms MS] [--attempt-window-ms MS]
   Requires a reviewed Docker workspace-inputs-v2 config with pinned test inputs. Uses ALL configured Gates.
   Creates a NEW room-coding-v1 task; review before approving automatic original writes + verification.
   Source the generated activate.bash in Bash to route bare host commands ONLY at that project root.
-vh work open --profile DIR --expect PROFILE_PIN --host claude|codex|pi|opencode
+veyrix2 harness work open --profile DIR --expect PROFILE_PIN --host claude|codex|pi|opencode
   Launches your own CLI interactively in a fresh scoped copy. After clean exit, compare, import changed
   existing files and verify. No automatic rollback, multi-file transaction, global hook or sandbox.`;
 function refuse(code:string):never {throw new Rejected(code);}
