@@ -27,7 +27,7 @@ for(const sh of process.platform==='darwin'?['/bin/bash','/bin/zsh']:['/bin/bash
       const cmd='eval "$("$NODE" "$VX" harness log shell)"\neval "$("$NODE" "$VX" harness log shell)"\ncodex \'one two\' \'$(not-a-command)\' \'PRIVATE_ARG_MARKER\'';
       const r=f.run(sh,['-fc',cmd]); assert.equal(r.status,17,r.stderr); assert.equal(r.stdout,'<one two>\n<$(not-a-command)>\n<PRIVATE_ARG_MARKER>\n');assert.equal(r.stderr,'host-stderr\n');
       const h=f.rows();assert.equal(h.summary.total,1);assert.equal(h.verification,'NOT_RUN');assert.equal(h.completion,'UNAVAILABLE');
-      const [s]=h.rows; assert.equal(s.host,'codex');assert.equal(s.exitCode,17);assert.equal(s.observation,'EXIT_OBSERVED');assert.equal(s.finding,null);
+      const [s]=h.rows; assert.equal(s.host,'codex');assert.equal(s.assistObservation,'NOT_OBSERVED');assert.equal(s.exitCode,17);assert.equal(s.observation,'EXIT_OBSERVED');assert.equal(s.finding,null);
       assert.equal(f.run(sh,['-fc',cmd.replace('\ncodex ', '\ncommand codex ')]).status,17);assert.equal(f.rows().summary.total,1);
       const note=f.run(process.execPath,[cli,'harness','log','feedback',s.id,'rework','--note'],'Improve the acceptance test.\n');assert.equal(note.status,0,note.stderr);
       assert.equal(f.rows().rows[0].note,'Improve the acceptance test.');assert.equal(f.rows().summary.findings.rework,1);assert.equal(f.log('feedback',s.id,'useful').status,2);
@@ -41,7 +41,7 @@ for(const sh of process.platform==='darwin'?['/bin/bash','/bin/zsh']:['/bin/bash
 }
 test('no invented end; invalid or duplicate reviews are refused; recording errors do not block the host',{skip:!posix},()=>{
   const f=fixture();try {
-    const id=f.log('begin','pi').stdout.trim();assert.equal(f.rows().rows[0].observation,'END_NOT_OBSERVED');assert.equal(f.rows().rows[0].exitCode,null);
+    const id=f.log('begin','pi').stdout.trim();assert.equal(f.rows().rows[0].assistObservation,'NOT_OBSERVED');assert.equal(f.rows().rows[0].observation,'END_NOT_OBSERVED');assert.equal(f.rows().rows[0].exitCode,null);
     assert.equal(f.log('feedback',id,'useful').status,2);assert.equal(f.log('end',id,'0').status,0);assert.equal(f.log('end',id,'1').status,2);
     assert.equal(f.rows().rows[0].exitCode,0);assert.equal(f.rows().verification,'NOT_RUN');
     for(const [args,input] of [[['feedback',id,'unknown'],''],[['feedback',id,'rework','--note'],'x'.repeat(241)],[['feedback',id,'rework','--note'],'\u001b[2J'],[['end','../bad','0'],'']] as const) {

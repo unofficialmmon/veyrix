@@ -23,20 +23,23 @@ library (this repository, one per user, synced across PCs)
 
 Install **one prebuilt Veyrix package** with Node.js 22+ and npm. Use your usual user-owned npm prefix. No source checkout, TypeScript build, Docker, or separate recorder is needed. Git is used by Skill library workflows, not by session logging.
 
-For this release candidate, sign in to GitHub, open the [release branch's CI runs](https://github.com/unofficialmmon/veyrix/actions/workflows/ci.yml?query=branch%3Arelease%2Fcli-alpha1), and select a successful push. Under **Artifacts**, download **`veyrix-cli-2.0.0-alpha.1.tgz`**. This is the complete Veyrix package, not the repository's **Code → Download ZIP**. CI artifacts expire; a branch push is not a GitHub Release. Install the `.tgz` **without extracting it**. For example, on macOS:
+Once this candidate is pushed, sign in to GitHub, open the [release branch's CI runs](https://github.com/unofficialmmon/veyrix/actions/workflows/ci.yml?query=branch%3Arelease%2Fcli-alpha2), and select a successful push. Under **Artifacts**, download **`veyrix-cli-2.0.0-alpha.2.tgz`**. This is the complete Veyrix package, not the repository's **Code → Download ZIP**. CI artifacts expire; a branch push is not a GitHub Release. Install the `.tgz` **without extracting it**. For example, on macOS:
 
 ```sh
-npm install --global --ignore-scripts "$HOME/Downloads/veyrix-cli-2.0.0-alpha.1.tgz"
-veyrix2 --version  # 2.0.0-alpha.1
+npm install --global --ignore-scripts "$HOME/Downloads/veyrix-cli-2.0.0-alpha.2.tgz"
+veyrix2 --version  # 2.0.0-alpha.2
 ```
 
-On **macOS/zsh** (or Linux/Bash), session recording is optional. Review `veyrix2 harness log shell`, then activate it in your normal terminal:
+On **macOS/zsh** or Linux/Bash, opt into intervention history in a fresh terminal. Inspect `veyrix2 harness log shell --assist` before evaluating its output:
 
 ```sh
-eval "$(veyrix2 harness log shell)"
-codex                        # or pi / claude; normal project, prompts and terminal
-veyrix2 harness log history  # after exit, in the same launch directory
+eval "$(veyrix2 harness log shell --assist)"
+pi                              # or claude / codex (review Veyrix's hooks in /hooks once)
+veyrix2 harness log review      # after exit: original request ID, rule, model tool, decision, observed reply status
+veyrix2 harness log improvements # possible misses and your notes in this launch directory
 ```
+
+Use `--assist --excerpts` instead **only if you want short request/reply text stored locally**. The legacy `shell` without `--assist` records launches, not interventions. See the [cross-host guide](cli/README.md#review-an-intervention-across-pi-codex-and-claude-code) for rule coverage, original sessions and feedback. No separate recorder.
 
 For future terminals, add only the activation line to your own shell startup file if desired. Installation does not modify it. [Feedback, privacy and disconnection](cli/README.md#local-sessions-on-macos-and-linux). Only the **Gate verifier** requires Linux and Node 24.15.0.
 

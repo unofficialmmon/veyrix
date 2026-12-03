@@ -22,6 +22,44 @@ Once the connection works, optionally add the `eval` line to your own `~/.zshrc`
 
 After a session, use `veyrix2 harness log feedback ID rework --note` to enter one optional **non-sensitive** observation (use an actual ID from history). Use `history --json` under `veyrix2 harness log` for the last 50 starts and their finding counts. The logger stores the host, times, observed exit code and optional feedback privately under `~/.veyrix-session-log/`. It does not upload data, scan host profiles, or collect arguments, conversations, terminal output or source. Unobserved exits are unknown. Exit 0 is not a Gate result.
 
+### Review an intervention across Pi, Codex and Claude Code
+
+**One connection for normal interactive launches.** In a fresh zsh/Bash, replace the old activation line (do not append a second one). Inspect `veyrix2 harness log shell --assist` first. Use one of:
+
+```sh
+eval "$(veyrix2 harness log shell --assist)"             # rule, host/turn IDs, tool names, decisions, Stop observation
+# OR, to see your original wording and the model's visible reply after exit:
+eval "$(veyrix2 harness log shell --assist --excerpts)"  # also stores at most 180 characters of each locally
+```
+
+Run bare `pi`, `codex` or `claude` from the project as usual. For Codex, open **`/hooks`** on first use, inspect and trust the four Veyrix command hooks (prompt, pre-tool, post-tool, stop) if appropriate. **Do not bypass hook trust.** A managed policy or a declined hook can leave all or part of a turn unobserved. Claude receives session-only settings; Codex receives session flags. Veyrix does not write host settings or approval records. Only enable hooks from an installation you trust; review them after updates. The wrappers also support `codex resume ID`, `claude --resume ID` and the Pi forms below. Flags such as `--version`, batch mode, aliases/functions and GUI sessions do not automatically load this adapter.
+
+**What the rule actually does:** a complete opening line such as “리뷰만 해줘.”, “검토만 해줘”, “코드는 수정하지 말고 검토만 해줘”, “파일은 수정하지 마세요”, “Review only” or “Do not edit files” declares a review-only request. Put details on subsequent lines. A direct Pi `edit/write`, Claude `Edit/Write`, or Codex `apply_patch` in that same request receives a denial explaining what the user asked for and suggesting a finding instead. Other requests are not automatically restricted. A looser review-related phrase plus an observed edit becomes a **candidate for human review**, not a block or bug verdict. The scope is not a sandbox: shell commands, MCP, subagents, other tools and arbitrary semantic intent are not covered.
+
+**After closing the host**, in the same launch directory:
+
+```sh
+veyrix2 harness log review                  # most recent launch, or review ID [--json] for a specific one
+veyrix2 harness log history                 # find another launch ID
+veyrix2 harness log missed ID TURN          # paste IDs from review, type a non-sensitive local note
+veyrix2 harness log review ID --original /path/to/session.jsonl  # optional Claude/Codex native result check
+veyrix2 harness log improvements            # recent 50 launches: observed requests, operator notes and potential misses
+```
+
+Each request points back to the native session and its request ID. The review separates what the user asked, what direct editing tool the model called, what Veyrix decided, and the last observed Stop/reply. If a hook or reply was not observed it stays unknown. A Codex/Claude `DENY_REQUESTED` is the hook's decision, **not proof of delivery**. To check delivery, explicitly select the host's original local JSONL with `--original FILE`. Veyrix matches the session ID, tool-call ID digest and per-decision nonce in a native tool result, not a model's assertion. `MATCHED` means the denial is present in that result; `NOT_CONFIRMED` does not mean it never happened. The read-only check accepts one user-owned regular file (no final symlink, not group/world writable, maximum 16 MiB); it does not import messages. Pi confirms its nonce in the final native tool error in-session instead. The local records are not authenticated, tamper-proof audit logs. They do not prove a successful task, test, or the effect of Veyrix on model quality. Keep the normal host transcript for full context. Veyrix never follows a hook's transcript path. Optional excerpts and improvement notes may contain sensitive text: use metadata-only mode when appropriate. They are private local records, not redacted, encrypted, uploaded, or automatically deleted. Pi also has the native branch review below.
+
+### Pi: what did Veyrix do in the original conversation?
+
+Plain `log shell` only counts launches. It does not intervene. To opt into the **failed edit advice** rule, replace (do not append to) the activation line with `eval "$(veyrix2 harness log shell --pi-assist)"` and start a fresh shell. This does not install a global Pi extension. Bare `pi`, `pi -r` / `pi --resume`, and `pi --session ID` load the packaged extension; other invocations (including `pi --version`), Codex and Claude keep their original behavior. A Pi status indicator shows when the rule is loaded.
+
+When a **direct Pi edit tool reports an error**, Veyrix adds a recovery hint to the error returned to the model. It does not edit the file, override a permission failure, or trigger an extra model call. In the original conversation:
+
+- `/veyrix-review`: display the last five user requests on the **current session branch**, excerpts of visible model replies, tool requests/results, confirmed hints and subsequent successful edits on the same literal path. Confirmation requires both a Veyrix event and the matching text in the final tool result. A later edit success says nothing about task completion, test results or causation.
+- `/veyrix-missed <non-sensitive note>`: attach a local improvement suggestion to the most recent request. It is not an authenticated bug finding or a message to the model. Review it in the same report.
+- After exit, `veyrix2 harness log history` shows the number of hints observed **in that invocation** and the native Pi session ID. Reopen it with the indicated command in an assist-enabled shell. Disabled, old or unlinked launches show **not observed**, not zero interventions. If an old Pi conversation still exists, select it with `pi --resume`; a failed edit without a matching receipt is only a possible missed opportunity, not proof of an inactive or defective harness.
+
+In the Pi-only mode, Veyrix does not copy conversation text into its shell log or scan host profiles. Original text excerpts are shown locally on request. Recovery hints go to Pi's already-configured model in the normal tool result. Veyrix metadata and explicit improvement notes are stored in Pi's own session; notes use Pi custom entries excluded from model context. The Pi-only shell index contains IDs, not messages. In the separate `--assist` mode above, Pi decisions and explicit missed notes also appear in the cross-host review. Request/reply excerpts are copied there only with `--excerpts`.
+
 ## Screens (V2)
 
 Run in a terminal:

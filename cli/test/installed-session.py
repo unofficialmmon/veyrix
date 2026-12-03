@@ -35,6 +35,16 @@ with tempfile.TemporaryDirectory(prefix='veyrix-install-') as tmp:
     rows = history()['rows']; assert len(rows) == 3 and {r['host']:r['exitCode'] for r in rows} == {'pi':0,'codex':1,'claude':2}
     run(*journal,'feedback',rows[0]['id'],'rework'); h=history()
     assert h['summary']['findings']['rework'] == 1 and h['verification'] == 'NOT_RUN'
+    # Native shell passes only session-local options to bare hosts. This checks quoting
+    # and environment on the actual OS shell; the separate host fixtures exercise the real APIs.
+    for name in ('pi','codex','claude'):
+        (hosts/name).write_text('#!/usr/bin/env node\nconsole.log(JSON.stringify([process.argv.slice(2),!!process.env.VEYRIX_ASSIST_LAUNCH,process.env.VEYRIX_ASSIST_EXCERPTS]))\n')
+        setup='eval "$(veyrix2 harness log shell --assist --excerpts)"; '
+        args,linked,excerpts=json.loads(run(shell,'-fc',setup+name));assert linked and excerpts=='1'
+        if name=='pi': assert args[0]=='-e' and Path(args[1]).is_file()
+        elif name=='claude': assert args[0]=='--settings' and set(json.loads(args[1])['hooks'])=={'UserPromptSubmit','PreToolUse','PostToolUse','Stop'}
+        else: assert args[::2]==['-c']*4 and all(v.startswith('hooks.') for v in args[1::2])
+        assert json.loads(run(shell,'-fc',setup+name+' --version'))==[['--version'],False,None]
     if sys.platform == 'darwin': run('veyrix2','harness','inspect',code=2)
     run(sys.executable,Path(__file__).with_name('session-log-tty.py').resolve(),*journal)
     assert not any(project.iterdir()) and not (home/'.zshrc').exists()

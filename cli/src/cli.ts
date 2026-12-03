@@ -11,7 +11,7 @@ import { gitRoot } from "./project.js";
 import { status, statusText } from "./status.js";
 import { evalCommand, globalCommand, libraryCommand, migrateCommand, scorecardCommand, shareCommand, syncCommand, usageCommand } from "./libcli.js";
 
-export const VERSION = "2.0.0-alpha.1";
+export const VERSION = "2.0.0-alpha.2";
 
 interface Args { cmd: string; rest: string[]; flags: Map<string, string[]>; bools: Set<string> }
 
