@@ -21,16 +21,28 @@ library (this repository, one per user, synced across PCs)
 
 ## Install
 
-Node.js 22 or later and Git are required.
+Install **one prebuilt Veyrix package** with Node.js 22+ and npm. Use your usual user-owned npm prefix. No source checkout, TypeScript build, Docker, or separate recorder is needed. Git is used by Skill library workflows, not by session logging.
+
+For this release candidate, sign in to GitHub, open the [release branch's CI runs](https://github.com/unofficialmmon/veyrix/actions/workflows/ci.yml?query=branch%3Arelease%2Fcli-alpha1), and select a successful push. Under **Artifacts**, download **`veyrix-cli-2.0.0-alpha.1.tgz`**. This is the complete Veyrix package, not the repository's **Code → Download ZIP**. CI artifacts expire; a branch push is not a GitHub Release. Install the `.tgz` **without extracting it**. For example, on macOS:
 
 ```sh
-git clone https://github.com/unofficialmmon/veyrix.git
-cd veyrix/cli
-npm ci --ignore-scripts && npm run build
-npm install -g .      # puts `veyrix2` on PATH
+npm install --global --ignore-scripts "$HOME/Downloads/veyrix-cli-2.0.0-alpha.1.tgz"
+veyrix2 --version  # 2.0.0-alpha.1
 ```
 
-This source build installs the Skill CLI only. For **one tarball with both commands**, build on Linux with Node **24.15.0**. From the repository root:
+On **macOS/zsh** (or Linux/Bash), session recording is optional. Review `veyrix2 harness log shell`, then activate it in your normal terminal:
+
+```sh
+eval "$(veyrix2 harness log shell)"
+codex                        # or pi / claude; normal project, prompts and terminal
+veyrix2 harness log history  # after exit, in the same launch directory
+```
+
+For future terminals, add only the activation line to your own shell startup file if desired. Installation does not modify it. [Feedback, privacy and disconnection](cli/README.md#local-sessions-on-macos-and-linux). Only the **Gate verifier** requires Linux and Node 24.15.0.
+
+### Build from source (maintainers)
+
+To reproduce the integrated package on Linux with Node **24.15.0**, from the repository root:
 
 ```sh
 npm --prefix harness ci --ignore-scripts
@@ -45,6 +57,8 @@ prefix=$(mktemp -d)
 npm install --global --prefix "$prefix" --ignore-scripts "./veyrix-cli-$(node -p 'require("./package.json").version').tgz"
 "$prefix/bin/veyrix2" harness --help
 ```
+
+For a release, use the `veyrix-cli-<version>.tgz` artifact from the **successful `push` CI run of the exact `main` commit** to be tagged. That run installs the same `.tgz` on Linux and macOS. Attach that file to the matching `v<package version>` GitHub Release without rebuilding it. CI itself has read-only repository permissions and does not publish a release. Do not publish this private npm package to a registry.
 
 The tarball exposes only `veyrix2`. Replace `vh <args>` in external scripts with `veyrix2 harness <args>`. Do not rename Pi's `/vh` command, `vh_verify` tool, flags, or stored records. The Harness runtime restriction does not apply to ordinary `veyrix2` commands. For rollback, select the previous CLI prefix and standalone Harness build; keep the same evidence directory. Pending tasks are not resumed, and old readers do not support tasks created with the new v2 ownership profile. No automatic migration, release or uninstall is required.
 

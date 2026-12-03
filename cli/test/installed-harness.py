@@ -6,6 +6,7 @@ import pty
 import select
 import signal
 import subprocess
+import sys
 import tarfile
 import tempfile
 import time
@@ -24,11 +25,15 @@ with tempfile.TemporaryDirectory(prefix='veyrix-pack-') as work:
         assert p.returncode == code, (argv, p.returncode, p.stdout[-1024:], p.stderr[-1024:])
         return p.stdout
 
-    run('npm', 'pack', '--ignore-scripts', '--pack-destination', root, cwd=cli)
-    tarball, = root.glob('*.tgz')
+    if sys.argv[1:]:
+        asset, = sys.argv[1:]; tarball = Path(asset).resolve(strict=True)
+    else:
+        run('npm', 'pack', '--ignore-scripts', '--pack-destination', root, cwd=cli)
+        tarball, = root.glob('*.tgz')
     with tarfile.open(tarball) as tar:
         manifest = json.load(tar.extractfile('package/package.json'))
         assert manifest['bin'] == {'veyrix2': 'dist/src/cli.js'}
+        assert {'package/tools/session-log.mjs','package/dist/LICENSE'} <= set(tar.getnames())
         assert not any('/node_modules/' in p or '/test/' in p and not '/examples/' in p for p in tar.getnames())
     run('npm', 'install', '--global', '--prefix', prefix, '--ignore-scripts', '--no-audit', '--no-fund', tarball)
     binary = prefix/'bin/veyrix2'

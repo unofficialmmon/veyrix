@@ -1,6 +1,6 @@
 {
   "name": "veyrix-cli",
-  "version": "2.0.0-alpha.0",
+  "version": "2.0.0-alpha.1",
   "description": "Veyrix 2: personal Skill library and per-project deployment for coding agents",
   "license": "MIT",
   "private": true,
@@ -10,7 +10,9 @@
   },
   "files": [
     "dist/src",
-    "dist/harness"
+    "dist/harness",
+    "dist/LICENSE",
+    "tools/session-log.mjs"
   ],
   "engines": {
     "node": ">=22"

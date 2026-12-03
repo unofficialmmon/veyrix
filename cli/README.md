@@ -5,7 +5,22 @@ TypeScript rewrite described in [docs/REDESIGN.md](../docs/REDESIGN.md). It repl
 
 ## Optional Harness command
 
-The [integrated tarball](../README.md#install) provides `veyrix2 harness --help` on Linux with Node 24.15.0. It has no `vh` bin. A standalone CLI build keeps all Skill commands and the no-argument TUI; it prints installation guidance only when `harness` is requested. Harness receives the arguments after `harness` unchanged. `veyrix2 harness verify` does not perform a Skill evaluation, `sync`, or task approval.
+The [integrated tarball](../README.md#install) provides `veyrix2 harness --help` on Linux with Node 24.15.0. It has no `vh` bin. The same package provides `veyrix2 harness log` on macOS and Linux with Node 22+. A CLI-only source build also supports logging; only the Gate verifier requires the integrated build. `veyrix2 harness verify` does not perform a Skill evaluation, `sync`, or task approval.
+
+## Local sessions on macOS and Linux
+
+Use the [standard Veyrix installation](../README.md#install), not a separate script. In a trusted zsh or Bash terminal:
+
+```sh
+veyrix2 harness log shell          # inspect the shell functions before evaluating them
+eval "$(veyrix2 harness log shell)"
+codex                              # or pi / claude; even --version counts as an invocation
+veyrix2 harness log history        # same launch folder after the host exits
+```
+
+Once the connection works, optionally add the `eval` line to your own `~/.zshrc` or `~/.bashrc` for future terminals. Existing aliases/functions are not replaced. `command codex` bypasses the wrapper once. Remove the optional line and start a new terminal to disconnect. Already-open sessions and GUI clients are not recorded.
+
+After a session, use `veyrix2 harness log feedback ID rework --note` to enter one optional **non-sensitive** observation (use an actual ID from history). Use `history --json` under `veyrix2 harness log` for the last 50 starts and their finding counts. The logger stores the host, times, observed exit code and optional feedback privately under `~/.veyrix-session-log/`. It does not upload data, scan host profiles, or collect arguments, conversations, terminal output or source. Unobserved exits are unknown. Exit 0 is not a Gate result.
 
 ## Screens (V2)
 
