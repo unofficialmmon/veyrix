@@ -14,6 +14,7 @@ const help = `veyrix2 harness log — macOS/Linux 로컬 CLI 세션 기록 (Node
   eval "$(veyrix2 harness log shell)"           # zsh/Bash 현재 셸에서만 연결
   eval "$(veyrix2 harness log shell --pi-assist)" # 선택: 새 셸에서 Pi edit 실패 조언 및 원본 /veyrix-review 연결
   eval "$(veyrix2 harness log shell --assist)"  # 세 호스트, 검토만 요청의 직접 편집 방지. Codex는 /hooks 승인 필요
+  veyrix2 harness log disconnect               # 설치 시 등록한 zsh 블록만 해제, 다음 터미널부터 적용
   shell --assist --excerpts                    # 선택: 요청·관측된 응답 발췌 최대 180자 로컬 저장
   veyrix2 harness log review [ID] [--json]     # 원본 요청별 개입·후속 응답, 기본은 최근 실행
   veyrix2 harness log review ID --original FILE [--json] # 선택한 Claude/Codex 원본 JSONL 한 파일의 도구 결과 대조
@@ -25,7 +26,7 @@ const help = `veyrix2 harness log — macOS/Linux 로컬 CLI 세션 기록 (Node
   FINDING: ${findings.join(' | ')}
   저장: ~/.veyrix-session-log/<시작 폴더 지문>/ · 전송 없음 · 검토자 미인증
   기본은 시작·종료 메타데이터만. --assist는 요청별 규칙·도구명·판정, --excerpts는 짧은 본문도 기록. 종료 0도 Gate PASS가 아닙니다.
-  command codex 등으로 한 번 우회. 새 셸에서는 다시 연결해야 합니다.`;
+  command codex 등으로 한 번 우회. 자동 연결 설치를 선택하지 않았다면 새 셸에서 다시 연결하세요.`;
 
 const refuse = message => { throw new Error(message); };
 const missing = e => e?.code === 'ENOENT';
@@ -34,11 +35,14 @@ const self = fileURLToPath(import.meta.url);
 
 // The shell, not a Node subprocess, launches the host. No PTY proxy, pipes, argv capture or signal forwarding.
 async function shell(mode, excerpts) {
-  const all=mode==='--assist', piAssist=all || mode==='--pi-assist';
+  const installed=mode==='--installed-assist', all=installed || mode==='--assist', piAssist=all || mode==='--pi-assist';
   const native=all ? await import('./native-assist.mjs') : null;
   const extension = quote(join(dirname(self),'pi-assist.mjs'));
   const logger = `${quote(process.execPath)} ${quote(self)}`;
-  return hosts.map(host => `if command -v ${host} >/dev/null 2>&1 && ! alias ${host} >/dev/null 2>&1 && ! typeset -f ${host} >/dev/null 2>&1; then
+  // A previous documented activation may run earlier in .zshrc. Upgrade only a
+  // function emitted in *this shell* and still identical, never a user's replacement.
+  const prior = host => installed ? ` || { [ -n "\${_veyrix_legacy_${host}-}" ] && [ "$(typeset -f ${host})" = "\${_veyrix_legacy_${host}-}" ]; }` : '';
+  return hosts.map(host => `if command -v ${host} >/dev/null 2>&1 && ! alias ${host} >/dev/null 2>&1 && { ! typeset -f ${host} >/dev/null 2>&1${prior(host)}; }; then
   function ${host} {
     local _vx_id _vx_rc
     _vx_id=$(${logger} begin ${host}) || _vx_id=''
@@ -51,8 +55,8 @@ async function shell(mode, excerpts) {
     fi\n    ` : ''}if command ${host} "$@"; then _vx_rc=0; else _vx_rc=$?; fi
     if [ -n "$_vx_id" ]; then ${logger} end "$_vx_id" "$_vx_rc" || :; fi
     return "$_vx_rc"
-  }
-${all?`elif alias ${host} >/dev/null 2>&1 || typeset -f ${host} >/dev/null 2>&1; then
+  }${all ? '' : `\n  _veyrix_legacy_${host}=$(typeset -f ${host})`}
+${all && !installed?`elif alias ${host} >/dev/null 2>&1 || typeset -f ${host} >/dev/null 2>&1; then
   printf '%s\\n' 'Veyrix: ${host}의 기존 별칭/함수를 유지했습니다. 연결 모드를 바꾸려면 시작 파일의 기존 활성화 줄을 바꾸고 새 셸을 여세요.' >&2
 `:''}fi`).join('\n');
 }
@@ -160,6 +164,8 @@ export async function sessionLog(args) {
     const [action, id, value] = args;
     if (!args.length || (args.length === 1 && action === '--help')) { console.log(help); return 0; }
     if (!['darwin','linux'].includes(process.platform)) refuse('SESSION_LOG_REQUIRES_MACOS_OR_LINUX');
+    if (action === 'disconnect' && args.length === 1) { console.log('Veyrix zsh: '+(await import('./install-assist.mjs')).updateRegistration(false)); return 0; }
+    if (action === 'shell' && id === '--installed-assist' && args.length === 2) { console.log(await shell(id,false)); return 0; }
     if (action === 'shell' && (args.length===1 || (args.length===2 && ['--pi-assist','--assist'].includes(id)) || (args.length===3 && id==='--assist' && value==='--excerpts'))) {console.log(await shell(id,!!value));return 0;}
     if(action==='host-hook' && args.length===2) {await (await import('./native-assist.mjs')).hook(id,io);return 0;}
     if(action==='improvements' && args.length===1) {

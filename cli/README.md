@@ -9,7 +9,17 @@ The [integrated tarball](../README.md#install) provides `veyrix2 harness --help`
 
 ## Local sessions on macOS and Linux
 
-Use the [standard Veyrix installation](../README.md#install), not a separate script. In a trusted zsh or Bash terminal:
+### Automatic zsh connection
+
+Use the [Mac automatic install](../README.md#mac-install-with-automatic-assist) to register all three adapters when installing the single global package. The explicit `VEYRIX_INSTALL_ASSIST=zsh` applies **only to that installation**; do not export it in your profile. No startup setup command follows. Fresh interactive zsh terminals load a marked block at the end of `~/.zshrc`. It uses the absolute Node and installed module, not the current project's PATH, and does not start a host at login. The session defaults remain local, with excerpts off. No shell or host setting is changed by a fresh passive installation, `npm ci` or `--ignore-scripts`.
+
+Existing aliases and user functions win. A prior manual metadata-only/Pi-only activation using the newly installed CLI can be upgraded **in memory** if its function is unchanged. An existing explicit full-assist mode (including excerpts) is left alone. `veyrix2 harness log disconnect` removes only the unchanged managed block. It restores any pre-existing manual setup on the **next** terminal, not necessarily an unwrapped host. Local records are never deleted. Re-running the automatic install with a new user-owned prefix updates the unchanged block. Disconnect **before** removing the package. Plain npm uninstall does not run a disconnect hook; a leftover block skips a missing executable/module.
+
+Supported: interactive zsh reading the ordinary user-owned `~/.zshrc`, with existing hosts on PATH there. A symlinked, hard-linked, unsafe, customized marked or oversized rc file is refused. No sudo, shared/writable installation paths or alternate `ZDOTDIR`. A startup file that exits early, changes ZDOTDIR internally or disables rc files can prevent loading. Veyrix never executes the user's rc to discover that configuration; registration is not proof that a host received a hook. To diagnose, use a new zsh and `type pi`; inspect `review` for actual observations.
+
+### Manual connection for a single shell
+
+Use this alternative after a passive installation, in a trusted zsh or Bash terminal:
 
 ```sh
 veyrix2 harness log shell          # inspect the shell functions before evaluating them
@@ -24,7 +34,7 @@ After a session, use `veyrix2 harness log feedback ID rework --note` to enter on
 
 ### Review an intervention across Pi, Codex and Claude Code
 
-**One connection for normal interactive launches.** In a fresh zsh/Bash, replace the old activation line (do not append a second one). Inspect `veyrix2 harness log shell --assist` first. Use one of:
+**After the automatic Mac installation, skip the activation commands below.** For a manual connection instead, in a fresh zsh/Bash replace the old activation line (do not append a second one). Inspect `veyrix2 harness log shell --assist` first. Use one of:
 
 ```sh
 eval "$(veyrix2 harness log shell --assist)"             # rule, host/turn IDs, tool names, decisions, Stop observation

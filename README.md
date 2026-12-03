@@ -23,25 +23,30 @@ library (this repository, one per user, synced across PCs)
 
 Install **one prebuilt Veyrix package** with Node.js 22+ and npm. Use your usual user-owned npm prefix. No source checkout, TypeScript build, Docker, or separate recorder is needed. Git is used by Skill library workflows, not by session logging.
 
-Once this candidate is pushed, sign in to GitHub, open the [release branch's CI runs](https://github.com/unofficialmmon/veyrix/actions/workflows/ci.yml?query=branch%3Arelease%2Fcli-alpha2), and select a successful push. Under **Artifacts**, download **`veyrix-cli-2.0.0-alpha.2.tgz`**. This is the complete Veyrix package, not the repository's **Code → Download ZIP**. CI artifacts expire; a branch push is not a GitHub Release. Install the `.tgz` **without extracting it**. For example, on macOS:
+For this candidate, download **`veyrix-cli-2.0.0-alpha.3.tgz`** from the artifacts of a successful [release branch CI run](https://github.com/unofficialmmon/veyrix/actions/workflows/ci.yml?query=branch%3Arelease%2Fcli-alpha3). Sign in to GitHub. Install the tarball as downloaded; do not unpack it or use the repository ZIP.
 
-```sh
-npm install --global --ignore-scripts "$HOME/Downloads/veyrix-cli-2.0.0-alpha.2.tgz"
-veyrix2 --version  # 2.0.0-alpha.2
+### Mac: install with automatic assist
+
+Choose this installation if you want ordinary **`pi`, `codex` and `claude`** launches in new zsh terminals to use Veyrix. This is one installation, not a second recorder or a command to run per project. Using your existing **user-owned** Node/npm installation, without sudo:
+
+```zsh
+pkg="$HOME/Downloads/veyrix-cli-2.0.0-alpha.3.tgz"
+VEYRIX_INSTALL_ASSIST=zsh npm install -g --foreground-scripts --allow-scripts="file:$pkg" "$pkg"
 ```
 
-On **macOS/zsh** or Linux/Bash, opt into intervention history in a fresh terminal. Inspect `veyrix2 harness log shell --assist` before evaluating its output:
+Look for **`Veyrix zsh: REGISTERED`** or **`ALREADY_REGISTERED`**. The scoped [npm allow-scripts option](https://docs.npmjs.com/cli/v12/commands/npm-install#allow-scripts) names the downloaded file, not every dependency. If npm blocks install scripts, the CLI can still be installed **without** registration; a package version alone is not confirmation. Do not disable organization-wide trust controls.
+
+Open a **new terminal**, enter your project and launch a host as usual. No `eval`, manual shell-file edit, per-request prefix or project setup. For Codex, review and trust the Veyrix commands in **`/hooks`** on first use; installation never approves them. After exit, use `veyrix2 harness log review` in the same directory. Request/reply excerpts are off. This does not attach to an existing session or a GUI.
+
+To undo only the automatic connection, run **`veyrix2 harness log disconnect`** before uninstalling, then open a new terminal. Your previous shell setup and local history remain. See [zsh registration and its limits](cli/README.md#automatic-zsh-connection).
+
+### Install without a connection
 
 ```sh
-eval "$(veyrix2 harness log shell --assist)"
-pi                              # or claude / codex (review Veyrix's hooks in /hooks once)
-veyrix2 harness log review      # after exit: original request ID, rule, model tool, decision, observed reply status
-veyrix2 harness log improvements # possible misses and your notes in this launch directory
+npm install --global --ignore-scripts "$HOME/Downloads/veyrix-cli-2.0.0-alpha.3.tgz"
 ```
 
-Use `--assist --excerpts` instead **only if you want short request/reply text stored locally**. The legacy `shell` without `--assist` records launches, not interventions. See the [cross-host guide](cli/README.md#review-an-intervention-across-pi-codex-and-claude-code) for rule coverage, original sessions and feedback. No separate recorder.
-
-For future terminals, add only the activation line to your own shell startup file if desired. Installation does not modify it. [Feedback, privacy and disconnection](cli/README.md#local-sessions-on-macos-and-linux). Only the **Gate verifier** requires Linux and Node 24.15.0.
+A fresh passive install does not touch startup files; it does not revoke a previously registered connection. Manual per-shell activation remains available on macOS/Linux. See the [cross-host guide](cli/README.md#review-an-intervention-across-pi-codex-and-claude-code). Only the **Gate verifier** requires Linux and Node 24.15.0.
 
 ### Build from source (maintainers)
 

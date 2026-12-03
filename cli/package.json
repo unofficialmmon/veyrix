@@ -1,6 +1,6 @@
 {
   "name": "veyrix-cli",
-  "version": "2.0.0-alpha.2",
+  "version": "2.0.0-alpha.3",
   "description": "Veyrix 2: personal Skill library and per-project deployment for coding agents",
   "license": "MIT",
   "private": true,
@@ -12,6 +12,7 @@
     "dist/src",
     "dist/harness",
     "dist/LICENSE",
+    "tools/install-assist.mjs",
     "tools/session-log.mjs",
     "tools/pi-assist.mjs",
     "tools/native-assist.mjs",
@@ -21,6 +22,7 @@
     "node": ">=22"
   },
   "scripts": {
+    "postinstall": "node tools/install-assist.mjs",
     "build": "tsc -p tsconfig.json",
     "build:integrated": "npm run build && npm --prefix ../harness run build && node scripts/stage-harness.mjs",
     "typecheck": "tsc -p tsconfig.json --noEmit",
