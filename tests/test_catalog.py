@@ -62,7 +62,7 @@ class FixtureCase(unittest.TestCase):
 class RealCatalogTests(unittest.TestCase):
     def test_real_catalog_integrity_and_migration(self):
         out = checker.check(REPO)
-        self.assertEqual(out['skills'], 220)
+        self.assertEqual(out['skills'], 221)
         self.assertEqual(out['registered'], 10)
         self.assertEqual(out['migration'], {'KEEP': 43, 'DEFER': 3, 'EXCLUDE': 49})
         self.assertEqual(out['conflicts'], 7)
@@ -73,12 +73,23 @@ class RealCatalogTests(unittest.TestCase):
         global_skills = read_json(REPO / 'global.json')['skills']
         kit_skills = {skill for kit in (REPO / 'kits').glob('*.json')
                       for skill in read_json(kit)['skills']}
-        for name in ('style-guide', 'non-autoregressive-writing-pass', 'grammar-checker', 'brand-voice'):
+        for name in ('style-guide', 'non-autoregressive-writing-pass', 'grammar-checker', 'brand-voice',
+                     'humanizer-ko'):
             with self.subTest(name=name):
                 record = read_json(REPO / 'sources' / f'{name}.json')
                 self.assertEqual(record['id'], name)
                 self.assertNotIn(name, global_skills)
                 self.assertNotIn(name, kit_skills)
+
+    def test_humanizer_ko_is_a_runtime_only_snapshot(self):
+        record = read_json(REPO / 'sources/humanizer-ko.json')
+        self.assertFalse(record['updatable'])  # a whole-repository update would import plugins and scripts
+        self.assertEqual(set(record['files']), {
+            'LICENSE.source.txt', 'SKILL.md', 'agents/openai.yaml',
+            'references/academic-papers.md', 'references/spoken-scripts.md',
+        })
+        for path, sha in record['files'].items():
+            self.assertEqual(hashlib.sha256((REPO / 'skills/humanizer-ko' / path).read_bytes()).hexdigest(), sha)
 
     def test_byte_count_covers_every_snapshot(self):
         actual = sum(p.stat().st_size for p in (REPO / 'skills').rglob('*') if p.is_file())

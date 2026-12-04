@@ -480,6 +480,18 @@
         "BODY_TOKENS"
       ]
     },
+    "humanizer-ko": {
+      "behavior": "NOT_RUN",
+      "metrics": {
+        "body_lines": 489,
+        "body_tokens_estimate": 5483,
+        "description_chars": 314
+      },
+      "static": "WARN",
+      "warnings": [
+        "BODY_TOKENS"
+      ]
+    },
     "impeccable": {
       "behavior": "NOT_RUN",
       "metrics": {

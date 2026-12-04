@@ -3024,6 +3024,35 @@
         "upstreamPath": "SKILL.md"
       }
     },
+    "humanizer-ko": {
+      "files_git_blob": {
+        "LICENSE.source.txt": "9dc5bd785281f76229be16f0b0ece69aaeb2ead4",
+        "SKILL.md": "f0b31380c59d33efaf74ca4e50cd2dce1d7f1dc3",
+        "agents/openai.yaml": "ea1c93e819d46be5b57eb320759ce86a54153bc8",
+        "references/academic-papers.md": "4cc823f07c1b935a5d4028e71e059e8fb40e110f",
+        "references/spoken-scripts.md": "a46fe92519e6f7c0d61191cafec49bb5257b70aa"
+      },
+      "host_runtime": "NOT_RUN",
+      "limitations": [
+        "Korean prose editing only; not an authorship detector. Preserve domain terms, speech level and the author's degree of certainty.",
+        "Distributes the entrypoint, genre references and agent metadata only. Do not update by copying the entire upstream repository."
+      ],
+      "origin": {
+        "commit": "e038289e6b16ca271170a48410276c7534e0bcd8",
+        "path": "SKILL.md",
+        "repository": "IsaacEryn/humanizer-ko"
+      },
+      "path": "skills/humanizer-ko",
+      "required_skills": [],
+      "status": "available",
+      "upstream": {
+        "license": "MIT",
+        "revision": "e038289e6b16ca271170a48410276c7534e0bcd8",
+        "source": "https://github.com/IsaacEryn/humanizer-ko",
+        "sourceType": "external",
+        "upstreamPath": "SKILL.md"
+      }
+    },
     "impeccable": {
       "files_git_blob": {
         "LICENSE.source.txt": "bb3f6d23b1f8025514a62a12b51b47d73e3c9aa9",
