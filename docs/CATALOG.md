@@ -163,6 +163,19 @@ Two serve narrower needs:
 
 See [writing overlap](SKILL_OVERLAP.md#글쓰기) for when to choose each. Model behavior on Korean documents is `NOT_RUN`.
 
+### Optional code comment Skills
+
+The three MIT Skills below retain their complete upstream Skill folders and root licenses. The fourth uses a Veyrix entrypoint because Anthropic publishes an agent, not a standalone Skill. See `sources/<id>.json` for pinned commits and file inventories.
+
+| Skill | Source | Role and boundary |
+| --- | --- | --- |
+| `writing-code-comments` | [PostHog/posthog](https://github.com/PostHog/posthog/tree/b79f1f59673133e87552b97739677a2526e863aa/.agents/skills/writing-code-comments) | Decide whether a comment earns its place. PostHog-specific conventions do not override the target project's rules. |
+| `comment-strategist` | [JUNERDD/skills](https://github.com/JUNERDD/skills/tree/40eecb31fd6db62ae98ca598e81eddca2e994984/skills/comment-strategist) | Choose what a needed comment explains and at what level, from a public contract to a local invariant. |
+| `awesome-code-cleanup` | [khasky/awesome-agent-skills](https://github.com/khasky/awesome-agent-skills/tree/994683b40803a74bbc7791f1cd6c8ae342a523ce/skills/awesome-code-cleanup) | Clean up existing comments without changing behavior. A comment-only request does not authorize refactoring or delegation. |
+| `comment-analyzer` | [Anthropic PR Review Toolkit](https://github.com/anthropics/claude-plugins-official/blob/e599fbcef8b361848e833ec5e3f5de10f450dac7/plugins/pr-review-toolkit/agents/comment-analyzer.md) | Final read-only review against implementation. The Apache-2.0 prompt is preserved as `UPSTREAM_AGENT.md`; the adapter does not install the plugin or register an agent. |
+
+See [the comment workflow](SKILL_OVERLAP.md#코드-주석) for how these complement the existing writing Skills. None is enabled by default.
+
 ## Android / Kotlin stack add-ons (2026-11-26)
 
 Five pinned upstream Skills are opt-in add-ons. No base profile selects them.

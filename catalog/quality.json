@@ -164,6 +164,16 @@
         "CHAINED_REFERENCE"
       ]
     },
+    "comment-analyzer": {
+      "behavior": "NOT_RUN",
+      "metrics": {
+        "body_lines": 5,
+        "body_tokens_estimate": 112,
+        "description_chars": 191
+      },
+      "static": "PASS",
+      "warnings": []
+    },
     "component-canvas": {
       "behavior": "NOT_RUN",
       "metrics": {
