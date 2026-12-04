@@ -1,0 +1,33 @@
+{
+  "schema": 1,
+  "id": "style-guide",
+  "repository": "https://github.com/DaleSeo/korean-skills.git",
+  "ref": "ae12ba27982ebeff03b46dc738365aaa34260d9a",
+  "commit": "ae12ba27982ebeff03b46dc738365aaa34260d9a",
+  "path": "skills/style-guide",
+  "license": "MIT",
+  "licenseFile": "LICENSE.source.txt",
+  "files": {
+    "LICENSE.source.txt": "4a6b1501a962adee7f03eb0152379c1e09003a5f82762257c660bd4bb4188730",
+    "SKILL.md": "81c2a6f84e1c1ae41e950283e1f97590f4b3974adeb248a9e3c3bd924d4fc650",
+    "examples/academic-style.md": "3c5696287c04ee7f5ad51ff86eafeaa025d9885027ae8712dc2d228ed1d7b08f",
+    "examples/analysis.md": "864bb4dff068df858e73af873198631adf606c117ca803e4fc914d23b811e818",
+    "examples/blog-style.md": "77b970b4dda21e1b6dbe23b78af25d057f76e5578dc161eda961c3175f6a1891",
+    "examples/business-style.md": "8573eae33339683ee4df93a613b096e23656c930914b54800bed4791d1d694bc",
+    "examples/consistent.md": "f068b3f8990e4a0b2c09cee4aaa73cfa01249e984e2478e46e8e0c7f9bed3da6",
+    "examples/inconsistent.md": "1c84130c87bebefc0c46cc7281696962ec42fc10f46968634f671eaec741b714",
+    "examples/tech-style.md": "28c2926515b906143f63bef2c2d87e43bcaaa30370247d68e4c6eb94d2ef5ea8",
+    "references/datetime-reference.md": "68922541c0824d3bd14f41e6e7c7dae37957651d7b0227762ed5edaf8196457a",
+    "references/list-structure.md": "15e950cc99c8eafe5164d1d136fca9d35471c4b89547fd0c454fde5d0d49b958",
+    "references/numbering-units.md": "e42707cfc31715bb1f690b42586b05873d4b1ef16297b071bfd66ebd4a17dd74",
+    "references/quotation-emphasis.md": "cdabb6807e7a7344f98a7960d6d3a8f24748f5ddf6bcf5c2d8b17ef55224c664",
+    "references/terminology.md": "5ba943508353b413676b05647fea45535977ce658d919140e17102e53578b279",
+    "references/tone-consistency.md": "41c33bda9e64c062b0b5e7e6bee27d74eaf0002b0273d856e7f4b5a3ab03f48a"
+  },
+  "capabilities": [
+    "native-frontmatter",
+    "network"
+  ],
+  "allowed": [],
+  "added": "2026-12-04T07:19:17.119Z"
+}

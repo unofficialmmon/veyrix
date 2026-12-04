@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "id": "grammar-checker",
+  "repository": "https://github.com/DaleSeo/korean-skills.git",
+  "ref": "ae12ba27982ebeff03b46dc738365aaa34260d9a",
+  "commit": "ae12ba27982ebeff03b46dc738365aaa34260d9a",
+  "path": "skills/grammar-checker",
+  "license": "MIT",
+  "licenseFile": "LICENSE.source.txt",
+  "files": {
+    "LICENSE.source.txt": "4a6b1501a962adee7f03eb0152379c1e09003a5f82762257c660bd4bb4188730",
+    "SKILL.md": "f3decebac15ad2d266280a7fcddb9f2915ce37c59e8b6d62465bb8546a61ca42",
+    "examples/after.md": "8fe0f2dea7ea9e3f21c3f364afc297201bce774c6665050c121aabea7fea49aa",
+    "examples/before.md": "0bdaa6b57b6159d6dd42b889be0262536a032bda3b7aaab9766ec553a59f777d",
+    "references/common-errors.md": "752c90e1204dbb98e12e0fa1298a076768c30cb30c4ecc9d51bfc2ac1f46d64b",
+    "references/rules.md": "ec1a439cc6678cc337aee5eabc7f2155aaa5d9a85b1f1add58e0ed48ee0b5c21"
+  },
+  "capabilities": [
+    "native-frontmatter"
+  ],
+  "allowed": [],
+  "added": "2026-12-04T07:22:45.254Z"
+}

@@ -63,11 +63,22 @@ class RealCatalogTests(unittest.TestCase):
     def test_real_catalog_integrity_and_migration(self):
         out = checker.check(REPO)
         self.assertEqual(out['skills'], 220)
-        self.assertEqual(out['registered'], 6)
+        self.assertEqual(out['registered'], 10)
         self.assertEqual(out['migration'], {'KEEP': 43, 'DEFER': 3, 'EXCLUDE': 49})
         self.assertEqual(out['conflicts'], 7)
         self.assertEqual(out['instructions'], 1)
         self.assertEqual(out['host_runtime'], 'NOT_RUN')
+
+    def test_writing_skills_are_individually_selectable(self):
+        global_skills = read_json(REPO / 'global.json')['skills']
+        kit_skills = {skill for kit in (REPO / 'kits').glob('*.json')
+                      for skill in read_json(kit)['skills']}
+        for name in ('style-guide', 'non-autoregressive-writing-pass', 'grammar-checker', 'brand-voice'):
+            with self.subTest(name=name):
+                record = read_json(REPO / 'sources' / f'{name}.json')
+                self.assertEqual(record['id'], name)
+                self.assertNotIn(name, global_skills)
+                self.assertNotIn(name, kit_skills)
 
     def test_byte_count_covers_every_snapshot(self):
         actual = sum(p.stat().st_size for p in (REPO / 'skills').rglob('*') if p.is_file())
