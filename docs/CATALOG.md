@@ -146,6 +146,22 @@ in the generated project artifact. Templates reference external web fonts;
 onboarding may fetch a site. Veyrix does not install a browser tool, bundle fonts,
 or verify diagram rendering or model behavior.
 
+### Optional writing Skills (Veyrix 2)
+
+These four Skills are registered via `veyrix2 library add`. The complete source folders,
+including examples or agent metadata, are preserved with the root MIT licenses. The pins
+and SHA-256 inventories are in `sources/<id>.json`. None is in a kit or the global selection.
+
+- [`style-guide`](https://github.com/DaleSeo/korean-skills/tree/ae12ba27982ebeff03b46dc738365aaa34260d9a/skills/style-guide) checks consistency in Korean documents, not spelling. Use the project's glossary before its majority-use heuristic. Its examples are not language standards (e.g. the table labels `~합니다` as 해요체). Its Claude `allowed-tools` includes Write and Edit; review-only requests do not authorize file changes.
+- [`non-autoregressive-writing-pass`](https://github.com/msimchowitz/writing-skills/tree/214981fe02326f27b0fc8790d00eb4b731607073/for-agents/non-autoregressive-writing-pass) reviews headings, paragraph openings and transitions in a *finished* draft. It is not an outlining tool. Preserve uncertainty rather than adding a causal link to smooth a transition.
+
+Two serve narrower needs:
+
+- [`grammar-checker`](https://github.com/DaleSeo/korean-skills/tree/ae12ba27982ebeff03b46dc738365aaa34260d9a/skills/grammar-checker) proofreads Korean spelling, spacing and particles before publication. Separate errors from acceptable variants; for example, do not flag `10개` just because an example prefers `10 개`. As with `style-guide`, its Claude `allowed-tools` includes Write and Edit; a review request is not permission to modify files.
+- [`brand-voice`](https://github.com/affaan-m/ECC/tree/4adeee6732a12d1540f49a4d50a38ce8c97f9a53/skills/brand-voice) derives a reusable voice profile when the same author publishes repeatedly. Use samples the author supplies or authorizes. Do not collect private messages, fetch live X posts, or persist a personal profile without explicit permission. Its ECC-specific defaults are not defaults for Korean authors. Veyrix does not bundle `x-api`.
+
+See [writing overlap](SKILL_OVERLAP.md#글쓰기) for when to choose each. Model behavior on Korean documents is `NOT_RUN`.
+
 ## Android / Kotlin stack add-ons (2026-11-26)
 
 Five pinned upstream Skills are opt-in add-ons. No base profile selects them.
