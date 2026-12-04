@@ -62,8 +62,8 @@ class FixtureCase(unittest.TestCase):
 class RealCatalogTests(unittest.TestCase):
     def test_real_catalog_integrity_and_migration(self):
         out = checker.check(REPO)
-        self.assertEqual(out['skills'], 221)
-        self.assertEqual(out['registered'], 10)
+        self.assertEqual(out['skills'], 222)
+        self.assertEqual(out['registered'], 13)
         self.assertEqual(out['migration'], {'KEEP': 43, 'DEFER': 3, 'EXCLUDE': 49})
         self.assertEqual(out['conflicts'], 7)
         self.assertEqual(out['instructions'], 1)
@@ -74,12 +74,21 @@ class RealCatalogTests(unittest.TestCase):
         kit_skills = {skill for kit in (REPO / 'kits').glob('*.json')
                       for skill in read_json(kit)['skills']}
         for name in ('style-guide', 'non-autoregressive-writing-pass', 'grammar-checker', 'brand-voice',
-                     'humanizer-ko'):
+                     'humanizer-ko', 'writing-clearly-and-concisely', 'writing-code-comments',
+                     'comment-strategist', 'awesome-code-cleanup', 'comment-analyzer'):
             with self.subTest(name=name):
                 record = read_json(REPO / 'sources' / f'{name}.json')
                 self.assertEqual(record['id'], name)
                 self.assertNotIn(name, global_skills)
                 self.assertNotIn(name, kit_skills)
+
+    def test_comment_analyzer_preserves_agent_as_reference_only(self):
+        record = read_json(REPO / 'sources/comment-analyzer.json')
+        self.assertFalse(record['updatable'])
+        self.assertEqual(record['origin'], 'v1-catalog:external-wrapped')
+        self.assertEqual(set(record['files']), {'SKILL.md', 'UPSTREAM_AGENT.md', 'LICENSE.source.txt'})
+        for path, sha in record['files'].items():
+            self.assertEqual(hashlib.sha256((REPO / 'skills/comment-analyzer' / path).read_bytes()).hexdigest(), sha)
 
     def test_humanizer_ko_is_a_runtime_only_snapshot(self):
         record = read_json(REPO / 'sources/humanizer-ko.json')

@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "id": "comment-strategist",
+  "repository": "https://github.com/JUNERDD/skills.git",
+  "ref": "40eecb31fd6db62ae98ca598e81eddca2e994984",
+  "commit": "40eecb31fd6db62ae98ca598e81eddca2e994984",
+  "path": "skills/comment-strategist",
+  "license": "MIT",
+  "licenseFile": "LICENSE.source.txt",
+  "files": {
+    "LICENSE.source.txt": "7d622da6087b1350a642e9bbe7933aac20289f7968438ef458c14e4f3c81ca79",
+    "SKILL.md": "35e7c8457403145d4e3f7730da6d8730099841d764242d5422f474b7d5c83aa9",
+    "agents/openai.yaml": "23870e1c3e9e2cd8bd3f3a68f97a96684c1635eacfa1e8fab019620d5548e39a"
+  },
+  "capabilities": [],
+  "allowed": [],
+  "added": "2026-12-04T14:03:07.781Z"
+}

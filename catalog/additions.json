@@ -1330,6 +1330,33 @@
         "upstreamPath": "skills/engineering/codebase-design"
       }
     },
+    "comment-analyzer": {
+      "files_git_blob": {
+        "LICENSE.source.txt": "d645695673349e3947e8e5ae42332d0ac3164cd7",
+        "SKILL.md": "0744fc7d0569f6d243ab60e266595adf74c490e6",
+        "UPSTREAM_AGENT.md": "41ab074f50953c1f0fed5cf1972c9d2f36a97b31"
+      },
+      "host_runtime": "NOT_RUN",
+      "limitations": [
+        "Veyrix Skill adapter for the unchanged Apache-2.0 agent prompt in UPSTREAM_AGENT.md. Read-only final review; does not install the plugin, select a model or register an agent."
+      ],
+      "origin": {
+        "commit": "e599fbcef8b361848e833ec5e3f5de10f450dac7",
+        "path": "plugins/pr-review-toolkit/agents/comment-analyzer.md",
+        "repository": "anthropics/claude-plugins-official"
+      },
+      "path": "skills/comment-analyzer",
+      "required_skills": [],
+      "status": "available",
+      "upstream": {
+        "license": "Apache-2.0",
+        "licenseEvidence": "plugins/pr-review-toolkit/LICENSE copied unchanged as LICENSE.source.txt",
+        "revision": "e599fbcef8b361848e833ec5e3f5de10f450dac7",
+        "source": "https://github.com/anthropics/claude-plugins-official",
+        "sourceType": "external-wrapped",
+        "upstreamPath": "plugins/pr-review-toolkit/agents/comment-analyzer.md"
+      }
+    },
     "component-canvas": {
       "files_git_blob": {
         "LICENSE.source.txt": "cac7c466df604fc44527fd89d9662626bab57354",
