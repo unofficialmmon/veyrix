@@ -9,13 +9,13 @@
     "brandkit",
     "design-taste-frontend",
     "fixing-accessibility",
-    "humanizer",
+    "humanizer-ko",
     "impeccable",
-    "review-animations"
+    "review-animations",
+    "style-guide"
   ],
   "agentsOff": [
     "antigravity",
-    "claude",
     "codex",
     "opencode",
     "zcode"
