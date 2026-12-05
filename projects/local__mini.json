@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "key": "local/mini",
+  "kits": [
+    "web-frontend"
+  ],
+  "skills": [
+    "animate",
+    "brandkit",
+    "design-taste-frontend",
+    "fixing-accessibility",
+    "humanizer",
+    "impeccable",
+    "review-animations"
+  ],
+  "agentsOff": [
+    "antigravity",
+    "claude",
+    "codex",
+    "opencode",
+    "zcode"
+  ]
+}
