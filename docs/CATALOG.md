@@ -147,6 +147,8 @@ in the generated project artifact. Templates reference external web fonts;
 onboarding may fetch a site. Veyrix does not install a browser tool, bundle fonts,
 or verify diagram rendering or model behavior.
 
+See [document and presentation Skills](DOCUMENT_SKILLS.md) for the per-format intake, attribution and decisions on overlapping alternatives.
+
 ### Optional writing Skills (Veyrix 2)
 
 These four Skills are registered via `veyrix2 library add`. The complete source folders,

@@ -44,6 +44,13 @@
 | `completion-verification-criteria` | `engineering-quality` | `verification-before-completion` | 둘 다 완료 판정 기준을 정합니다. 프로젝트마다 하나를 고릅니다. |
 | `plain-code-vs-ponytail` | `plain-code` | `ponytail` | 둘 다 새 코드 작성 방식을 지시합니다. 하나를 주 구현 지침으로 정합니다. |
 
+아래 두 조합은 `catalog/conflicts.json`에 기록하지 않습니다. `mermaid-diagrams`와 `slide-design`은 `veyrix2 library add`로 등록한 Skill이라 큐레이션 카탈로그 규칙의 대상이 아닙니다. 고를 때 직접 확인합니다.
+
+- `documd-visuals`와 `mermaid-diagrams`: 같은 Markdown 도표에 서로 다른 문법을 요구합니다. 최종 뷰어에 맞춰 하나를 고릅니다.
+- `slide-design`과 `baoyu-slide-deck`: 전자는 발표자가 있는 슬라이드, 후자는 발표자 없이 읽는 이미지 덱에 맞춥니다.
+
+[문서·발표 Skill 선택표](DOCUMENT_SKILLS.md)에는 파일 형식별 선택 기준과 보류 사유가 있습니다.
+
 v1 CLI는 양쪽에서 하나 이상씩 선택되면 경고했습니다(배포는 막지 않음). `veyrix2`는 이 파일을 읽지 않으므로
 고를 때 이 표를 직접 확인합니다. `tools/check_catalog.py`는 규칙의 형식, 알려진 ID, 정렬, 양쪽이 겹치지 않음을 검사합니다.
 

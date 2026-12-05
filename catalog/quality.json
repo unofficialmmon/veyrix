@@ -82,6 +82,31 @@
       "static": "PASS",
       "warnings": []
     },
+    "baoyu-article-illustrator": {
+      "behavior": "NOT_RUN",
+      "metrics": {
+        "body_lines": 174,
+        "body_tokens_estimate": 2970,
+        "description_chars": 250
+      },
+      "static": "WARN",
+      "warnings": [
+        "CHAINED_REFERENCE",
+        "MISSING_REFERENCE"
+      ]
+    },
+    "baoyu-slide-deck": {
+      "behavior": "NOT_RUN",
+      "metrics": {
+        "body_lines": 353,
+        "body_tokens_estimate": 4805,
+        "description_chars": 239
+      },
+      "static": "WARN",
+      "warnings": [
+        "CHAINED_REFERENCE"
+      ]
+    },
     "baseline-ui": {
       "behavior": "NOT_RUN",
       "metrics": {
@@ -238,6 +263,16 @@
         "CHAINED_REFERENCE"
       ]
     },
+    "crafting-effective-readmes": {
+      "behavior": "NOT_RUN",
+      "metrics": {
+        "body_lines": 75,
+        "body_tokens_estimate": 617,
+        "description_chars": 149
+      },
+      "static": "PASS",
+      "warnings": []
+    },
     "create-design-md": {
       "behavior": "NOT_RUN",
       "metrics": {
@@ -312,6 +347,18 @@
       },
       "static": "PASS",
       "warnings": []
+    },
+    "documd-visuals": {
+      "behavior": "NOT_RUN",
+      "metrics": {
+        "body_lines": 139,
+        "body_tokens_estimate": 2994,
+        "description_chars": 1016
+      },
+      "static": "WARN",
+      "warnings": [
+        "CHAINED_REFERENCE"
+      ]
     },
     "edge-to-edge": {
       "behavior": "NOT_RUN",
@@ -447,6 +494,18 @@
       },
       "static": "PASS",
       "warnings": []
+    },
+    "frontend-slides": {
+      "behavior": "NOT_RUN",
+      "metrics": {
+        "body_lines": 377,
+        "body_tokens_estimate": 6925,
+        "description_chars": 311
+      },
+      "static": "WARN",
+      "warnings": [
+        "BODY_TOKENS"
+      ]
     },
     "generated-code": {
       "behavior": "NOT_RUN",
@@ -632,6 +691,18 @@
       "static": "WARN",
       "warnings": [
         "BODY_TOKENS"
+      ]
+    },
+    "marp-slide": {
+      "behavior": "NOT_RUN",
+      "metrics": {
+        "body_lines": 234,
+        "body_tokens_estimate": 2087,
+        "description_chars": 312
+      },
+      "static": "WARN",
+      "warnings": [
+        "MISSING_REFERENCE"
       ]
     },
     "maven-build": {
@@ -843,6 +914,16 @@
         "body_lines": 93,
         "body_tokens_estimate": 1179,
         "description_chars": 370
+      },
+      "static": "PASS",
+      "warnings": []
+    },
+    "pptx-generator": {
+      "behavior": "NOT_RUN",
+      "metrics": {
+        "body_lines": 239,
+        "body_tokens_estimate": 1848,
+        "description_chars": 280
       },
       "static": "PASS",
       "warnings": []
