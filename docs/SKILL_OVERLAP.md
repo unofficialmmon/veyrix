@@ -24,6 +24,12 @@
 
 역할이 다른 스킬은 함께 골라도 됩니다. 예: 방향 1개 + 점검 1개 + 다듬기 1개.
 
+모션의 이름만 찾을 때는 개별 선택형 `animation-vocabulary`를 씁니다. 예: “팝오버가 열릴 때 목표 크기를 살짝 넘었다가 돌아오는 효과” → `Pop in`. 구현·감사나 다른 모션 Skill의 필수 의존성이 아닙니다.
+
+**`improve-animations`는 개별 선택형입니다.** 처음에는 `find-animation-opportunities`의 발견·제안까지만 도입하고 계획 작성은 별도 검토 대상으로 남겼습니다. [검토한 MIT 원본](https://github.com/emilkowalski/skills/tree/f2a50de0df80919bea4a498af1c7d2b38bce5ebf/skills/improve-animations)은 개별 diff 리뷰와 달리 저장소 전체의 모션 토큰·접근성·일관성을 점검하고 `plans/` 또는 `animation-plans/`에 우선순위별 계획을 씁니다. `execute <plan>`은 예외적으로 별도 worktree의 서브에이전트에 수정을 위임하는 모드입니다. 감사 요청은 실행이나 위임 승인이 아닙니다.
+
+이 고정본의 [`PLAN-TEMPLATE.md`](https://github.com/emilkowalski/skills/blob/f2a50de0df80919bea4a498af1c7d2b38bce5ebf/skills/improve-animations/PLAN-TEMPLATE.md#L19-L35) 19·22·29·35행에는 중첩된 Markdown 코드 펜스 바로 앞에 `U+200B`가 있습니다. 파일 시작의 BOM이 아닙니다. 이 커밋을 고정해 등록할 때만 `--allow hidden-unicode`를 사용했습니다. 예외는 출처 기록에 남으며 저장소 전체 예외가 아닙니다. 다른 커밋으로 갱신할 때는 이전 허용 코드를 재사용하지 말고 새 파일을 다시 검토합니다.
+
 ## 충돌 규칙
 
 `catalog/conflicts.json`은 서로 반대되는 지시를 주는 조합을 기록합니다.

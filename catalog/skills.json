@@ -47,7 +47,7 @@
       },
       "host_runtime": "NOT_RUN",
       "limitations": [
-        "The upstream Skill references companion Skills pick-ui-library, review-animations, improve-animations, find-animation-opportunities and animate-expo. review-animations and find-animation-opportunities are now cataloged but are not automatically selected or loaded. The other companion Skills remain unavailable unless separately reviewed and installed.",
+        "The upstream Skill references companion Skills pick-ui-library, review-animations, improve-animations, find-animation-opportunities and animate-expo. review-animations, improve-animations, find-animation-opportunities and animate-expo are available as separate selections. Do not auto-install or invoke companions; pick-ui-library is not included.",
         "Performance claims and library-specific advice are retained upstream text and have not been locally behavior-tested across Motion/browser versions; verify against the project version when material."
       ],
       "origin": {
@@ -257,7 +257,7 @@
       },
       "host_runtime": "NOT_RUN",
       "limitations": [
-        "motion-handoff: The source names improve-animations, which is intentionally not included. Its planned handoff is unavailable unless independently reviewed and installed; do not fabricate a command or auto-install it. Report proposals without implementation.",
+        "motion-handoff: improve-animations is now separately registered. Report proposals without implementation. Hand a proposal to its plan mode only if selected and requested; a discovery or audit request does not authorize delegated execution.",
         "motion-evidence: Frequency tiers, duration examples and pure-transform performance advice are preserved upstream opinions. Confirm the actual product/device requirements and flag uncertainty rather than claiming measured smoothness."
       ],
       "origin": {
