@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "id": "markdown",
+  "repository": "https://github.com/quatico-solutions/agent-skills.git",
+  "ref": "eccdad1b3d1d01b983b228328946ca088ab9842e",
+  "commit": "eccdad1b3d1d01b983b228328946ca088ab9842e",
+  "path": "skills/markdown",
+  "license": "MIT",
+  "licenseFile": "LICENSE.source.txt",
+  "files": {
+    "LICENSE.source.txt": "770314e336c577c7e385309065a961f8d27cf3b84300031990652224de3b4bb6",
+    "README.md": "c4523d09c82453aa5a50174c40c7a5825583b6be03949b6862bbf2de91c90b7c",
+    "SKILL.md": "9c345d36d5be18106dc899a1679e827942448574deec50f1212d1b74c0e700ef"
+  },
+  "capabilities": [],
+  "allowed": [],
+  "added": "2026-12-05T09:22:35.043Z"
+}
