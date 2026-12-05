@@ -1,0 +1,1 @@
+/tmp/veyrix2-src-gb2qOL/AGENTS.md
