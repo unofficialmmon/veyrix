@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "id": "react-native-testing",
+  "repository": "https://github.com/callstackincubator/agent-skills.git",
+  "ref": "59e9d17446a248b21d86f078fcd0bd2d36db1ca4",
+  "commit": "59e9d17446a248b21d86f078fcd0bd2d36db1ca4",
+  "path": "plugins/vendored/.agents/skills/react-native-testing",
+  "license": "MIT",
+  "licenseFile": "LICENSE.source.txt",
+  "files": {
+    "LICENSE.source.txt": "6b4d67d192cedc90cabeac71e2fc1e24f158638192b8bf93d639b28bc42b62f1",
+    "SKILL.md": "dea54d1d397cbd271a9ee7f6c09e841bb1aa546d9f2a3ee46fd466275061e6e1",
+    "references/anti-patterns.md": "1ae7fcef36164093ca259a4192556b6356ba70ec2ac000b08307ffebd89da823",
+    "references/api-reference-v13.md": "9099e39b3759de7daa2f6bfcfeb0bd0e19c655698e8e8482106bb5bd7f486e85",
+    "references/api-reference-v14.md": "29c3da4628abcc432e42a691b99d02fc1cb2ac019a4deb88a6e6424f6a12e65a"
+  },
+  "capabilities": [],
+  "allowed": [],
+  "added": "2026-12-07T16:32:28.182Z"
+}
