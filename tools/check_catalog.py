@@ -32,7 +32,7 @@ def digest(data: bytes) -> str:
 
 
 def encoded(value: Any) -> bytes:
-    """Canonical JSON (sorted keys, two-space indent); cli/src/evalrun.ts writes the same format."""
+    """Canonical JSON (sorted keys, two-space indent); cli/src/fsutil.ts canonical() writes the same format."""
     return (json.dumps(value, ensure_ascii=False, indent=2, sort_keys=True) + "\n").encode()
 
 
@@ -260,10 +260,40 @@ def catalog_ids(root: Path) -> set[str]:
     return ids
 
 
+def catalog_pin(entry: dict) -> str:
+    """The reviewed upstream commit of a curated entry, as `veyrix2 library import-v1` recorded it."""
+    return entry.get("upstream", {}).get("revision") or entry.get("origin", {}).get("commit") or "unknown"
+
+
+def updated_ids(root: Path) -> set[str]:
+    """Curated Skills that `veyrix2 library update` replaced: sources/<id>.json records a commit other than
+    the catalog pin. The record then owns the files; the catalog entry keeps the reviewed baseline,
+    status and limitations."""
+    updated: set[str] = set()
+    for name in ("skills.json", "additions.json"):
+        path = root / "catalog" / name
+        if not path.exists():
+            continue
+        for skill, entry in load_json(path.read_bytes()).get("skills", {}).items():
+            record_path = root / "sources" / (skill + ".json")
+            if record_path.is_file() and load_json(record_path.read_bytes()).get("commit") != catalog_pin(entry):
+                updated.add(skill)
+    return updated
+
+
+def check_updatable(name: str, entry: dict) -> None:
+    """Only a byte-identical upstream snapshot may be replaced from upstream (cli/src/source.ts importV1Catalog)."""
+    kind = (entry.get("intake") or {}).get("kind") or entry.get("upstream", {}).get("sourceType")
+    path = entry.get("upstream", {}).get("upstreamPath") or entry.get("origin", {}).get("path") or ""
+    require(kind in ("preserved", "external") and not entry.get("adapted_files") and not path.endswith("SKILL.md"),
+            "UPDATED", f"{name} is wrapped, adapted or a single file; it cannot be replaced from upstream")
+
+
 def compute_quality(root: Path) -> dict:
     # Static quality covers the curated catalog. Skills registered later with `veyrix2 library add` are
     # checked against their sources/<id>.json record instead, so registering one never makes this file stale.
-    curated = catalog_ids(root)
+    # A curated Skill replaced by `veyrix2 library update` is checked against its source record too.
+    curated = catalog_ids(root) - updated_ids(root)
     skills = {d.name: skill_quality(d) for d in sorted((root / "skills").iterdir())
               if (d / "SKILL.md").is_file() and d.name in curated}
     summary_path = root / "evals/results/summary.json"
@@ -344,6 +374,7 @@ def check(root: Path) -> dict:
     require(catalog["schema"]==migration["schema"]==additions["schema"]==1,"SCHEMA","Unsupported catalog schema")
     require(len(migration["decisions"])==95,"MIGRATION","Migration inventory must cover the reviewed 95 IDs")
     require(isinstance(additions.get("skills"),dict),"MIGRATION","Invalid additions catalog")
+    updated=updated_ids(root)
     for name,entry in additions["skills"].items():
         require(name not in entries and ID.fullmatch(name) is not None,"MIGRATION","Invalid/duplicate addition")
         require(entry.get("path")=="skills/"+name and entry.get("status") in ("available","conditional"),
@@ -351,30 +382,39 @@ def check(root: Path) -> dict:
         require(SHA.fullmatch(entry.get("origin",{}).get("commit","")) is not None,"ORIGIN",name)
         blobs=entry.get("files_git_blob")
         require(isinstance(blobs,dict) and "SKILL.md" in blobs,"INVENTORY",name)
-        folder=root/entry["path"]
-        require(not folder.is_symlink() and not any(p.is_symlink() for p in folder.rglob("*")), "SYMLINK", name)
-        actual={p.relative_to(folder).as_posix() for p in folder.rglob("*") if p.is_file()}
-        require(actual==set(blobs),"INVENTORY",name)
-        require(any(Path(p).name.lower().startswith("license") for p in actual),"LICENSE",name)
-        for rel,expected in blobs.items():
-            if entry.get("intake"):
-                require(not ((folder/rel).stat().st_mode & 0o111), "SOURCE_TYPE", name+"/"+rel)
-            safe_rel(rel); data=(folder/rel).read_bytes()
-            require(git_blob(data)==expected,"HASH",name+"/"+rel)
-        front=load_yaml((folder/"SKILL.md").read_text().split("---",2)[1])
-        require(front.get("name")==name and isinstance(front.get("description"),str),"FRONTMATTER",name)
+        if name in updated:
+            check_updatable(name, entry)  # its folder is checked against sources/<id>.json below
+        else:
+            folder=root/entry["path"]
+            require(not folder.is_symlink() and not any(p.is_symlink() for p in folder.rglob("*")), "SYMLINK", name)
+            actual={p.relative_to(folder).as_posix() for p in folder.rglob("*") if p.is_file()}
+            require(actual==set(blobs),"INVENTORY",name)
+            require(any(Path(p).name.lower().startswith("license") for p in actual),"LICENSE",name)
+            for rel,expected in blobs.items():
+                if entry.get("intake"):
+                    require(not ((folder/rel).stat().st_mode & 0o111), "SOURCE_TYPE", name+"/"+rel)
+                safe_rel(rel); data=(folder/rel).read_bytes()
+                require(git_blob(data)==expected,"HASH",name+"/"+rel)
+            front=load_yaml((folder/"SKILL.md").read_text().split("---",2)[1])
+            require(front.get("name")==name and isinstance(front.get("description"),str),"FRONTMATTER",name)
         check_intake(name, entry)
         entries[name]=entry
     roots={p.name for p in (root/"skills").iterdir()}
     registered=check_registered(root, roots-set(entries))
+    check_registered(root, updated)
     require(roots==set(entries)|registered,"CATALOG","Catalog and source directories differ")
     count=size=0
     for name,entry in catalog["skills"].items():
         require(bool(ID.fullmatch(name)) and entry["path"]=="skills/"+name,"PATH",name)
-        folder=root/entry["path"]; paths=list(folder.rglob("*"))
-        require(not any(p.is_symlink() for p in paths),"SYMLINK",name)
-        actual={p.relative_to(folder).as_posix() for p in paths if p.is_file()}
-        require(actual==set(entry["files"]),"INVENTORY",name)
+        current=name not in updated  # an updated Skill's folder is checked against sources/<id>.json
+        if not current:
+            check_updatable(name, entry)
+        folder=root/entry["path"]
+        if current:
+            paths=list(folder.rglob("*"))
+            require(not any(p.is_symlink() for p in paths),"SYMLINK",name)
+            actual={p.relative_to(folder).as_posix() for p in paths if p.is_file()}
+            require(actual==set(entry["files"]),"INVENTORY",name)
         require(set(entry["files"])==set(entry["original_files"])|set(entry["supplements"]),"ORIGIN",name)
         adapted=entry.get("adapted_files",{})
         require(isinstance(adapted,dict) and set(adapted)<=set(entry["original_files"]),"ORIGIN",name)
@@ -393,16 +433,20 @@ def check(root: Path) -> dict:
                         "ORIGIN",name+"/"+rel)
         else:
             require("adaptation_sources" not in entry,"ORIGIN",name)
-        require(any(Path(p).name.lower().startswith("license") for p in actual),"LICENSE",name)
+        if current:
+            require(any(Path(p).name.lower().startswith("license") for p in actual),"LICENSE",name)
         require(SHA.fullmatch(entry["origin"]["commit"]) is not None,"ORIGIN",name)
         for rel,expected in entry["files"].items():
-            safe_rel(rel); data=(folder/rel).read_bytes()
-            require(HASH.fullmatch(expected) is not None and digest(data)==expected,"HASH",name+"/"+rel)
+            safe_rel(rel)
             source_expected=adapted.get(rel,entry["original_files"].get(rel,entry["supplements"].get(rel,{}).get("sha256")))
+            if current:
+                data=(folder/rel).read_bytes()
+                require(HASH.fullmatch(expected) is not None and digest(data)==expected,"HASH",name+"/"+rel)
+                count+=1; size+=len(data)
             require(expected==source_expected,"ORIGIN",name+"/"+rel)
-            count+=1; size+=len(data)
-        front=load_yaml((folder/"SKILL.md").read_text().split("---",2)[1])
-        require(front["name"]==name and isinstance(front["description"],str),"FRONTMATTER",name)
+        if current:
+            front=load_yaml((folder/"SKILL.md").read_text().split("---",2)[1])
+            require(front["name"]==name and isinstance(front["description"],str),"FRONTMATTER",name)
         require(entry["status"] in ("available","conditional") and entry["host_runtime"]=="NOT_RUN","EVIDENCE",name)
     for name in entries:
         companions(name, entries)
@@ -429,9 +473,9 @@ def check(root: Path) -> dict:
     require(not (root/".apm").exists(),"SCOPE","No APM mirrors in Veyrix")
     # Last: staleness of derived quality data must not mask integrity or provenance errors.
     quality = check_quality(root)
-    # Skills registered with `veyrix2 library add` (sources/<id>.json) count toward files and bytes too.
-    registered_files=[p for n in registered for p in (root/"skills"/n).rglob("*") if p.is_file()]
-    return {"result":"PASS","skills":len(entries),"registered":len(registered),
+    # Skills registered or updated by veyrix2 (sources/<id>.json) count toward files and bytes too.
+    registered_files=[p for n in registered|updated for p in (root/"skills"/n).rglob("*") if p.is_file()]
+    return {"result":"PASS","skills":len(entries),"registered":len(registered),"updated":len(updated),
             "files":count+sum(len(e["files_git_blob"]) for e in additions["skills"].values())+len(registered_files),
             "bytes":size+sum((root/e["path"]/rel).stat().st_size for e in additions["skills"].values() for rel in e["files_git_blob"])
                     +sum(p.stat().st_size for p in registered_files),

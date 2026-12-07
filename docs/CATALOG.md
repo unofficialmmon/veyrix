@@ -6,6 +6,12 @@
 licenses, status and limitations. `catalog/migration.json` owns all 95 decisions.
 Nothing in this catalog is a blanket claim of correctness or model-output uplift.
 
+A preserved upstream snapshot can be replaced with `veyrix2 library update`. Its `sources/<id>.json`
+then records a commit other than the catalog pin (`upstream.revision`, else `origin.commit`).
+`tools/check_catalog.py` verifies such a Skill file by file against that record, leaves it out of
+`catalog/quality.json` and keeps the catalog entry as the reviewed baseline, status and limitations.
+Wrapped, adapted and single-file entries cannot be replaced this way (`UPDATED`).
+
 The recovered seed contains 44 Skills: 21 external, 14 previously adapted, three
 local-derived and six official-document-derived. It is 298 files / 1,381,907 bytes,
 not counting catalog metadata or CLI code. No `.apm` distribution mirrors remain.

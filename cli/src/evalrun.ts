@@ -2,7 +2,7 @@ import { spawnSync } from "node:child_process";
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { readJson, writeFileAtomic } from "./fsutil.js";
+import { canonical, readJson, writeFileAtomic } from "./fsutil.js";
 import { VeyrixError } from "./library.js";
 
 /**
@@ -147,13 +147,6 @@ export function runEval(library: string, plan: EvalPlan, claude: string[] = ["cl
 /** Today's date in the local time zone (the user's calendar day, not UTC). */
 function localDate(d = new Date()): string {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-}
-
-/** Python-compatible canonical JSON (sorted keys, two-space indent), as tools/check_catalog.py writes it. */
-function canonical(value: unknown): string {
-  const sort = (v: unknown): unknown => Array.isArray(v) ? v.map(sort) : v && typeof v === "object"
-    ? Object.fromEntries(Object.keys(v as object).sort().map((k) => [k, sort((v as Record<string, unknown>)[k])])) : v;
-  return JSON.stringify(sort(value), null, 2) + "\n";
 }
 
 /**

@@ -72,6 +72,13 @@ export function writeJson(path: string, value: unknown): void {
   writeFileAtomic(path, JSON.stringify(value, null, 2) + "\n");
 }
 
+/** Python-compatible canonical JSON (sorted keys, two-space indent), as tools/check_catalog.py writes it. */
+export function canonical(value: unknown): string {
+  const sort = (v: unknown): unknown => Array.isArray(v) ? v.map(sort) : v && typeof v === "object"
+    ? Object.fromEntries(Object.keys(v as object).sort().map((k) => [k, sort((v as Record<string, unknown>)[k])])) : v;
+  return JSON.stringify(sort(value), null, 2) + "\n";
+}
+
 /** Removes empty folders from `start` upward, stopping at (not removing) `stop`. */
 export function pruneEmptyDirs(start: string, stop: string): void {
   let dir = start;

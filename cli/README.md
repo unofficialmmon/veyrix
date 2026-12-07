@@ -72,7 +72,9 @@ Adding a Skill downloads one commit, scans it and records `sources/<id>.json` (r
 path, license, file hashes). `library add` and `library update` import only regular files from the Git
 tree, without execute bits. They skip symlinks rather than following or copying them. The review lists
 skipped links in the Skill folder; `SKILL.md` itself must be a regular file. A regular repository-root
-license is copied as `LICENSE.source.txt` if the Skill folder has no license of its own. The scan reports abilities (`scripts`, `network`, `native-frontmatter`,
+license is copied as `LICENSE.source.txt` if the Skill folder has no license of its own. Updating a curated
+catalog Skill also removes its static entry from `catalog/quality.json`: from then on `sources/<id>.json`
+owns its files ([Catalog](../docs/CATALOG.md)). The scan reports abilities (`scripts`, `network`, `native-frontmatter`,
 `binary`) and stops on hidden or direction-changing characters, download-and-run (`curl … | sh`),
 decode-and-run and destructive commands. A stopping finding needs an explicit `--allow <code>`; there is
 no general override. In text files, regardless of extension, the scan ignores one leading UTF-8 BOM

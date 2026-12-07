@@ -63,7 +63,8 @@ class SkillQualityTests(unittest.TestCase):
 class QualityIndexTests(unittest.TestCase):
     def test_real_index_is_current_and_complete(self):
         out = checker.check(REPO)
-        self.assertEqual(out['quality']['pass'] + out['quality']['warn'], out['skills'])
+        # Curated Skills replaced by `veyrix2 library update` are checked against sources/<id>.json instead.
+        self.assertEqual(out['quality']['pass'] + out['quality']['warn'], out['skills'] - out['updated'])
         data = json.loads((REPO / 'catalog/quality.json').read_bytes())
         self.assertEqual(set(data['criteria']), set(checker.QUALITY_CRITERIA))
         summary = json.loads((REPO / 'evals/results/summary.json').read_bytes())['skills']

@@ -213,6 +213,21 @@ describe("library add and update", () => {
     assert.deepEqual(again.written, []);
     assert.equal(again.upToDate, true);
   });
+
+  it("drops the static quality entry of a curated Skill it replaces, so the catalog check stays fresh", () => {
+    addSkill(sb.library, { url: url(upstream), ref: "main", path: "skills/demo" });
+    const qualityPath = join(sb.library, "catalog", "quality.json");
+    const entry = { behavior: "NOT_RUN", metrics: { body_lines: 1, body_tokens_estimate: 1, description_chars: 1 }, static: "PASS", warnings: [] };
+    write(qualityPath, JSON.stringify({ schema: 1, skills: { demo: entry, other: entry } }));
+    repo(upstream, { "skills/demo/SKILL.md": DEMO + "More\n" }, "change");
+    assert.deepEqual(updateSkill(sb.library, "demo", { dryRun: true }).written, []);
+    assert.ok(JSON.parse(readFileSync(qualityPath, "utf8")).skills.demo, "dry run keeps the entry");
+    const r = updateSkill(sb.library, "demo");
+    assert.ok(r.written.includes(qualityPath));
+    const text = readFileSync(qualityPath, "utf8");
+    assert.deepEqual(Object.keys(JSON.parse(text).skills), ["other"]);
+    assert.ok(text.endsWith("}\n") && text.startsWith('{\n  "schema": 1'), "canonical format of tools/check_catalog.py");
+  });
 });
 
 describe("library sync", () => {

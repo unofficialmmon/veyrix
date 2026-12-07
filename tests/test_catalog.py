@@ -379,3 +379,64 @@ class RegisteredSkillTests(FixtureCase):
         summary['skills']['fresh-skill'] = {'behavior': 'IMPROVED', 'evidence': 'evals/results/x.json'}
         write(self.root, 'evals/results/summary.json', json.dumps(summary))
         self.assertEqual(checker.check(self.root)['result'], 'PASS')
+
+
+class UpdatedCatalogSkillTests(FixtureCase):
+    """`veyrix2 library update` replaces a preserved curated snapshot: sources/<id>.json then owns its files."""
+
+    def update(self, name, files, commit='b' * 40, drop_quality=True):
+        folder = self.root / 'skills' / name
+        shutil.rmtree(folder)
+        for rel, text in files.items():
+            write(self.root, f'skills/{name}/{rel}', text)
+        record = read_json(self.root / 'sources' / f'{name}.json')
+        record.update({'commit': commit, 'added': '2026-12-08T00:00:00Z',
+                       'files': {rel: hashlib.sha256(text.encode()).hexdigest() for rel, text in files.items()}})
+        record.pop('updatable', None)
+        record.pop('origin', None)
+        write(self.root, f'sources/{name}.json', json.dumps(record))
+        if drop_quality:
+            quality = read_json(self.root / 'catalog/quality.json')
+            del quality['skills'][name]
+            write(self.root, 'catalog/quality.json', encoded(quality))
+
+    def candidate(self):
+        """A preserved external snapshot that has not been updated yet, so the cases hold on any library state."""
+        quality = read_json(self.root / 'catalog/quality.json')['skills']
+        catalog = read_json(self.root / 'catalog/skills.json')['skills']
+        return next(n for n, e in sorted(catalog.items())
+                    if e.get('upstream', {}).get('sourceType') == 'external' and not e.get('adapted_files')
+                    and read_json(self.root / 'sources' / f'{n}.json')['commit'] == e['upstream']['revision']
+                    and n in quality)
+
+    def files(self, name):
+        return {'SKILL.md': f'---\nname: {name}\ndescription: Updated upstream Skill.\n---\nNew body\n',
+                'LICENSE.source.txt': 'MIT License\n'}
+
+    def test_updated_external_snapshot_passes_against_its_source_record(self):
+        before = checker.check(self.root)
+        name = self.candidate()
+        self.update(name, self.files(name))
+        result = checker.check(self.root)
+        self.assertEqual(result['result'], 'PASS')
+        self.assertEqual(result['updated'], before['updated'] + 1)
+        self.assertEqual(result['skills'], before['skills'], 'the reviewed catalog entry stays')
+        self.assertNotIn(name, checker.compute_quality(self.root)['skills'])
+
+    def test_edited_file_after_update_fails(self):
+        name = self.candidate()
+        self.update(name, self.files(name))
+        write(self.root, f'skills/{name}/SKILL.md', f'---\nname: {name}\ndescription: edited\n---\n')
+        self.assert_code('HASH', f'{name}/SKILL.md')
+
+    def test_update_that_keeps_the_quality_entry_is_stale(self):
+        name = self.candidate()
+        self.update(name, self.files(name), drop_quality=False)
+        self.assert_code('QUALITY')
+
+    def test_adapted_or_wrapped_snapshot_cannot_be_replaced_from_upstream(self):
+        for name in ('java-style', 'impeccable'):
+            with self.subTest(name=name):
+                self.setUp()
+                self.update(name, self.files(name))
+                self.assert_code('UPDATED', name)

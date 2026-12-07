@@ -1,7 +1,7 @@
 import { chmodSync, copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { basename, dirname, join, relative } from "node:path";
-import { listFiles, readJson, sha256, toPosix, writeJson } from "./fsutil.js";
+import { canonical, listFiles, readJson, sha256, toPosix, writeFileAtomic, writeJson } from "./fsutil.js";
 import { git } from "./gitlib.js";
 import { SKILL_ID, VeyrixError } from "./library.js";
 import { detectLicense, scanSkill, type ScanResult } from "./scan.js";
@@ -236,11 +236,25 @@ export function updateSkill(lib: string, id: string, opts: { ref?: string; allow
     review.upToDate = p.commit === rec.commit;
     const unchanged = review.upToDate || (!review.changes.added.length && !review.changes.removed.length && !review.changes.changed.length);
     if (opts.dryRun || p.blocking.length || unchanged) return review;
-    review.written = install(lib, p, src, allow);
+    review.written = [...install(lib, p, src, allow), ...dropStaticQuality(lib, id)];
     return review;
   } finally {
     rmSync(p.tmp, { recursive: true, force: true });
   }
+}
+
+/**
+ * catalog/quality.json holds static checks of curated snapshots only. Once sources/<id>.json records a
+ * newer commit, tools/check_catalog.py checks the Skill against that record and leaves it out of
+ * quality.json, so its old entry would make the file stale. Returns the file if it changed.
+ */
+function dropStaticQuality(lib: string, id: string): string[] {
+  const path = join(lib, "catalog", "quality.json");
+  const quality = readJson<{ skills?: Record<string, unknown> }>(path);
+  if (!quality?.skills || !(id in quality.skills)) return [];
+  delete quality.skills[id];
+  writeFileAtomic(path, canonical(quality));
+  return [path];
 }
 
 interface V1Entry {
