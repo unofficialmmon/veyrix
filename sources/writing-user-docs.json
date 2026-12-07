@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "id": "writing-user-docs",
+  "repository": "https://github.com/callstackincubator/agent-skills.git",
+  "ref": "59e9d17446a248b21d86f078fcd0bd2d36db1ca4",
+  "commit": "59e9d17446a248b21d86f078fcd0bd2d36db1ca4",
+  "path": "skills/writing-user-docs",
+  "license": "MIT",
+  "licenseFile": "LICENSE.source.txt",
+  "files": {
+    "LICENSE.source.txt": "6b4d67d192cedc90cabeac71e2fc1e24f158638192b8bf93d639b28bc42b62f1",
+    "SKILL.md": "b631015f194cae5c40dbadff8d1a67da3124613157c58c033b7a503cbaad59ba"
+  },
+  "capabilities": [],
+  "allowed": [],
+  "added": "2026-12-07T16:32:29.388Z"
+}
