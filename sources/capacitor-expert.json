@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "id": "capacitor-expert",
+  "repository": "https://github.com/capawesome-team/skills.git",
+  "ref": "main",
+  "commit": "e2b659c5bc42323f3362999abb69bb62655a87da",
+  "path": "skills/capacitor-expert",
+  "license": "MIT",
+  "licenseFile": "LICENSE.source.txt",
+  "files": {
+    "LICENSE.source.txt": "d53f20f303f3e4d954160095e33155b5f18a28141c3d9fb7dece35f832c0de82",
+    "SKILL.md": "2c4c4e81fdebf711c3de14e0115635bdebd6944c211c2977472fba16fa0d04f2",
+    "references/capawesome-cloud.md": "afde7e0aa07418697624ce342a4fd426f0b1be8f9d47063135a73530903234cb"
+  },
+  "capabilities": [],
+  "allowed": [],
+  "added": "2026-12-07T16:54:58.684Z"
+}
