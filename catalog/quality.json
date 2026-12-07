@@ -370,19 +370,6 @@
       "static": "PASS",
       "warnings": []
     },
-    "emil-design-eng": {
-      "behavior": "NOT_RUN",
-      "metrics": {
-        "body_lines": 671,
-        "body_tokens_estimate": 6707,
-        "description_chars": 155
-      },
-      "static": "WARN",
-      "warnings": [
-        "BODY_LINES",
-        "BODY_TOKENS"
-      ]
-    },
     "engineering-quality": {
       "behavior": "NOT_RUN",
       "metrics": {
