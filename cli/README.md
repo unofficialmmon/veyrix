@@ -69,11 +69,17 @@ Run `sync` from a project folder. In the library folder itself it syncs the libr
 step.
 
 Adding a Skill downloads one commit, scans it and records `sources/<id>.json` (repository, ref, commit,
-path, license, file hashes). Files are stored without execute bits. A repository-root license is copied
-as `LICENSE.source.txt`. The scan reports abilities (`scripts`, `network`, `native-frontmatter`,
+path, license, file hashes). `library add` and `library update` import only regular files from the Git
+tree, without execute bits. They skip symlinks rather than following or copying them. The review lists
+skipped links in the Skill folder; `SKILL.md` itself must be a regular file. A regular repository-root
+license is copied as `LICENSE.source.txt` if the Skill folder has no license of its own. The scan reports abilities (`scripts`, `network`, `native-frontmatter`,
 `binary`) and stops on hidden or direction-changing characters, download-and-run (`curl … | sh`),
 decode-and-run and destructive commands. A stopping finding needs an explicit `--allow <code>`; there is
-no general override. Passing the scan does not prove a Skill is safe.
+no general override. In text files, regardless of extension, the scan ignores one leading UTF-8 BOM
+(`EF BB BF` at byte zero) only if the whole file is valid UTF-8 without NUL bytes. A second BOM,
+`U+FEFF` later in the file, word joiners and bidi controls still block registration. This affects only
+the scanner and metadata view: copies and SHA-256 records include the original bytes. The scan does
+not decode binary resources or certify a Skill as safe.
 
 ## Share mode (V4)
 

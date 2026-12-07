@@ -2,7 +2,7 @@
 
 요청한 33개 중 13개를 새로 등록했습니다. 3개는 기존 항목을 유지했고, 17개는 아래 이유로 추가하지 않았습니다. 키트나 전역·프로젝트 선택은 바꾸지 않습니다. 같은 파일을 만들 때는 **최종 형식과 독자에 맞는 Skill 하나**를 고릅니다.
 
-이 중 `pdf`, `documentation`, `draw-io`, `mermaid-diagrams`, `baoyu-infographic`, `slide-design` 6개는 `veyrix2 library add`로 등록했습니다. 이 6개는 큐레이션 카탈로그(`catalog/additions.json`)가 아니라 `sources/<id>.json` 출처 기록을 따릅니다. 아래 보류 표의 `pptx`도 이후 `library add --allow hidden-unicode`로 따로 등록했습니다(`sources/pptx.json`).
+이 중 `pdf`, `documentation`, `draw-io`, `mermaid-diagrams`, `baoyu-infographic`, `slide-design` 6개는 `veyrix2 library add`로 등록했습니다. 이 6개는 큐레이션 카탈로그(`catalog/additions.json`)가 아니라 `sources/<id>.json` 출처 기록을 따릅니다. 아래 표의 `pptx`는 BOM 오탐을 고치기 전 스캐너에서 `library add --allow hidden-unicode`로 등록했습니다(`sources/pptx.json`). `docx`와 `xlsx`는 등록하지 않았습니다.
 
 ## 새로 선택할 수 있는 13개
 
@@ -30,11 +30,11 @@ Baoyu 3개에는 이미지 생성기가 들어 있지 않습니다. 원문·참�
 | --- | --- | --- |
 | `theme-factory` | 기존 | Anthropic의 같은 ID가 있습니다. 기존 스냅샷을 유지합니다. |
 | `writing-clearly-and-concisely` | 기존 | 같은 ID의 Softaworks판 README가 `obra/the-elements-of-style`에서 파생됐음을 명시합니다. obra판과 바이트가 같다는 뜻은 아닙니다. |
-| `pptx`, `docx`, `xlsx` | 스캔 차단 | [Anthropic 고정본](https://github.com/anthropics/skills/tree/c82f95bc9d46711013adb11f692bcd915f559ce0/skills)의 각 `LICENSE.txt`는 Apache-2.0입니다. 세 폴더 모두 `opc-contentTypes.xsd`, `opc-coreProperties.xsd`, `opc-relationships.xsd`의 첫 글자 `U+FEFF`(BOM)에서 `hidden-unicode`가 발생합니다. 파일을 고치거나 예외를 적용하지 않았습니다. |
-| `minimax-docx` | 스캔 차단 | [MiniMax 고정본](https://github.com/MiniMax-AI/skills/tree/02853d885acb1abc157477ce00c4d98a8ed14a71/skills/minimax-docx)의 두 `.csproj` 첫 글자도 BOM입니다. 별도의 .NET 도구 체인도 필요합니다. |
-| `kami` | 스캔 차단 | [Kami 고정본](https://github.com/tw93/Kami/tree/e2e167c17a0646d49504cb030e044bc6cf659cb0/skills/kami)의 `scripts/hangul.py:19`에서 `U+2060`을 검출했습니다. 시작 시 업데이트 조회와 CJK 폰트 사용 조건도 별도 확인 대상입니다. |
-| `ppt-master` | 역할 중복 | [HugoHe3 고정본](https://github.com/hugohe3/ppt-master/tree/834bbdf93b61262ef3d0db1289c3b6e1227a1634/skills/ppt-master)은 SVG·템플릿·아이콘 등을 포함한 13,069개 파일의 제작 체계입니다. 일반 편집형 PPTX에는 `pptx-generator`를 선택했습니다. |
-| `minimax-pdf` | 역할 중복 | 디자인 중심 보고서라는 차이는 있지만 PDF 생성·폼 채우기가 `pdf`와 겹칩니다. 별도 Chromium 기반 표지 파이프라인은 들이지 않았습니다. |
+| `pptx`, `docx`, `xlsx` | 스캔 통과·`pptx`만 등록 | [Anthropic 고정본](https://github.com/anthropics/skills/tree/c82f95bc9d46711013adb11f692bcd915f559ce0/skills)의 세 Skill 모두 XML 스키마의 UTF-8 BOM 때문에 차단됐습니다. 수정한 스캐너로 각각 다시 검사한 결과 차단 항목이 없습니다. 원본 및 Apache-2.0 라이선스는 그대로입니다. 등록과 실행 검증은 별도입니다. |
+| `minimax-docx` | 스캔 통과·미등록 | [MiniMax 고정본](https://github.com/MiniMax-AI/skills/tree/02853d885acb1abc157477ce00c4d98a8ed14a71/skills/minimax-docx)의 두 `.csproj`에 있던 BOM 오탐도 해소됐습니다. 사용하려면 .NET 도구 체인이 필요합니다. |
+| `kami` | 전문 조판 후보·스캔 차단 | [한글 조판 소스](https://github.com/tw93/Kami/blob/e2e167c17a0646d49504cb030e044bc6cf659cb0/skills/kami/scripts/hangul.py#L19)의 `JOINER` 문자열은 `U+2060`입니다. 파일 시작의 BOM이 아니므로 `hidden-unicode` 차단은 유지합니다. |
+| `ppt-master` | 별도 선택형 패키지 후보 | [고정본](https://github.com/hugohe3/ppt-master/tree/834bbdf93b61262ef3d0db1289c3b6e1227a1634/skills/ppt-master)은 일반 PPTX 편집과 다른 SVG·템플릿 제작 시스템입니다. 대용량 리소스를 기본 보관함에 넣지 않는 배포 방식이 적합합니다. |
+| `minimax-pdf` | 디자인 보고서용 개별 등록 권장 | [고정본](https://github.com/MiniMax-AI/skills/tree/02853d885acb1abc157477ce00c4d98a8ed14a71/skills/minimax-pdf)은 표지와 본문에 공통 디자인 토큰을 적용합니다. 폼 작업은 `pdf`와 겹치지만, 편집 디자인은 별개입니다. |
 | `guizang-ppt-skill` | 역할 중복 | WebGL·발표자 화면을 갖춘 단일 HTML 덱입니다. 이 형식에는 `frontend-slides` 하나를 선택했습니다. |
 | `presentation-creator` | 역할 중복 | 스토리·발표자 노트가 강점이지만 기본 산출물은 Marp입니다. 이 형식에는 `marp-slide`를 선택했습니다. |
 | `humanize-ppt` | 동반 도구 필요 | [LearnPrompt의 원본](https://github.com/LearnPrompt/humanize-ppt/blob/ff96752c04ce4902d9a714da9fb72db6c1fb4f4b/SKILL.md)은 자체 렌더러가 아닙니다. 언어·미디어별 다른 Skill에 제작을 넘기며 중국어 덱에는 `guizang-ppt-skill`을 요구합니다. |
@@ -46,6 +46,14 @@ Baoyu 3개에는 이미지 생성기가 들어 있지 않습니다. 원문·참�
 | `doc-coauthoring` | 라이선스 확인 필요 | 해당 폴더 또는 저장소 전체에 적용되는 라이선스 원문을 확인하지 못했습니다. 다른 Anthropic Skill의 라이선스를 대신 쓰지 않습니다. |
 | `markdown` | 라이선스 확인 필요 | [Domush 고정본](https://github.com/Domush/AI-Agent-Web-Development-Skills/tree/ef5f30e6b249e7c43d87b78fcddbd09a91cb95ce/skills/markdown)에 재배포 조건을 확인할 라이선스가 없습니다. |
 | `humanizer-ko` | 기존 | 한국어 윤문용 [IsaacEryn/humanizer-ko](https://github.com/IsaacEryn/humanizer-ko/tree/e038289e6b16ca271170a48410276c7534e0bcd8)가 이미 `main`에 있습니다. `humanizer`와 별개이며 기존 스냅샷을 유지합니다. |
+
+## 전문 문서 디자인 재평가
+
+- **MiniMax PDF — 먼저 시험할 후보.** 원본 12개 파일에 색상·타이포그래피·간격을 정하는 토큰, Playwright/Chromium 기반 표지, ReportLab 본문, `pypdf` 병합 단계가 있습니다. 기존 PDF 추출·병합은 `pdf`, 새 브랜드 보고서·제안서는 `minimax-pdf`가 맞습니다. `make.sh fix`는 전역 npm 설치와 시스템 Python 변경을 시도하므로 자동 실행하지 않습니다. 개별 등록 전 격리된 환경에서 승인된 도구와 로컬 자산으로 표지·한글 글꼴·쪽 나눔을 확인하는 것을 권장합니다.
+- **Kami — 조판 용도는 확인했고 예외는 부여하지 않았습니다.** `render.py`가 WeasyPrint에 HTML을 넘기기 전 `join_hangul_words`를 호출합니다. `hangul.py`는 한글 어절이 음절 사이에서 끊어지지 않도록 렌더링 사본에 `JOINER`를 넣습니다. 숨은 문자는 식별자가 아닌 문자열 리터럴 안에 있습니다. upstream이 같은 값을 보이는 표기(`"\u2060"`)로 배포하면 새 커밋을 다시 검사할 수 있습니다. 그전에는 보류합니다. 업데이트 조회, Windows의 WSL 권장 사항, 중국어 폰트 TsangerJinKai02의 상업용 라이선스는 별도 조건입니다.
+- **PPT Master — 형식이 아니라 배포 비용으로 분리합니다.** 디자인 명세·재사용 마스터·SVG에서 편집 가능한 PowerPoint 도형으로 이어지는 제작 방식은 `pptx-generator`의 일반 생성·편집과 다릅니다. 고정 커밋의 `skills/ppt-master` Git 트리를 NUL 구분으로 다시 세면 **13,099개 파일 중 12,450개가 `templates/` 아래**입니다. 키트에서 선택만 해제해도 기본 보관함의 크기는 줄지 않습니다. 기본 카탈로그에는 링크와 판단 근거를 두고, 필요한 팀만 고정 커밋의 전체 폴더와 아이콘·음원 고지를 별도 보관함에서 심사하는 방식을 권장합니다. 일부 파일만 추려 원본이라고 배포하지 않습니다.
+
+세 디자인 Skill 모두 이 재평가로 설치하거나 활성화하지 않았습니다. 소스 검사와 디자인 산출물 검증은 별개입니다.
 
 ## 출처·검증 범위
 

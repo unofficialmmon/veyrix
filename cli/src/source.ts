@@ -1,7 +1,7 @@
-import { chmodSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync } from "node:fs";
+import { chmodSync, copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { basename, dirname, join } from "node:path";
-import { listFiles, readJson, sha256, writeJson } from "./fsutil.js";
+import { basename, dirname, join, relative } from "node:path";
+import { listFiles, readJson, sha256, toPosix, writeJson } from "./fsutil.js";
 import { git } from "./gitlib.js";
 import { SKILL_ID, VeyrixError } from "./library.js";
 import { detectLicense, scanSkill, type ScanResult } from "./scan.js";
@@ -39,7 +39,8 @@ function fetchSource(src: SourceSpec): { tmp: string; commit: string } {
     git(tmp, ["init", "--quiet"], "받기 준비");
     git(tmp, ["remote", "add", "origin", src.url], "받기 준비");
     git(tmp, ["fetch", "--quiet", "--depth", "1", "origin", src.ref ?? "HEAD"], `${src.url}${src.ref ? `@${src.ref}` : ""} 받기`, 600_000);
-    git(tmp, ["checkout", "--quiet", "FETCH_HEAD"], "받은 내용 읽기");
+    // Never create filesystem links in the checkout. Use Git modes, not placeholder bytes, below.
+    git(tmp, ["-c", "core.symlinks=false", "checkout", "--quiet", "FETCH_HEAD"], "받은 내용 읽기");
     return { tmp, commit: git(tmp, ["rev-parse", "HEAD"], "받은 내용 읽기") };
   } catch (e) {
     rmSync(tmp, { recursive: true, force: true });
@@ -98,37 +99,48 @@ export interface Review {
 }
 
 const LICENSE_NAMES = /^(LICEN[CS]E|COPYING)(\.(md|txt))?$/i;
-function findLicense(dir: string): string | null {
-  try {
-    return readdirSync(dir).find((n) => LICENSE_NAMES.test(n) && statSync(join(dir, n)).isFile()) ?? null;
-  } catch {
-    return null;
+/** Read paths from the pinned Git tree, independent of how the OS represents links. */
+function treeFiles(tmp: string, folder: string, recursive: boolean) {
+  const entries = git(tmp, ["--literal-pathspecs", "ls-tree", recursive ? "-rz" : "-z", "HEAD", "--", folder || "."], "원본 파일 목록 읽기");
+  const prefix = folder ? folder + "/" : "";
+  const files: string[] = [];
+  const links: string[] = [];
+  for (const entry of entries.split("\0")) {
+    const path = entry.slice(entry.indexOf("\t") + 1);
+    if (!path.startsWith(prefix)) continue;
+    if (entry.startsWith("120000 ")) links.push(path.slice(prefix.length));
+    else if (entry.startsWith("100644 ") || entry.startsWith("100755 ")) files.push(path.slice(prefix.length));
   }
+  return { files: files.sort(), links };
 }
 
 function prepare(src: SourceSpec, id: string | undefined, allow: string[]) {
   const { tmp, commit } = fetchSource(src);
-  const dir = src.path ? join(tmp, ...src.path.split("/")) : tmp;
-  if (!existsSync(join(dir, "SKILL.md"))) {
+  try {
+    const dir = join(tmp, src.path);
+    const folder = toPosix(relative(tmp, dir));
+    const { files, links } = treeFiles(tmp, folder, true);
+    if (!files.includes("SKILL.md")) {
+      throw new VeyrixError("NOT_A_SKILL", `${src.path || "저장소 루트"}에 일반 파일 SKILL.md가 없습니다`, "링크가 아닌 SKILL.md가 있는 폴더를 지정하세요 (--path 사용).");
+    }
+    const fm = /^name:\s*["']?([a-z0-9-]+)["']?\s*$/m.exec(readFileSync(join(dir, "SKILL.md"), "utf8"));
+    const skillId = id ?? fm?.[1] ?? basename(dir).toLowerCase();
+    if (!SKILL_ID.test(skillId)) {
+      throw new VeyrixError("SKILL_ID", `올바르지 않은 Skill ID입니다: ${skillId}`, "--id에 소문자, 숫자, 하이픈만 쓰세요.");
+    }
+    const scan = scanSkill(dir, skillId, files);
+    for (const path of links) scan.findings.push({ code: "skipped-link", severity: "warn", path, detail: "심볼릭 링크는 가져오지 않습니다." });
+    const own = files.find(n => LICENSE_NAMES.test(n));
+    const rootLicense = !own && folder ? treeFiles(tmp, "", false).files.find(n => LICENSE_NAMES.test(n)) : undefined;
+    const licenseFile = own ?? (rootLicense ? "LICENSE.source.txt" : null);
+    const license = own ? detectLicense(readFileSync(join(dir, own), "utf8")) : rootLicense ? detectLicense(readFileSync(join(tmp, rootLicense), "utf8")) : null;
+    const bytes = files.reduce((n, f) => n + statSync(join(dir, ...f.split("/"))).size, 0);
+    const blocking = [...new Set(scan.findings.filter((f) => f.severity === "block" && !allow.includes(f.code)).map((f) => f.code))];
+    return { tmp, dir, commit, skillId, scan, licenseFile, license, rootLicense, files, bytes, blocking };
+  } catch (e) {
     rmSync(tmp, { recursive: true, force: true });
-    throw new VeyrixError("NOT_A_SKILL", `${src.path || "저장소 루트"}에 SKILL.md가 없습니다`, "SKILL.md가 있는 폴더를 지정하세요 (--path 사용).");
+    throw e;
   }
-  const fm = /^name:\s*["']?([a-z0-9-]+)["']?\s*$/m.exec(readFileSync(join(dir, "SKILL.md"), "utf8"));
-  const skillId = id ?? fm?.[1] ?? basename(dir).toLowerCase();
-  if (!SKILL_ID.test(skillId)) {
-    rmSync(tmp, { recursive: true, force: true });
-    throw new VeyrixError("SKILL_ID", `올바르지 않은 Skill ID입니다: ${skillId}`, "--id에 소문자, 숫자, 하이픈만 쓰세요.");
-  }
-  rmSync(join(dir, ".git"), { recursive: true, force: true });
-  const scan = scanSkill(dir, skillId);
-  const own = findLicense(dir);
-  const rootLicense = own ? null : findLicense(tmp);
-  const licenseFile = own ?? (rootLicense ? "LICENSE.source.txt" : null);
-  const license = own ? detectLicense(readFileSync(join(dir, own), "utf8")) : rootLicense ? detectLicense(readFileSync(join(tmp, rootLicense), "utf8")) : null;
-  const files = listFiles(dir).filter((f) => !f.startsWith(".git/"));
-  const bytes = files.reduce((n, f) => n + statSync(join(dir, ...f.split("/"))).size, 0);
-  const blocking = [...new Set(scan.findings.filter((f) => f.severity === "block" && !allow.includes(f.code)).map((f) => f.code))];
-  return { tmp, dir, commit, skillId, scan, licenseFile, license, rootLicense, files, bytes, blocking };
 }
 
 function install(lib: string, p: ReturnType<typeof prepare>, src: SourceSpec, allow: string[]): string[] {
@@ -138,10 +150,10 @@ function install(lib: string, p: ReturnType<typeof prepare>, src: SourceSpec, al
   for (const rel of p.files) {
     const to = join(target, ...rel.split("/"));
     mkdirSync(dirname(to), { recursive: true });
-    cpSync(join(p.dir, ...rel.split("/")), to);
+    copyFileSync(join(p.dir, ...rel.split("/")), to);
     chmodSync(to, 0o644); // the library distributes files, never executables
   }
-  if (p.rootLicense) { cpSync(join(p.tmp, p.rootLicense), join(target, "LICENSE.source.txt")); chmodSync(join(target, "LICENSE.source.txt"), 0o644); }
+  if (p.rootLicense) { copyFileSync(join(p.tmp, p.rootLicense), join(target, "LICENSE.source.txt")); chmodSync(join(target, "LICENSE.source.txt"), 0o644); }
   const record: SourceRecord = {
     schema: 1, id: p.skillId, repository: src.url, ref: src.ref, commit: p.commit, path: src.path,
     license: p.license, licenseFile: p.licenseFile,

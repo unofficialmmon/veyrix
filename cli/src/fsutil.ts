@@ -1,3 +1,4 @@
+import { isUtf8 } from "node:buffer";
 import { createHash, randomBytes } from "node:crypto";
 import { lstatSync, mkdirSync, readFileSync, readdirSync, realpathSync, renameSync, rmdirSync, writeFileSync } from "node:fs";
 import { dirname, join, relative, resolve, sep } from "node:path";
@@ -8,6 +9,12 @@ export const toPosix = (p: string): string => p.split(sep).join("/");
 export function sameDir(a: string, b: string): boolean {
   const real = (p: string) => { try { return realpathSync.native(p); } catch { return resolve(p); } };
   return real(a) === real(b);
+}
+
+/** Decode for inspection only. Keep the original bytes for copying and hashing. */
+export function decodeSkillText(bytes: Buffer): string {
+  const text = bytes.toString("utf8");
+  return text.startsWith("\uFEFF") && isUtf8(bytes) && !bytes.includes(0) ? text.slice(1) : text;
 }
 
 export function sha256(data: Buffer | string): string {

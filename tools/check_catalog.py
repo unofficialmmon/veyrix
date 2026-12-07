@@ -210,7 +210,7 @@ def _local_links(text: str) -> list[str]:
 
 def skill_quality(skill_dir: Path) -> dict:
     """Static T1 checks (docs/GLOBAL_SCOPE_PLAN.md §9.2). Preserved bodies are reported, never edited."""
-    text = (skill_dir / "SKILL.md").read_text(encoding="utf-8")
+    text = (skill_dir / "SKILL.md").read_text(encoding="utf-8-sig")
     parts = text.split("---", 2)
     front = load_yaml(parts[1]) if text.startswith("---\n") and len(parts) == 3 else {}
     body = parts[2] if len(parts) == 3 else text

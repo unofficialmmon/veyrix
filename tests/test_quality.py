@@ -37,6 +37,12 @@ class SkillQualityTests(unittest.TestCase):
                            files={'references/a.md': 'Plain reference.\n'})
         self.assertEqual(checker.skill_quality(skill)['static'], 'PASS')
 
+    def test_bom_does_not_hide_frontmatter_from_quality_checks(self):
+        skill = make_skill(self.root, 'bom-skill')
+        entry = skill / 'SKILL.md'
+        entry.write_bytes(b'\xef\xbb\xbf' + entry.read_bytes())
+        self.assertEqual(self.warnings(skill), [])
+
     def test_each_rule_is_detected(self):
         cases = {
             'NAME': make_skill(self.root, 'dir-name', name='other-name'),

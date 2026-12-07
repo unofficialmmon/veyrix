@@ -1,9 +1,11 @@
 import assert from "node:assert/strict";
-import { existsSync, mkdirSync, readFileSync, rmSync, statSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { afterEach, beforeEach, describe, it } from "node:test";
 import { render } from "ink-testing-library";
+import { listSkills } from "../src/catalog.js";
 import { main } from "../src/cli.js";
 import { cloneLibrary, commitLibraryFiles, libraryStatus, syncLibrary } from "../src/libsync.js";
 import { defaultLibrary, readMachine, writeMachine } from "../src/machine.js";
@@ -57,6 +59,26 @@ describe("scan", () => {
     assert.deepEqual(r.capabilities, ["native-frontmatter", "network", "scripts"]);
   });
 
+  it("distinguishes a UTF-8 BOM at byte zero from hidden text without trusting extensions", () => {
+    const dir = join(sb.base, "demo");
+    write(join(dir, "SKILL.md"), DEMO);
+    write(join(dir, "schema"), "\uFEFF<schema>한글</schema>");
+    write(join(dir, "repeated"), "\uFEFF\uFEFFtext");
+    write(join(dir, "middle.xsd"), "word\uFEFFword");
+    write(join(dir, "later"), "line 1\n\uFEFFline 2");
+    write(join(dir, "identifier.py"), "variable\u200Dname");
+    write(join(dir, "word-joiner"), "한\u2060글");
+    write(join(dir, "bidi"), "\uFEFF\u202Etext\n\u2066text\n\u200Ftext");
+    writeFileSync(join(dir, "invalid.xsd"), Buffer.from([0xef, 0xbb, 0xbf, 0x61, 0xff]));
+    const r = scanSkill(dir, "demo");
+    assert.deepEqual(r.findings.filter(f => f.severity === "block").map(f => [f.path, f.line, f.code]), [
+      ["bidi", 1, "hidden-unicode"], ["bidi", 2, "hidden-unicode"], ["bidi", 3, "hidden-unicode"],
+      ["identifier.py", 1, "hidden-unicode"],
+      ["invalid.xsd", 1, "hidden-unicode"], ["later", 2, "hidden-unicode"], ["middle.xsd", 1, "hidden-unicode"],
+      ["repeated", 1, "hidden-unicode"], ["word-joiner", 1, "hidden-unicode"],
+    ]);
+  });
+
   it("passes a plain instruction-only Skill and recognizes licenses", () => {
     const dir = join(sb.base, "good");
     write(join(dir, "SKILL.md"), DEMO.replace("demo", "good"));
@@ -97,6 +119,72 @@ describe("library add and update", () => {
     assert.equal(rec.path, "skills/demo");
     assert.deepEqual(Object.keys(rec.files).sort(), ["LICENSE.source.txt", "SKILL.md", "run.sh"]);
     assert.throws(() => addSkill(sb.library, src), /보관함에 이미 있습니다: demo/);
+  });
+
+  it("registers a BOM-prefixed Skill without an allowance and hashes the unchanged source bytes", () => {
+    const files = { "SKILL.md": "\uFEFF" + DEMO, "schema.xsd": "\uFEFF<schema>한글</schema>" };
+    repo(upstream, Object.fromEntries(Object.entries(files).map(([p, body]) => [`skills/demo/${p}`, body])), "UTF-8 BOM");
+    const src = { url: url(upstream), ref: "main", path: "skills/demo" };
+    assert.deepEqual(addSkill(sb.library, src).blocking, []);
+    const rec = readSource(sb.library, "demo")!;
+    assert.equal(rec.repository, src.url);
+    assert.equal(rec.commit, git(upstream, "rev-parse", "HEAD").trim());
+    assert.deepEqual(rec.allowed, []);
+    for (const [path, body] of Object.entries(files)) {
+      assert.deepEqual(readFileSync(join(sb.library, "skills/demo", path)), Buffer.from(body));
+      assert.equal(rec.files[path], createHash("sha256").update(body).digest("hex"));
+    }
+    assert.equal(listSkills(sb.library).find(s => s.id === "demo")?.description, "Demo Skill for tests. Use when testing.");
+  });
+
+  // Stage a real Git symlink even on PCs without permission to create filesystem links.
+  function stageLink(path: string, target: string) {
+    const blob = join(sb.base, "link-target");
+    write(blob, target);
+    const sha = git(upstream, "hash-object", "-w", blob).trim();
+    git(upstream, "update-index", "--add", "--cacheinfo", `120000,${sha},${path}`);
+  }
+
+  it("adds and syncs a Skill without its upstream CLAUDE.md symlink", () => {
+    stageLink("skills/demo/CLAUDE.md", "SKILL.md");
+    git(upstream, "commit", "-qm", "contributor guide alias");
+    writeMachine({ agents: ["codex"], mode: "work", library: sb.library });
+    const lines: string[] = [];
+    const out = (s: string) => lines.push(s);
+    assert.equal(main(["library", "add", url(upstream), "--path", "skills/demo", "--yes"], out), 0, lines.join("\n"));
+    writeSelection(sb.library, { key: "github.com/me/order-api", kits: [], skills: ["demo"], agentsOff: [] });
+    const status = main(["sync", "--project", sb.project, "--yes"], out);
+    assert.equal(status, 0, lines.join("\n"));
+    assert.match(lines[0]!, /CLAUDE\.md/);
+    assert.deepEqual(Object.keys(readSource(sb.library, "demo")!.files).sort(), ["LICENSE.source.txt", "SKILL.md", "run.sh"]);
+    for (const dir of [join(sb.library, "skills/demo"), join(sb.project, ".agents/skills/demo")]) {
+      assert.deepEqual(readdirSync(dir).sort(), ["LICENSE.source.txt", "SKILL.md", "run.sh"]);
+      assert.equal(readFileSync(join(dir, "SKILL.md"), "utf8"), DEMO);
+    }
+  });
+
+  it("omits directory, dangling and license symlinks from the update preview and installed snapshot", () => {
+    const src = { url: url(upstream), ref: "main", path: "skills/demo" };
+    addSkill(sb.library, src);
+    for (const [path, target] of Object.entries({
+      "skills/demo/run.sh": "missing", "skills/demo/other": "../evil", "LICENSE": "skills/demo/SKILL.md",
+    })) stageLink(path, target);
+    git(upstream, "commit", "-qm", "replace files with aliases");
+    const preview = updateSkill(sb.library, "demo", { dryRun: true });
+    assert.deepEqual(preview.changes, { added: [], removed: ["LICENSE.source.txt", "run.sh"], changed: [] });
+    assert.equal(preview.licenseFile, null);
+    assert.equal(readFileSync(join(sb.library, "skills/demo/run.sh"), "utf8"), "#!/bin/sh\necho hi\n");
+    assert.ok(updateSkill(sb.library, "demo").written.length);
+    assert.deepEqual(readdirSync(join(sb.library, "skills/demo")), ["SKILL.md"]);
+    assert.deepEqual(Object.keys(readSource(sb.library, "demo")!.files), ["SKILL.md"]);
+  });
+
+  it("refuses a symlink in place of SKILL.md without registering the Skill", () => {
+    stageLink("skills/demo/SKILL.md", "../evil/SKILL.md");
+    git(upstream, "commit", "-qm", "linked entry point");
+    assert.throws(() => addSkill(sb.library, { url: url(upstream), ref: "main", path: "skills/demo" }), /SKILL\.md/);
+    assert.equal(existsSync(join(sb.library, "skills/demo")), false);
+    assert.equal(readSource(sb.library, "demo"), null);
   });
 
   it("stops on hidden characters and adds only with an explicit --allow", () => {
