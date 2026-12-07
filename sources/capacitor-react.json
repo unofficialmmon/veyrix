@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "id": "capacitor-react",
+  "repository": "https://github.com/capawesome-team/skills.git",
+  "ref": "main",
+  "commit": "e2b659c5bc42323f3362999abb69bb62655a87da",
+  "path": "skills/capacitor-react",
+  "license": "MIT",
+  "licenseFile": "LICENSE.source.txt",
+  "files": {
+    "LICENSE.source.txt": "d53f20f303f3e4d954160095e33155b5f18a28141c3d9fb7dece35f832c0de82",
+    "SKILL.md": "7463cff349f96676585e4a5999103142cb468ac8dc90f509cf54a4907376dc08",
+    "references/custom-hooks.md": "469130d97c19f68eb5b982ab32297cfbd570480ab35de85473e254c45ee90952",
+    "references/plugin-usage-patterns.md": "32d2de184719d1b5540d08d2820d3fdd40a9bd0142417d3874f7830edc0af0f5"
+  },
+  "capabilities": [],
+  "allowed": [],
+  "added": "2026-12-07T16:54:59.592Z"
+}
