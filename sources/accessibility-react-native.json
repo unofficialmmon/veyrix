@@ -1,0 +1,25 @@
+{
+  "schema": 1,
+  "id": "accessibility-react-native",
+  "repository": "https://github.com/ucdavis/ai-skills-registry.git",
+  "ref": "c0b2e4b0289836a8db9cebf996869c7cc4344c41",
+  "commit": "c0b2e4b0289836a8db9cebf996869c7cc4344c41",
+  "path": "skills/accessibility-react-native",
+  "license": "MIT",
+  "licenseFile": "LICENSE.source.txt",
+  "files": {
+    "LICENSE.source.txt": "3067b04e82bdc8332e2a3ec609ead33bea6deffc6fffb7036e3a5d3bbe7047a2",
+    "SKILL.md": "be4e64ca1cecb711172b9f0f42cc2c289ba5260a099aa40f70408095f13b6863",
+    "references/components.md": "8b71e91a87b207e1269b2ab5056e19da5d8433cdef8e490ce221d42c7ac2f9ce",
+    "references/contrast.md": "543bd6f1620b8283e5daf15182d7d333597745ab71c28bcbeb58c3ae2539001d",
+    "references/props.md": "04e15ed0b87db48703e467c81a9a60874c07e8bcdedc3ef254a10d59380d6ace",
+    "references/testing.md": "8f2506a18b557ed47689ef93c392286a47950d52607dcd83520423ecbf5d337e",
+    "scripts/audit.js": "8a325eea38231d4d1cad5cb6bafd2696b905f1c964f7cf3f6c60aad1d233cef7",
+    "scripts/contrast-check.js": "b50086bbf621c58f491ba6fd4dc0a16a06f1d119e9faa1ce1177d3a60b5d805c"
+  },
+  "capabilities": [
+    "scripts"
+  ],
+  "allowed": [],
+  "added": "2026-12-07T16:32:30.225Z"
+}
