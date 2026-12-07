@@ -2291,16 +2291,6 @@
       "static": "PASS",
       "warnings": []
     },
-    "vite": {
-      "behavior": "NOT_RUN",
-      "metrics": {
-        "body_lines": 65,
-        "body_tokens_estimate": 522,
-        "description_chars": 187
-      },
-      "static": "PASS",
-      "warnings": []
-    },
     "vitest": {
       "behavior": "NOT_RUN",
       "metrics": {
