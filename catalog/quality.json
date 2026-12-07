@@ -722,16 +722,6 @@
       "static": "PASS",
       "warnings": []
     },
-    "mobile-native": {
-      "behavior": "NOT_RUN",
-      "metrics": {
-        "body_lines": 308,
-        "body_tokens_estimate": 4002,
-        "description_chars": 738
-      },
-      "static": "PASS",
-      "warnings": []
-    },
     "mybatis": {
       "behavior": "NOT_RUN",
       "metrics": {
