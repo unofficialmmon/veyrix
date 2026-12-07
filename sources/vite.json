@@ -3,22 +3,24 @@
   "id": "vite",
   "repository": "https://github.com/antfu/skills",
   "ref": null,
-  "commit": "891e3274dce6202665d6ad8bf5c5e629c102f31f",
+  "commit": "a74f281a27dadc02397bc1a174b0f2c97531b6ae",
   "path": "skills/vite",
   "license": "MIT",
-  "licenseFile": "LICENSE.source.txt",
+  "licenseFile": null,
   "files": {
-    "GENERATION.md": "6617ea71d23126c7f357b61bfda7d3e2c5258cdd46a0f70e6ee8cd93d31c74cb",
-    "LICENSE.source.txt": "2a596f697b619094b6f4067936e0f385027a393bce32211383db0478774c1cb2",
-    "SKILL.md": "311367ff6b95605d668bd6eb6a2914356d048fd66bd02699e5fedb4332e2a191",
-    "references/build-and-ssr.md": "9beb8b4b7b42a0e7aa729375045f9dcc9a4cbab3158abe3e6ddc9451762f59d3",
-    "references/core-config.md": "818fbba3a9842052bf8ee06213bd74fded5330e5af8b72bf7457cf22666efe87",
-    "references/core-features.md": "cf849bb529f26d250147bdec2502fb3edbea331af9048b9d8fec4217d969cb65",
-    "references/core-plugin-api.md": "879d8fa47b76250f0eaed501754f98db4af9d13b56c9c26c42e8118658c3501f",
-    "references/environment-api.md": "3685282c3d95c3ded6c2f550135b615d441e2c914a5b3189af8c0eac608e9d2c",
-    "references/rolldown-migration.md": "3e4618be20c99ad5919f7d319429052174dbb391217cfb4d7829bde2472ccfb1"
+    "GENERATION.md": "69dfd9d99eafc33f4580b902ad794166f4adcc76f80917f129613d6bbb60b93e",
+    "LICENSE.md": "2a596f697b619094b6f4067936e0f385027a393bce32211383db0478774c1cb2",
+    "SKILL.md": "3cb7a75336e338faa9be15dd8b97479721ac8ceac6f1ff4061c9b9eefccd9983",
+    "references/build-and-ssr.md": "69c262c9bbc78676c66018f33b82d66c85d94bbf5178b2d6968494aa7bed8fe2",
+    "references/core-config.md": "d207a85730c32eff47e343ea69644a6c7898af251098a60255efe8f1c922fb4b",
+    "references/core-features.md": "5e784faa5314592bdbc9e918813d76dec94391a777fe2f32cfa048d5c0fa70f4",
+    "references/core-plugin-api.md": "594520b9adcf610b4f3378d3ef6c68c10327c93c33a7b73b3103a5fcd58e8611",
+    "references/environment-api.md": "658e4597b9cfe21b22c1677025a7a30866933f586d86c434ec139cd5149afaa2",
+    "references/rolldown-migration.md": "ba9860f8960e9794c880454b238a3a3c1962c80f9b3860399938618730bf7f72"
   },
   "capabilities": [],
   "allowed": [],
-  "added": "2026-12-07T16:56:37.194Z"
+  "added": "v1-catalog",
+  "updatable": true,
+  "origin": "v1-catalog:external"
 }
