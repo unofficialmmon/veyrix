@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "id": "expo-design-system",
+  "repository": "https://github.com/expo/skills.git",
+  "ref": "1223b9b2e3e2081f6728369472601990515d9c58",
+  "commit": "1223b9b2e3e2081f6728369472601990515d9c58",
+  "path": "plugins/expo/skills/expo-design-system",
+  "license": "MIT",
+  "licenseFile": "LICENSE.source.txt",
+  "files": {
+    "LICENSE.source.txt": "49c5f9c7097c9a940ff663a54c27a4c60e379df6cc2b3052df0d37a09a85df93",
+    "SKILL.md": "102e7d2cee193dc4e1dd06796a142106c7d5cc5a435791a031e3036e8200e635",
+    "agents/openai.yaml": "16d7f7f1bb47bc02fa2a816280403bfaccd24e436672cd1503670fcc2a42fd26",
+    "references/audit.md": "a0ead76ab904c119a1353d8d91b9138144a97da43fdff683f291f2d45d868915",
+    "references/native-slop.md": "5662bd04ac2d6367fc4ca3ae355ec1b970752dcd8693a099a5e0792227eb09c1"
+  },
+  "capabilities": [],
+  "allowed": [],
+  "added": "2026-12-07T16:32:22.782Z"
+}
