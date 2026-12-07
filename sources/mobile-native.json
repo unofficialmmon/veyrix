@@ -3,15 +3,17 @@
   "id": "mobile-native",
   "repository": "https://github.com/emilkowalski/skills",
   "ref": null,
-  "commit": "f2a50de0df80919bea4a498af1c7d2b38bce5ebf",
+  "commit": "d16ebe60d09a5ba2afcb7054ede9d0a10c9f6128",
   "path": "skills/mobile-native",
   "license": "MIT",
-  "licenseFile": "LICENSE.source.txt",
+  "licenseFile": null,
   "files": {
-    "LICENSE.source.txt": "4ff5bdb7887ec1435c9cab0e8d1a7caee704d894d65c2a008ccc68b1cc2f260b",
-    "SKILL.md": "705e267bc47ea61e4c6f94d121efeebdb994055f482673b8a72f4a0dd62f1968"
+    "LICENSE": "4ff5bdb7887ec1435c9cab0e8d1a7caee704d894d65c2a008ccc68b1cc2f260b",
+    "SKILL.md": "888b7651d66d66dbac4e72b7c554638eb19bd971d686d6cbdf030a5ef3788f55"
   },
   "capabilities": [],
   "allowed": [],
-  "added": "2026-12-07T16:56:36.256Z"
+  "added": "v1-catalog",
+  "updatable": true,
+  "origin": "v1-catalog:external"
 }
