@@ -214,6 +214,46 @@ describe("library add and update", () => {
     assert.equal(again.upToDate, true);
   });
 
+  it("records the new commit when the upstream moved on but the Skill's files did not change", () => {
+    addSkill(sb.library, { url: url(upstream), ref: "main", path: "skills/demo" });
+    const before = readFileSync(join(sb.library, "skills/demo/SKILL.md"), "utf8");
+    repo(upstream, { "README.md": "unrelated\n" }, "unrelated change");
+    const head = git(upstream, "rev-parse", "HEAD").trim();
+    assert.notEqual(outdatedSkills(sb.library)[0]!.current, head, "reported outdated before");
+    const preview = updateSkill(sb.library, "demo", { dryRun: true });
+    assert.deepEqual([preview.upToDate, preview.written], [false, []]);
+    const r = updateSkill(sb.library, "demo");
+    assert.equal(r.recordOnly, true);
+    assert.deepEqual(r.written, [join(sb.library, "sources", "demo.json")]);
+    assert.equal(readSource(sb.library, "demo")!.commit, head);
+    assert.equal(readFileSync(join(sb.library, "skills/demo/SKILL.md"), "utf8"), before, "Skill files untouched");
+    const o = outdatedSkills(sb.library)[0]!;
+    assert.equal(o.latest, o.current, "no longer reported outdated");
+  });
+
+  it("follows a Skill whose upstream moved with --source: record only when identical, replace when changed", () => {
+    addSkill(sb.library, { url: url(upstream), ref: "main", path: "skills/demo" });
+    const files = { "LICENSE": MIT, "skills/demo/SKILL.md": DEMO, "skills/demo/run.sh": "#!/bin/sh\necho hi\n" };
+    const moved = repo(join(sb.base, "moved"), files, "moved here");
+    git(upstream, "rm", "-rqf", "skills/demo");
+    git(upstream, "commit", "-qm", "skills moved to another repository");
+    assert.throws(() => updateSkill(sb.library, "demo"), (e: Error & { code?: string }) => e.code === "NOT_A_SKILL");
+    const src = { url: url(moved), ref: "main", path: "skills/demo" };
+    const r = updateSkill(sb.library, "demo", { source: src });
+    assert.equal(r.recordOnly, true);
+    assert.deepEqual(r.movedFrom, { url: url(upstream), ref: "main", path: "skills/demo" });
+    const rec = readSource(sb.library, "demo")!;
+    assert.deepEqual([rec.repository, rec.path, rec.commit], [url(moved), "skills/demo", git(moved, "rev-parse", "HEAD").trim()]);
+    assert.deepEqual(updateSkill(sb.library, "demo").written, [], "later updates use the new source");
+
+    repo(moved, { "skills/demo/SKILL.md": DEMO + "Moved and edited\n" }, "edit");
+    const elsewhere = repo(join(sb.base, "elsewhere"), { "LICENSE": MIT, "pkg/demo/SKILL.md": DEMO + "Elsewhere\n" }, "elsewhere");
+    const r2 = updateSkill(sb.library, "demo", { source: { url: url(elsewhere), ref: "main", path: "pkg/demo" } });
+    assert.equal(r2.recordOnly, undefined);
+    assert.equal(readFileSync(join(sb.library, "skills/demo/SKILL.md"), "utf8"), DEMO + "Elsewhere\n");
+    assert.equal(readSource(sb.library, "demo")!.path, "pkg/demo");
+  });
+
   it("drops the static quality entry of a curated Skill it replaces, so the catalog check stays fresh", () => {
     addSkill(sb.library, { url: url(upstream), ref: "main", path: "skills/demo" });
     const qualityPath = join(sb.library, "catalog", "quality.json");

@@ -75,12 +75,21 @@ export function libraryCommand(input: CommandInput, out: Out): number {
   }
   if (sub === "update") {
     if (!target) throw new VeyrixError("USAGE", "Skill ID가 없습니다", "예: veyrix2 library update some-skill");
-    const r = updateSkill(m.library, target, { ref: first(input.flags, "ref"), allow: input.flags.has("allow") ? allow : undefined, dryRun: !input.yes });
-    const committed = r.written.length ? commit(r.written, `veyrix: update skill ${r.id} (${r.commit.slice(0, 12)})`) : false;
+    const sourceArg = first(input.flags, "source");
+    const source = sourceArg ? parseSource(sourceArg, { path: first(input.flags, "path"), ref: first(input.flags, "ref") }) : undefined;
+    const r = updateSkill(m.library, target, { ref: first(input.flags, "ref"), source, allow: input.flags.has("allow") ? allow : undefined, dryRun: !input.yes });
+    const committed = r.written.length ? commit(r.written, `veyrix: ${r.recordOnly ? "record source of" : "update"} skill ${r.id} (${r.commit.slice(0, 12)})`) : false;
     const differs = r.changes ? r.changes.added.length + r.changes.changed.length + r.changes.removed.length : 0;
-    const upToDate = r.upToDate || differs === 0;
-    const note = r.upToDate && differs ? `  (보관함 사본은 원본 폴더와 파일 ${differs}개가 다릅니다. 예: 라이선스 보충 파일. 그대로 둡니다)` : "";
-    out(input.json ? JSON.stringify({ ...r, committed }, null, 2) : upToDate ? `최신입니다: ${r.id} (${r.commit.slice(0, 12)}).${note}` : reviewText(r, r.written.length > 0, "업데이트") + (r.written.length ? "\n\n업데이트했습니다. 각 프로젝트는 다음 적용 때 반영합니다." : ""));
+    const moved = r.movedFrom ? `출처 변경    ${r.movedFrom.url}/${r.movedFrom.path}${r.movedFrom.ref ? `@${r.movedFrom.ref}` : ""} → ${r.source.url}/${r.source.path}${r.source.ref ? `@${r.source.ref}` : ""}\n` : "";
+    let text: string;
+    if (r.upToDate) {
+      text = `최신입니다: ${r.id} (${r.commit.slice(0, 12)}).${differs ? `  (보관함 사본은 원본 폴더와 파일 ${differs}개가 다릅니다. 예: 라이선스 보충 파일. 그대로 둡니다)` : ""}`;
+    } else if (differs === 0 && !r.blocking.length) {
+      text = `${moved}내용은 최신입니다: ${r.id}. 출처 기록을 ${r.commit.slice(0, 12)}로 ${r.written.length ? `갱신했습니다${committed ? " (커밋함)" : ""}.` : "갱신하려면 --yes를 붙여 다시 실행하세요."}`;
+    } else {
+      text = moved + reviewText(r, r.written.length > 0, "업데이트") + (r.written.length ? "\n\n업데이트했습니다. 각 프로젝트는 다음 적용 때 반영합니다." : "");
+    }
+    out(input.json ? JSON.stringify({ ...r, committed }, null, 2) : text);
     return r.blocking.length ? 3 : 0;
   }
   if (sub === "outdated") {

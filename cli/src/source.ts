@@ -95,6 +95,10 @@ export interface Review {
   changes?: { added: string[]; removed: string[]; changed: string[] };
   /** Update only: the source still points at the recorded commit. */
   upToDate?: boolean;
+  /** Update only: the recorded source this update replaces (`--source`). */
+  movedFrom?: SourceSpec;
+  /** Update only: the files were already current; only sources/<id>.json changed. */
+  recordOnly?: boolean;
   written: string[];
 }
 
@@ -213,14 +217,19 @@ export function outdatedSkills(lib: string): Outdated[] {
   });
 }
 
-/** Re-downloads a registered Skill from its recorded source and replaces it after the same scan. */
-export function updateSkill(lib: string, id: string, opts: { ref?: string; allow?: string[]; dryRun?: boolean } = {}): Review {
+/**
+ * Re-downloads a registered Skill from its recorded source (or `source`, when the upstream moved) and
+ * replaces it after the same scan. When the files are unchanged but the commit or source differs, only
+ * sources/<id>.json is updated, so `library outdated` stops reporting a Skill whose content is current.
+ */
+export function updateSkill(lib: string, id: string, opts: { ref?: string; source?: SourceSpec; allow?: string[]; dryRun?: boolean } = {}): Review {
   const rec = readSource(lib, id);
   if (!rec) throw new VeyrixError("NO_SOURCE", `출처 기록이 없습니다: ${id}`, "veyrix2 library add로 추가한 Skill만 이 방법으로 업데이트할 수 있습니다.");
   if (rec.updatable === false) {
     throw new VeyrixError("NOT_UPDATABLE", `Veyrix가 감싸거나 고친 Skill입니다: ${id} (${rec.origin ?? "adapted"})`, "원본을 다시 받으면 그 작업이 사라집니다. 직접 검토하고 교체하세요.");
   }
-  const src: SourceSpec = { url: rec.repository, ref: opts.ref ?? rec.ref, path: rec.path };
+  const src: SourceSpec = opts.source ?? { url: rec.repository, ref: opts.ref ?? rec.ref, path: rec.path };
+  const moved = src.url !== rec.repository || src.path !== rec.path || src.ref !== rec.ref;
   const allow = opts.allow ?? rec.allowed;
   const p = prepare(src, id, allow);
   try {
@@ -233,9 +242,16 @@ export function updateSkill(lib: string, id: string, opts: { ref?: string; allow
       removed: Object.keys(prev).filter((f) => !next.has(f)),
       changed: [...next.keys()].filter((f) => f in prev && prev[f] !== next.get(f)),
     };
-    review.upToDate = p.commit === rec.commit;
-    const unchanged = review.upToDate || (!review.changes.added.length && !review.changes.removed.length && !review.changes.changed.length);
-    if (opts.dryRun || p.blocking.length || unchanged) return review;
+    review.upToDate = p.commit === rec.commit && !moved;
+    if (moved) review.movedFrom = { url: rec.repository, ref: rec.ref, path: rec.path };
+    const sameFiles = !review.changes.added.length && !review.changes.removed.length && !review.changes.changed.length;
+    if (opts.dryRun || p.blocking.length || review.upToDate) return review;
+    if (sameFiles) {
+      writeJson(sourceFile(lib, id), { ...rec, repository: src.url, ref: src.ref, path: src.path, commit: p.commit } satisfies SourceRecord);
+      review.written = [sourceFile(lib, id), ...dropStaticQuality(lib, id)];
+      review.recordOnly = true;
+      return review;
+    }
     review.written = [...install(lib, p, src, allow), ...dropStaticQuality(lib, id)];
     return review;
   } finally {
