@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "id": "veyrix-fit",
+  "repository": "unofficialmmon/veyrix",
+  "ref": null,
+  "commit": "local-authored-2026-12-09",
+  "path": "skills/veyrix-fit",
+  "license": "MIT",
+  "licenseFile": "LICENSE",
+  "files": {
+    "LICENSE": "d378d94c0cf947be88331bdb3e8b73f270ac093582f1013887454b7e45a2e4d0",
+    "SKILL.md": "9c6f6360a0137ace327dd70c47c4d87346ee288f552408ce22b8f5f401b46356"
+  },
+  "capabilities": [],
+  "allowed": [],
+  "added": "2026-12-09",
+  "updatable": false,
+  "origin": "local:authored"
+}
