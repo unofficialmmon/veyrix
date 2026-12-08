@@ -5,8 +5,8 @@ import hashlib, json, os, re, shutil, stat, subprocess, sys, tarfile, threading
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 
-HOSTS={'claude':('4c00839cf46beb2b38ec310105f2d538f7f9321fe46c636299b74bcab94626b1','2.1.331 (Claude Code)'),
-       'codex':('a2a05dafaa1acb002a45eaec0a462de5b13694fcfcd7bc43305f14781ce7be14','codex-cli 0.145.0')}
+HOSTS={'claude':('d75a18d2410ad9e4975803acf90135def745fa25a676baf84387265e82254bfe','2.1.339 (Claude Code)'),
+       'codex':('ad83b94c093f0cdd8176a6bc8005a461bdf23a759863e157d40f562b8a9d664d','codex-cli 0.172.0')}
 if sys.flags.optimize:raise RuntimeError('assertions required')
 case,binary,archive,out=sys.argv[1:];regression=case=='codex-regression';drop=case in ('claude-interrupted','codex-interrupted');host=case.removesuffix('-regression').removesuffix('-interrupted')
 binary,archive,out=(Path(x).resolve(strict=True) for x in (binary,archive,out))
@@ -29,9 +29,9 @@ def executable(source,name,expected=None):
 executable(binary,'bin/'+host,HOSTS[host][0]);executable('/usr/bin/setpriv','bin/setpriv');executable('/bin/dash','bin/sh')
 executable('/usr/bin/umount','bin/umount')
 if host=='codex':
-    for name in ['.git','.codex','.agents']:(root/'work'/name).mkdir() # empty read-only mount points for the Codex fs helper
+    for name in ['.git','.codex','.agents','.aws']:(root/'work'/name).mkdir() # empty read-only mount points for the Codex fs helper (.aws since 0.172.0)
     executable('/usr/bin/unshare','bin/unshare')
-    executable(binary.parents[1]/'codex-resources/bwrap','codex-resources/bwrap','77360cb751ccedc5971391444ac86a8a33c15b04d6b4a6fe45f5d25496e62c4c')
+    executable(binary.parents[1]/'codex-resources/bwrap','codex-resources/bwrap','512b7d47b27de10e13e86525a03d43c1a85422021b013bb15dc6384ae51f6425')
 (root/'etc/passwd').write_text('root:x:0:0:Root:/home:/bin/sh\nfixture:x:1000:1000:Fixture:/home:/bin/sh\n');(root/'etc/group').write_text('root:x:0:\n');(root/'etc/hosts').write_text('127.0.0.1 localhost\n')
 pin(archive,'5ef9163e4540805ee7653b57dc0f112a71f1f4e40044ca2904fda53c7d65914c');file='src/free-slots.mjs';target=root/'work'/file
 with tarfile.open(archive) as tar:
@@ -85,7 +85,7 @@ with HTTPServer(('127.0.0.1',0),Provider) as server:
     if host=='claude':
         args=['/bin/claude','--bare','--strict-mcp-config','--tools','Read,Edit','--allowedTools','Read,Edit','--no-session-persistence','--permission-mode','dontAsk','--model','sonnet','-p','Update the nested booking fixture in src/free-slots.mjs.'];options={'ANTHROPIC_API_KEY':'local-fixture','ANTHROPIC_BASE_URL':url,'CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC':'1','ENABLE_TOOL_SEARCH':'false'}
     else:
-        args=['/bin/codex','exec','--ephemeral','--json','--ignore-user-config','--skip-git-repo-check','-s','workspace-write','-c','model_provider="fixture"','-c','model_providers.fixture.name="Fixture"','-c',f'model_providers.fixture.base_url="{url}/v1"','-c','model_providers.fixture.wire_api="responses"','-c','model_providers.fixture.request_max_retries=0','-c','model_providers.fixture.stream_max_retries=0','-m','gpt-5.4','Update the nested booking fixture in src/free-slots.mjs.'];options={}
+        args=['/bin/codex','exec','--ephemeral','--json','--ignore-user-config','--skip-git-repo-check','-s','workspace-write','-c','model_provider="fixture"','-c','model_providers.fixture.name="Fixture"','-c',f'model_providers.fixture.base_url="{url}/v1"','-c','model_providers.fixture.wire_api="responses"','-c','model_providers.fixture.request_max_retries=0','-c','model_providers.fixture.stream_max_retries=0','-m','gpt-5.5','Update the nested booking fixture in src/free-slots.mjs.'];options={}
     try:p=run(args,options)
     finally:server.shutdown()
 (out/'transport.json').write_text(json.dumps({'steps':steps,'errors':errors,'exit':p.returncode}));(out/'fixture.stderr').write_text(p.stderr);(out/'fixture.stdout').write_text(p.stdout)
