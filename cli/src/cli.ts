@@ -64,7 +64,8 @@ const HELP = `veyrix2 ${VERSION}
   veyrix2 library add <source> [--path DIR] [--ref REF] [--id ID] [--allow CODE,...] [--yes]
       <source>: https://github.com/o/r/tree/<ref>/<path>, o/r/<path>[@ref] 또는 아무 Git URL.
       먼저 Skill을 검사합니다. 멈추게 하는 검사 결과는 --allow로 직접 허용해야 합니다.
-  veyrix2 library update <id> [--ref REF] [--allow CODE,...] [--yes]
+  veyrix2 library update <id> [--ref REF] [--source <source> [--path DIR]] [--allow CODE,...] [--yes]
+      --source: 원본이 다른 저장소나 폴더로 옮겼을 때 새 출처. 내용이 같으면 출처 기록만 바꿉니다.
   veyrix2 library outdated | list
   veyrix2 library import-v1     v1 카탈로그의 출처를 기록합니다. 그러면 outdated/update가 그 Skill을 압니다.
 

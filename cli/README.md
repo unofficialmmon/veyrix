@@ -65,6 +65,7 @@ veyrix2 library add https://github.com/owner/repo/tree/main/skills/name   # prev
 veyrix2 library add owner/repo/skills/name@v1.2.0 --yes                     # add (pinned to the exact commit)
 veyrix2 library outdated                                                    # compare each added Skill with its source
 veyrix2 library update name --yes                                           # re-download, rescan, replace
+veyrix2 library update name --source owner/new-repo/skills/name --yes      # the upstream moved: follow it
 veyrix2 sync --yes                                                          # update the library, apply this project's saved selection
 ```
 
@@ -77,7 +78,9 @@ tree, without execute bits. They skip symlinks rather than following or copying 
 skipped links in the Skill folder; `SKILL.md` itself must be a regular file. A regular repository-root
 license is copied as `LICENSE.source.txt` if the Skill folder has no license of its own. Updating a curated
 catalog Skill also removes its static entry from `catalog/quality.json`: from then on `sources/<id>.json`
-owns its files ([Catalog](../docs/CATALOG.md)). The scan reports abilities (`scripts`, `network`, `native-frontmatter`,
+owns its files ([Catalog](../docs/CATALOG.md)). When the source moved on but the Skill's files did not change,
+`library update` records only the new commit (and the new source with `--source`), so `library outdated` stops
+reporting it. The scan reports abilities (`scripts`, `network`, `native-frontmatter`,
 `binary`) and stops on hidden or direction-changing characters, download-and-run (`curl … | sh`),
 decode-and-run and destructive commands. A stopping finding needs an explicit `--allow <code>`; there is
 no general override. In text files, regardless of extension, the scan ignores one leading UTF-8 BOM
