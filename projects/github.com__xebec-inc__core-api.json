@@ -10,14 +10,14 @@
   "skills": [
     "api-contract",
     "awesome-code-cleanup",
-    "codebase-design",
     "comment-analyzer",
-    "comment-strategist",
     "generated-code",
     "grammar-checker",
     "humanizer-ko",
     "mybatis-dynamic-sql",
     "mybatis-generator",
+    "ponytail-audit",
+    "ponytail-review",
     "style-guide",
     "writing-clearly-and-concisely",
     "writing-code-comments"
