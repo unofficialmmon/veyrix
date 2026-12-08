@@ -175,6 +175,8 @@ veyrix2 global undo
   overlay instead.
 - An agent whose user folder is moved (`CLAUDE_CONFIG_DIR`, `PI_CODING_AGENT_DIR`, `OPENCODE_CONFIG_DIR`,
   `XDG_CONFIG_HOME`) is refused.
+- `global undo` reverses the most recent global apply under the same checks as `undo`. When that apply came
+  from `add`, `remove` or `instructions`, it also restores and commits the previous `global.json`.
 - `migrate` takes over the files v1 wrote that are unchanged, saves the v1 selection to `global.json` and
   retires `~/.agents/veyrix/` after a backup. It changes no Skill or instruction file; the next sync
   re-renders the instructions with the `veyrix2` header.
@@ -191,7 +193,10 @@ veyrix2 global undo
   `.claude/skills/`, `.zcode/skills/` and `.veyrix/`.
 - Protection level: anything Veyrix did not write, or a file changed since Veyrix wrote it, is a conflict.
   `work` stops before writing; `personal` backs it up to `~/.veyrix/backups/` and overwrites.
-- `undo` reverses the most recent apply when nothing changed since.
+- `undo` reverses the most recent apply when nothing changed since: it stops with `UNDO_STALE` and changes
+  nothing if the state, an owned file or an owned link differs from what that apply wrote. It restores only the
+  Veyrix block of `.git/info/exclude`; other lines stay. A project undo reverts files only; the saved selection
+  in the library stays, so the next sync applies it again.
 
 Scripting commands (no screens): `veyrix2 apply`, `veyrix2 undo`, `veyrix2 detect` — see `veyrix2 --help`.
 Exit codes: `0` done or preview, `2` input or state error (JSON with `code` and `next_action`),

@@ -1,5 +1,5 @@
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, readlinkSync, renameSync, rmSync, symlinkSync, unlinkSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { dirname, join, resolve } from "node:path";
 import { withBlock } from "./exclude.js";
 import { entryAt, pruneEmptyDirs, sha256, writeFileAtomic, writeJson, readJson } from "./fsutil.js";
 import { VeyrixError } from "./library.js";
@@ -137,10 +137,29 @@ function reverse(record: UndoRecord, dir: string): void {
     else cpSync(join(dir, "files", b.file), target, { recursive: true, verbatimSymlinks: true });
   }
   if (record.excludePath) {
-    if (record.prevExclude === null) rmSync(record.excludePath, { force: true });
-    else writeFileAtomic(record.excludePath, record.prevExclude);
+    // Only the Veyrix block goes back; lines the user added after the apply stay.
+    const current = existsSync(record.excludePath) ? readFileSync(record.excludePath, "utf8") : "";
+    const restored = withBlock(current, record.prevState?.exclude ?? []);
+    if (record.prevExclude === null && restored.trim() === "") rmSync(record.excludePath, { force: true });
+    else if (restored !== current) writeFileAtomic(record.excludePath, restored);
   }
   writeState(root, record.prevState);
+}
+
+/** Owned paths whose content or link target differs from what the apply wrote. */
+function changedSince(root: string, state: State | null): string[] {
+  if (!state) return [];
+  const abs = (p: string) => join(root, ...p.split("/"));
+  const files = Object.entries(state.files).filter(([p, sha]) => {
+    const e = entryAt(abs(p));
+    return e.type !== "file" || e.sha !== sha;
+  });
+  const links = Object.entries(state.links).filter(([p, target]) => {
+    if (entryAt(abs(p)).type !== "link") return true;
+    const dir = dirname(abs(p));
+    return resolve(dir, readlinkSync(abs(p))) !== resolve(dir, target);
+  });
+  return [...files, ...links].map(([p]) => p).sort();
 }
 
 export interface UndoResult {
@@ -148,7 +167,7 @@ export interface UndoResult {
   record: string | null;
 }
 
-/** Reverses the most recent apply in this project, if nothing changed since. */
+/** Reverses the most recent apply in this project, if nothing Veyrix wrote changed since. */
 export function undo(root: string): UndoResult {
   const base = backupsDir(root);
   const candidates = existsSync(base) ? readdirSync(base).sort().reverse() : [];
@@ -158,6 +177,11 @@ export function undo(root: string): UndoResult {
     if (!record || record.status !== "complete") continue;
     if (JSON.stringify(readState(root)) !== JSON.stringify(record.appliedState)) {
       throw new VeyrixError("UNDO_STALE", "마지막 적용 뒤에 프로젝트가 바뀌었습니다", "되돌리기는 가장 최근의 Veyrix 변경만 되돌립니다. 동기화로 선택을 다시 적용하세요.");
+    }
+    const changed = changedSince(root, record.appliedState);
+    if (changed.length) {
+      throw new VeyrixError("UNDO_STALE", `마지막 적용 뒤에 바뀐 파일이 있습니다: ${changed.slice(0, 5).join(", ")}${changed.length > 5 ? ` 외 ${changed.length - 5}개` : ""}`,
+        "되돌리면 이 변경이 사라집니다. 아무것도 바꾸지 않았습니다. 변경을 옮기거나 원래대로 돌린 뒤 다시 실행하세요.");
     }
     reverse(record, dir);
     renameSync(join(dir, "record.json"), join(dir, "undone.json"));
