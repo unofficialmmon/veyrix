@@ -233,6 +233,23 @@ Not taken: Kakao `k-skill` (consumer place search through `npx -y` and a third-p
 official plugin Skills (Storybook 11), `i18next/i18n-best-practices` (single commit, promotional closing
 paragraph), and ArchUnit/Quartz candidates that were project-specific, wrong in examples or unlicensed.
 
+## Veyrix fit report (2026-12-09)
+
+`veyrix-fit` is a local Skill written for this catalog (`origin: local:authored`, `updatable: false`,
+MIT). It replaces a prompt the user typed in every project: read the project's Veyrix state, check that
+the Skills reach Claude Code, and list fitting library Skills by category (UI design, documents, AI tells
+in prose, project development). `recheck` limits the review to changes since the project's selection was
+saved. It is meant for the global selection (`veyrix2 global add veyrix-fit`), not for a kit.
+
+Limits:
+
+- Read-only by instruction only. It runs `veyrix2 status`, `global`, `library list`, `usage` and
+  `scorecard`; nothing enforces that it skips the write commands it lists as forbidden.
+- `disable-model-invocation: true` is Claude Code frontmatter: Claude Code loads the Skill only when the
+  user calls it. Other agents may ignore the key and pick the Skill from its description. Deployment is not
+  runtime approval.
+- Recommendations depend on Skill descriptions and the overlap guide; behavior is `NOT_RUN`.
+
 ## Removed Skills (2026-11-28)
 
 The 20 `Owl-Listener/ai-design-skills` snapshots (Worpsense items #23–42) were
