@@ -8093,23 +8093,6 @@
         "upstreamPath": "skills/penpot-foundations"
       }
     },
-    "plain-code": {
-      "files_git_blob": {
-        "LICENSE": "e1bbc714f4150d16b9990d69ea29d85337873eda",
-        "SKILL.md": "9e244cd9789a7766f5e9bf8ab04e790410109d76"
-      },
-      "host_runtime": "NOT_RUN",
-      "limitations": [
-        "Locally authored pilot guidance selected by the java-spring-maven base profile only. It does not override project contracts or AGENTS.md. Model-output effect is NOT_RUN; see docs/PLAIN_CODE_PILOT.md."
-      ],
-      "origin": {
-        "commit": "cd67ca2b243648755cad2785fc4b876a08236ea5",
-        "path": "skills/plain-code",
-        "repository": "unofficialmmon/veyrix"
-      },
-      "path": "skills/plain-code",
-      "status": "available"
-    },
     "playwright-cli": {
       "files_git_blob": {
         "LICENSE.source.txt": "df112373eb2e23e459bf93ec412be1764dc5a38b",

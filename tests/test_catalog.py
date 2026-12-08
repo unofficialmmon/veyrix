@@ -62,10 +62,10 @@ class FixtureCase(unittest.TestCase):
 class RealCatalogTests(unittest.TestCase):
     def test_real_catalog_integrity_and_migration(self):
         out = checker.check(REPO)
-        self.assertEqual(out['skills'], 229)
+        self.assertEqual(out['skills'], 228)
         self.assertEqual(out['registered'], 39)
         self.assertEqual(out['migration'], {'KEEP': 43, 'DEFER': 3, 'EXCLUDE': 49})
-        self.assertEqual(out['conflicts'], 7)
+        self.assertEqual(out['conflicts'], 6)
         self.assertEqual(out['instructions'], 1)
         self.assertEqual(out['host_runtime'], 'NOT_RUN')
 
@@ -130,14 +130,6 @@ class RealCatalogTests(unittest.TestCase):
         for name, entry in entries().items():
             if entry['status'] == 'conditional':
                 self.assertTrue(entry['limitations'], name)
-
-    def test_plain_code_is_local_with_limitations(self):
-        entry = read_json(REPO / 'catalog/additions.json')['skills']['plain-code']
-        self.assertEqual(entry['origin']['repository'], 'unofficialmmon/veyrix')
-        self.assertNotIn('upstream', entry)
-        self.assertEqual((entry['status'], entry['host_runtime']), ('available', 'NOT_RUN'))
-        self.assertTrue(entry['limitations'])
-        self.assertEqual(set(entry['files_git_blob']), {'LICENSE', 'SKILL.md'})
 
 
 class MigrationLedgerTests(FixtureCase):
@@ -214,11 +206,11 @@ class SnapshotIntegrityTests(FixtureCase):
         self.assert_code('SYMLINK')
 
     def test_frontmatter_name_must_match_folder(self):
-        path = self.root / 'skills/plain-code/SKILL.md'
-        data = path.read_bytes().replace(b'name: plain-code', b'name: other-name', 1)
+        path = self.root / 'skills/regression-proof/SKILL.md'
+        data = path.read_bytes().replace(b'name: regression-proof', b'name: other-name', 1)
         path.write_bytes(data)
         additions = read_json(self.root / 'catalog/additions.json')
-        additions['skills']['plain-code']['files_git_blob']['SKILL.md'] = git_blob(data)
+        additions['skills']['regression-proof']['files_git_blob']['SKILL.md'] = git_blob(data)
         write(self.root, 'catalog/additions.json', encoded(additions))
         self.assert_code('FRONTMATTER')
 
