@@ -131,14 +131,6 @@ class RealCatalogTests(unittest.TestCase):
             if entry['status'] == 'conditional':
                 self.assertTrue(entry['limitations'], name)
 
-    def test_plain_code_is_local_with_limitations(self):
-        entry = read_json(REPO / 'catalog/additions.json')['skills']['plain-code']
-        self.assertEqual(entry['origin']['repository'], 'unofficialmmon/veyrix')
-        self.assertNotIn('upstream', entry)
-        self.assertEqual((entry['status'], entry['host_runtime']), ('available', 'NOT_RUN'))
-        self.assertTrue(entry['limitations'])
-        self.assertEqual(set(entry['files_git_blob']), {'LICENSE', 'SKILL.md'})
-
 
 class MigrationLedgerTests(FixtureCase):
     """catalog/migration.json is the immutable ledger of the 95 IDs reviewed from agent-reference."""
@@ -214,11 +206,11 @@ class SnapshotIntegrityTests(FixtureCase):
         self.assert_code('SYMLINK')
 
     def test_frontmatter_name_must_match_folder(self):
-        path = self.root / 'skills/plain-code/SKILL.md'
-        data = path.read_bytes().replace(b'name: plain-code', b'name: other-name', 1)
+        path = self.root / 'skills/regression-proof/SKILL.md'
+        data = path.read_bytes().replace(b'name: regression-proof', b'name: other-name', 1)
         path.write_bytes(data)
         additions = read_json(self.root / 'catalog/additions.json')
-        additions['skills']['plain-code']['files_git_blob']['SKILL.md'] = git_blob(data)
+        additions['skills']['regression-proof']['files_git_blob']['SKILL.md'] = git_blob(data)
         write(self.root, 'catalog/additions.json', encoded(additions))
         self.assert_code('FRONTMATTER')
 

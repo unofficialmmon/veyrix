@@ -832,16 +832,6 @@
       "static": "PASS",
       "warnings": []
     },
-    "plain-code": {
-      "behavior": "NOT_RUN",
-      "metrics": {
-        "body_lines": 57,
-        "body_tokens_estimate": 767,
-        "description_chars": 280
-      },
-      "static": "PASS",
-      "warnings": []
-    },
     "playwright-cli": {
       "behavior": "NOT_RUN",
       "metrics": {

@@ -42,7 +42,6 @@
 | `superpowers-plan-execution-modes` | `executing-plans` | `subagent-driven-development` | 같은 계획에 현재 세션 실행과 태스크별 위임을 섞지 않습니다. 둘을 선택해도 배포는 막지 않습니다. |
 | `code-simplifier-pair` | `code-simplification` | `code-simplifier` | Addy의 절차는 Anthropic 에이전트를 바탕으로 합니다. 한 편집에는 하나만 씁니다. |
 | `completion-verification-criteria` | `engineering-quality` | `verification-before-completion` | 둘 다 완료 판정 기준을 정합니다. 프로젝트마다 하나를 고릅니다. |
-| `plain-code-vs-ponytail` | `plain-code` | `ponytail` | 둘 다 새 코드 작성 방식을 지시합니다. 하나를 주 구현 지침으로 정합니다. |
 
 아래 두 조합은 `catalog/conflicts.json`에 기록하지 않습니다. `mermaid-diagrams`와 `slide-design`은 `veyrix2 library add`로 등록한 Skill이라 큐레이션 카탈로그 규칙의 대상이 아닙니다. 고를 때 직접 확인합니다.
 
@@ -131,12 +130,13 @@ TypeUI add-on 67개는 각각 스타일 하나의 짧은 DESIGN.md(약 1.5KB)를
 
 | 스킬 | 쓰는 시점 | 켜는 방법 |
 | --- | --- | --- |
-| `plain-code` | 구현 전 구조 선택 | `spring-maven` 키트(파일럿) |
-| `ponytail` | 세션 전체(말투 포함) | 사용자가 세션 모드로 켬 |
+| `ponytail` | 세션 전체(말투 포함) | `spring-maven` 키트, 또는 개별 선택 |
 | `code-simplification`, `code-simplifier` | 동작하는 코드 정리 | 개별 선택 |
 
-`plain-code`와 `ponytail`을 함께 고르면 구현 지침이 겹칩니다. 둘 중 하나를 주 지침으로 정합니다.
-두 조합 모두 `catalog/conflicts.json`에 규칙으로 기록되어 있습니다.
+2026-12-08에 로컬 파일럿 `plain-code`를 카탈로그에서 지우고 `spring-maven` 키트의 구현 지침을
+`ponytail`로 바꿨습니다. 파일럿 평가는 실행하지 않았습니다. 실제 프로젝트에서 과설계가 반복되어 사용자가
+결정했습니다. `ponytail`의 "기존 구조를 유지한다"는 문장은 전역 기준의 Simplicity 규칙("기존 복잡도를
+따라 하지 않는다")이 우선합니다. 두 정리 스킬 조합은 `catalog/conflicts.json`에 규칙으로 기록되어 있습니다.
 
 리뷰 계열(`engineering-quality`의 change-review, `requesting-code-review`, `receiving-code-review`,
 `ponytail-review`, `security-review`)과 `test-driven-development`/`regression-proof`는 쓰는 시점과

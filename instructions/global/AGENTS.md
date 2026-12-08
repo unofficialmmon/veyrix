@@ -1,6 +1,6 @@
 # Global Agent Instructions
 
-Revision: 2026-12-04. Baseline for every project and host. Project instructions and the
+Revision: 2026-12-08. Baseline for every project and host. Project instructions and the
 current request take precedence. Host permissions and execution controls still apply.
 
 ## Scope and authority
@@ -43,7 +43,18 @@ current request take precedence. Host permissions and execution controls still a
   copying fields is not a responsibility.
 - Keep code together when it serves one responsibility. Hypothetical reuse and line counts
   are not reasons to split it.
-- Keep boundaries that enforce authorization, validation, transactions or public contracts.
+- Add an interface only when two implementations exist today.
+- Keep the checks that enforce authorization, validation, transactions or public contracts.
+  A requirement decides where a check runs. It does not justify an extra layer, marker
+  type, annotation or wrapper.
+- When an explicit call in the code path and framework indirection (expression-language
+  annotations, interceptors, marker interfaces, events inside one transaction) enforce the
+  same rule, use the explicit call.
+- Do not copy existing complexity. When nearby code uses structure these rules reject,
+  write the new code the simple way and report the difference. Change the old code only
+  when asked.
+- Write requirements, not mechanisms, into contracts and instructions: state what must
+  hold, not the class, annotation or pattern that implements it.
 - Before finishing, remove indirection or duplication your change introduced. Leave
   unrelated cleanup alone.
 
