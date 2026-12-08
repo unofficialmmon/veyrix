@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "id": "open-code-review",
+  "repository": "https://github.com/alibaba/open-code-review",
+  "ref": null,
+  "commit": "22cfc246eec3436e19716c3f2af8a3d7a4bbbf38",
+  "path": "skills/open-code-review",
+  "license": "Apache-2.0",
+  "licenseFile": "LICENSE.source.txt",
+  "files": {
+    "LICENSE.source.txt": "1945665fdb6968a66ea29438ddee0aee23035365c862e5c4a75b62b303340acf",
+    "SKILL.md": "fd42d4878f5383c0db8241cafc2b4b5653bc32450fc0c677486972f924838b53",
+    "scripts/review_pr.py": "c3b5b6d4215d039e0b7f3b49e2d090ebd18f06d628b9dd312ed5f9aa87bfa6a5"
+  },
+  "capabilities": [
+    "scripts"
+  ],
+  "allowed": [],
+  "added": "2026-12-08T10:04:31.271Z"
+}
