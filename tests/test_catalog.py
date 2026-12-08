@@ -63,7 +63,7 @@ class RealCatalogTests(unittest.TestCase):
     def test_real_catalog_integrity_and_migration(self):
         out = checker.check(REPO)
         self.assertEqual(out['skills'], 228)
-        self.assertEqual(out['registered'], 39)
+        self.assertEqual(out['registered'], 48)
         self.assertEqual(out['migration'], {'KEEP': 43, 'DEFER': 3, 'EXCLUDE': 49})
         self.assertEqual(out['conflicts'], 6)
         self.assertEqual(out['instructions'], 1)
