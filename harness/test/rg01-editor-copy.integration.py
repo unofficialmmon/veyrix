@@ -29,7 +29,7 @@ def executable(source,name,expected=None):
 executable(binary,'bin/'+host,HOSTS[host][0]);executable('/usr/bin/setpriv','bin/setpriv');executable('/bin/dash','bin/sh')
 executable('/usr/bin/umount','bin/umount')
 if host=='codex':
-    for name in ['.git','.codex','.agents']:(root/'work'/name).mkdir() # empty read-only mount points for the Codex fs helper
+    for name in ['.git','.codex','.agents','.aws']:(root/'work'/name).mkdir() # empty read-only mount points for the Codex fs helper (.aws since 0.172.0)
     executable('/usr/bin/unshare','bin/unshare')
     executable(binary.parents[1]/'codex-resources/bwrap','codex-resources/bwrap','512b7d47b27de10e13e86525a03d43c1a85422021b013bb15dc6384ae51f6425')
 (root/'etc/passwd').write_text('root:x:0:0:Root:/home:/bin/sh\nfixture:x:1000:1000:Fixture:/home:/bin/sh\n');(root/'etc/group').write_text('root:x:0:\n');(root/'etc/hosts').write_text('127.0.0.1 localhost\n')
