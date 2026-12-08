@@ -1060,16 +1060,6 @@
       "static": "PASS",
       "warnings": []
     },
-    "source-driven-development": {
-      "behavior": "NOT_RUN",
-      "metrics": {
-        "body_lines": 213,
-        "body_tokens_estimate": 2400,
-        "description_chars": 308
-      },
-      "static": "PASS",
-      "warnings": []
-    },
     "spring-boot": {
       "behavior": "NOT_RUN",
       "metrics": {
