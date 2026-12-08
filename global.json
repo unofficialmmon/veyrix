@@ -4,7 +4,8 @@
     "engineering-quality",
     "regression-proof",
     "security-review",
-    "source-driven-development"
+    "source-driven-development",
+    "veyrix-fit"
   ],
   "instructions": [
     "claude",
