@@ -580,18 +580,6 @@
       "static": "PASS",
       "warnings": []
     },
-    "jetpack-compose-performance": {
-      "behavior": "NOT_RUN",
-      "metrics": {
-        "body_lines": 162,
-        "body_tokens_estimate": 5071,
-        "description_chars": 199
-      },
-      "static": "WARN",
-      "warnings": [
-        "BODY_TOKENS"
-      ]
-    },
     "jpa-patterns": {
       "behavior": "NOT_RUN",
       "metrics": {
