@@ -24,6 +24,8 @@ veyrix2 global undo
 - The ownership record is `~/.veyrix/state.json`. Only files and links recorded there are Veyrix's.
 - Conflicts always stop in the home folder, on a personal PC too: other tools install Skills and rules
   in the same folders, and Veyrix never replaces what it did not write.
+- `global undo` stops with `UNDO_STALE` when an owned file or link changed after the last apply. After an
+  `add`, `remove` or `instructions` apply it restores the previous `global.json` as well.
 
 ## What it writes
 

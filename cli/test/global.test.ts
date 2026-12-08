@@ -194,4 +194,30 @@ describe("veyrix2 global commands", () => {
     assert.equal(main(["global", "add", "missing-skill"], o3.fn), 2);
     assert.match(o3.lines.join("\n"), /보관함에 없습니다: missing-skill/);
   });
+
+  it("undo restores the selection it changed, so the next sync does not re-apply it", () => {
+    assert.equal(main(["global", "add", "verify-first", "--yes"], out().fn), 0);
+    assert.equal(main(["global", "add", "other", "--yes"], out().fn), 0);
+    assert.equal(main(["global", "remove", "verify-first", "--yes"], out().fn), 0);
+    assert.equal(main(["global", "undo"], out().fn), 0);
+    assert.deepEqual(readGlobal(sb.library)?.skills, ["other", "verify-first"], "selection is back with the files");
+    assert.ok(existsSync(join(sb.home, ".agents", "skills", "verify-first", "SKILL.md")));
+    assert.equal(main(["global", "undo"], out().fn), 0);
+    assert.deepEqual(readGlobal(sb.library)?.skills, ["verify-first"]);
+    assert.equal(existsSync(join(sb.home, ".agents", "skills", "other")), false);
+    const o = out();
+    assert.equal(main(["global", "sync", "--yes"], o.fn), 0);
+    assert.match(o.lines.join("\n"), /바꿀 것이 없습니다/, "disk and selection agree after undo");
+  });
+
+  it("undo refuses and keeps a home file that was edited after Veyrix wrote it", () => {
+    assert.equal(main(["global", "add", "verify-first", "--yes"], out().fn), 0);
+    const file = join(sb.home, ".agents", "skills", "verify-first", "SKILL.md");
+    write(file, "my notes\n");
+    const o = out();
+    assert.equal(main(["global", "undo"], o.fn), 2);
+    assert.match(o.lines.join("\n"), /UNDO_STALE/);
+    assert.equal(readFileSync(file, "utf8"), "my notes\n");
+    assert.deepEqual(readGlobal(sb.library)?.skills, ["verify-first"], "selection unchanged");
+  });
 });

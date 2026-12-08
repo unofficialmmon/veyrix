@@ -1,10 +1,10 @@
 import { agentById, isAgentId, type AgentId } from "./agents.js";
 import { apply, undo } from "./apply.js";
 import { MIN_DELTA, planEval, recordEval, runEval, verdictOf } from "./evalrun.js";
-import { applyGlobalMigration, globalPlan, planGlobalMigration, readGlobal, saveGlobal } from "./global.js";
+import { applyGlobalMigration, globalPlan, planGlobalMigration, readGlobal, saveGlobal, type GlobalSelection } from "./global.js";
 import { INSTRUCTION_PATHS, INSTRUCTION_TARGETS } from "./instructions.js";
 import { userHome } from "./platform.js";
-import { sameDir } from "./fsutil.js";
+import { readJson, sameDir, writeJson } from "./fsutil.js";
 import { listSkills, withCompanions } from "./catalog.js";
 import { readKits } from "./kits.js";
 import { VeyrixError } from "./library.js";
@@ -282,6 +282,9 @@ function globalPreview(p: Plan): string[] {
 
 const GLOBAL_USAGE = "사용법: veyrix2 global [sync|add <id>…|remove <id>…|instructions <agent>…|none|migrate|undo] [--yes]";
 
+/** The selection a global apply replaced, kept beside its undo record so `global undo` restores both. */
+const SELECTION_FILE = "selection.json";
+
 export function globalCommand(input: CommandInput, out: Out): number {
   const m = machineOrThrow();
   const [sub = "", ...args] = input.rest;
@@ -304,7 +307,13 @@ export function globalCommand(input: CommandInput, out: Out): number {
   }
   if (sub === "undo") {
     const r = undo(userHome());
-    out(input.json ? JSON.stringify(r, null, 2) : r.undone ? "마지막 전역 변경을 되돌렸습니다." : "되돌릴 변경이 없습니다.");
+    // An add/remove/instructions apply left the selection it replaced next to its undo record.
+    const prev = r.record ? readJson<Omit<GlobalSelection, "schema">>(join(r.record, SELECTION_FILE)) : null;
+    const commit = prev ? saveGlobal(m, prev) : null;
+    const lines = [r.undone ? "마지막 전역 변경을 되돌렸습니다." : "되돌릴 변경이 없습니다."];
+    if (prev) lines.push(`전역 선택도 되돌렸습니다: Skill ${prev.skills.length}개${prev.skills.length ? ` (${prev.skills.join(", ")})` : ""}`);
+    if (commit?.commitError) lines.push(`선택은 저장했지만 커밋하지 못했습니다: ${commit.commitError}`);
+    out(input.json ? JSON.stringify({ ...r, selection: prev, ...(commit ?? {}) }, null, 2) : lines.join("\n"));
     return 0;
   }
   const saved = readGlobal(m.library);
@@ -348,7 +357,10 @@ export function globalCommand(input: CommandInput, out: Out): number {
   }
   const r = apply(p);
   let commit: { committed: boolean; commitError?: string } = { committed: false };
-  if (changesSelection) commit = saveGlobal(m, next);
+  if (changesSelection) {
+    if (r.record) writeJson(join(r.record, SELECTION_FILE), { skills: current.skills, instructions: current.instructions });
+    commit = saveGlobal(m, next);
+  }
   if (r.applied) lines.push("적용했습니다. 되돌리기: veyrix2 global undo");
   if (commit.commitError) lines.push(`선택은 저장했지만 커밋하지 못했습니다: ${commit.commitError}`);
   out(input.json ? JSON.stringify({ library, global: next, ...r, ...commit }, null, 2) : lines.join("\n"));
