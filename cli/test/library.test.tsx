@@ -309,9 +309,9 @@ describe("library sync", () => {
     repo(other, { "skills/c/SKILL.md": "---\nname: c\ndescription: C.\n---\n" }, "tool change upstream");
     git(other, "push", "-q", "origin", "HEAD");
     writeSelection(lib, { key: "github.com/me/x", kits: [], skills: ["a"], agentsOff: [] });
-    commitLibraryFiles(lib, true, [join(lib, "projects", "github.com__me__x.json")], "select x");
+    commitLibraryFiles(lib, true, [join(lib, "projects", "github.com__me__x.json")], "veyrix: select skills for x");
     assert.deepEqual(syncLibrary(lib), { pulled: 1, pushed: 1 });
-    assert.match(git(remote, "log", "--oneline", "-2"), /select x[\s\S]*tool change upstream/);
+    assert.match(git(remote, "log", "--oneline", "-2"), /select skills for x[\s\S]*tool change upstream/);
     assert.ok(existsSync(join(lib, "skills/c/SKILL.md")));
   });
 
@@ -340,6 +340,40 @@ describe("library sync", () => {
     repo(lib, { "y.txt": "2\n" }, "local side");
     assert.throws(() => syncLibrary(lib), /양쪽에 새 커밋이 있습니다/);
     assert.equal(git(lib, "status", "--porcelain").trim(), "", "nothing left half-done");
+  });
+
+  it("a preview only fetches and counts: it commits, pulls and pushes nothing", () => {
+    const other = join(sb.base, "other-pc");
+    git(sb.base, "clone", "-q", remote, other);
+    repo(other, { "skills/c/SKILL.md": "---\nname: c\ndescription: C.\n---\n" }, "from other PC");
+    git(other, "push", "-q", "origin", "HEAD");
+    repo(lib, { "projects/github.com__me__done.json": "{}\n" }, "veyrix: select skills for done");
+    writeSelection(lib, { key: "github.com/me/pending", kits: [], skills: ["a"], agentsOff: [] });
+    const head = git(lib, "rev-parse", "HEAD").trim();
+    const remoteHead = git(remote, "rev-parse", "HEAD").trim();
+    assert.deepEqual(syncLibrary(lib, { preview: true }), { pulled: 0, pushed: 0, incoming: 1, outgoing: 2, preview: true });
+    assert.equal(git(lib, "rev-parse", "HEAD").trim(), head, "nothing committed or pulled");
+    assert.equal(git(remote, "rev-parse", "HEAD").trim(), remoteHead, "nothing pushed");
+    assert.deepEqual(libraryStatus(lib, true).dirty, ["projects/github.com__me__pending.json"], "pending selection left as it was");
+  });
+
+  it("does not replay a hand-made commit, even one that touches only skills/", () => {
+    const other = join(sb.base, "other-pc");
+    git(sb.base, "clone", "-q", remote, other);
+    repo(other, { "x.txt": "1\n" }, "remote side");
+    git(other, "push", "-q", "origin", "HEAD");
+    repo(lib, { "skills/a/SKILL.md": "---\nname: a\ndescription: A, edited by hand.\n---\n" }, "edit preserved skill");
+    assert.throws(() => syncLibrary(lib), /양쪽에 새 커밋이 있습니다/);
+    assert.equal(git(remote, "log", "-1", "--format=%s").trim(), "remote side", "the hand edit was not pushed");
+  });
+
+  it("names uncommitted tracked changes instead of reporting diverged history", () => {
+    const other = join(sb.base, "other-pc");
+    git(sb.base, "clone", "-q", remote, other);
+    repo(other, { "x.txt": "1\n" }, "remote side");
+    git(other, "push", "-q", "origin", "HEAD");
+    write(join(lib, "skills/a/SKILL.md"), "changed by hand\n");
+    assert.throws(() => syncLibrary(lib), (e: Error & { code?: string }) => e.code === "LIBRARY_DIRTY" && /skills\/a\/SKILL\.md/.test(e.message));
   });
 
   it("never commits in a folder the user manages", () => {
@@ -377,6 +411,32 @@ describe("cli library and sync", () => {
     assert.match(lines.at(-1)!, /보관함 폴더라 건너뜁니다/);
     assert.doesNotMatch(lines.at(-1)!, /저장된 선택이 없습니다/);
     assert.equal(existsSync(join(sb.library, ".agents")), false);
+  });
+
+  it("a sync preview in a managed library pushes nothing, and --yes stops when the library changed since", () => {
+    const seed = repo(join(sb.base, "seed"), { "skills/a/SKILL.md": "---\nname: a\ndescription: A.\n---\n", "kits/.keep": "" });
+    const remote = join(sb.base, "remote.git");
+    git(sb.base, "clone", "-q", "--bare", seed, remote);
+    const lib = defaultLibrary();
+    cloneLibrary(url(remote), lib);
+    writeMachine({ agents: ["codex"], mode: "work", library: lib, sync: "git" });
+    writeSelection(lib, { key: "github.com/me/order-api", kits: [], skills: ["a"], agentsOff: [] });
+    commitLibraryFiles(lib, true, [join(lib, "projects", "github.com__me__order-api.json")], "veyrix: select skills for github.com/me/order-api");
+    const remoteHead = git(remote, "rev-parse", "HEAD").trim();
+    const lines: string[] = [];
+    const out = (s: string) => lines.push(s);
+    assert.equal(main(["sync", "--project", sb.project], out), 0);
+    assert.match(lines.at(-1)!, /미리보기: 받을 커밋 0 · 올릴 커밋 1/);
+    assert.equal(git(remote, "rev-parse", "HEAD").trim(), remoteHead, "the preview pushed nothing");
+    assert.equal(existsSync(join(sb.project, ".agents")), false);
+
+    repo(lib, { "skills/a/SKILL.md": "---\nname: a\ndescription: A, updated by another session.\n---\n" }, "veyrix: update skill a (abc)");
+    assert.equal(main(["sync", "--project", sb.project, "--yes"], out), 2);
+    assert.match(lines.at(-1)!, /미리보기 뒤에 계획이 바뀌었습니다/);
+    assert.equal(existsSync(join(sb.project, ".agents")), false, "nothing written");
+    assert.equal(main(["sync", "--project", sb.project, "--yes"], out), 0);
+    assert.match(readFileSync(join(sb.project, ".agents/skills/a/SKILL.md"), "utf8"), /updated by another session/);
+    assert.match(git(remote, "log", "-1", "--format=%s"), /update skill a/);
   });
 
   it("sync applies the saved selection after a preview", () => {

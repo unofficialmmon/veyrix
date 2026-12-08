@@ -52,8 +52,11 @@ The library is the veyrix repository. In PC setup, choose one of:
 
 - **Managed by Veyrix** (`~/.veyrix/repo`, cloned from the address you type). Changing a project's
   selection commits only that `projects/<key>.json` file locally; `y` on the project screen or
-  `veyrix2 sync` fetches, fast-forwards and pushes. If both sides have new commits, Veyrix stops and asks
-  you to resolve it with Git.
+  `veyrix2 sync --yes` fetches, fast-forwards and pushes. Local commits Veyrix made itself (subject
+  `veyrix: ...`) that touch only `projects/`, `skills/`, `sources/`, `evals/results/`, `global.json` or
+  `catalog/quality.json` are replayed on top of new remote commits; any other local commit, a conflict or
+  an uncommitted change to a tracked file stops and asks you to resolve it with Git. `veyrix2 sync` and
+  `veyrix2 global sync` without `--yes` only fetch and count what a real sync would pull and push.
 - **A folder you manage** (for example a development checkout). Veyrix writes selections there but never
   commits or pushes.
 
@@ -197,6 +200,15 @@ veyrix2 global undo
   nothing if the state, an owned file or an owned link differs from what that apply wrote. It restores only the
   Veyrix block of `.git/info/exclude`; other lines stay. A project undo reverts files only; the saved selection
   in the library stays, so the next sync applies it again.
+
+- One Veyrix write at a time per PC: every command that can write (and each write on the screens) holds
+  `~/.veyrix/lock`. Another run waits up to 30 seconds, then stops with `BUSY` naming the holder. A lock whose
+  process is gone is taken over. `status`, `detect`, `usage`, `scorecard`, `library list|outdated` and the
+  model runs of `eval` do not take it.
+- `--yes` after a preview: `sync --yes` and `global ... --yes` stop with `PLAN_CHANGED` (exit 2) and write
+  nothing when the plan differs from a preview of the same command shown in the last hour (the library
+  changed in between). Running `--yes` again applies the plan just shown. Without a recent preview, `--yes`
+  applies directly.
 
 Scripting commands (no screens): `veyrix2 apply`, `veyrix2 undo`, `veyrix2 detect` — see `veyrix2 --help`.
 Exit codes: `0` done or preview, `2` input or state error (JSON with `code` and `next_action`),

@@ -3,6 +3,7 @@ import React, { useState } from "react";
 import { agentById, type AgentId } from "../agents.js";
 import { apply, undo } from "../apply.js";
 import { listSkills, searchSkills, type SkillInfo } from "../catalog.js";
+import { withLock } from "../lock.js";
 import { applyGlobalMigration, globalPlan, planGlobalMigration, readGlobal, saveGlobal, type GlobalMigration } from "../global.js";
 import { INSTRUCTION_PATHS, INSTRUCTION_TARGETS } from "../instructions.js";
 import { VeyrixError } from "../library.js";
@@ -78,7 +79,8 @@ export function GlobalScreen({ machine, skills: initialSkills, onBack }: { machi
       if (key.escape) { go("list"); return; }
       if (key.return) {
         try {
-          const r = applyGlobalMigration(machine, v1.mg);
+          const mg = v1.mg;
+          const r = withLock("veyrix2 (화면) 전역 이관", () => applyGlobalMigration(machine, mg));
           setChosen(new Set(v1.mg.selection.skills));
           setInstr(new Set(v1.mg.selection.instructions));
           setV1({ mg: null, error: null });
@@ -92,10 +94,12 @@ export function GlobalScreen({ machine, skills: initialSkills, onBack }: { machi
       if (key.return) {
         if (current.blocked) { setMessage("홈 폴더에서 Veyrix가 만들지 않은 파일은 바꾸지 않습니다. 직접 옮기거나 해당 Skill·에이전트를 빼세요."); return; }
         try {
-          apply(current);
           const changed = JSON.stringify({ skills: [...(saved?.skills ?? [])].sort(), instructions: [...(saved?.instructions ?? [])].sort() })
             !== JSON.stringify({ skills: [...chosen].sort(), instructions: [...instr].sort() });
-          const r = changed ? saveGlobal(machine, selection()) : { committed: false };
+          const r = withLock("veyrix2 (화면) 전역 적용", () => {
+            apply(current);
+            return changed ? saveGlobal(machine, selection()) : { committed: false };
+          });
           setApplied(readState(userHome()));
           go("done");
           if ("commitError" in r && r.commitError) setMessage(`선택은 저장했지만 커밋하지 못했습니다: ${r.commitError}`);
@@ -103,7 +107,7 @@ export function GlobalScreen({ machine, skills: initialSkills, onBack }: { machi
       }
     } else if (view === "done") {
       if (input === "z") {
-        try { const r = undo(userHome()); setApplied(readState(userHome())); go("list"); setMessage(r.undone ? "마지막 전역 변경을 되돌렸습니다." : "되돌릴 변경이 없습니다."); }
+        try { const r = withLock("veyrix2 (화면) 전역 되돌리기", () => undo(userHome())); setApplied(readState(userHome())); go("list"); setMessage(r.undone ? "마지막 전역 변경을 되돌렸습니다." : "되돌릴 변경이 없습니다."); }
         catch (e) { setMessage(errorText(e)); }
       } else if (key.return || key.escape) go("list");
       else if (input === "q") onBack();
