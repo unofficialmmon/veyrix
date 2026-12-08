@@ -474,10 +474,12 @@ def check(root: Path) -> dict:
     # Last: staleness of derived quality data must not mask integrity or provenance errors.
     quality = check_quality(root)
     # Skills registered or updated by veyrix2 (sources/<id>.json) count toward files and bytes too.
+    # An updated addition is counted from its folder there, not also from its reviewed baseline.
     registered_files=[p for n in registered|updated for p in (root/"skills"/n).rglob("*") if p.is_file()]
+    current_additions=[e for n,e in additions["skills"].items() if n not in updated]
     return {"result":"PASS","skills":len(entries),"registered":len(registered),"updated":len(updated),
-            "files":count+sum(len(e["files_git_blob"]) for e in additions["skills"].values())+len(registered_files),
-            "bytes":size+sum((root/e["path"]/rel).stat().st_size for e in additions["skills"].values() for rel in e["files_git_blob"])
+            "files":count+sum(len(e["files_git_blob"]) for e in current_additions)+len(registered_files),
+            "bytes":size+sum((root/e["path"]/rel).stat().st_size for e in current_additions for rel in e["files_git_blob"])
                     +sum(p.stat().st_size for p in registered_files),
             "conflicts":conflicts,"instructions":instruction_files,"quality":quality,
             "conditional":[n for n,e in entries.items() if e["status"]=="conditional"],

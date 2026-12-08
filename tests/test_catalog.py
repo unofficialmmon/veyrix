@@ -215,6 +215,7 @@ class SnapshotIntegrityTests(FixtureCase):
         self.assert_code('FRONTMATTER')
 
     def test_upstream_trees_reconstruct_from_recorded_blobs(self):
+        updated = checker.updated_ids(REPO)
         for name, entry in read_json(REPO / 'catalog/additions.json')['skills'].items():
             intake = entry.get('intake')
             if not intake:
@@ -222,9 +223,11 @@ class SnapshotIntegrityTests(FixtureCase):
             with self.subTest(skill=name):
                 checker.check_intake(name, entry)
                 self.assertEqual(checker.upstream_tree_hash(intake['upstream_files']), intake['upstream_tree'])
-                for item in intake['upstream_files'].values():
-                    data = (REPO / entry['path'] / item['path']).read_bytes()
-                    self.assertEqual(checker.git_blob(data), item['git_blob'])
+                # After `veyrix2 library update` the folder belongs to sources/<id>.json; check() verifies it there.
+                if name not in updated:
+                    for item in intake['upstream_files'].values():
+                        data = (REPO / entry['path'] / item['path']).read_bytes()
+                        self.assertEqual(checker.git_blob(data), item['git_blob'])
                 if intake['kind'] == 'wrapped':
                     self.assertEqual(intake['upstream_files']['SKILL.md']['path'], 'UPSTREAM_SKILL.md')
                     self.assertEqual(entry['upstream']['sourceType'], 'external-wrapped')
@@ -425,6 +428,20 @@ class UpdatedCatalogSkillTests(FixtureCase):
         name = self.candidate()
         self.update(name, self.files(name), drop_quality=False)
         self.assert_code('QUALITY')
+
+    def test_updated_addition_counts_its_files_once(self):
+        """An addition replaced by `veyrix2 library update` counts its current files, not also its reviewed baseline."""
+        quality = read_json(self.root / 'catalog/quality.json')['skills']
+        additions = read_json(self.root / 'catalog/additions.json')['skills']
+        name = next(n for n, e in sorted(additions.items())
+                    if (e.get('intake') or {}).get('kind') == 'preserved' and not e.get('adapted_files')
+                    and read_json(self.root / 'sources' / f'{n}.json')['commit'] == checker.catalog_pin(e)
+                    and n in quality)
+        self.update(name, self.files(name))
+        result = checker.check(self.root)
+        files = [p for p in (self.root / 'skills').rglob('*') if p.is_file()]
+        self.assertEqual(result['files'], len(files))
+        self.assertEqual(result['bytes'], sum(p.stat().st_size for p in files))
 
     def test_adapted_or_wrapped_snapshot_cannot_be_replaced_from_upstream(self):
         for name in ('java-style', 'impeccable'):
