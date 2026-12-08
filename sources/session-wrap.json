@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "id": "session-wrap",
+  "repository": "https://github.com/team-attention/plugins-for-claude-natives",
+  "ref": null,
+  "commit": "fd9c20754dba0b0ab040f3f2cd2cb533fc43347d",
+  "path": "plugins/session-wrap/skills/session-wrap",
+  "license": "MIT",
+  "licenseFile": "LICENSE.source.txt",
+  "files": {
+    "LICENSE.source.txt": "92251b21df9b90d463a4c0a1eb32879e934efe290e7b9a940102a21cbe6dfd83",
+    "SKILL.md": "7e7e032cc80c3163ec58f05718ba6a8612e234ecd40e2af8f4045bed0de81ad6",
+    "references/multi-agent-patterns.md": "452be57acee05922683fadf6434fe866cbbd52deaf0d126a2ce4f6cded8c08fd"
+  },
+  "capabilities": [],
+  "allowed": [],
+  "added": "2026-12-08T10:04:34.612Z"
+}
