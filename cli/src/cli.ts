@@ -9,7 +9,8 @@ import { plan, type Plan } from "./plan.js";
 import { defaultLinkMode, userHome, type LinkMode, type Mode } from "./platform.js";
 import { gitRoot } from "./project.js";
 import { status, statusText } from "./status.js";
-import { evalCommand, globalCommand, libraryCommand, migrateCommand, scorecardCommand, shareCommand, syncCommand, usageCommand } from "./libcli.js";
+import { evalCommand, globalCommand, libraryCommand, migrateCommand, scorecardCommand, shareCommand, syncCommand, usageCommand, type CommandInput } from "./libcli.js";
+import { withLock } from "./lock.js";
 
 export const VERSION = "2.0.0-alpha.0";
 
@@ -105,6 +106,54 @@ function describe(p: Plan): string {
   return lines.join("\n");
 }
 
+function dispatch(args: Args, input: CommandInput, json: boolean, out: (s: string) => void): number {
+  if (args.cmd === "library") return libraryCommand(input, out);
+  if (args.cmd === "global") return globalCommand(input, out);
+  if (args.cmd === "eval") return evalCommand(input, out);
+  if (args.cmd === "sync") return syncCommand(input, out);
+  if (args.cmd === "share" || args.cmd === "unshare") return shareCommand(input, out, args.cmd === "share");
+  if (args.cmd === "migrate") return migrateCommand(input, out);
+  if (args.cmd === "usage") return usageCommand(input, out);
+  if (args.cmd === "scorecard") return scorecardCommand(input, out);
+  if (args.rest.length) throw new VeyrixError("USAGE", `예상하지 못한 인자입니다: ${args.rest[0]}`, "veyrix2 --help를 실행하세요.");
+  if (args.cmd === "detect") {
+    const found = detectAgents(userHome());
+    out(json ? JSON.stringify(found, null, 2) : found.map((a) => `${a.detected ? "감지됨" : "없음  "}  ${a.name.padEnd(12)} ${a.path}`).join("\n"));
+    return 0;
+  }
+
+  if (args.cmd === "undo") {
+    const r = undo(projectRoot(args));
+    out(json ? JSON.stringify(r, null, 2) : r.undone ? "마지막 변경을 되돌렸습니다." : "되돌릴 변경이 없습니다.");
+    return 0;
+  }
+
+  if (args.cmd === "apply") {
+    const library = one(args, "library");
+    if (!library) throw new VeyrixError("USAGE", "--library가 필요합니다", "--library에 skills/<id>/가 있는 폴더를 지정하세요.");
+    const agents = args.flags.get("agent") ?? [];
+    const bad = agents.find((a) => !isAgentId(a));
+    if (bad) throw new VeyrixError("USAGE", `알 수 없는 에이전트입니다: ${bad}`, "claude, codex, pi, opencode, zcode, antigravity 중에서 고르세요.");
+    const mode = (one(args, "mode") ?? "work") as Mode;
+    if (mode !== "personal" && mode !== "work") throw new VeyrixError("USAGE", `알 수 없는 모드입니다: ${mode}`, "personal 또는 work를 쓰세요.");
+    const linkMode = (one(args, "link-mode") ?? defaultLinkMode()) as LinkMode;
+    if (!["symlink", "junction", "copy"].includes(linkMode)) throw new VeyrixError("USAGE", `알 수 없는 연결 방식입니다: ${linkMode}`, "symlink, junction, copy 중에서 고르세요.");
+    const p = plan({ root: projectRoot(args), library: resolve(library), skills: args.flags.get("skill") ?? [], agents: agents as AgentId[], mode, linkMode });
+    if (!args.bools.has("yes")) {
+      out(json ? JSON.stringify({ preview: true, ...summary(p) }, null, 2) : `${p.root}\n${describe(p)}\n\n${p.blocked ? "업무 PC 모드라 멈췄습니다." : "적용하려면 --yes를 붙여 다시 실행하세요."}`);
+      return p.blocked ? 3 : 0;
+    }
+    if (p.blocked) {
+      out(json ? JSON.stringify({ preview: false, ...summary(p) }, null, 2) : `${describe(p)}\n\n업무 PC 모드라 멈췄습니다. 아무것도 쓰지 않았습니다.`);
+      return 3;
+    }
+    const r = apply(p);
+    out(json ? JSON.stringify({ preview: false, ...summary(p), ...r }, null, 2) : `${describe(p)}\n\n${r.applied ? `적용했습니다. 되돌리기: veyrix2 undo` : "바꿀 것이 없습니다."}`);
+    return 0;
+  }
+  throw new VeyrixError("USAGE", `알 수 없는 명령입니다: ${args.cmd}`, "veyrix2 --help를 실행하세요.");
+}
+
 export function main(argv: string[], out: (s: string) => void = console.log): number {
   let args: Args;
   try {
@@ -126,51 +175,10 @@ export function main(argv: string[], out: (s: string) => void = console.log): nu
     }
     for (const b of ["untrack", "share", "personal", "enable", "disable", "force"]) if (args.bools.has(b)) args.flags.set(b, ["true"]);
     const input = { rest: args.rest, flags: args.flags, yes: args.bools.has("yes"), json, cwd: projectRoot(args) };
-    if (args.cmd === "library") return libraryCommand(input, out);
-    if (args.cmd === "global") return globalCommand(input, out);
-    if (args.cmd === "eval") return evalCommand(input, out);
-    if (args.cmd === "sync") return syncCommand(input, out);
-    if (args.cmd === "share" || args.cmd === "unshare") return shareCommand(input, out, args.cmd === "share");
-    if (args.cmd === "migrate") return migrateCommand(input, out);
-    if (args.cmd === "usage") return usageCommand(input, out);
-    if (args.cmd === "scorecard") return scorecardCommand(input, out);
-    if (args.rest.length) throw new VeyrixError("USAGE", `예상하지 못한 인자입니다: ${args.rest[0]}`, "veyrix2 --help를 실행하세요.");
-    if (args.cmd === "detect") {
-      const found = detectAgents(userHome());
-      out(json ? JSON.stringify(found, null, 2) : found.map((a) => `${a.detected ? "감지됨" : "없음  "}  ${a.name.padEnd(12)} ${a.path}`).join("\n"));
-      return 0;
-    }
-
-    if (args.cmd === "undo") {
-      const r = undo(projectRoot(args));
-      out(json ? JSON.stringify(r, null, 2) : r.undone ? "마지막 변경을 되돌렸습니다." : "되돌릴 변경이 없습니다.");
-      return 0;
-    }
-
-    if (args.cmd === "apply") {
-      const library = one(args, "library");
-      if (!library) throw new VeyrixError("USAGE", "--library가 필요합니다", "--library에 skills/<id>/가 있는 폴더를 지정하세요.");
-      const agents = args.flags.get("agent") ?? [];
-      const bad = agents.find((a) => !isAgentId(a));
-      if (bad) throw new VeyrixError("USAGE", `알 수 없는 에이전트입니다: ${bad}`, "claude, codex, pi, opencode, zcode, antigravity 중에서 고르세요.");
-      const mode = (one(args, "mode") ?? "work") as Mode;
-      if (mode !== "personal" && mode !== "work") throw new VeyrixError("USAGE", `알 수 없는 모드입니다: ${mode}`, "personal 또는 work를 쓰세요.");
-      const linkMode = (one(args, "link-mode") ?? defaultLinkMode()) as LinkMode;
-      if (!["symlink", "junction", "copy"].includes(linkMode)) throw new VeyrixError("USAGE", `알 수 없는 연결 방식입니다: ${linkMode}`, "symlink, junction, copy 중에서 고르세요.");
-      const p = plan({ root: projectRoot(args), library: resolve(library), skills: args.flags.get("skill") ?? [], agents: agents as AgentId[], mode, linkMode });
-      if (!args.bools.has("yes")) {
-        out(json ? JSON.stringify({ preview: true, ...summary(p) }, null, 2) : `${p.root}\n${describe(p)}\n\n${p.blocked ? "업무 PC 모드라 멈췄습니다." : "적용하려면 --yes를 붙여 다시 실행하세요."}`);
-        return p.blocked ? 3 : 0;
-      }
-      if (p.blocked) {
-        out(json ? JSON.stringify({ preview: false, ...summary(p) }, null, 2) : `${describe(p)}\n\n업무 PC 모드라 멈췄습니다. 아무것도 쓰지 않았습니다.`);
-        return 3;
-      }
-      const r = apply(p);
-      out(json ? JSON.stringify({ preview: false, ...summary(p), ...r }, null, 2) : `${describe(p)}\n\n${r.applied ? `적용했습니다. 되돌리기: veyrix2 undo` : "바꿀 것이 없습니다."}`);
-      return 0;
-    }
-    throw new VeyrixError("USAGE", `알 수 없는 명령입니다: ${args.cmd}`, "veyrix2 --help를 실행하세요.");
+    // Commands that only read run without the lock; eval holds it only while it records its result.
+    const readOnly = ["usage", "scorecard", "detect", "eval"].includes(args.cmd) || (args.cmd === "library" && ["list", "outdated"].includes(args.rest[0] ?? ""));
+    const run = () => dispatch(args, input, json, out);
+    return readOnly ? run() : withLock(`veyrix2 ${argv.join(" ")}`, run);
   } catch (e) {
     if (e instanceof VeyrixError) {
       out(JSON.stringify({ result: "BLOCKED", code: e.code, message: e.message, next_action: e.nextAction }, null, 2));

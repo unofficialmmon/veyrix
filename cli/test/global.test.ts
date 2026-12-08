@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
-import { existsSync, readFileSync, readlinkSync } from "node:fs";
+import { existsSync, readFileSync, readlinkSync, writeFileSync } from "node:fs";
+import { spawn } from "node:child_process";
+import { fileURLToPath } from "node:url";
 import { dirname, join, resolve } from "node:path";
 import { afterEach, beforeEach, describe, it } from "node:test";
 import { apply, undo } from "../src/apply.js";
@@ -11,6 +13,7 @@ import { readMachine, writeMachine } from "../src/machine.js";
 import { plan } from "../src/plan.js";
 import { readState } from "../src/state.js";
 import { status } from "../src/status.js";
+import { withLock } from "../src/lock.js";
 import { inventory, sandbox, write, type Sandbox } from "./helpers.js";
 
 const TEMPLATE = "# Global Agent Instructions\n\n- Be precise.\n";
@@ -193,5 +196,58 @@ describe("veyrix2 global commands", () => {
     const o3 = out();
     assert.equal(main(["global", "add", "missing-skill"], o3.fn), 2);
     assert.match(o3.lines.join("\n"), /보관함에 없습니다: missing-skill/);
+  });
+});
+
+describe("one Veyrix write at a time", () => {
+  const CLI = fileURLToPath(new URL("../src/cli.js", import.meta.url));
+  const run = (...args: string[]) => new Promise<number>((done) => {
+    spawn(process.execPath, [CLI, ...args], { env: process.env, stdio: "ignore" }).on("exit", (code) => done(code ?? -1));
+  });
+
+  it("concurrent global adds keep both selections and both Skills", async () => {
+    for (let i = 0; i < 3; i++) {
+      writeGlobal(sb.library, { skills: [], instructions: [] });
+      if (existsSync(join(sb.home, ".veyrix", "state.json"))) undo(sb.home);
+      const codes = await Promise.all([run("global", "add", "verify-first", "--yes"), run("global", "add", "other", "--yes")]);
+      assert.deepEqual(codes, [0, 0]);
+      assert.deepEqual(readGlobal(sb.library)?.skills, ["other", "verify-first"], `round ${i}: no lost update`);
+      assert.deepEqual(readState(sb.home)?.skills, ["other", "verify-first"]);
+      for (const id of ["other", "verify-first"]) assert.ok(existsSync(join(sb.home, ".agents", "skills", id, "SKILL.md")));
+      main(["global", "remove", "other", "verify-first", "--yes"], out().fn);
+    }
+  });
+
+  it("waits for a live holder, then reports BUSY with who holds the lock", () => {
+    const lock = join(sb.home, ".veyrix", "lock");
+    write(lock, JSON.stringify({ pid: process.ppid, command: "veyrix2 sync --yes", since: "2026-12-09T00:00:00Z" }));
+    process.env.VEYRIX_LOCK_WAIT_MS = "300";
+    try {
+      const o = out();
+      assert.equal(main(["global", "add", "verify-first", "--yes"], o.fn), 2);
+      assert.match(o.lines.join("\n"), /BUSY[\s\S]*veyrix2 sync --yes/);
+      assert.equal(existsSync(join(sb.home, ".agents", "skills", "verify-first")), false, "nothing written");
+    } finally { delete process.env.VEYRIX_LOCK_WAIT_MS; }
+    assert.ok(existsSync(lock), "another process's lock is left alone");
+  });
+
+  it("takes over a lock whose process is gone, and nested calls reuse the held lock", () => {
+    const lock = join(sb.home, ".veyrix", "lock");
+    write(lock, JSON.stringify({ pid: 2 ** 22 + 12345, command: "crashed", since: "2026-12-09T00:00:00Z" }));
+    const inner = withLock("outer", () => withLock("inner", () => JSON.parse(readFileSync(lock, "utf8")).command));
+    assert.equal(inner, "outer");
+    assert.equal(existsSync(lock), false, "released after the outermost call");
+  });
+
+  it("--yes stops when the plan changed after the preview, then applies the plan it just showed", () => {
+    assert.equal(main(["global", "add", "verify-first"], out().fn), 0);
+    writeFileSync(join(sb.library, "skills", "verify-first", "SKILL.md"), "---\nname: verify-first\ndescription: Changed meanwhile.\n---\n");
+    const o = out();
+    assert.equal(main(["global", "add", "verify-first", "--yes"], o.fn), 2);
+    assert.match(o.lines.join("\n"), /미리보기 뒤에 계획이 바뀌었습니다/);
+    assert.equal(existsSync(join(sb.home, ".agents", "skills", "verify-first")), false, "nothing written");
+    assert.equal(readGlobal(sb.library), null, "selection not saved");
+    assert.equal(main(["global", "add", "verify-first", "--yes"], out().fn), 0);
+    assert.match(readFileSync(join(sb.home, ".agents", "skills", "verify-first", "SKILL.md"), "utf8"), /Changed meanwhile/);
   });
 });

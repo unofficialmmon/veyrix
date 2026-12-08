@@ -2,6 +2,7 @@ import { Box, Text, useInput } from "ink";
 import React, { useState } from "react";
 import { VeyrixError } from "../library.js";
 import { commitLibraryFiles } from "../libsync.js";
+import { withLock } from "../lock.js";
 import { isManaged, type Machine } from "../machine.js";
 import { addSkill, parseSource, type Review, type SourceSpec } from "../source.js";
 import { Item } from "./App.js";
@@ -67,8 +68,10 @@ export function AddScreen({ machine, initial, onDone, onBack }: {
         setView("saving");
         later(() => {
           try {
-            const r = addSkill(machine.library, sourceOf(text), { allow: [...allowed] });
-            const committed = r.written.length ? commitLibraryFiles(machine.library, isManaged(machine), r.written, `veyrix: add skill ${r.id} (${r.commit.slice(0, 12)})`) : false;
+            const { r, committed } = withLock("veyrix2 (화면) Skill 등록", () => {
+              const r = addSkill(machine.library, sourceOf(text), { allow: [...allowed] });
+              return { r, committed: r.written.length ? commitLibraryFiles(machine.library, isManaged(machine), r.written, `veyrix: add skill ${r.id} (${r.commit.slice(0, 12)})`) : false };
+            });
             onDone(r.id, committed);
           } catch (e) { setMessage(errorText(e)); setView("review"); }
         });

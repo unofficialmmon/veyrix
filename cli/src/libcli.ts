@@ -8,7 +8,9 @@ import { sameDir } from "./fsutil.js";
 import { listSkills, withCompanions } from "./catalog.js";
 import { readKits } from "./kits.js";
 import { VeyrixError } from "./library.js";
-import { commitLibraryFiles, libraryStatus, syncLibrary } from "./libsync.js";
+import { commitLibraryFiles, libraryStatus, syncLibrary, type SyncResult } from "./libsync.js";
+import { withLock } from "./lock.js";
+import { forgetPreview, matchesPreview, planDigest, rememberPreview } from "./preview.js";
 import { isManaged, libraryExists, readMachine, type Machine } from "./machine.js";
 import { plan, type Plan } from "./plan.js";
 import { projectFor, selectedSkills } from "./selection.js";
@@ -105,15 +107,24 @@ export function libraryCommand(input: CommandInput, out: Out): number {
   throw new VeyrixError("USAGE", `알 수 없는 library 명령입니다: ${sub ?? "(없음)"}`, "add, update, outdated, list, import-v1 중에서 고르세요.");
 }
 
+/** One status line for a managed library sync; a preview only fetched and counted. */
+function libraryLine(r: SyncResult): string {
+  return r.preview
+    ? `보관함     미리보기: 받을 커밋 ${r.incoming ?? 0} · 올릴 커밋 ${r.outgoing ?? 0} (아직 받거나 올리지 않음${r.incoming ? ". --yes가 받은 뒤 다시 계획합니다" : ""})`
+    : `보관함     받음 ${r.pulled} · 올림 ${r.pushed}`;
+}
+
+const PLAN_CHANGED = "미리보기 뒤에 계획이 바뀌었습니다 (보관함이 바뀜). 위 내용을 확인하고 다시 --yes로 실행하세요. 아무것도 쓰지 않았습니다.";
+
 /** Brings the library up to date (managed clones only) and applies this project's saved selection. */
 export function syncCommand(input: CommandInput, out: Out): number {
   const m = machineOrThrow();
   const lines: string[] = [];
   let library: unknown = null;
   if (isManaged(m)) {
-    const r = syncLibrary(m.library);
+    const r = syncLibrary(m.library, { preview: !input.yes });
     library = r;
-    lines.push(`보관함     받음 ${r.pulled} · 올림 ${r.pushed}`);
+    lines.push(libraryLine(r));
   } else {
     const st = libraryStatus(m.library, false);
     library = { managed: false };
@@ -143,11 +154,20 @@ export function syncCommand(input: CommandInput, out: Out): number {
     out(input.json ? JSON.stringify({ library, project: project.key, blocked: true, conflicts: p.conflicts }, null, 2) : lines.join("\n"));
     return 3;
   }
+  const previewKey = `sync ${project.root}`;
+  const digest = planDigest(p, sel);
   if (!input.yes) {
+    rememberPreview(previewKey, digest);
     if (!p.noop) lines.push("적용하려면 --yes를 붙여 다시 실행하세요.");
     out(input.json ? JSON.stringify({ library, project: project.key, preview: true, ops: p.ops.length, noop: p.noop }, null, 2) : lines.join("\n"));
     return 0;
   }
+  if (!matchesPreview(previewKey, digest)) {
+    lines.push(PLAN_CHANGED);
+    out(input.json ? JSON.stringify({ library, project: project.key, code: "PLAN_CHANGED", ops: p.ops.length, noop: p.noop }, null, 2) : lines.join("\n"));
+    return 2;
+  }
+  forgetPreview(previewKey);
   const r = apply(p);
   if (r.applied) lines.push("적용했습니다. 되돌리기: veyrix2 undo");
   out(input.json ? JSON.stringify({ library, project: project.key, ...r }, null, 2) : lines.join("\n"));
@@ -325,7 +345,7 @@ export function globalCommand(input: CommandInput, out: Out): number {
     if (bad) throw new VeyrixError("USAGE", `지침 대상이 아닙니다: ${bad}`, "claude, zcode, pi, opencode, antigravity 중에서 고르세요 (Codex는 자체 ~/.codex/AGENTS.md를 씁니다).");
     next = { ...current, instructions: agents as AgentId[] };
   } else if (sub === "sync") {
-    if (isManaged(m)) { const r = syncLibrary(m.library); library = r; lines.push(`보관함     받음 ${r.pulled} · 올림 ${r.pushed}`); }
+    if (isManaged(m)) { const r = syncLibrary(m.library, { preview: !input.yes }); library = r; lines.push(libraryLine(r)); }
     const reread = readGlobal(m.library);
     next = { skills: reread?.skills ?? [], instructions: reread?.instructions ?? [] };
   } else if (sub !== "") {
@@ -340,12 +360,21 @@ export function globalCommand(input: CommandInput, out: Out): number {
     out(input.json ? JSON.stringify({ library, global: next, blocked: true, conflicts: p.conflicts }, null, 2) : lines.join("\n"));
     return 3;
   }
+  const previewKey = `global ${[sub, ...args].join(" ")}`;
+  const digest = planDigest(p, next);
   if (sub === "" || !input.yes) {
+    if (sub !== "") rememberPreview(previewKey, digest);
     if (sub !== "" && (!p.noop || changesSelection)) lines.push("적용하려면 --yes를 붙여 다시 실행하세요.");
     else if (sub === "" && !p.noop) lines.push("적용: veyrix2 global sync --yes");
     out(input.json ? JSON.stringify({ library, global: next, preview: true, ops: p.ops.length, noop: p.noop, notes: p.notes }, null, 2) : lines.join("\n"));
     return 0;
   }
+  if (!matchesPreview(previewKey, digest)) {
+    lines.push(PLAN_CHANGED);
+    out(input.json ? JSON.stringify({ library, global: next, code: "PLAN_CHANGED", ops: p.ops.length, noop: p.noop }, null, 2) : lines.join("\n"));
+    return 2;
+  }
+  forgetPreview(previewKey);
   const r = apply(p);
   let commit: { committed: boolean; commitError?: string } = { committed: false };
   if (changesSelection) commit = saveGlobal(m, next);
@@ -374,11 +403,14 @@ export function evalCommand(input: CommandInput, out: Out): number {
   out(head.join("\n"));
   const { aggregate } = runEval(m.library, p);
   const outcome = { ...verdictOf(p.skill, aggregate), ...(p.force ? { forced: true } : {}) };
-  const written = recordEval(m.library, outcome, aggregate);
   let committed = false;
   let commitError: string | undefined;
-  try { committed = commitLibraryFiles(m.library, isManaged(m), written, `veyrix: evaluate ${p.skill} with claude plugin eval`); }
-  catch (e) { commitError = e instanceof VeyrixError ? `${e.message}. ${e.nextAction}` : (e as Error).message; }
+  const written = withLock(`veyrix2 eval ${p.skill}`, () => {
+    const files = recordEval(m.library, outcome, aggregate);
+    try { committed = commitLibraryFiles(m.library, isManaged(m), files, `veyrix: evaluate ${p.skill} with claude plugin eval`); }
+    catch (e) { commitError = e instanceof VeyrixError ? `${e.message}. ${e.nextAction}` : (e as Error).message; }
+    return files;
+  });
   const pct = (x: number | null) => (x === null ? "-" : `${Math.round(x * 100)}%`);
   const lines = [
     ...outcome.cases.map((c) => `  ${c.name.padEnd(40)} 있음 ${pct(c.with)} · 없음 ${pct(c.without)} · 차이 ${c.delta === null ? "-" : `${c.delta >= 0 ? "+" : ""}${Math.round(c.delta * 100)}%p`}`),
