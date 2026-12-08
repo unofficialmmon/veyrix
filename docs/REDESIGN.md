@@ -1,7 +1,9 @@
 # Veyrix 2 재설계 (UX 우선, 초안 2)
 
-작성: 2026-11-30. 상태: **제안**. 구현 전입니다.
-배경 근거(벤치마킹, 사용량, 연구): [STRATEGY.md](STRATEGY.md). harness 합병은 보류합니다.
+작성: 2026-11-30. 상태: **구현됨** (V1–V7, 2026-12-01). 아래 본문은 설계 당시 기록입니다. 화면·명령 이름의
+`veyrix`는 실제로 `veyrix2`이고(§11 #8), 실제 명령과 동작은 [cli/README.md](../cli/README.md)가 기준입니다.
+배경 근거(벤치마킹, 사용량, 연구): [STRATEGY.md](STRATEGY.md). harness는 2026-12-02에 `harness/`로 합쳤고
+(#59–#62) `veyrix2 harness`로 실행합니다.
 
 확정된 결정:
 
@@ -222,6 +224,9 @@ Windows 경로와 junction 인식은 V0에서 실측합니다.
 
 ## 7. 명령어 (자동화용)
 
+> 설계 당시 목록입니다. 구현되지 않은 명령(`add/remove`, `update`, `library search/remove`, `doctor`,
+> `--overwrite`)이 있습니다. 실제 명령은 `veyrix2 --help`와 [cli/README.md](../cli/README.md)를 보세요.
+
 화면에서 하는 모든 일은 명령어로도 할 수 있습니다.
 
 | 명령 | 용도 |
@@ -287,7 +292,7 @@ Windows 경로와 junction 인식은 V0에서 실측합니다.
 | V5 이관 | `migrate`, 카탈로그 이전 | 7개 프로젝트 사본에서 전후 비교 |
 | | **진행 상황 (2026-11-30)**: 구현함. 7개 사본 리허설 모두 Skill 파일 변경 0, 이후 적용 0. SSH 별칭 키 문제 발견·수정. 카탈로그 출처 220개를 `sources/`로(갱신 가능 80). 원본 7개도 이관 완료(프로젝트 저장소 커밋은 사용자 몫). [V2_MIGRATION.md](V2_MIGRATION.md) | 사본 리허설, Linux·Windows |
 | V6 사용량·평가 | 사용량 집계, `claude plugin eval` 연동, 화면 표시 | 로그 fixture 파싱 테스트, 실제 평가 1건 기록 |
-| | **진행 상황 (2026-11-30)**: 사용량(`usage`, opt-in 화면 표시, 안 쓰는 Skill 안내)과 `scorecard` 구현. Claude Code 기록만 셀 수 있음. 평가 자동 실행(`claude plugin eval`)은 비용과 사례 변환이 필요해 보류, 기록된 판정은 화면·scorecard에 반영. | 기록 fixture 테스트, 실제 로컬 기록 읽기 확인, Linux·Windows |
+| | **진행 상황 (2026-11-30)**: 사용량(`usage`, opt-in 화면 표시, 안 쓰는 Skill 안내)과 `scorecard` 구현. Claude Code 기록만 셀 수 있음. 평가 자동 실행(`claude plugin eval`)은 비용과 사례 변환이 필요해 보류, 기록된 판정은 화면·scorecard에 반영. **2026-12-01 추가:** `veyrix2 eval`로 평가 실행 구현(`claude plugin eval`, 비용 상한, `--force`). [evals/README.md](../evals/README.md) | 기록 fixture 테스트, 실제 로컬 기록 읽기 확인, Linux·Windows |
 | V7 전역 범위 | `veyrix2 global`: 전역 Skill·지침, v1 전역 상태 이관, 전역 화면(`g`) | 가짜 HOME fixture, 다른 도구 파일 보존, 실제 HOME 사본 리허설 |
 | | **진행 상황 (2026-12-01)**: 구현함. 선택은 보관함 `global.json`, 소유권 기록은 `~/.veyrix/state.json`. 지침 렌더링은 v1과 같고 헤더만 `veyrix2`. 홈 폴더에서는 개인 PC도 충돌 시 멈춤. Antigravity 전역 Skill은 아직 미지원. | Linux·Windows 테스트, 이 PC 사본 리허설 |
 
@@ -299,13 +304,13 @@ CI: 저장소가 공개로 바뀌어 표준 러너를 쓸 수 있게 됩니다. 
 
 | # | 결정 |
 | --- | --- |
-| 1 | 보관함은 **별도 저장소가 아니라 veyrix 저장소 안의 `library/`**. 저장소는 최종적으로 비공개. 도구 코드, Skill, 키트, 프로젝트별 선택을 한 저장소에 둔다. §6의 `~/.veyrix/library/`는 `~/.veyrix/repo/`(veyrix 저장소 clone)의 `library/`로 읽는다. |
+| 1 | 보관함은 **별도 저장소가 아니라 veyrix 저장소 안의 `library/`**. 저장소는 최종적으로 비공개. 도구 코드, Skill, 키트, 프로젝트별 선택을 한 저장소에 둔다. §6의 `~/.veyrix/library/`는 `~/.veyrix/repo/`(veyrix 저장소 clone)의 `library/`로 읽는다. **구현 (2026-11-30):** `library/` 하위 폴더 없이 저장소 루트의 `skills/`, `kits/`, `projects/`, `sources/`, `global.json`을 씁니다(§6). |
 | 2 | 기본은 프로젝트에 커밋하지 않음(`.git/info/exclude`). 팀 프로젝트만 공유 모드. |
 | 3 | 추천은 근거를 보여 주고 미리 체크만 한다. 적용은 사용자가 확인 화면에서 Enter. 불변식은 "추론은 제안까지만, 선택은 명시적". |
 | 4 | Windows는 디렉터리 junction 우선, 실패하면 복사. |
 | 5 | 프로젝트는 정규화한 Git remote URL로 식별. remote가 없으면 첫 실행 때 이름을 묻는다. **2026-12-01 변경:** 묻지 않고 `local/<폴더 이름>`을 키로 쓴다(구현된 동작). 다른 PC에서는 같은 폴더 이름으로만 찾는다. 나중에 remote가 생기면 프로젝트 화면이 `local/` 선택을 불러오고, 사용자가 확인하면 새 키로 옮긴다. |
 | 6 | 프로젝트 선택을 바꾸면 보관함에 즉시 로컬 커밋하고, push는 다음 동기화(`veyrix sync`, 홈 화면 동기화) 때 한다. |
 | 7 | 보호 수준은 첫 실행 때 묻는다. |
-| 8 | v1(Python)은 이관이 끝날 때까지만 유지한다. 전환 기간 v2 실행 파일 이름은 `veyrix2`, 전환 시 `veyrix`로 바꾼다. |
+| 8 | v1(Python)은 이관이 끝날 때까지만 유지한다. 전환 기간 v2 실행 파일 이름은 `veyrix2`, 전환 시 `veyrix`로 바꾼다. **현황 (2026-12-09):** v1은 2026-12-01에 삭제(#55)됐지만 이름 변경은 하지 않았습니다. 실행 파일은 계속 `veyrix2`입니다(미결). |
 
 화면 시안: [`docs/v2-mockup.html`](v2-mockup.html) (브라우저에서 열어 키보드로 조작). V0 실측: [V2_V0.md](V2_V0.md).

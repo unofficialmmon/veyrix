@@ -63,7 +63,13 @@ class RealCatalogTests(unittest.TestCase):
     def test_real_catalog_integrity_and_migration(self):
         out = checker.check(REPO)
         self.assertEqual(out['skills'], 228)
-        self.assertEqual(out['registered'], 49)
+        # `veyrix2 library add` registers Skills on main without a PR, so the registered total is derived
+        # from the tree instead of pinned: every folder outside the curated catalog is registered, and
+        # every source record names a Skill folder.
+        folders = {p.name for p in (REPO / 'skills').iterdir() if p.is_dir()}
+        curated = set(read_json(REPO / 'catalog/skills.json')['skills']) | set(read_json(REPO / 'catalog/additions.json')['skills'])
+        self.assertEqual(out['registered'], len(folders - curated))
+        self.assertEqual(sorted({p.stem for p in (REPO / 'sources').glob('*.json')} - folders), [], 'source record without a Skill folder')
         self.assertEqual(out['migration'], {'KEEP': 43, 'DEFER': 3, 'EXCLUDE': 49})
         self.assertEqual(out['conflicts'], 6)
         self.assertEqual(out['instructions'], 1)
@@ -215,9 +221,10 @@ class SnapshotIntegrityTests(FixtureCase):
         self.assert_code('FRONTMATTER')
 
     def test_upstream_trees_reconstruct_from_recorded_blobs(self):
+        updated = checker.updated_ids(REPO)  # replaced by `veyrix2 library update`; sources/<id>.json owns the files
         for name, entry in read_json(REPO / 'catalog/additions.json')['skills'].items():
             intake = entry.get('intake')
-            if not intake:
+            if not intake or name in updated:
                 continue
             with self.subTest(skill=name):
                 checker.check_intake(name, entry)
