@@ -52,16 +52,6 @@
       "static": "PASS",
       "warnings": []
     },
-    "animate-expo": {
-      "behavior": "NOT_RUN",
-      "metrics": {
-        "body_lines": 260,
-        "body_tokens_estimate": 4305,
-        "description_chars": 523
-      },
-      "static": "PASS",
-      "warnings": []
-    },
     "api-contract": {
       "behavior": "NOT_RUN",
       "metrics": {
