@@ -22,7 +22,6 @@
     "node": ">=22"
   },
   "scripts": {
-    "postinstall": "node tools/install-assist.mjs",
     "build": "tsc -p tsconfig.json",
     "build:integrated": "npm run build && npm --prefix ../harness run build && node scripts/stage-harness.mjs",
     "typecheck": "tsc -p tsconfig.json --noEmit",

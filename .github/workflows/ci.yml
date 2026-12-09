@@ -79,7 +79,7 @@ jobs:
           artifact-ids: ${{ needs.harness.outputs.package-id }}
           path: ${{ runner.temp }}/package
       - run: python3 cli/test/installed-session.py "$RUNNER_TEMP"/package/veyrix-cli-*.tgz
-      - name: Install with automatic assist and start fresh interactive zsh sessions
+      - name: Connect assist with veyrix2 harness log connect and start fresh interactive zsh sessions
         run: python3 cli/test/installed-auto-assist.py "$RUNNER_TEMP"/package/veyrix-cli-*.tgz
 
   cli-v2:
