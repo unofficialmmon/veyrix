@@ -10,8 +10,8 @@ A profile name alone does not prove runtime or complete language expertise.
 
 | Profile | OMO role and selected IDs |
 | --- | --- |
-| `frontend-web` | designer: `frontend-design`, `web-design-guidelines` |
-| `react-native-expo` | designer: `animate-expo`, `ui-ux-pro-max`; Vercel native reference was an explicit conditional add-on (removed 2026-12-10) |
+| `frontend-web` | designer: `frontend-design`, `web-design-guidelines`. `frontend-design` was removed on 2026-12-10; the `web-frontend` kit selects `ui-craft` instead. |
+| `react-native-expo` | designer: `animate-expo`, `ui-ux-pro-max`; Vercel native reference was an explicit conditional add-on (removed 2026-12-10). `ui-ux-pro-max` was removed on 2026-12-10; the `react-native-expo` kit selects `animate-expo` only. |
 | `flutter` | fixer: `flutter-add-widget-test`, `flutter-build-responsive-layout`, `flutter-setup-declarative-routing` |
 | `java-spring-maven` | fixer: `java-style`, `maven-build`, `ponytail`, `spring-boot` |
 | `java-spring` | fixer: `java-style`, `spring-boot` |
@@ -50,7 +50,7 @@ profile unchanged:
 | `api` | fixer: `api-contract` |
 | `compose-ui-testing-patterns` | fixer: `compose-ui-testing-patterns` |
 | `engineering-quality` | fixer/oracle: `engineering-quality`, `regression-proof`, `security-review` |
-| `frontend-craft` | designer: `animate`, `design-taste-frontend`, `emil-design-eng`, `redesign-existing-projects`, `review-animations`, `web-design-guidelines` |
+| `frontend-craft` | designer: `animate`, `design-taste-frontend` (removed 2026-12-10), `emil-design-eng`, `redesign-existing-projects`, `review-animations`, `web-design-guidelines` |
 | `generated` | fixer: `generated-code` |
 | `jetpack-compose-performance` | fixer: `jetpack-compose-performance` |
 | `jpa` | fixer: `jpa-patterns` |
@@ -126,8 +126,8 @@ All 133 design-suite Skills had a minimal explicit v1 selector: 103 selected one
 Skill and 30 included only declared required companions.
 
 Select `emil-design-eng` without Taste, and select `animate`,
-`review-animations`, `design-taste-frontend`, `redesign-existing-projects` or
-`web-design-guidelines` independently. The v1 add-on `gstack-design-review` was a
+`review-animations`, `redesign-existing-projects` or
+`web-design-guidelines` independently (`design-taste-frontend` was removed on 2026-12-10). The v1 add-on `gstack-design-review` was a
 two-Skill bundle; `gstack-design-review` alone is the live-review Skill.
 
 UI Craft lenses retain their `ui-craft` core. Conditional acceptance still applies.
@@ -180,8 +180,9 @@ companions are unavailable; glossary/ADR edits are not a side effect of installa
 ## Overlapping Skills
 
 Pick one primary Skill per role. `catalog/conflicts.json` lists contradicting
-pairs; the CLI reports them as warning-only `notes` and `conflicts`. Lean
-`design-landing-core` and `design-portfolio-core` keep one direction Skill each.
+pairs; the CLI reports them as warning-only `notes` and `conflicts`. The lean v1 add-ons
+`design-landing-core` and `design-portfolio-core` kept one direction Skill each; those direction
+Skills were removed on 2026-12-10, and `ui-craft` is the one UI pack for web surfaces.
 See [overlap guidance](SKILL_OVERLAP.md).
 
 ## Writing / technical diagrams

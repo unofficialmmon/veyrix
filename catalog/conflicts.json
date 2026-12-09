@@ -2,20 +2,6 @@
   "conflicts": [
     {
       "evidence": [
-        "skills/impeccable/reference/",
-        "skills/ui-craft-*/"
-      ],
-      "id": "impeccable-vs-ui-craft",
-      "reason": "Both provide a complete design command vocabulary. 16 UI Craft lenses share names with Impeccable commands: adapt, animate, audit, bolder, clarify, colorize, craft, critique, delight, distill, extract, harden, polish, quieter, shape, typeset.",
-      "skills_a": [
-        "impeccable"
-      ],
-      "skills_b": [
-        "ui-craft"
-      ]
-    },
-    {
-      "evidence": [
         "skills/no-ai-slop/SKILL.md:18",
         "skills/ui-craft/UPSTREAM_SKILL.md:45"
       ],

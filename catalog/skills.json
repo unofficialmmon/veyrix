@@ -146,40 +146,6 @@
         "upstreamPath": "skills/compose-multiplatform-patterns"
       }
     },
-    "design-taste-frontend": {
-      "files": {
-        "LICENSE": "4575a543ab88dad12ccea7d97e563d0bce5b448b06072e65d3264497dad326df",
-        "SKILL.md": "aa194351b246b8b4799099d4ed7b033d29eab6e6e3d58d8d2172978be7b3ec89"
-      },
-      "host_runtime": "NOT_RUN",
-      "limitations": [
-        "taste-experimental: This pinned upstream v2 is experimental and its 1206-line entrypoint is loaded in full when selected. No quality/cost improvement is certified by static tests.",
-        "taste-scope: Marketing/landing/portfolio direction, not a dashboard or general product-UI default. Choose it OR frontend-design OR redesign-existing-projects as the primary design method, not all three.",
-        "taste-assets-and-packages: The source asks to use image generation when available and recommends official component packages. Catalog inclusion supplies neither image tools nor authorization to install dependencies, fetch assets, add remote scripts, or change the project stack.",
-        "taste-truth: Examples encourage organic-looking metrics, identities and dates. Preserve real project facts; use clearly labeled fictional fixtures only when authorized. Never invent customer endorsements, legal compliance or production evidence.",
-        "taste-blocks: The blocks directory is described as a future library contract but is absent at this pin. Do not invent those files or fetch an unreviewed replacement."
-      ],
-      "origin": {
-        "commit": "2053b47cd291db5d00d7c9df9932764aca7b3859",
-        "path": "skills/frontend/design-taste-frontend",
-        "repository": "unofficialmmon/agent-reference"
-      },
-      "original_files": {
-        "LICENSE": "4575a543ab88dad12ccea7d97e563d0bce5b448b06072e65d3264497dad326df",
-        "SKILL.md": "aa194351b246b8b4799099d4ed7b033d29eab6e6e3d58d8d2172978be7b3ec89"
-      },
-      "path": "skills/design-taste-frontend",
-      "status": "available",
-      "supplements": {},
-      "upstream": {
-        "license": "MIT",
-        "licenseEvidence": "upstream root LICENSE preserved in the Skill and catalog/LICENSES/Leonxlnx-taste-skill-MIT.txt",
-        "revision": "ce26fc25c0e5e8cab638f883de62d9a86ee5e45b",
-        "source": "https://github.com/Leonxlnx/taste-skill",
-        "sourceType": "external",
-        "upstreamPath": "skills/taste-skill"
-      }
-    },
     "edge-to-edge": {
       "files": {
         "LICENSE.source.txt": "58d1e17ffe5109a7ae296caafcadfdbe6a7d176f0bc4ab01e12a689b0499d8bd",

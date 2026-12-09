@@ -43,7 +43,8 @@
     "design-taste-frontend": {
       "decision": "KEEP",
       "old_path": "skills/frontend/design-taste-frontend",
-      "reason": "KEEP frontend-craft add-on: marketing/landing art direction, not a universal dashboard workflow."
+      "reason": "KEEP frontend-craft add-on: marketing/landing art direction, not a universal dashboard workflow.",
+      "removed": "2026-12-10: removed from the library by owner decision (unselected duplicate of the UI direction role; ui-craft is the one UI pack for web surfaces). The KEEP decision records the earlier review. See docs/CATALOG.md, Removed Skills (2026-12-10)."
     },
     "durable-objects": {
       "decision": "EXCLUDE",

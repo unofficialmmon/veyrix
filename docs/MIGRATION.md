@@ -5,8 +5,9 @@
 Source commit: `2053b47cd291db5d00d7c9df9932764aca7b3859`. Machine-readable decisions live in
 `catalog/migration.json`; this table is a readable projection, not a second policy.
 A KEEP ID that later left the library keeps its decision and gets a `removed` record
-(2026-12-10: `python-testing-patterns`; see [the removal record](CATALOG.md#removed-skills-2026-12-10)).
-`catalog/skills.json` now holds the other 42 KEEP IDs plus `emil-design-eng`.
+(2026-12-10: `python-testing-patterns` and `design-taste-frontend`; see [the removal record](CATALOG.md#removed-skills-2026-12-10)).
+`catalog/skills.json` now holds the other 41 KEEP IDs plus `emil-design-eng`.
+`frontend-design` keeps its EXCLUDE decision; its later design-suite re-intake was removed on 2026-12-10.
 
 ## Existing consumers
 
@@ -31,7 +32,7 @@ Do not remove Spec Kit, global commands, external tools or user AGENTS as cleanu
 | `bug-reproduction-brief` | EXCLUDE | EXCLUDE: no separate lifecycle/reproduction control plane in Veyrix. |
 | `compose-multiplatform-patterns` | KEEP | KEEP as a matching explicit language/framework profile or add-on; install only selected IDs and preserve project conventions. |
 | `deprecation-and-migration` | EXCLUDE | EXCLUDE: external operational tools, deployments and migrations remain outside Veyrix core. |
-| `design-taste-frontend` | KEEP | KEEP frontend-craft add-on: marketing/landing art direction, not a universal dashboard workflow. |
+| `design-taste-frontend` | KEEP | KEEP frontend-craft add-on: marketing/landing art direction, not a universal dashboard workflow. Removed from the library on 2026-12-10 (`removed` record). |
 | `durable-objects` | EXCLUDE | EXCLUDE: external operational tools, deployments and migrations remain outside Veyrix core. |
 | `eas-workflows` | EXCLUDE | EXCLUDE: external operational tools, deployments and migrations remain outside Veyrix core. |
 | `edge-to-edge` | KEEP | KEEP as a matching explicit language/framework profile or add-on; install only selected IDs and preserve project conventions. |
@@ -50,7 +51,7 @@ Do not remove Spec Kit, global commands, external tools or user AGENTS as cleanu
 | `flutter-build-responsive-layout` | KEEP | KEEP as a matching explicit language/framework profile or add-on; install only selected IDs and preserve project conventions. |
 | `flutter-fix-layout-issues` | EXCLUDE | EXCLUDE: external operational tools, deployments and migrations remain outside Veyrix core. |
 | `flutter-setup-declarative-routing` | KEEP | KEEP as a matching explicit language/framework profile or add-on; install only selected IDs and preserve project conventions. |
-| `frontend-design` | EXCLUDE | EXCLUDE: selected Taste art direction and Emil component craft instead; not a claim of inferior output. |
+| `frontend-design` | EXCLUDE | EXCLUDE: selected Taste art direction and Emil component craft instead; not a claim of inferior output. Re-intaken with the design suite, then removed on 2026-12-10. |
 | `generated-code` | KEEP | KEEP optional generated-source ownership reference; preserve original local provenance. |
 | `java-coding-standards` | EXCLUDE | EXCLUDE v0.1: broad overlap and version-sensitive examples; java-style is only a local style guide, not a complete replacement for Java expertise. |
 | `java-style` | KEEP | KEEP: bounded handwritten-Java style and generator boundaries; original user-specific preferences remain subordinate to the project. |

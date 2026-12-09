@@ -12,13 +12,10 @@
     "fixing-accessibility",
     "grammar-checker",
     "humanizer-ko",
-    "impeccable",
     "improve-ui",
     "jetpack-compose-performance",
     "mermaid-diagrams",
-    "style-guide",
-    "ui-craft-typeset",
-    "ui-ux-pro-max"
+    "style-guide"
   ],
   "agentsOff": [
     "codex",

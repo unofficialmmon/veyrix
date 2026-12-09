@@ -3,6 +3,7 @@
 > **Note (2026-12-01):** Written for the v1 CLI, which was removed. Its profiles and add-ons became kits (`kits/`) and single Skills, selected in `veyrix2`; the catalog content below still applies.
 
 > **Note (2026-12-10):** The three Penpot Skills were removed from the library ([reasons](CATALOG.md#removed-skills-2026-12-10)). `discover-competitive-analysis` stays. The Penpot rows below record the 2026-11-13 intake.
+`ui-ux-pro-max` and `impeccable` were removed later the same day; native apps use platform Skills.
 
 ## Imported snapshots and attribution (2026-11-13)
 
@@ -32,5 +33,5 @@ Recommended optional selection in `veyrix2`: `discover-competitive-analysis`. Th
 ## Suggested sequence
 
 1. `discover-competitive-analysis`: research 3–5 comparable Korean commercial mobile apps, focusing on feature flows and source quality.
-2. `ui-ux-pro-max` + `impeccable`: review the product's primary navigation, states, error recovery and native platform conventions.
+2. The platform design Skill (for example `mobile-ios-design` or `mobile-android-design`): review the product's primary navigation, states, error recovery and native platform conventions.
 3. Use separately installed Mobile MCP/Maestro for actual Android/iOS running-screen validation.
