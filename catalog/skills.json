@@ -1063,42 +1063,6 @@
         "upstreamPath": "plugins/python-development/skills/python-code-style"
       }
     },
-    "python-testing-patterns": {
-      "files": {
-        "LICENSE": "f89abb55d9f073f38f1703e4518f0613c788c6174be7f13b8dfe48a1c076c746",
-        "SKILL.md": "a1020718f31629c2a5b20731cad1804dbb81b18800495c5cebdf16e6cac9c175",
-        "references/advanced-patterns.md": "f560ee8b3cffc0fe971e78269bed21dc74f541c2056eae58d34259d9e537176a",
-        "references/details.md": "baaa88e2997d960c19f981248b9e3e850e36e2cdf4d97b50297f5d9764826349"
-      },
-      "host_runtime": "NOT_RUN",
-      "limitations": [
-        "ACTUAL FAIL in preserved references/details.md: is_valid_email(\"@example.com\") returns True while its own parametrized test expects False. The toy validator is not production validation. The unmodified selected Python examples produced 42 passed and 1 failed; repository regression tests record this defect rather than repairing or relabeling it.",
-        "ACTUAL ERROR under pytest-asyncio 1.3.0 strict mode: the async_client async fixture uses @pytest.fixture, so the example is not handled as an asyncio fixture. The selected test file had 2 passed and 1 error in strict mode; the positive fixture run explicitly selected auto mode. Do not silently change a consumer asyncio policy.",
-        "Examples use toy in-memory data, optional Hypothesis/freezegun, external requests mocks, legacy SQLAlchemy declarative_base and example coverage/CI configuration. They do not validate a real application, and CI uploads, dependency installs, database writes and coverage thresholds are not authorized by catalog selection. Hypothesis/freezegun examples were NOT RUN."
-      ],
-      "origin": {
-        "commit": "2053b47cd291db5d00d7c9df9932764aca7b3859",
-        "path": "skills/python/python-testing-patterns",
-        "repository": "unofficialmmon/agent-reference"
-      },
-      "original_files": {
-        "LICENSE": "f89abb55d9f073f38f1703e4518f0613c788c6174be7f13b8dfe48a1c076c746",
-        "SKILL.md": "a1020718f31629c2a5b20731cad1804dbb81b18800495c5cebdf16e6cac9c175",
-        "references/advanced-patterns.md": "f560ee8b3cffc0fe971e78269bed21dc74f541c2056eae58d34259d9e537176a",
-        "references/details.md": "baaa88e2997d960c19f981248b9e3e850e36e2cdf4d97b50297f5d9764826349"
-      },
-      "path": "skills/python-testing-patterns",
-      "status": "conditional",
-      "supplements": {},
-      "upstream": {
-        "license": "MIT",
-        "licenseEvidence": "upstream root LICENSE retained in the complete snapshot and catalog/LICENSES/wshobson-agents-MIT.txt",
-        "revision": "156b7a5e7a8b93642628a339ee4039c925b34c7f",
-        "source": "https://github.com/wshobson/agents",
-        "sourceType": "external",
-        "upstreamPath": "plugins/python-development/skills/python-testing-patterns"
-      }
-    },
     "python-type-safety": {
       "files": {
         "LICENSE": "f89abb55d9f073f38f1703e4518f0613c788c6174be7f13b8dfe48a1c076c746",

@@ -452,7 +452,8 @@ def check(root: Path) -> dict:
         companions(name, entries)
     conflicts = check_conflicts(root, entries)
     instruction_files = check_instructions(root)
-    kept={n for n,e in migration["decisions"].items() if e["decision"]=="KEEP"}
+    # A KEEP whose ledger entry has a `removed` record left the library later (docs/CATALOG.md); its decision stays.
+    kept={n for n,e in migration["decisions"].items() if e["decision"]=="KEEP" and not e.get("removed")}
     require(kept|{"emil-design-eng"}|set(additions["skills"])==set(entries),"MIGRATION","Historical KEEP plus additions differ from catalog")
     # Keep the historical migration ledger immutable. A later, explicit external
     # re-intake may restore an initially excluded ID only with reviewed provenance.

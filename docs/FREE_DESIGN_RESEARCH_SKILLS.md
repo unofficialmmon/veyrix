@@ -2,13 +2,15 @@
 
 > **Note (2026-12-01):** Written for the v1 CLI, which was removed. Its profiles and add-ons became kits (`kits/`) and single Skills, selected in `veyrix2`; the catalog content below still applies.
 
+> **Note (2026-12-10):** The three Penpot Skills were removed from the library ([reasons](CATALOG.md#removed-skills-2026-12-10)). `discover-competitive-analysis` stays. The Penpot rows below record the 2026-11-13 intake.
+
 ## Imported snapshots and attribution (2026-11-13)
 
 | Skill ID | Pinned upstream | License | Function |
 | --- | --- | --- | --- |
-| `penpot-foundations` | [penpot/penpot-ai-kit](https://github.com/penpot/penpot-ai-kit) @ `fe4f99e51c7149512d50cd75f0d55204c2458664` | CC BY 4.0 | Token, theme and library foundation |
-| `penpot-build-screen` | same revision | CC BY 4.0 | Editable screen construction |
-| `penpot-anti-slop` | same revision | CC BY 4.0 | Optional generic-AI-design critique |
+| `penpot-foundations` | [penpot/penpot-ai-kit](https://github.com/penpot/penpot-ai-kit) @ `fe4f99e51c7149512d50cd75f0d55204c2458664` | CC BY 4.0 | Token, theme and library foundation. Removed on 2026-12-10. |
+| `penpot-build-screen` | same revision | CC BY 4.0 | Editable screen construction. Removed on 2026-12-10. |
+| `penpot-anti-slop` | same revision | CC BY 4.0 | Optional generic-AI-design critique. Removed on 2026-12-10. |
 | `discover-competitive-analysis` | [product-on-purpose/pm-skills](https://github.com/product-on-purpose/pm-skills) @ `9b920db418c5bf641edea9afb4915a286e1d42ea` | Apache 2.0 | Competitive positioning and feature analysis |
 
 All upstream Skill files and their entire per-Skill trees are unchanged. For Penpot, `shared/` dependencies that live **outside** the upstream Skill folder are copied unchanged into each deployed Skill's `shared/` folder to make relative references resolvable. Exact source commit, source path, blob and tree SHA are tracked in `catalog/additions.json`. Each imported Skill carries the original root license as `LICENSE.source.txt`. No scripts were run during intake. Veyrix's own CLI remains MIT; redistributed imported works retain their respective licenses.
@@ -19,7 +21,7 @@ All upstream Skill files and their entire per-Skill trees are unchanged. For Pen
 
 ## Selection and local controls
 
-Recommended optional selections in `veyrix2`: the three Penpot Skills `penpot-foundations`, `penpot-build-screen` and `penpot-anti-slop` (all conditional; read their limitations first) and `discover-competitive-analysis`. Selecting `penpot-build-screen` also deploys `penpot-foundations` as its required companion. The Penpot recipe is documented task order, not an auto-executing pipeline; the anti-slop direction is opt-in.
+Recommended optional selection in `veyrix2`: `discover-competitive-analysis`. The Penpot Skills are no longer in the library.
 
 ## External capabilities — not Veyrix installations
 
@@ -31,6 +33,4 @@ Recommended optional selections in `veyrix2`: the three Penpot Skills `penpot-fo
 
 1. `discover-competitive-analysis`: research 3–5 comparable Korean commercial mobile apps, focusing on feature flows and source quality.
 2. `ui-ux-pro-max` + `impeccable`: review the product's primary navigation, states, error recovery and native platform conventions.
-3. `penpot-foundations`: establish/reuse design tokens; `penpot-anti-slop`: apply an explicitly opted-in visual direction.
-4. `penpot-build-screen`: create one editable screen at a time and visually review each exported result; seek approval before application source changes.
-5. Use separately installed Mobile MCP/Maestro for actual Android/iOS running-screen validation.
+3. Use separately installed Mobile MCP/Maestro for actual Android/iOS running-screen validation.

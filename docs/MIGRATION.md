@@ -4,6 +4,9 @@
 
 Source commit: `2053b47cd291db5d00d7c9df9932764aca7b3859`. Machine-readable decisions live in
 `catalog/migration.json`; this table is a readable projection, not a second policy.
+A KEEP ID that later left the library keeps its decision and gets a `removed` record
+(2026-12-10: `python-testing-patterns`; see [the removal record](CATALOG.md#removed-skills-2026-12-10)).
+`catalog/skills.json` now holds the other 42 KEEP IDs plus `emil-design-eng`.
 
 ## Existing consumers
 
@@ -74,7 +77,7 @@ Do not remove Spec Kit, global commands, external tools or user AGENTS as cleanu
 | `pinia` | EXCLUDE | EXCLUDE: Vue/Nuxt/Pinia/VueUse are explicitly outside the requested Veyrix scope. |
 | `pnpm` | KEEP | KEEP as a matching explicit language/framework profile or add-on; install only selected IDs and preserve project conventions. |
 | `python-code-style` | KEEP | KEEP Python profile: concrete style/tooling reference with original preferences, no automatic whole-project formatting. |
-| `python-testing-patterns` | KEEP | KEEP conditional testing add-on: failing email example and strict async fixture limitations are retained; explicit acceptance required. |
+| `python-testing-patterns` | KEEP | KEEP conditional testing add-on: failing email example and strict async fixture limitations are retained; explicit acceptance required. Removed from the library on 2026-12-10 (`removed` record). |
 | `python-type-safety` | KEEP | KEEP Python profile: types/generics/protocols; retained non-null Result example limitation. |
 | `r8-analyzer` | EXCLUDE | EXCLUDE: external operational tools, deployments and migrations remain outside Veyrix core. |
 | `react-testing` | KEEP | KEEP conditional testing add-on: JSDOM contrast and unavailable ECC companions remain documented; explicit acceptance required. |

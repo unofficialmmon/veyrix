@@ -62,7 +62,7 @@ class FixtureCase(unittest.TestCase):
 class RealCatalogTests(unittest.TestCase):
     def test_real_catalog_integrity_and_migration(self):
         out = checker.check(REPO)
-        self.assertEqual(out['skills'], 228)
+        self.assertEqual(out['skills'], 132)
         # `veyrix2 library add` registers Skills on main without a PR, so the registered total is derived
         # from the tree instead of pinned: every folder outside the curated catalog is registered, and
         # every source record names a Skill folder.
@@ -175,12 +175,26 @@ class MigrationLedgerTests(FixtureCase):
         write(self.root, 'skills/swift-concurrency/SKILL.md', body)
         write(self.root, 'skills/swift-concurrency/LICENSE.source.txt', license_data)
         data = read_json(self.root / 'catalog/additions.json')
-        entry = copy.deepcopy(data['skills']['kotlin-backend-jpa-entity-mapping'])
+        entry = copy.deepcopy(data['skills']['compose-ui-testing-patterns'])
         entry['path'] = 'skills/swift-concurrency'
         entry['files_git_blob'] = {'LICENSE.source.txt': git_blob(license_data), 'SKILL.md': git_blob(body)}
         data['skills']['swift-concurrency'] = entry
         write(self.root, 'catalog/additions.json', encoded(data))
         self.assert_code('MIGRATION', 'overlaps historical decision')
+
+    def test_removal_record_keeps_the_decision_and_must_match_the_catalog(self):
+        # python-testing-patterns left the library on 2026-12-10; the ledger keeps its KEEP decision.
+        entry = read_json(REPO / 'catalog/migration.json')['decisions']['python-testing-patterns']
+        self.assertEqual(entry['decision'], 'KEEP')
+        self.assertTrue(entry['removed'].strip())
+        data = read_json(self.root / 'catalog/migration.json')
+        data['decisions']['python-testing-patterns'].pop('removed')  # a KEEP without a record must be in the catalog
+        write(self.root, 'catalog/migration.json', encoded(data))
+        self.assert_code('MIGRATION', 'Historical KEEP plus additions differ from catalog')
+        data['decisions']['python-testing-patterns']['removed'] = entry['removed']
+        data['decisions']['java-style']['removed'] = 'fixture'  # a recorded removal must leave the catalog
+        write(self.root, 'catalog/migration.json', encoded(data))
+        self.assert_code('MIGRATION', 'Historical KEEP plus additions differ from catalog')
 
     def test_missing_decision_reason_fails(self):
         data = read_json(self.root / 'catalog/migration.json')
@@ -204,7 +218,7 @@ class SnapshotIntegrityTests(FixtureCase):
         self.assert_code('CATALOG')
 
     def test_addition_symlink_rejected(self):
-        target = self.root / 'skills/typeui-basic/DESIGN.md'
+        target = self.root / 'skills/taste-design/resources/DESIGN.md'
         data = target.read_bytes()
         target.unlink()
         (self.root / 'outside-design.md').write_bytes(data)
@@ -239,25 +253,25 @@ class SnapshotIntegrityTests(FixtureCase):
                     self.assertEqual(entry['upstream']['sourceType'], 'external-wrapped')
 
     def test_changed_upstream_cannot_be_reblessed_as_original(self):
-        entry = copy.deepcopy(read_json(REPO / 'catalog/additions.json')['skills']['typeui-basic'])
+        entry = copy.deepcopy(read_json(REPO / 'catalog/additions.json')['skills']['taste-design'])
         entry['files_git_blob']['UPSTREAM_SKILL.md'] = checker.git_blob(b'changed source')
         with self.assertRaises(Error) as exc:
-            checker.check_intake('typeui-basic', entry)
+            checker.check_intake('taste-design', entry)
         self.assertEqual(exc.exception.code, 'ORIGIN')
 
     def test_trimming_a_reference_breaks_the_upstream_tree(self):
-        entry = copy.deepcopy(read_json(REPO / 'catalog/additions.json')['skills']['typeui-basic'])
-        entry['files_git_blob'].pop('DESIGN.md')
-        entry['intake']['upstream_files'].pop('DESIGN.md')
+        entry = copy.deepcopy(read_json(REPO / 'catalog/additions.json')['skills']['taste-design'])
+        entry['files_git_blob'].pop('resources/DESIGN.md')
+        entry['intake']['upstream_files'].pop('resources/DESIGN.md')
         with self.assertRaises(Error) as exc:
-            checker.check_intake('typeui-basic', entry)
+            checker.check_intake('taste-design', entry)
         self.assertEqual(exc.exception.code, 'ORIGIN')
 
     def test_wrapper_cannot_be_relabelled_preserved(self):
-        entry = copy.deepcopy(read_json(REPO / 'catalog/additions.json')['skills']['typeui-basic'])
+        entry = copy.deepcopy(read_json(REPO / 'catalog/additions.json')['skills']['taste-design'])
         entry['upstream']['sourceType'] = 'external'
         with self.assertRaises(Error):
-            checker.check_intake('typeui-basic', entry)
+            checker.check_intake('taste-design', entry)
 
     def test_simplicity_trees_and_agent_adapter(self):
         additions = read_json(REPO / 'catalog/additions.json')['skills']
@@ -284,8 +298,8 @@ class CompanionTests(FixtureCase):
     def test_declared_companions_resolve(self):
         catalog = entries()
         self.assertEqual(checker.companions('ui-craft-animate', catalog), {'ui-craft-animate', 'ui-craft'})
-        self.assertEqual(checker.companions('stitch-generate-design', catalog),
-                         {'stitch-generate-design', 'stitch-manage-design-system', 'stitch-enhance-prompt'})
+        self.assertEqual(checker.companions('improve-codebase-architecture', catalog),
+                         {'improve-codebase-architecture', 'codebase-design'})
 
     def test_cyclic_or_unknown_companions_are_rejected(self):
         for required in (['emil-design-eng'], ['missing-design-skill']):
@@ -312,22 +326,61 @@ class RemovedSkillTests(unittest.TestCase):
         'system-prompt-structure', 'task-decomposition', 'template-design',
         'tone-calibration', 'transparency-patterns', 'trust-calibration',
     )
+    # Unselected or out-of-scope Skills removed by the owner's 2026-12-10 decision (docs/CATALOG.md).
+    REMOVED_2026_12_10 = (
+        # TypeUI style presets (bergside/awesome-design-skills).
+        'typeui-agentic', 'typeui-ant', 'typeui-artistic', 'typeui-basic', 'typeui-bento', 'typeui-bold',
+        'typeui-brutalism', 'typeui-cafe', 'typeui-claude', 'typeui-claymorphism', 'typeui-clean',
+        'typeui-codex', 'typeui-colorful', 'typeui-contemporary', 'typeui-corporate', 'typeui-cosmic',
+        'typeui-creative', 'typeui-dithered', 'typeui-doodle', 'typeui-dramatic', 'typeui-editorial',
+        'typeui-enterprise', 'typeui-expressive', 'typeui-fantasy', 'typeui-fiction', 'typeui-flat',
+        'typeui-friendly', 'typeui-futuristic', 'typeui-geometric', 'typeui-glassmorphism', 'typeui-gradient',
+        'typeui-immersive', 'typeui-impeccable', 'typeui-levels', 'typeui-lingo', 'typeui-material',
+        'typeui-matrix', 'typeui-minimal', 'typeui-modern', 'typeui-mono', 'typeui-neobrutalism', 'typeui-neon',
+        'typeui-neumorphism', 'typeui-pacman', 'typeui-paper', 'typeui-perspective', 'typeui-power',
+        'typeui-premium', 'typeui-professional', 'typeui-pulse', 'typeui-refined', 'typeui-retro',
+        'typeui-riso', 'typeui-roku', 'typeui-sega', 'typeui-shadcn', 'typeui-sketch', 'typeui-skeumorphism',
+        'typeui-sleek', 'typeui-spacious', 'typeui-square', 'typeui-stitch', 'typeui-storytelling',
+        'typeui-terracotta', 'typeui-tetris', 'typeui-vibrant', 'typeui-vintage',
+        # Video/motion, image generation, slide makers, and Stitch/Penpot/Superdesign platform Skills.
+        'aftereffects-motion', 'algorithmic-art', 'banana', 'baoyu-article-illustrator', 'baoyu-infographic',
+        'baoyu-slide-deck', 'blender-motion', 'canvas-design', 'frontend-slides', 'huashu-design', 'marp-slide',
+        'nano-banana', 'penpot-anti-slop', 'penpot-build-screen', 'penpot-foundations',
+        'remotion-motion-graphics', 'remotion-production', 'slide-design', 'stitch-enhance-prompt',
+        'stitch-generate-design', 'stitch-manage-design-system', 'stitch-react-components', 'superdesign',
+        'theme-factory',
+        # Stacks no kit or project uses.
+        'expo-upgrade', 'kotlin-backend-jpa-entity-mapping', 'kotlin-spring-proxy-compatibility',
+        'python-testing-patterns', 'vercel-react-native-skills',
+        # Diagram Skills duplicating mermaid-diagrams, which stays.
+        'archify', 'diagram-design', 'documd-visuals', 'draw-io',
+        # A router Skill, a reviewer that needs a separate model provider, and two the owner declined.
+        'ui-skills-root', 'open-code-review', 'component-canvas', 'i-have-adhd',
+    )
 
     def test_removed_ids_are_absent_everywhere(self):
         catalog = entries()
         conflicts = (REPO / 'catalog/conflicts.json').read_text()
         kits = ''.join(p.read_text() for p in (REPO / 'kits').glob('*.json'))
-        for name in self.REMOVED:
+        selections = {p.name: read_json(p)['skills'] for p in [REPO / 'global.json', *(REPO / 'projects').glob('*.json')]}
+        for name in self.REMOVED + self.REMOVED_2026_12_10:
             with self.subTest(name=name):
                 self.assertNotIn(name, catalog)
                 self.assertFalse((REPO / 'skills' / name).exists())
                 self.assertFalse((REPO / 'sources' / (name + '.json')).exists())
                 self.assertNotIn('"' + name + '"', conflicts)
                 self.assertNotIn('"' + name + '"', kits)
+                self.assertEqual([f for f, skills in selections.items() if name in skills], [])
 
     def test_no_other_ai_design_skills_snapshot_remains(self):
         origins = {e['origin']['repository'] for e in read_json(REPO / 'catalog/additions.json')['skills'].values()}
         self.assertNotIn('Owl-Listener/ai-design-skills', origins)
+
+    def test_no_typeui_preset_snapshot_remains(self):
+        origins = {e['origin']['repository'] for e in read_json(REPO / 'catalog/additions.json')['skills'].values()}
+        sources = {read_json(p)['repository'] for p in (REPO / 'sources').glob('*.json')}
+        self.assertNotIn('bergside/awesome-design-skills', origins)
+        self.assertNotIn('https://github.com/bergside/awesome-design-skills', sources)
 
 
 class InstructionIndexTests(FixtureCase):

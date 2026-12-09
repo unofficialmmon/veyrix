@@ -2,6 +2,10 @@
 
 > **Note (2026-12-01):** Written for the v1 CLI, which was removed. Its profiles and add-ons became kits (`kits/`) and single Skills, selected in `veyrix2`; the catalog content below still applies.
 
+> **Note (2026-12-10):** The two Kotlin Spring Skills, `kotlin-backend-jpa-entity-mapping` and
+> `kotlin-spring-proxy-compatibility`, were removed from the library: no kit or project selected them
+> ([reasons](CATALOG.md#removed-skills-2026-12-10)). Their rows below record the 2026-11-26 intake.
+
 This intake adds five opt-in stack Skills. It does not change any existing Skill
 snapshot. Catalog presence is not activation: a project receives these Skills only
 when its selection names them.
@@ -9,8 +13,7 @@ when its selection names them.
 ## Selection
 
 Android projects: `navigation-3` (also a kit), `jetpack-compose-performance`,
-`compose-ui-testing-patterns`. Kotlin Spring projects: `kotlin-backend-jpa-entity-mapping`,
-`kotlin-spring-proxy-compatibility`. Select them in `veyrix2`. None of them is
+`compose-ui-testing-patterns`. Select them in `veyrix2`. None of them is
 `conditional`, so no `accept_limitations` entry is required. Still read the
 limitations in `catalog/additions.json` before you select one.
 
@@ -21,8 +24,8 @@ limitations in `catalog/additions.json` before you select one.
 | `navigation-3` | [android/skills `navigation/navigation-3`](https://github.com/android/skills/tree/7f7b21730a605d112ca9f79b6e40105ce7b670ee/navigation/navigation-3) | Apache-2.0 | Official Navigation 3 adoption, migration and recipes. Use it only when the project chooses Navigation 3. |
 | `jetpack-compose-performance` | [android/skills `jetpack-compose/jetpack-compose-performance`](https://github.com/android/skills/tree/7f7b21730a605d112ca9f79b6e40105ce7b670ee/jetpack-compose/jetpack-compose-performance) | Apache-2.0 | Official Compose performance audit guidance. Some rules depend on the Compose version. |
 | `compose-ui-testing-patterns` | [chrisbanes/skills `skills/compose-ui-testing-patterns`](https://github.com/chrisbanes/skills/tree/9427b3a293dbb1f8c8331099020e0c419dbd1481/skills/compose-ui-testing-patterns) | Apache-2.0 | How to pick the smallest Compose UI test seam. Does not install screenshot tooling or run devices. |
-| `kotlin-backend-jpa-entity-mapping` | [Kotlin/kotlin-agent-skills `skills/kotlin-backend-jpa-entity-mapping`](https://github.com/Kotlin/kotlin-agent-skills/tree/087f5689c1934135ed58718cdf524525e452b7e9/skills/kotlin-backend-jpa-entity-mapping) | Apache-2.0 | Kotlin JPA/Hibernate entity identity, equality, constraints and fetch traps. |
-| `kotlin-spring-proxy-compatibility` | [Kotlin/kotlin-backend-agent-skills `.agents/skills/kotlin-spring-proxy-compatibility`](https://github.com/Kotlin/kotlin-backend-agent-skills/tree/fd0ed521d22efd28221d532c9abab97af0b9bf0e/.agents/skills/kotlin-spring-proxy-compatibility) | MIT | Kotlin final-by-default and Spring proxy/AOP diagnosis. |
+| `kotlin-backend-jpa-entity-mapping` | [Kotlin/kotlin-agent-skills `skills/kotlin-backend-jpa-entity-mapping`](https://github.com/Kotlin/kotlin-agent-skills/tree/087f5689c1934135ed58718cdf524525e452b7e9/skills/kotlin-backend-jpa-entity-mapping) | Apache-2.0 | Kotlin JPA/Hibernate entity identity, equality, constraints and fetch traps. Removed on 2026-12-10. |
+| `kotlin-spring-proxy-compatibility` | [Kotlin/kotlin-backend-agent-skills `.agents/skills/kotlin-spring-proxy-compatibility`](https://github.com/Kotlin/kotlin-backend-agent-skills/tree/fd0ed521d22efd28221d532c9abab97af0b9bf0e/.agents/skills/kotlin-spring-proxy-compatibility) | MIT | Kotlin final-by-default and Spring proxy/AOP diagnosis. Removed on 2026-12-10. |
 
 Each complete upstream Skill directory is copied byte for byte to `skills/<id>/`.
 The repository root license is copied unchanged as `LICENSE.source.txt`. Every
@@ -51,12 +54,7 @@ itself is unchanged.
   host loading.
 - `compose-ui-testing-patterns` links to the sibling `compose-focus-navigation`
   Skill. Veyrix does not bundle that sibling, so the link does not resolve.
-- `kotlin-spring-proxy-compatibility` cites an upstream pipeline document that is
-  not in the Skill tree. Its `agents/openai.yaml` is preserved host metadata.
-  Veyrix does not configure it.
 - None of these frontmatters declares `allowed-tools` or hooks. Deployment is
   not runtime approval in any host.
 - The `swift-ios` profile still has no Swift/SwiftUI implementation Skill. See
   the two Swift rows above.
-- With the `jpa` add-on, prefer `kotlin-backend-jpa-entity-mapping` for Kotlin
-  entity shape, equality and ID modeling. See [SKILL_OVERLAP.md](SKILL_OVERLAP.md).

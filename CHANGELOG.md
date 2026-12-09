@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased — Skill cleanup (2026-12-10)
+
+- Remove 104 Skills by owner decision: 67 TypeUI presets, 24 out-of-scope or other-platform Skills
+  (video and motion, image generation, slides, Stitch/Penpot/Superdesign), five unused-stack Skills,
+  four diagram Skills that duplicate `mermaid-diagrams`, `ui-skills-root`, `open-code-review`,
+  `component-canvas` and `i-have-adhd`. The inkmaid selection drops `typeui-editorial`.
+- The removal policy now allows removing an unselected duplicate of a role that a kept Skill covers. See
+  [Removed Skills (2026-12-10)](docs/CATALOG.md#removed-skills-2026-12-10).
+- `catalog/migration.json` keeps the historical KEEP decision of `python-testing-patterns` with a
+  `removed` record; `tools/check_catalog.py` requires a KEEP ID with that record to be absent.
+
 ## Unreleased — remove Harness (2026-12-09)
 
 - Remove the task verifier `harness/` and its `veyrix2 harness` entry point. Development stopped; the

@@ -35,14 +35,13 @@ formatter and maintained contracts.
 
 ## Known limits and conditional acceptance
 
-Four historical entries remain conditional: nestjs-best-practices, python-testing-patterns,
-react-testing and swift-testing-expert. None appears in a base profile. Selecting
+Three historical entries remain conditional: nestjs-best-practices, react-testing and
+swift-testing-expert (python-testing-patterns was removed on 2026-12-10). None appears in a base profile. Selecting
 a matching add-on requires its ID in `accept_limitations` or the init argument
 `--accept-limitations <id>`. Read the complete catalog limitations first. This is
 not an instruction to excuse errors, override tests or use a failing recipe.
 
-The imported Python testing snapshot retains a failing toy email-validator case
-and a strict-mode async-fixture compatibility issue. Swift Testing retains an
+Swift Testing retains an
 invalid seconds-based time-limit example. React's JSDOM/axe result is not a color
 contrast pass, and optional ECC companions are not bundled. These are the prior
 agent-reference intake observations, NOT newly executed Veyrix language tests.
@@ -92,6 +91,8 @@ The v1 files `catalog/design-suite.json` (scope and source groups) and
 `catalog/design-workflows.json` (ordered recipes) were removed with the v1 CLI on
 2026-12-01. Per-Skill provenance stays in `catalog/additions.json` (`intake`), and the
 recipes stay documented in [DESIGN_SKILLS.md](DESIGN_SKILLS.md#16개-용도별-조합).
+Many of these snapshots were removed on 2026-12-10; see
+[Removed Skills (2026-12-10)](#removed-skills-2026-12-10).
 
 The 104 namespace/host wrappers are labelled `external-wrapped`, not unmodified
 upstream entrypoints. Their original SKILL.md bytes are in UPSTREAM_SKILL.md.
@@ -103,7 +104,7 @@ have separate source records; wrapper files are explicitly local.
 Twelve new conditional entries cover external execution or license-evidence
 limits; the four historical conditional entries are unchanged. New entries and
 conditional acceptance are listed in [DESIGN_SKILLS.md](DESIGN_SKILLS.md). The
-Vercel React Native supplement is MIT declaration evidence, not a missing license
+Vercel React Native supplement (that Skill was removed on 2026-12-10) is MIT declaration evidence, not a missing license
 text fabricated by Veyrix. No engine, plugin, MCP, browser, cloud or model runtime
 is installed or certified by this intake.
 
@@ -117,7 +118,7 @@ including interpreter invocation, remains a separate reviewed project action.
 
 ## Curated free Penpot / competitive analysis (2026-11-13)
 
-The original 119-design Skill intake stays intact. Four pinned upstream additions bring the source-validated suite to 123 newly distributed design/research snapshots at that intake. Penpot's root `shared/` resources are redistributed in each Skill with separate blob provenance and CC BY 4.0 attribution. The product-on-purpose competitive-analysis Skill retains Apache 2.0 licensing. No external MCP, paid provider, model, or browser plugin is installed. See [source references](FREE_DESIGN_RESEARCH_SKILLS.md).
+The original 119-design Skill intake stays intact. Four pinned upstream additions bring the source-validated suite to 123 newly distributed design/research snapshots at that intake. Penpot's root `shared/` resources are redistributed in each Skill with separate blob provenance and CC BY 4.0 attribution. The product-on-purpose competitive-analysis Skill retains Apache 2.0 licensing. No external MCP, paid provider, model, or browser plugin is installed. See [source references](FREE_DESIGN_RESEARCH_SKILLS.md). The three Penpot Skills were removed on 2026-12-10; `discover-competitive-analysis` stays.
 
 ## Writing and diagram add-ons
 
@@ -125,15 +126,15 @@ The original 119-design Skill intake stays intact. Four pinned upstream addition
 | --- | --- | --- |
 | `humanizer` | [blader/humanizer](https://github.com/blader/humanizer/tree/a32f24407364c74c812b43c15926d638bee1e072) | Prose editing. Preserves the root `SKILL.md` that upstream documents as a standalone install, plus the root `LICENSE` as `LICENSE.source.txt`. Does not install the upstream plugin or Pi package. |
 | `humanizer-ko` | [IsaacEryn/humanizer-ko](https://github.com/IsaacEryn/humanizer-ko/tree/e038289e6b16ca271170a48410276c7534e0bcd8) | Opt-in Korean prose editing, not authorship detection. Preserves `SKILL.md`, both genre references, `agents/openai.yaml` and the MIT license. Excludes repository instructions, plugin manifests, CI and validation scripts. Review new pins manually to keep this boundary. |
-| `diagram-design` | [cathrynlavery/diagram-design](https://github.com/cathrynlavery/diagram-design/tree/0ab077f2291e9056554d48a90c4ff45f0b7029a5) | HTML/SVG technical and product diagrams. Preserves the complete `skills/diagram-design` tree and the root `LICENSE`. Uses the earlier 1.0 snapshot from before the third-party icon bundle, not the current plugin's import or export tooling. |
 | `copywriting` | [coreyhaines31/marketingskills](https://github.com/coreyhaines31/marketingskills/tree/2bf95edb4ebd37198ab7fd18b99ba95c2145ec64/skills/copywriting) | New marketing page copy. Preserves the complete `skills/copywriting` tree and the root `LICENSE`. |
 | `copy-editing` | [coreyhaines31/marketingskills](https://github.com/coreyhaines31/marketingskills/tree/2bf95edb4ebd37198ab7fd18b99ba95c2145ec64/skills/copy-editing) | Editing existing marketing copy. Preserves the complete `skills/copy-editing` tree and the root `LICENSE`. |
 | `simple-english` | [AminBlg/SimpleEnglish](https://github.com/AminBlg/SimpleEnglish/tree/300432a9e4c473229a7049ab61b8ca2522d9214c/skills/simple-english) | Plain English in the spirit of ASD-STE100. Preserves the complete `skills/simple-english` tree and the root `LICENSE`. Does not install the upstream plugin hook or output style. |
 | `writing-clearly-and-concisely` | [softaworks/agent-toolkit](https://github.com/softaworks/agent-toolkit/tree/3027f20f3181758385a1bb8c022d4041dfb4de84/skills/writing-clearly-and-concisely) | General prose rules from Strunk's *The Elements of Style*. Preserves the complete tree and the root `LICENSE`. Conditional: see the license note below. |
 
-Each is selected on its own; no kit includes them. `diagram-design` and
-`writing-clearly-and-concisely` are conditional: read their limitations (the
-`veyrix2` review screen prints them) before you apply.
+Each is selected on its own; no kit includes them. `writing-clearly-and-concisely`
+is conditional: read its limitations (the `veyrix2` review screen prints them)
+before you apply. `diagram-design` was removed on 2026-12-10; `mermaid-diagrams`
+covers diagrams.
 
 `writing-clearly-and-concisely` ships `signs-of-ai-writing.md`, a copy of
 Wikipedia's "Signs of AI writing" page. Wikipedia text is CC BY-SA 4.0; the
@@ -146,12 +147,6 @@ project response-language rules still take precedence.
 `doc-coauthoring` (anthropics/skills) was reviewed and not added: its folder has
 no license file, unlike sibling Skills in that repository, and Veyrix does not
 borrow another folder's license as evidence.
-
-Diagram Design's upstream onboarding can write `references/style-guide.md`.
-Keep that managed file unchanged. Choose the default style or apply brand tokens
-in the generated project artifact. Templates reference external web fonts;
-onboarding may fetch a site. Veyrix does not install a browser tool, bundle fonts,
-or verify diagram rendering or model behavior.
 
 See [document and presentation Skills](DOCUMENT_SKILLS.md) for the per-format intake, attribution and decisions on overlapping alternatives.
 
@@ -186,7 +181,8 @@ See [the comment workflow](SKILL_OVERLAP.md#코드-주석) for how these complem
 
 ## Android / Kotlin stack add-ons (2026-11-26)
 
-Five pinned upstream Skills are opt-in add-ons. No base profile selects them.
+Five pinned upstream Skills were added as opt-in add-ons. No base profile selects them.
+The two Kotlin Spring Skills were removed on 2026-12-10.
 `navigation-3` re-enters with a `reintroduced_from_exclusion` record. The
 historical `swift-concurrency` deferral and `swiftui-expert-skill` exclusion
 remain after re-review. See [ANDROID_KOTLIN_SKILLS.md](ANDROID_KOTLIN_SKILLS.md).
@@ -257,14 +253,51 @@ removed with their add-ons and `catalog/additions.json` entries. They are short
 guides for designing an AI product's prompts and conversations, not working
 guidance for a coding agent. See the [intake record](WORPSENSE_DESIGN_SKILLS.md).
 
-Removal policy:
+## Removed Skills (2026-12-10)
 
-- Remove a Skill only when it is a whole low-value group or a superseded copy,
-  not to resolve an overlap. Overlaps get a `catalog/conflicts.json` rule instead.
+The owner removed 104 Skills. 96 were curated (95 in `catalog/additions.json`, one in
+`catalog/skills.json`) and eight were registered with `veyrix2 library add`. Each lost its
+`skills/<id>/` folder, its `sources/<id>.json` record and its catalog entry. Only
+`typeui-editorial` was selected (by the inkmaid project); the owner removed it as well, and
+it left that selection first. No kit and no global selection named any of them.
+
+| Group | Count | Reason | IDs |
+| --- | ---: | --- | --- |
+| TypeUI style presets | 67 | Style presets from `bergside/awesome-design-skills`. Each is a short `DESIGN.md` on a shared template, so they duplicate each other; 66 were never selected. | `typeui-*` |
+| Out of scope or another platform | 24 | Video and motion tools, image generation, slide makers, and Skills that drive the Stitch, Penpot or Superdesign platforms. | `aftereffects-motion`, `algorithmic-art`, `banana`, `baoyu-article-illustrator`, `baoyu-infographic`, `baoyu-slide-deck`, `blender-motion`, `canvas-design`, `frontend-slides`, `huashu-design`, `marp-slide`, `nano-banana`, `penpot-anti-slop`, `penpot-build-screen`, `penpot-foundations`, `remotion-motion-graphics`, `remotion-production`, `slide-design`, `stitch-enhance-prompt`, `stitch-generate-design`, `stitch-manage-design-system`, `stitch-react-components`, `superdesign`, `theme-factory` |
+| Unused stack | 5 | No kit includes them and no project selected them. | `expo-upgrade`, `kotlin-backend-jpa-entity-mapping`, `kotlin-spring-proxy-compatibility`, `python-testing-patterns`, `vercel-react-native-skills` |
+| Diagram duplicates | 4 | `mermaid-diagrams` covers the role and stays. | `archify`, `diagram-design`, `documd-visuals`, `draw-io` |
+| Router not needed | 1 | It picks UI Skills context through the external `ui-skills` CLI. The local UI Skills from the same repository stay and are selected one by one. | `ui-skills-root` |
+| Separate model provider | 1 | It needs the `ocr` CLI and its own configured model provider. | `open-code-review` |
+| Owner decision | 2 | Not needed. | `component-canvas`, `i-have-adhd` |
+
+`catalog/conflicts.json` rule `no-ai-slop-vs-inter-defaults` now lists only `ui-craft` on
+its second side; the 12 TypeUI presets that specified Inter are gone. `python-testing-patterns`
+keeps its historical KEEP decision in `catalog/migration.json` with a `removed` record;
+`tools/check_catalog.py` requires a KEEP ID with that record to be absent from the catalog and
+every other KEEP ID to be present.
+
+A project selection that still names a removed ID makes `veyrix2` stop with `SKILL_MISSING`
+while it plans the project's files, before it writes anything. Remove the ID from the selection. `veyrix2 migrate`
+copies a v1 lock's Skill IDs into the selection unchanged, so a v1 project that had a removed
+Skill (for example `python-testing-patterns`) gets the same stop after migration.
+
+## Removal policy
+
+Owner decision 2026-12-10. Before that date, an overlap was never a removal reason.
+
+- Remove a Skill when it belongs to a whole low-value group or is a superseded copy.
+- Remove a Skill when no project, kit or global selection uses it and a kept Skill covers
+  its role (an unselected duplicate).
+- Keep overlapping Skills that are still selected, or that are kept as material for a
+  locally adapted Skill. They get a `catalog/conflicts.json` rule. That file accepts curated
+  IDs only; describe an overlap that involves a registered Skill in
+  [SKILL_OVERLAP.md](SKILL_OVERLAP.md).
 - Before deleting a Skill from the library, remove it from the project selections
   (`projects/*.json`, `global.json`) and kits that name it.
 - Provenance stays in Git history: the last commit containing an entry holds its
   repository, commit, tree and blob records.
 
 `tests/test_catalog.py` (`RemovedSkillTests`) checks that removed IDs are absent from the
-catalog, `skills/`, `sources/`, `kits/` and `catalog/conflicts.json`.
+catalog, `skills/`, `sources/`, `kits/`, `catalog/conflicts.json`, `global.json` and
+`projects/*.json`.

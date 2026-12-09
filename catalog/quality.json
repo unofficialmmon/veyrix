@@ -12,26 +12,6 @@
   "generated_by": "tools/check_catalog.py --write-quality",
   "schema": 1,
   "skills": {
-    "aftereffects-motion": {
-      "behavior": "NOT_RUN",
-      "metrics": {
-        "body_lines": 5,
-        "body_tokens_estimate": 107,
-        "description_chars": 135
-      },
-      "static": "PASS",
-      "warnings": []
-    },
-    "algorithmic-art": {
-      "behavior": "NOT_RUN",
-      "metrics": {
-        "body_lines": 400,
-        "body_tokens_estimate": 4832,
-        "description_chars": 324
-      },
-      "static": "PASS",
-      "warnings": []
-    },
     "android-clean-architecture": {
       "behavior": "NOT_RUN",
       "metrics": {
@@ -62,57 +42,12 @@
       "static": "PASS",
       "warnings": []
     },
-    "banana": {
-      "behavior": "NOT_RUN",
-      "metrics": {
-        "body_lines": 323,
-        "body_tokens_estimate": 4278,
-        "description_chars": 445
-      },
-      "static": "PASS",
-      "warnings": []
-    },
-    "baoyu-article-illustrator": {
-      "behavior": "NOT_RUN",
-      "metrics": {
-        "body_lines": 174,
-        "body_tokens_estimate": 2970,
-        "description_chars": 250
-      },
-      "static": "WARN",
-      "warnings": [
-        "CHAINED_REFERENCE",
-        "MISSING_REFERENCE"
-      ]
-    },
-    "baoyu-slide-deck": {
-      "behavior": "NOT_RUN",
-      "metrics": {
-        "body_lines": 353,
-        "body_tokens_estimate": 4805,
-        "description_chars": 239
-      },
-      "static": "WARN",
-      "warnings": [
-        "CHAINED_REFERENCE"
-      ]
-    },
     "baseline-ui": {
       "behavior": "NOT_RUN",
       "metrics": {
         "body_lines": 82,
         "body_tokens_estimate": 807,
         "description_chars": 149
-      },
-      "static": "PASS",
-      "warnings": []
-    },
-    "blender-motion": {
-      "behavior": "NOT_RUN",
-      "metrics": {
-        "body_lines": 5,
-        "body_tokens_estimate": 107,
-        "description_chars": 119
       },
       "static": "PASS",
       "warnings": []
@@ -133,16 +68,6 @@
         "body_lines": 174,
         "body_tokens_estimate": 1628,
         "description_chars": 200
-      },
-      "static": "PASS",
-      "warnings": []
-    },
-    "canvas-design": {
-      "behavior": "NOT_RUN",
-      "metrics": {
-        "body_lines": 125,
-        "body_tokens_estimate": 2892,
-        "description_chars": 289
       },
       "static": "PASS",
       "warnings": []
@@ -185,16 +110,6 @@
         "body_lines": 5,
         "body_tokens_estimate": 112,
         "description_chars": 191
-      },
-      "static": "PASS",
-      "warnings": []
-    },
-    "component-canvas": {
-      "behavior": "NOT_RUN",
-      "metrics": {
-        "body_lines": 120,
-        "body_tokens_estimate": 2186,
-        "description_chars": 111
       },
       "static": "PASS",
       "warnings": []
@@ -306,18 +221,6 @@
       "static": "PASS",
       "warnings": []
     },
-    "diagram-design": {
-      "behavior": "NOT_RUN",
-      "metrics": {
-        "body_lines": 397,
-        "body_tokens_estimate": 4453,
-        "description_chars": 463
-      },
-      "static": "WARN",
-      "warnings": [
-        "CHAINED_REFERENCE"
-      ]
-    },
     "discover-competitive-analysis": {
       "behavior": "NOT_RUN",
       "metrics": {
@@ -337,18 +240,6 @@
       },
       "static": "PASS",
       "warnings": []
-    },
-    "documd-visuals": {
-      "behavior": "NOT_RUN",
-      "metrics": {
-        "body_lines": 139,
-        "body_tokens_estimate": 2994,
-        "description_chars": 1016
-      },
-      "static": "WARN",
-      "warnings": [
-        "CHAINED_REFERENCE"
-      ]
     },
     "edge-to-edge": {
       "behavior": "NOT_RUN",
@@ -472,18 +363,6 @@
       "static": "PASS",
       "warnings": []
     },
-    "frontend-slides": {
-      "behavior": "NOT_RUN",
-      "metrics": {
-        "body_lines": 377,
-        "body_tokens_estimate": 6925,
-        "description_chars": 311
-      },
-      "static": "WARN",
-      "warnings": [
-        "BODY_TOKENS"
-      ]
-    },
     "generated-code": {
       "behavior": "NOT_RUN",
       "metrics": {
@@ -590,16 +469,6 @@
       "static": "PASS",
       "warnings": []
     },
-    "kotlin-backend-jpa-entity-mapping": {
-      "behavior": "NOT_RUN",
-      "metrics": {
-        "body_lines": 171,
-        "body_tokens_estimate": 1696,
-        "description_chars": 488
-      },
-      "static": "PASS",
-      "warnings": []
-    },
     "kotlin-patterns": {
       "behavior": "NOT_RUN",
       "metrics": {
@@ -611,16 +480,6 @@
       "warnings": [
         "BODY_LINES"
       ]
-    },
-    "kotlin-spring-proxy-compatibility": {
-      "behavior": "NOT_RUN",
-      "metrics": {
-        "body_lines": 93,
-        "body_tokens_estimate": 1435,
-        "description_chars": 402
-      },
-      "static": "PASS",
-      "warnings": []
     },
     "make-interfaces-feel-better": {
       "behavior": "NOT_RUN",
@@ -656,18 +515,6 @@
       "static": "WARN",
       "warnings": [
         "BODY_TOKENS"
-      ]
-    },
-    "marp-slide": {
-      "behavior": "NOT_RUN",
-      "metrics": {
-        "body_lines": 234,
-        "body_tokens_estimate": 2087,
-        "description_chars": 312
-      },
-      "static": "WARN",
-      "warnings": [
-        "MISSING_REFERENCE"
       ]
     },
     "maven-build": {
@@ -730,16 +577,6 @@
       "static": "PASS",
       "warnings": []
     },
-    "nano-banana": {
-      "behavior": "NOT_RUN",
-      "metrics": {
-        "body_lines": 165,
-        "body_tokens_estimate": 1047,
-        "description_chars": 304
-      },
-      "static": "PASS",
-      "warnings": []
-    },
     "navigation-3": {
       "behavior": "NOT_RUN",
       "metrics": {
@@ -776,36 +613,6 @@
         "body_lines": 37,
         "body_tokens_estimate": 344,
         "description_chars": 177
-      },
-      "static": "PASS",
-      "warnings": []
-    },
-    "penpot-anti-slop": {
-      "behavior": "NOT_RUN",
-      "metrics": {
-        "body_lines": 202,
-        "body_tokens_estimate": 3376,
-        "description_chars": 365
-      },
-      "static": "PASS",
-      "warnings": []
-    },
-    "penpot-build-screen": {
-      "behavior": "NOT_RUN",
-      "metrics": {
-        "body_lines": 146,
-        "body_tokens_estimate": 3327,
-        "description_chars": 492
-      },
-      "static": "PASS",
-      "warnings": []
-    },
-    "penpot-foundations": {
-      "behavior": "NOT_RUN",
-      "metrics": {
-        "body_lines": 185,
-        "body_tokens_estimate": 3232,
-        "description_chars": 537
       },
       "static": "PASS",
       "warnings": []
@@ -893,16 +700,6 @@
       "static": "PASS",
       "warnings": []
     },
-    "python-testing-patterns": {
-      "behavior": "NOT_RUN",
-      "metrics": {
-        "body_lines": 275,
-        "body_tokens_estimate": 1758,
-        "description_chars": 198
-      },
-      "static": "PASS",
-      "warnings": []
-    },
     "python-type-safety": {
       "behavior": "NOT_RUN",
       "metrics": {
@@ -972,26 +769,6 @@
         "body_lines": 43,
         "body_tokens_estimate": 637,
         "description_chars": 355
-      },
-      "static": "PASS",
-      "warnings": []
-    },
-    "remotion-motion-graphics": {
-      "behavior": "NOT_RUN",
-      "metrics": {
-        "body_lines": 133,
-        "body_tokens_estimate": 1779,
-        "description_chars": 666
-      },
-      "static": "PASS",
-      "warnings": []
-    },
-    "remotion-production": {
-      "behavior": "NOT_RUN",
-      "metrics": {
-        "body_lines": 103,
-        "body_tokens_estimate": 2094,
-        "description_chars": 394
       },
       "static": "PASS",
       "warnings": []
@@ -1068,50 +845,6 @@
       "static": "PASS",
       "warnings": []
     },
-    "stitch-enhance-prompt": {
-      "behavior": "NOT_RUN",
-      "metrics": {
-        "body_lines": 21,
-        "body_tokens_estimate": 304,
-        "description_chars": 193
-      },
-      "static": "PASS",
-      "warnings": []
-    },
-    "stitch-generate-design": {
-      "behavior": "NOT_RUN",
-      "metrics": {
-        "body_lines": 21,
-        "body_tokens_estimate": 307,
-        "description_chars": 289
-      },
-      "static": "WARN",
-      "warnings": [
-        "CHAINED_REFERENCE"
-      ]
-    },
-    "stitch-manage-design-system": {
-      "behavior": "NOT_RUN",
-      "metrics": {
-        "body_lines": 21,
-        "body_tokens_estimate": 309,
-        "description_chars": 152
-      },
-      "static": "WARN",
-      "warnings": [
-        "CHAINED_REFERENCE"
-      ]
-    },
-    "stitch-react-components": {
-      "behavior": "NOT_RUN",
-      "metrics": {
-        "body_lines": 21,
-        "body_tokens_estimate": 307,
-        "description_chars": 203
-      },
-      "static": "PASS",
-      "warnings": []
-    },
     "subagent-driven-development": {
       "behavior": "NOT_RUN",
       "metrics": {
@@ -1133,18 +866,6 @@
       },
       "static": "PASS",
       "warnings": []
-    },
-    "superdesign": {
-      "behavior": "NOT_RUN",
-      "metrics": {
-        "body_lines": 21,
-        "body_tokens_estimate": 286,
-        "description_chars": 591
-      },
-      "static": "WARN",
-      "warnings": [
-        "CHAINED_REFERENCE"
-      ]
     },
     "swift-testing-expert": {
       "behavior": "NOT_RUN",
@@ -1186,692 +907,12 @@
       "static": "PASS",
       "warnings": []
     },
-    "theme-factory": {
-      "behavior": "NOT_RUN",
-      "metrics": {
-        "body_lines": 55,
-        "body_tokens_estimate": 695,
-        "description_chars": 262
-      },
-      "static": "PASS",
-      "warnings": []
-    },
     "turborepo": {
       "behavior": "NOT_RUN",
       "metrics": {
         "body_lines": 23,
         "body_tokens_estimate": 223,
         "description_chars": 229
-      },
-      "static": "PASS",
-      "warnings": []
-    },
-    "typeui-agentic": {
-      "behavior": "NOT_RUN",
-      "metrics": {
-        "body_lines": 22,
-        "body_tokens_estimate": 341,
-        "description_chars": 120
-      },
-      "static": "PASS",
-      "warnings": []
-    },
-    "typeui-ant": {
-      "behavior": "NOT_RUN",
-      "metrics": {
-        "body_lines": 22,
-        "body_tokens_estimate": 339,
-        "description_chars": 126
-      },
-      "static": "PASS",
-      "warnings": []
-    },
-    "typeui-artistic": {
-      "behavior": "NOT_RUN",
-      "metrics": {
-        "body_lines": 22,
-        "body_tokens_estimate": 341,
-        "description_chars": 113
-      },
-      "static": "PASS",
-      "warnings": []
-    },
-    "typeui-basic": {
-      "behavior": "NOT_RUN",
-      "metrics": {
-        "body_lines": 22,
-        "body_tokens_estimate": 340,
-        "description_chars": 112
-      },
-      "static": "PASS",
-      "warnings": []
-    },
-    "typeui-bento": {
-      "behavior": "NOT_RUN",
-      "metrics": {
-        "body_lines": 22,
-        "body_tokens_estimate": 340,
-        "description_chars": 137
-      },
-      "static": "PASS",
-      "warnings": []
-    },
-    "typeui-bold": {
-      "behavior": "NOT_RUN",
-      "metrics": {
-        "body_lines": 22,
-        "body_tokens_estimate": 339,
-        "description_chars": 97
-      },
-      "static": "PASS",
-      "warnings": []
-    },
-    "typeui-brutalism": {
-      "behavior": "NOT_RUN",
-      "metrics": {
-        "body_lines": 22,
-        "body_tokens_estimate": 342,
-        "description_chars": 129
-      },
-      "static": "PASS",
-      "warnings": []
-    },
-    "typeui-cafe": {
-      "behavior": "NOT_RUN",
-      "metrics": {
-        "body_lines": 22,
-        "body_tokens_estimate": 339,
-        "description_chars": 115
-      },
-      "static": "PASS",
-      "warnings": []
-    },
-    "typeui-claude": {
-      "behavior": "NOT_RUN",
-      "metrics": {
-        "body_lines": 22,
-        "body_tokens_estimate": 340,
-        "description_chars": 195
-      },
-      "static": "PASS",
-      "warnings": []
-    },
-    "typeui-claymorphism": {
-      "behavior": "NOT_RUN",
-      "metrics": {
-        "body_lines": 22,
-        "body_tokens_estimate": 343,
-        "description_chars": 105
-      },
-      "static": "PASS",
-      "warnings": []
-    },
-    "typeui-clean": {
-      "behavior": "NOT_RUN",
-      "metrics": {
-        "body_lines": 22,
-        "body_tokens_estimate": 340,
-        "description_chars": 122
-      },
-      "static": "PASS",
-      "warnings": []
-    },
-    "typeui-codex": {
-      "behavior": "NOT_RUN",
-      "metrics": {
-        "body_lines": 22,
-        "body_tokens_estimate": 340,
-        "description_chars": 235
-      },
-      "static": "PASS",
-      "warnings": []
-    },
-    "typeui-colorful": {
-      "behavior": "NOT_RUN",
-      "metrics": {
-        "body_lines": 22,
-        "body_tokens_estimate": 341,
-        "description_chars": 99
-      },
-      "static": "PASS",
-      "warnings": []
-    },
-    "typeui-contemporary": {
-      "behavior": "NOT_RUN",
-      "metrics": {
-        "body_lines": 22,
-        "body_tokens_estimate": 343,
-        "description_chars": 107
-      },
-      "static": "PASS",
-      "warnings": []
-    },
-    "typeui-corporate": {
-      "behavior": "NOT_RUN",
-      "metrics": {
-        "body_lines": 22,
-        "body_tokens_estimate": 342,
-        "description_chars": 113
-      },
-      "static": "PASS",
-      "warnings": []
-    },
-    "typeui-cosmic": {
-      "behavior": "NOT_RUN",
-      "metrics": {
-        "body_lines": 22,
-        "body_tokens_estimate": 340,
-        "description_chars": 99
-      },
-      "static": "PASS",
-      "warnings": []
-    },
-    "typeui-creative": {
-      "behavior": "NOT_RUN",
-      "metrics": {
-        "body_lines": 22,
-        "body_tokens_estimate": 341,
-        "description_chars": 118
-      },
-      "static": "PASS",
-      "warnings": []
-    },
-    "typeui-dithered": {
-      "behavior": "NOT_RUN",
-      "metrics": {
-        "body_lines": 22,
-        "body_tokens_estimate": 341,
-        "description_chars": 121
-      },
-      "static": "PASS",
-      "warnings": []
-    },
-    "typeui-doodle": {
-      "behavior": "NOT_RUN",
-      "metrics": {
-        "body_lines": 22,
-        "body_tokens_estimate": 340,
-        "description_chars": 112
-      },
-      "static": "PASS",
-      "warnings": []
-    },
-    "typeui-dramatic": {
-      "behavior": "NOT_RUN",
-      "metrics": {
-        "body_lines": 22,
-        "body_tokens_estimate": 341,
-        "description_chars": 126
-      },
-      "static": "PASS",
-      "warnings": []
-    },
-    "typeui-editorial": {
-      "behavior": "NOT_RUN",
-      "metrics": {
-        "body_lines": 22,
-        "body_tokens_estimate": 342,
-        "description_chars": 116
-      },
-      "static": "PASS",
-      "warnings": []
-    },
-    "typeui-enterprise": {
-      "behavior": "NOT_RUN",
-      "metrics": {
-        "body_lines": 22,
-        "body_tokens_estimate": 342,
-        "description_chars": 130
-      },
-      "static": "PASS",
-      "warnings": []
-    },
-    "typeui-expressive": {
-      "behavior": "NOT_RUN",
-      "metrics": {
-        "body_lines": 22,
-        "body_tokens_estimate": 342,
-        "description_chars": 130
-      },
-      "static": "PASS",
-      "warnings": []
-    },
-    "typeui-fantasy": {
-      "behavior": "NOT_RUN",
-      "metrics": {
-        "body_lines": 22,
-        "body_tokens_estimate": 341,
-        "description_chars": 113
-      },
-      "static": "PASS",
-      "warnings": []
-    },
-    "typeui-fiction": {
-      "behavior": "NOT_RUN",
-      "metrics": {
-        "body_lines": 22,
-        "body_tokens_estimate": 341,
-        "description_chars": 235
-      },
-      "static": "PASS",
-      "warnings": []
-    },
-    "typeui-flat": {
-      "behavior": "NOT_RUN",
-      "metrics": {
-        "body_lines": 22,
-        "body_tokens_estimate": 339,
-        "description_chars": 125
-      },
-      "static": "PASS",
-      "warnings": []
-    },
-    "typeui-friendly": {
-      "behavior": "NOT_RUN",
-      "metrics": {
-        "body_lines": 22,
-        "body_tokens_estimate": 341,
-        "description_chars": 103
-      },
-      "static": "PASS",
-      "warnings": []
-    },
-    "typeui-futuristic": {
-      "behavior": "NOT_RUN",
-      "metrics": {
-        "body_lines": 22,
-        "body_tokens_estimate": 342,
-        "description_chars": 111
-      },
-      "static": "PASS",
-      "warnings": []
-    },
-    "typeui-geometric": {
-      "behavior": "NOT_RUN",
-      "metrics": {
-        "body_lines": 22,
-        "body_tokens_estimate": 342,
-        "description_chars": 131
-      },
-      "static": "PASS",
-      "warnings": []
-    },
-    "typeui-glassmorphism": {
-      "behavior": "NOT_RUN",
-      "metrics": {
-        "body_lines": 22,
-        "body_tokens_estimate": 344,
-        "description_chars": 110
-      },
-      "static": "PASS",
-      "warnings": []
-    },
-    "typeui-gradient": {
-      "behavior": "NOT_RUN",
-      "metrics": {
-        "body_lines": 22,
-        "body_tokens_estimate": 341,
-        "description_chars": 101
-      },
-      "static": "PASS",
-      "warnings": []
-    },
-    "typeui-immersive": {
-      "behavior": "NOT_RUN",
-      "metrics": {
-        "body_lines": 22,
-        "body_tokens_estimate": 342,
-        "description_chars": 234
-      },
-      "static": "PASS",
-      "warnings": []
-    },
-    "typeui-impeccable": {
-      "behavior": "NOT_RUN",
-      "metrics": {
-        "body_lines": 22,
-        "body_tokens_estimate": 342,
-        "description_chars": 144
-      },
-      "static": "PASS",
-      "warnings": []
-    },
-    "typeui-levels": {
-      "behavior": "NOT_RUN",
-      "metrics": {
-        "body_lines": 22,
-        "body_tokens_estimate": 340,
-        "description_chars": 113
-      },
-      "static": "PASS",
-      "warnings": []
-    },
-    "typeui-lingo": {
-      "behavior": "NOT_RUN",
-      "metrics": {
-        "body_lines": 22,
-        "body_tokens_estimate": 340,
-        "description_chars": 135
-      },
-      "static": "PASS",
-      "warnings": []
-    },
-    "typeui-material": {
-      "behavior": "NOT_RUN",
-      "metrics": {
-        "body_lines": 22,
-        "body_tokens_estimate": 341,
-        "description_chars": 121
-      },
-      "static": "PASS",
-      "warnings": []
-    },
-    "typeui-matrix": {
-      "behavior": "NOT_RUN",
-      "metrics": {
-        "body_lines": 22,
-        "body_tokens_estimate": 340,
-        "description_chars": 108
-      },
-      "static": "PASS",
-      "warnings": []
-    },
-    "typeui-minimal": {
-      "behavior": "NOT_RUN",
-      "metrics": {
-        "body_lines": 22,
-        "body_tokens_estimate": 341,
-        "description_chars": 114
-      },
-      "static": "PASS",
-      "warnings": []
-    },
-    "typeui-modern": {
-      "behavior": "NOT_RUN",
-      "metrics": {
-        "body_lines": 22,
-        "body_tokens_estimate": 340,
-        "description_chars": 118
-      },
-      "static": "PASS",
-      "warnings": []
-    },
-    "typeui-mono": {
-      "behavior": "NOT_RUN",
-      "metrics": {
-        "body_lines": 22,
-        "body_tokens_estimate": 339,
-        "description_chars": 115
-      },
-      "static": "PASS",
-      "warnings": []
-    },
-    "typeui-neobrutalism": {
-      "behavior": "NOT_RUN",
-      "metrics": {
-        "body_lines": 22,
-        "body_tokens_estimate": 343,
-        "description_chars": 113
-      },
-      "static": "PASS",
-      "warnings": []
-    },
-    "typeui-neon": {
-      "behavior": "NOT_RUN",
-      "metrics": {
-        "body_lines": 22,
-        "body_tokens_estimate": 339,
-        "description_chars": 101
-      },
-      "static": "PASS",
-      "warnings": []
-    },
-    "typeui-neumorphism": {
-      "behavior": "NOT_RUN",
-      "metrics": {
-        "body_lines": 22,
-        "body_tokens_estimate": 343,
-        "description_chars": 111
-      },
-      "static": "PASS",
-      "warnings": []
-    },
-    "typeui-pacman": {
-      "behavior": "NOT_RUN",
-      "metrics": {
-        "body_lines": 22,
-        "body_tokens_estimate": 340,
-        "description_chars": 119
-      },
-      "static": "PASS",
-      "warnings": []
-    },
-    "typeui-paper": {
-      "behavior": "NOT_RUN",
-      "metrics": {
-        "body_lines": 22,
-        "body_tokens_estimate": 340,
-        "description_chars": 118
-      },
-      "static": "PASS",
-      "warnings": []
-    },
-    "typeui-perspective": {
-      "behavior": "NOT_RUN",
-      "metrics": {
-        "body_lines": 22,
-        "body_tokens_estimate": 343,
-        "description_chars": 127
-      },
-      "static": "PASS",
-      "warnings": []
-    },
-    "typeui-power": {
-      "behavior": "NOT_RUN",
-      "metrics": {
-        "body_lines": 22,
-        "body_tokens_estimate": 340,
-        "description_chars": 114
-      },
-      "static": "PASS",
-      "warnings": []
-    },
-    "typeui-premium": {
-      "behavior": "NOT_RUN",
-      "metrics": {
-        "body_lines": 22,
-        "body_tokens_estimate": 341,
-        "description_chars": 114
-      },
-      "static": "PASS",
-      "warnings": []
-    },
-    "typeui-professional": {
-      "behavior": "NOT_RUN",
-      "metrics": {
-        "body_lines": 22,
-        "body_tokens_estimate": 343,
-        "description_chars": 110
-      },
-      "static": "PASS",
-      "warnings": []
-    },
-    "typeui-pulse": {
-      "behavior": "NOT_RUN",
-      "metrics": {
-        "body_lines": 22,
-        "body_tokens_estimate": 340,
-        "description_chars": 139
-      },
-      "static": "PASS",
-      "warnings": []
-    },
-    "typeui-refined": {
-      "behavior": "NOT_RUN",
-      "metrics": {
-        "body_lines": 22,
-        "body_tokens_estimate": 341,
-        "description_chars": 110
-      },
-      "static": "PASS",
-      "warnings": []
-    },
-    "typeui-retro": {
-      "behavior": "NOT_RUN",
-      "metrics": {
-        "body_lines": 22,
-        "body_tokens_estimate": 340,
-        "description_chars": 111
-      },
-      "static": "PASS",
-      "warnings": []
-    },
-    "typeui-riso": {
-      "behavior": "NOT_RUN",
-      "metrics": {
-        "body_lines": 22,
-        "body_tokens_estimate": 339,
-        "description_chars": 131
-      },
-      "static": "PASS",
-      "warnings": []
-    },
-    "typeui-roku": {
-      "behavior": "NOT_RUN",
-      "metrics": {
-        "body_lines": 22,
-        "body_tokens_estimate": 339,
-        "description_chars": 114
-      },
-      "static": "PASS",
-      "warnings": []
-    },
-    "typeui-sega": {
-      "behavior": "NOT_RUN",
-      "metrics": {
-        "body_lines": 22,
-        "body_tokens_estimate": 339,
-        "description_chars": 174
-      },
-      "static": "PASS",
-      "warnings": []
-    },
-    "typeui-shadcn": {
-      "behavior": "NOT_RUN",
-      "metrics": {
-        "body_lines": 22,
-        "body_tokens_estimate": 340,
-        "description_chars": 105
-      },
-      "static": "PASS",
-      "warnings": []
-    },
-    "typeui-sketch": {
-      "behavior": "NOT_RUN",
-      "metrics": {
-        "body_lines": 22,
-        "body_tokens_estimate": 340,
-        "description_chars": 172
-      },
-      "static": "PASS",
-      "warnings": []
-    },
-    "typeui-skeumorphism": {
-      "behavior": "NOT_RUN",
-      "metrics": {
-        "body_lines": 22,
-        "body_tokens_estimate": 343,
-        "description_chars": 120
-      },
-      "static": "PASS",
-      "warnings": []
-    },
-    "typeui-sleek": {
-      "behavior": "NOT_RUN",
-      "metrics": {
-        "body_lines": 22,
-        "body_tokens_estimate": 340,
-        "description_chars": 117
-      },
-      "static": "PASS",
-      "warnings": []
-    },
-    "typeui-spacious": {
-      "behavior": "NOT_RUN",
-      "metrics": {
-        "body_lines": 22,
-        "body_tokens_estimate": 341,
-        "description_chars": 110
-      },
-      "static": "PASS",
-      "warnings": []
-    },
-    "typeui-square": {
-      "behavior": "NOT_RUN",
-      "metrics": {
-        "body_lines": 22,
-        "body_tokens_estimate": 340,
-        "description_chars": 119
-      },
-      "static": "PASS",
-      "warnings": []
-    },
-    "typeui-stitch": {
-      "behavior": "NOT_RUN",
-      "metrics": {
-        "body_lines": 22,
-        "body_tokens_estimate": 340,
-        "description_chars": 126
-      },
-      "static": "PASS",
-      "warnings": []
-    },
-    "typeui-storytelling": {
-      "behavior": "NOT_RUN",
-      "metrics": {
-        "body_lines": 22,
-        "body_tokens_estimate": 343,
-        "description_chars": 124
-      },
-      "static": "PASS",
-      "warnings": []
-    },
-    "typeui-terracotta": {
-      "behavior": "NOT_RUN",
-      "metrics": {
-        "body_lines": 22,
-        "body_tokens_estimate": 342,
-        "description_chars": 149
-      },
-      "static": "PASS",
-      "warnings": []
-    },
-    "typeui-tetris": {
-      "behavior": "NOT_RUN",
-      "metrics": {
-        "body_lines": 22,
-        "body_tokens_estimate": 340,
-        "description_chars": 109
-      },
-      "static": "PASS",
-      "warnings": []
-    },
-    "typeui-vibrant": {
-      "behavior": "NOT_RUN",
-      "metrics": {
-        "body_lines": 22,
-        "body_tokens_estimate": 341,
-        "description_chars": 94
-      },
-      "static": "PASS",
-      "warnings": []
-    },
-    "typeui-vintage": {
-      "behavior": "NOT_RUN",
-      "metrics": {
-        "body_lines": 22,
-        "body_tokens_estimate": 341,
-        "description_chars": 115
       },
       "static": "PASS",
       "warnings": []
@@ -2168,16 +1209,6 @@
       "static": "PASS",
       "warnings": []
     },
-    "ui-skills-root": {
-      "behavior": "NOT_RUN",
-      "metrics": {
-        "body_lines": 21,
-        "body_tokens_estimate": 270,
-        "description_chars": 101
-      },
-      "static": "PASS",
-      "warnings": []
-    },
     "ui-ux-pro-max": {
       "behavior": "NOT_RUN",
       "metrics": {
@@ -2224,16 +1255,6 @@
         "body_lines": 142,
         "body_tokens_estimate": 1702,
         "description_chars": 329
-      },
-      "static": "PASS",
-      "warnings": []
-    },
-    "vercel-react-native-skills": {
-      "behavior": "NOT_RUN",
-      "metrics": {
-        "body_lines": 110,
-        "body_tokens_estimate": 1005,
-        "description_chars": 295
       },
       "static": "PASS",
       "warnings": []
