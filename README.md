@@ -21,16 +21,36 @@ library (this repository, one per user, synced across PCs)
 
 ## Install
 
-Node.js 22 or later and Git are required.
+Install **one prebuilt Veyrix package** with Node.js 22+ and npm. Use your usual user-owned npm prefix. No source checkout, TypeScript build, Docker, or separate recorder is needed. Git is used by Skill library workflows, not by session logging.
 
-```sh
-git clone https://github.com/unofficialmmon/veyrix.git
-cd veyrix/cli
-npm ci --ignore-scripts && npm run build
-npm install -g .      # puts `veyrix2` on PATH
+For this candidate, download **`veyrix-cli-2.0.0-alpha.3.tgz`** from the artifacts of a successful [release branch CI run](https://github.com/unofficialmmon/veyrix/actions/workflows/ci.yml?query=branch%3Arelease%2Fcli-alpha3). Sign in to GitHub. Install the tarball as downloaded; do not unpack it or use the repository ZIP.
+
+### Mac: install with automatic assist
+
+Choose this installation if you want ordinary **`pi`, `codex` and `claude`** launches in new zsh terminals to use Veyrix. This is one installation, not a second recorder or a command to run per project. Using your existing **user-owned** Node/npm installation, without sudo:
+
+```zsh
+pkg="$HOME/Downloads/veyrix-cli-2.0.0-alpha.3.tgz"
+VEYRIX_INSTALL_ASSIST=zsh npm install -g --foreground-scripts --allow-scripts="file:$pkg" "$pkg"
 ```
 
-This source build installs the Skill CLI only. For **one tarball with both commands**, build on Linux with Node **24.15.0**. From the repository root:
+Look for **`Veyrix zsh: REGISTERED`** or **`ALREADY_REGISTERED`**. The scoped [npm allow-scripts option](https://docs.npmjs.com/cli/v12/commands/npm-install#allow-scripts) names the downloaded file, not every dependency. If npm blocks install scripts, the CLI can still be installed **without** registration; a package version alone is not confirmation. Do not disable organization-wide trust controls.
+
+Open a **new terminal**, enter your project and launch a host as usual. No `eval`, manual shell-file edit, per-request prefix or project setup. For Codex, review and trust the Veyrix commands in **`/hooks`** on first use; installation never approves them. After exit, use `veyrix2 harness log review` in the same directory. Request/reply excerpts are off. This does not attach to an existing session or a GUI.
+
+To undo only the automatic connection, run **`veyrix2 harness log disconnect`** before uninstalling, then open a new terminal. Your previous shell setup and local history remain. See [zsh registration and its limits](cli/README.md#automatic-zsh-connection).
+
+### Install without a connection
+
+```sh
+npm install --global --ignore-scripts "$HOME/Downloads/veyrix-cli-2.0.0-alpha.3.tgz"
+```
+
+A fresh passive install does not touch startup files; it does not revoke a previously registered connection. Manual per-shell activation remains available on macOS/Linux. See the [cross-host guide](cli/README.md#review-an-intervention-across-pi-codex-and-claude-code). Only the **Gate verifier** requires Linux and Node 24.15.0.
+
+### Build from source (maintainers)
+
+To reproduce the integrated package on Linux with Node **24.15.0**, from the repository root:
 
 ```sh
 npm --prefix harness ci --ignore-scripts
@@ -45,6 +65,8 @@ prefix=$(mktemp -d)
 npm install --global --prefix "$prefix" --ignore-scripts "./veyrix-cli-$(node -p 'require("./package.json").version').tgz"
 "$prefix/bin/veyrix2" harness --help
 ```
+
+For a release, use the `veyrix-cli-<version>.tgz` artifact from the **successful `push` CI run of the exact `main` commit** to be tagged. That run installs the same `.tgz` on Linux and macOS. Attach that file to the matching `v<package version>` GitHub Release without rebuilding it. CI itself has read-only repository permissions and does not publish a release. Do not publish this private npm package to a registry.
 
 The tarball exposes only `veyrix2`. Replace `vh <args>` in external scripts with `veyrix2 harness <args>`. Do not rename Pi's `/vh` command, `vh_verify` tool, flags, or stored records. The Harness runtime restriction does not apply to ordinary `veyrix2` commands. For rollback, select the previous CLI prefix and standalone Harness build; keep the same evidence directory. Pending tasks are not resumed, and old readers do not support tasks created with the new v2 ownership profile. No automatic migration, release or uninstall is required.
 

@@ -5,7 +5,70 @@ TypeScript rewrite described in [docs/REDESIGN.md](../docs/REDESIGN.md). It repl
 
 ## Optional Harness command
 
-The [integrated tarball](../README.md#install) provides `veyrix2 harness --help` on Linux with Node 24.15.0. It has no `vh` bin. A standalone CLI build keeps all Skill commands and the no-argument TUI; it prints installation guidance only when `harness` is requested. Harness receives the arguments after `harness` unchanged. `veyrix2 harness verify` does not perform a Skill evaluation, `sync`, or task approval.
+The [integrated tarball](../README.md#install) provides `veyrix2 harness --help` on Linux with Node 24.15.0. It has no `vh` bin. The same package provides `veyrix2 harness log` on macOS and Linux with Node 22+. A CLI-only source build also supports logging; only the Gate verifier requires the integrated build. `veyrix2 harness verify` does not perform a Skill evaluation, `sync`, or task approval.
+
+## Local sessions on macOS and Linux
+
+### Automatic zsh connection
+
+Use the [Mac automatic install](../README.md#mac-install-with-automatic-assist) to register all three adapters when installing the single global package. The explicit `VEYRIX_INSTALL_ASSIST=zsh` applies **only to that installation**; do not export it in your profile. No startup setup command follows. Fresh interactive zsh terminals load a marked block at the end of `~/.zshrc`. It uses the absolute Node and installed module, not the current project's PATH, and does not start a host at login. The session defaults remain local, with excerpts off. No shell or host setting is changed by a fresh passive installation, `npm ci` or `--ignore-scripts`.
+
+Existing aliases and user functions win. A prior manual metadata-only/Pi-only activation using the newly installed CLI can be upgraded **in memory** if its function is unchanged. An existing explicit full-assist mode (including excerpts) is left alone. `veyrix2 harness log disconnect` removes only the unchanged managed block. It restores any pre-existing manual setup on the **next** terminal, not necessarily an unwrapped host. Local records are never deleted. Re-running the automatic install with a new user-owned prefix updates the unchanged block. Disconnect **before** removing the package. Plain npm uninstall does not run a disconnect hook; a leftover block skips a missing executable/module.
+
+Supported: interactive zsh reading the ordinary user-owned `~/.zshrc`, with existing hosts on PATH there. A symlinked, hard-linked, unsafe, customized marked or oversized rc file is refused. No sudo, shared/writable installation paths or alternate `ZDOTDIR`. A startup file that exits early, changes ZDOTDIR internally or disables rc files can prevent loading. Veyrix never executes the user's rc to discover that configuration; registration is not proof that a host received a hook. To diagnose, use a new zsh and `type pi`; inspect `review` for actual observations.
+
+### Manual connection for a single shell
+
+Use this alternative after a passive installation, in a trusted zsh or Bash terminal:
+
+```sh
+veyrix2 harness log shell          # inspect the shell functions before evaluating them
+eval "$(veyrix2 harness log shell)"
+codex                              # or pi / claude; even --version counts as an invocation
+veyrix2 harness log history        # same launch folder after the host exits
+```
+
+Once the connection works, optionally add the `eval` line to your own `~/.zshrc` or `~/.bashrc` for future terminals. Existing aliases/functions are not replaced. `command codex` bypasses the wrapper once. Remove the optional line and start a new terminal to disconnect. Already-open sessions and GUI clients are not recorded.
+
+After a session, use `veyrix2 harness log feedback ID rework --note` to enter one optional **non-sensitive** observation (use an actual ID from history). Use `history --json` under `veyrix2 harness log` for the last 50 starts and their finding counts. The logger stores the host, times, observed exit code and optional feedback privately under `~/.veyrix-session-log/`. It does not upload data, scan host profiles, or collect arguments, conversations, terminal output or source. Unobserved exits are unknown. Exit 0 is not a Gate result.
+
+### Review an intervention across Pi, Codex and Claude Code
+
+**After the automatic Mac installation, skip the activation commands below.** For a manual connection instead, in a fresh zsh/Bash replace the old activation line (do not append a second one). Inspect `veyrix2 harness log shell --assist` first. Use one of:
+
+```sh
+eval "$(veyrix2 harness log shell --assist)"             # rule, host/turn IDs, tool names, decisions, Stop observation
+# OR, to see your original wording and the model's visible reply after exit:
+eval "$(veyrix2 harness log shell --assist --excerpts)"  # also stores at most 180 characters of each locally
+```
+
+Run bare `pi`, `codex` or `claude` from the project as usual. For Codex, open **`/hooks`** on first use, inspect and trust the four Veyrix command hooks (prompt, pre-tool, post-tool, stop) if appropriate. **Do not bypass hook trust.** A managed policy or a declined hook can leave all or part of a turn unobserved. Claude receives session-only settings; Codex receives session flags. Veyrix does not write host settings or approval records. Only enable hooks from an installation you trust; review them after updates. The wrappers also support `codex resume ID`, `claude --resume ID` and the Pi forms below. Flags such as `--version`, batch mode, aliases/functions and GUI sessions do not automatically load this adapter.
+
+**What the rule actually does:** a complete opening line such as “리뷰만 해줘.”, “검토만 해줘”, “코드는 수정하지 말고 검토만 해줘”, “파일은 수정하지 마세요”, “Review only” or “Do not edit files” declares a review-only request. Put details on subsequent lines. A direct Pi `edit/write`, Claude `Edit/Write`, or Codex `apply_patch` in that same request receives a denial explaining what the user asked for and suggesting a finding instead. Other requests are not automatically restricted. A looser review-related phrase plus an observed edit becomes a **candidate for human review**, not a block or bug verdict. The scope is not a sandbox: shell commands, MCP, subagents, other tools and arbitrary semantic intent are not covered.
+
+**After closing the host**, in the same launch directory:
+
+```sh
+veyrix2 harness log review                  # most recent launch, or review ID [--json] for a specific one
+veyrix2 harness log history                 # find another launch ID
+veyrix2 harness log missed ID TURN          # paste IDs from review, type a non-sensitive local note
+veyrix2 harness log review ID --original /path/to/session.jsonl  # optional Claude/Codex native result check
+veyrix2 harness log improvements            # recent 50 launches: observed requests, operator notes and potential misses
+```
+
+Each request points back to the native session and its request ID. The review separates what the user asked, what direct editing tool the model called, what Veyrix decided, and the last observed Stop/reply. If a hook or reply was not observed it stays unknown. A Codex/Claude `DENY_REQUESTED` is the hook's decision, **not proof of delivery**. To check delivery, explicitly select the host's original local JSONL with `--original FILE`. Veyrix matches the session ID, tool-call ID digest and per-decision nonce in a native tool result, not a model's assertion. `MATCHED` means the denial is present in that result; `NOT_CONFIRMED` does not mean it never happened. The read-only check accepts one user-owned regular file (no final symlink, not group/world writable, maximum 16 MiB); it does not import messages. Pi confirms its nonce in the final native tool error in-session instead. The local records are not authenticated, tamper-proof audit logs. They do not prove a successful task, test, or the effect of Veyrix on model quality. Keep the normal host transcript for full context. Veyrix never follows a hook's transcript path. Optional excerpts and improvement notes may contain sensitive text: use metadata-only mode when appropriate. They are private local records, not redacted, encrypted, uploaded, or automatically deleted. Pi also has the native branch review below.
+
+### Pi: what did Veyrix do in the original conversation?
+
+Plain `log shell` only counts launches. It does not intervene. To opt into the **failed edit advice** rule, replace (do not append to) the activation line with `eval "$(veyrix2 harness log shell --pi-assist)"` and start a fresh shell. This does not install a global Pi extension. Bare `pi`, `pi -r` / `pi --resume`, and `pi --session ID` load the packaged extension; other invocations (including `pi --version`), Codex and Claude keep their original behavior. A Pi status indicator shows when the rule is loaded.
+
+When a **direct Pi edit tool reports an error**, Veyrix adds a recovery hint to the error returned to the model. It does not edit the file, override a permission failure, or trigger an extra model call. In the original conversation:
+
+- `/veyrix-review`: display the last five user requests on the **current session branch**, excerpts of visible model replies, tool requests/results, confirmed hints and subsequent successful edits on the same literal path. Confirmation requires both a Veyrix event and the matching text in the final tool result. A later edit success says nothing about task completion, test results or causation.
+- `/veyrix-missed <non-sensitive note>`: attach a local improvement suggestion to the most recent request. It is not an authenticated bug finding or a message to the model. Review it in the same report.
+- After exit, `veyrix2 harness log history` shows the number of hints observed **in that invocation** and the native Pi session ID. Reopen it with the indicated command in an assist-enabled shell. Disabled, old or unlinked launches show **not observed**, not zero interventions. If an old Pi conversation still exists, select it with `pi --resume`; a failed edit without a matching receipt is only a possible missed opportunity, not proof of an inactive or defective harness.
+
+In the Pi-only mode, Veyrix does not copy conversation text into its shell log or scan host profiles. Original text excerpts are shown locally on request. Recovery hints go to Pi's already-configured model in the normal tool result. Veyrix metadata and explicit improvement notes are stored in Pi's own session; notes use Pi custom entries excluded from model context. The Pi-only shell index contains IDs, not messages. In the separate `--assist` mode above, Pi decisions and explicit missed notes also appear in the cross-host review. Request/reply excerpts are copied there only with `--excerpts`.
 
 ## Screens (V2)
 

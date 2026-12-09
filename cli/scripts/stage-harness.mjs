@@ -6,4 +6,5 @@ const target = new URL('../dist/harness/', import.meta.url);
 const {files} = JSON.parse(await readFile(new URL('package.json', source), 'utf8'));
 await rm(target, {recursive:true, force:true});
 await mkdir(target, {recursive:true});
+await cp(new URL('../LICENSE', source), new URL('../LICENSE', target));
 for (const file of files) await cp(new URL(file, source), new URL(file, target), {recursive:true});
