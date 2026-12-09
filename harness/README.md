@@ -97,6 +97,7 @@ veyrix2 harness report --id EVIDENCE_UUID
 
 - `verify` 종료 코드: **0** 관측 PASS / **1** 관측 FAIL / **2** BLOCKED·입력·저장 오류.
 - `report`의 종료 코드 0은 **보고서 읽기 성공**이다. Gate 성공을 뜻하지 않는다. JSON의 `status`를 읽어야 한다.
+- 저장 로그는 16 KiB, `failureExcerpt`는 4 KiB로 자른다. 잘릴 때는 TAP `not ok` 블록을 앞에 먼저 남기고 나머지를 출력 끝부분으로 채운다. 판정은 자르기 전 전체 출력으로 한다.
 - 별도 저장 경로가 필요하면 `verify`와 `report`에 같은 `--state-dir /private/evidence-root`를 준다. 기본값은 `$XDG_STATE_HOME/veyrix-harness`, 미지정 시 `~/.local/state/veyrix-harness`이다.
 - 저장소는 workspace와 중첩할 수 없다. 디렉터리 0700, 파일 0600, 동일 사용자 소유가 필요하다. 기존 공개 권한을 자동 변경하지 않는다.
 - 운영자가 고른 Gate ID 외에는 실행하지 않는다. 알 수 없는 CLI 인자, 설정 필드·버전·recordType은 거절한다.

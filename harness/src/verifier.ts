@@ -15,7 +15,7 @@ import { parseNodeTap } from './tap.ts';
 import type { TestCounts } from './tap.ts';
 import { unobservedExpectations } from './test-expectations.ts';
 import type { TestExpectationResult } from './test-expectations.ts';
-import { byteTail, redact, EXCERPT_BYTES } from './redact.ts';
+import { byteTail, failureTail, redact, EXCERPT_BYTES } from './redact.ts';
 import { Store } from './store.ts';
 import {validBinding,readBoundRun,type RunBinding} from './run-binding.ts';
 import type { Evidence, Status } from './store.ts';
@@ -33,7 +33,7 @@ export function view(evidence: Evidence): Result {
   return { schemaVersion: 1, recordType: 'verification-result', gateId: evidence.gateId, status: evidence.status, claimKind: evidence.claimKind,
     freshness: 'UNKNOWN', completion: 'UNAVAILABLE', assurance: 'advisory', isolation: 'none', evidenceId: evidence.id,
     reasonCodes: evidence.reasonCodes, tests: evidence.tests, execution: evidence.execution,
-    failureExcerpt: evidence.status === 'ACTUAL_PASS' ? '' : byteTail(evidence.log, EXCERPT_BYTES),
+    failureExcerpt: evidence.status === 'ACTUAL_PASS' ? '' : failureTail(evidence.log, EXCERPT_BYTES),
     ...(evidence.session ? { session: evidence.session } : {}),
     ...(evidence.testExpectations ? { testExpectations: evidence.testExpectations } : {}) };
 }
@@ -155,7 +155,7 @@ export async function createVerifier(options: Options): Promise<{ planDigest: st
       const { execution } = observed;
       const completeLines = (text: string) => execution.outcome === 'exited' ? text : text.slice(0, text.lastIndexOf('\n') + 1);
       let log = execution.outputBytes > gate.maxOutputBytes ? '[output omitted: capture limit]' : completeLines(observed.stdout) + '\n' + completeLines(observed.stderr);
-      log = byteTail(redact(log, Object.values(gate.env)), 16384);
+      log = failureTail(redact(log, Object.values(gate.env)), 16384);
       if (!cleanupConfirmed) return await finish('BLOCKED', ['NEEDS_RECONCILIATION'], execution, null, log);
       if ('reason' in observed && typeof observed.reason === 'string') return await finish('BLOCKED', [observed.reason], execution, null, log);
       if (execution.outcome === 'spawn-error') return await finish('BLOCKED', ['SPAWN_ERROR'], execution, null, log);

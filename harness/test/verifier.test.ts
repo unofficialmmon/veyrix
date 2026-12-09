@@ -5,7 +5,7 @@ import path from 'node:path';
 import { fixture, testGate } from './helpers.ts';
 import { Store } from '../src/store.ts';
 import { loadPlan, validateConfig } from '../src/config.ts';
-import { byteTail, redact } from '../src/redact.ts';
+import { byteTail, failureTail, redact } from '../src/redact.ts';
 
 async function using(fn: (f: Awaited<ReturnType<typeof fixture>>) => Promise<void>) {
   const f = await fixture(); try { await fn(f); } finally { await f.clean(); }
@@ -88,6 +88,25 @@ test('separate verifier instances for the same workspace/store cannot overlap', 
   const a = await f.prepare(), b = await f.prepare(); const results = await Promise.all([a.verify({gateId:'unit'}),b.verify({gateId:'unit'})]);
   assert.equal(results.filter(r=>r.status==='ACTUAL_PASS').length,1); assert.equal(results.filter(r=>r.reasonCodes.includes('BUSY')).length,1);
 }));
+test('long TAP output keeps an early failing test in the stored log and the failure excerpt', () => using(async f => {
+  await f.put('test/many.test.mjs', "import {test} from 'node:test'; import assert from 'node:assert/strict';\n" +
+    "test('early-failure-marker', () => assert.equal(1, 2));\n" +
+    "for (let i = 0; i < 400; i++) test('passing case with a long enough name to push the failure out of any tail ' + i, () => {});\n");
+  f.config.gates.unit = testGate('test/many.test.mjs'); const r = await (await f.prepare()).verify({ gateId: 'unit' });
+  assert.equal(r.status, 'ACTUAL_FAIL'); assert.equal(r.tests?.failed, 1);
+  const e = await new Store(f.state).read(r.evidenceId!); assert.ok(Buffer.byteLength(e.log) <= 16384); assert.ok(Buffer.byteLength(r.failureExcerpt) <= 4096);
+  for (const text of [e.log, r.failureExcerpt]) { assert.match(text, /not ok \d+ - early-failure-marker/); assert.match(text, /passing case .* 399/); }
+}));
+test('failureTail stays within the byte limit and falls back to the plain tail', () => {
+  const block = (n: number) => `not ok ${n} - 한글 실패 ${n}\n  ---\n  error: |-\n    ${'스택'.repeat(400)}\n  ...`;
+  const tap = Array.from({ length: 30 }, (_, i) => block(i + 1)).join('\n') + '\n' + 'ok 99 - tail line\n'.repeat(500);
+  for (const limit of [512, 4096, 16384]) {
+    const out = failureTail(tap, limit); assert.ok(Buffer.byteLength(out) <= limit, String(limit));
+    assert.match(out, /^\[failing tests\]\nnot ok 1 - 한글 실패 1/); assert.match(out, /\[output tail\]\n/); assert.ok(out.endsWith('ok 99 - tail line\n'));
+  }
+  const plain = 'x'.repeat(10000); assert.equal(failureTail(plain, 4096), byteTail(plain, 4096));
+  assert.equal(failureTail('not ok 1 - short', 4096), 'not ok 1 - short');
+});
 test('private logs scrub split secrets and keep UTF-8 failure excerpt <=4096 bytes', () => using(async f => {
   const secret='opaque-fixture-value-12345'; f.config.gates.unit = await f.program('secret.mjs', `process.stdout.write('한'.repeat(6000));process.stdout.write(process.env.CREDENTIAL.slice(0,7));setTimeout(()=>{console.log(process.env.CREDENTIAL.slice(7));console.error('Authorization: Bearer synthetic-token-abc');process.exitCode=1;},20);`);
   f.config.gates.unit.env={CREDENTIAL:secret}; const r=await (await f.prepare()).verify({gateId:'unit'}); assert.equal(r.status,'ACTUAL_FAIL');

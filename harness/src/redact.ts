@@ -23,6 +23,28 @@ export function byteTail(text: string, limit: number): string {
   while (Buffer.byteLength(tail) > limit) tail = tail.slice(tail.codePointAt(0)! > 0xffff ? 2 : 1);
   return tail;
 }
+function byteHead(text: string, limit: number): string {
+  if (Buffer.byteLength(text) <= limit) return text;
+  let head = Buffer.from(text).subarray(0, limit).toString('utf8');
+  while (Buffer.byteLength(head) > limit) head = head.slice(0, -1);
+  return head;
+}
+const FAILING_TAP = /^\s*not ok \d+\b/u;
+const TAIL_MARKER = '\n[output tail]\n';
+/** Like byteTail, but a truncated TAP log keeps its failing test blocks ahead of the tail. */
+export function failureTail(text: string, limit: number): string {
+  if (Buffer.byteLength(text) <= limit) return text;
+  const lines = text.split('\n'); const blocks = new Set<string>();
+  for (let i = 0; i < lines.length; i++) {
+    if (!FAILING_TAP.test(lines[i])) continue;
+    let end = i;
+    if (lines[i + 1]?.trim() === '---') { end = i + 2; while (end < lines.length - 1 && lines[end].trim() !== '...') end++; }
+    blocks.add(lines.slice(i, end + 1).join('\n')); i = end;
+  }
+  if (!blocks.size) return byteTail(text, limit);
+  const head = byteHead('[failing tests]\n' + [...blocks].join('\n'), Math.floor(limit * 3 / 4) - Buffer.byteLength(TAIL_MARKER)) + TAIL_MARKER;
+  return head + byteTail(text, limit - Buffer.byteLength(head));
+}
 /** Best-effort log hygiene, never a credential-isolation capability. Raw output stays in memory only. */
 export function redact(text: string, knownValues: string[] = []): string {
   let safe = stripTerminal(text);
