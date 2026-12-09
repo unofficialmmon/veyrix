@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "id": "pptx-generator",
+  "repository": "https://github.com/minimax-ai/skills",
+  "ref": null,
+  "commit": "02853d885acb1abc157477ce00c4d98a8ed14a71",
+  "path": "skills/pptx-generator",
+  "license": "MIT",
+  "licenseFile": "LICENSE.source.txt",
+  "files": {
+    "LICENSE.source.txt": "eed4ccce37c2d24822da3bd9d5bee7bc12d494741de56ada513d0b97f537fcd0",
+    "SKILL.md": "6eeb36239fdef35ab133ca462e1ec4674cb96dd9c5cd63da39c29151899bda10",
+    "references/design-system.md": "8a225af2ebd3bfa979616da74b7ec34395712fe1a8195e5613214aa291211996",
+    "references/editing.md": "5385ef88e7d081c43ee488ca308174743678314d53f6afc5df9b932390dcb3bf",
+    "references/pitfalls.md": "247a8eb1860524fdd0d8a3365a791490c162d4a58677eb3f329d4dd682ce0257",
+    "references/pptxgenjs.md": "4b66df00dd581c2eeadb140fd9bbad71daea6fb48b424f97b993f8521e41d470",
+    "references/slide-types.md": "fa2c0da76d420463990317dc5932e607cea5e126389ca391e3e5718629b0cb38"
+  },
+  "capabilities": [],
+  "allowed": [],
+  "added": "v1-catalog",
+  "updatable": true,
+  "origin": "v1-catalog:preserved"
+}

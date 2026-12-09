@@ -13,7 +13,7 @@ A profile name alone does not prove runtime or complete language expertise.
 | `frontend-web` | designer: `frontend-design`, `web-design-guidelines` |
 | `react-native-expo` | designer: `animate-expo`, `ui-ux-pro-max`; Vercel native reference is an explicit conditional add-on |
 | `flutter` | fixer: `flutter-add-widget-test`, `flutter-build-responsive-layout`, `flutter-setup-declarative-routing` |
-| `java-spring-maven` | fixer: `java-style`, `maven-build`, `plain-code`, `spring-boot` |
+| `java-spring-maven` | fixer: `java-style`, `maven-build`, `ponytail`, `spring-boot` |
 | `java-spring` | fixer: `java-style`, `spring-boot` |
 | `java` | fixer: `java-style` |
 | `kotlin-android` | fixer: `android-clean-architecture`, `edge-to-edge`, `kotlin-patterns`; designer: `mobile-android-design` |
@@ -25,10 +25,11 @@ A profile name alone does not prove runtime or complete language expertise.
 | `react-vite` | fixer: `vercel-composition-patterns`, `vercel-react-best-practices`, `vite` |
 | `swift-ios` | designer: `mobile-ios-design` |
 
-`plain-code` is a pilot in `java-spring-maven` only. It selects the framework's
-standard implementation path before structure is added. Projects receive it only
-after they explicitly adopt a pin that contains it; existing pins are unchanged.
-Other profiles are decided after the [pilot evaluation](PLAIN_CODE_PILOT.md).
+On 2026-12-08 `ponytail` replaced the locally authored `plain-code` pilot in
+`java-spring-maven`, and `plain-code` left the catalog. The pilot evaluation was
+never run; the user decided after repeated over-engineering in a real project.
+The global baseline's Simplicity rules take precedence over ponytail's line about
+keeping the codebase's existing structure.
 
 ## Profile composition review (2026-11-28)
 
@@ -40,7 +41,6 @@ profile unchanged:
 | --- | --- | --- |
 | `frontend-web`, `react-native-expo`, `swift-ios` select only `designer` | `vercel-react-native-skills`, `swift-testing-expert` | No change. Both are `conditional`, and `tools/check_catalog.py` keeps conditional IDs out of profiles. No stack-neutral implementer Skill exists for `frontend-web`. |
 | No profile selects a testing Skill | `vitest`, `react-testing`, `python-testing-patterns`, `compose-ui-testing-patterns` | No change. Each assumes a test framework the stack does not imply; two are `conditional`. Use the add-on. |
-| `plain-code` exists only in `java-spring-maven` | Other fixer profiles | No change. The [pilot evaluation](PLAIN_CODE_PILOT.md) has not been run. |
 | `engineering-quality` is not in any profile | All profiles | No change. It is an opt-in quality layer and conflicts with `verification-before-completion` (warning only). |
 
 ## Optional add-ons
@@ -167,10 +167,9 @@ Choose one of the two simplifiers for a given edit: Addy's process cites the
 Anthropic agent as its inspiration. Audit and review answer different questions;
 neither is an instruction to implement its findings.
 
-`plain-code` is not an add-on in this table. It is the base-profile pilot
-described above: a short implementation-time default without a session mode or
-response style. `ponytail` is a session mode that the user turns on; the two
-simplifiers clean up code that already works.
+`ponytail` is in the `java-spring-maven` base profile and can be selected
+elsewhere. It is a session mode that also shortens replies; the two simplifiers
+clean up code that already works.
 
 Select `improve-codebase-architecture` only after reviewing its limitations. The upstream workflow calls for delegation,
 writes a temporary HTML report and opens it with remote Tailwind/Mermaid scripts.

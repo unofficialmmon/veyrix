@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "id": "non-autoregressive-writing-pass",
+  "repository": "https://github.com/msimchowitz/writing-skills.git",
+  "ref": "214981fe02326f27b0fc8790d00eb4b731607073",
+  "commit": "214981fe02326f27b0fc8790d00eb4b731607073",
+  "path": "for-agents/non-autoregressive-writing-pass",
+  "license": "MIT",
+  "licenseFile": "LICENSE.source.txt",
+  "files": {
+    "LICENSE.source.txt": "440dcfb890f65fd7ece3aad27a00432742fce7f92603c2f43997d7a6fdd75078",
+    "SKILL.md": "297012f7f9f96026022e1d14d3234b577c22ead3f6b9f1722a30eb24b2567139",
+    "agents/openai.yaml": "adcf5fc3aec7d41f4a4f6bffb3b9d9dcd7c84fac91bf85f7e0346e9ae4a26900"
+  },
+  "capabilities": [],
+  "allowed": [],
+  "added": "2026-12-04T07:19:18.017Z"
+}

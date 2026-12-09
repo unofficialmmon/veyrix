@@ -1,3 +1,4 @@
+import { isUtf8 } from "node:buffer";
 import { createHash, randomBytes } from "node:crypto";
 import { lstatSync, mkdirSync, readFileSync, readdirSync, realpathSync, renameSync, rmdirSync, writeFileSync } from "node:fs";
 import { dirname, join, relative, resolve, sep } from "node:path";
@@ -8,6 +9,12 @@ export const toPosix = (p: string): string => p.split(sep).join("/");
 export function sameDir(a: string, b: string): boolean {
   const real = (p: string) => { try { return realpathSync.native(p); } catch { return resolve(p); } };
   return real(a) === real(b);
+}
+
+/** Decode for inspection only. Keep the original bytes for copying and hashing. */
+export function decodeSkillText(bytes: Buffer): string {
+  const text = bytes.toString("utf8");
+  return text.startsWith("\uFEFF") && isUtf8(bytes) && !bytes.includes(0) ? text.slice(1) : text;
 }
 
 export function sha256(data: Buffer | string): string {
@@ -63,6 +70,13 @@ export function readJson<T>(path: string): T | null {
 
 export function writeJson(path: string, value: unknown): void {
   writeFileAtomic(path, JSON.stringify(value, null, 2) + "\n");
+}
+
+/** Python-compatible canonical JSON (sorted keys, two-space indent), as tools/check_catalog.py writes it. */
+export function canonical(value: unknown): string {
+  const sort = (v: unknown): unknown => Array.isArray(v) ? v.map(sort) : v && typeof v === "object"
+    ? Object.fromEntries(Object.keys(v as object).sort().map((k) => [k, sort((v as Record<string, unknown>)[k])])) : v;
+  return JSON.stringify(sort(value), null, 2) + "\n";
 }
 
 /** Removes empty folders from `start` upward, stopping at (not removing) `stop`. */

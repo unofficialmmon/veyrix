@@ -1,0 +1,25 @@
+{
+  "schema": 1,
+  "id": "expo-upgrade",
+  "repository": "https://github.com/expo/skills.git",
+  "ref": "1223b9b2e3e2081f6728369472601990515d9c58",
+  "commit": "1223b9b2e3e2081f6728369472601990515d9c58",
+  "path": "plugins/expo/skills/expo-upgrade",
+  "license": "MIT",
+  "licenseFile": "LICENSE.source.txt",
+  "files": {
+    "LICENSE.source.txt": "49c5f9c7097c9a940ff663a54c27a4c60e379df6cc2b3052df0d37a09a85df93",
+    "SKILL.md": "17763095c3df977081bedc7c63e2a64e351074f3ca2bfe13bbaa1ee6e377f43c",
+    "agents/openai.yaml": "c0695e6a721f721e4d27c44df7b5adbf7602bf798862c6674ee3002c993edc20",
+    "references/expo-av-to-audio.md": "b66df7e8722339e2b0ae5e22da225e313794744eb0648303ad6cfc43632cc6a1",
+    "references/expo-av-to-video.md": "e222bf0e767baee721f7e42ce68d2c26a8b844d723e830d81cdfecac805564a2",
+    "references/native-tabs.md": "bf945b38a970a556769d1c406f8089d8ece34b5f204fe32a0e10fbedc24fff83",
+    "references/new-architecture.md": "36f823fdfec6b9e39d433fc02bdee72b1be64eab33b671de521178011ca116a3",
+    "references/react-19.md": "bf600571e38dd7d114b58e0f6ace5a560792624dcfdc49c421134cd1669a0d77",
+    "references/react-compiler.md": "ea83da7b67586798a55a792bc38e59d99e0f969389861089cbd4ee877f727568",
+    "references/react-navigation-to-expo-router.md": "089004814da29f759143eaeb9d352f35f80a6331f2b3ee0ece409dbf2f548c7a"
+  },
+  "capabilities": [],
+  "allowed": [],
+  "added": "2026-12-07T16:32:25.464Z"
+}

@@ -9,6 +9,7 @@ import { readKits, suggest, type Kit, type Suggestion } from "../kits.js";
 import { VeyrixError } from "../library.js";
 import { defaultLibrary, isManaged, libraryExists, readMachine, writeMachine, type Machine } from "../machine.js";
 import { cloneLibrary, commitLibraryFiles, libraryStatus, syncLibrary, type LibraryStatus } from "../libsync.js";
+import { withLock } from "../lock.js";
 import { plan, type Plan } from "../plan.js";
 import { userHome, type Mode } from "../platform.js";
 import { projectFor, selectedSkills, selectionPath, writeSelection, type ProjectRef } from "../selection.js";
@@ -201,7 +202,7 @@ export function App({ cwd, start = "auto" }: AppProps): React.JSX.Element {
       else if (input === "y" && ctx) {
         if (!isManaged(ctx.machine)) { setMessage("직접 관리하는 보관함입니다. 그 폴더에서 git으로 동기화하세요."); return; }
         try {
-          const r = syncLibrary(ctx.machine.library);
+          const r = withLock("veyrix2 (화면) 보관함 동기화", () => syncLibrary(ctx.machine.library));
           const loaded = safeLoad(ctx.machine, cwd, setFatal);
           if (loaded) setCtx(loaded);
           setMessage(`보관함 동기화: 받음 ${r.pulled} · 올림 ${r.pushed}`);
@@ -225,7 +226,7 @@ export function App({ cwd, start = "auto" }: AppProps): React.JSX.Element {
       if (key.escape) { go("home"); return; }
       if (key.return) {
         try {
-          applyMigration(ctx.machine, ctx.project, ctx.v1);
+          withLock("veyrix2 (화면) 이관", () => applyMigration(ctx.machine, ctx.project, ctx.v1!));
           const loaded = safeLoad(ctx.machine, cwd, setFatal);
           if (loaded) { setCtx(loaded); setKitsOn(initialKits(loaded)); setAdded(new Set(savedOf(loaded)?.skills ?? [])); setAgentsOff(new Set(savedOf(loaded)?.agentsOff ?? [])); }
           go("home");
@@ -238,9 +239,9 @@ export function App({ cwd, start = "auto" }: AppProps): React.JSX.Element {
       if (key.return) {
         try {
           const choice = { kits: [...kitsOn], skills: [...added], agentsOff: [...agentsOff] };
-          const r = ctx.shared
+          const r = withLock("veyrix2 (화면) 공유", () => ctx.shared
             ? unshareProject(ctx.machine, ctx.project, ctx.kits, choice.agentsOff, { untrack, dryRun: false })
-            : shareProject(ctx.machine, ctx.project, ctx.kits, choice, false);
+            : shareProject(ctx.machine, ctx.project, ctx.kits, choice, false));
           if (r.plan.blocked) { setMessage("업무 PC 모드라 멈췄습니다. 홈에서 Enter로 충돌을 확인하세요."); return; }
           const loaded = safeLoad(ctx.machine, cwd, setFatal);
           if (loaded) setCtx(loaded);
@@ -266,20 +267,22 @@ export function App({ cwd, start = "auto" }: AppProps): React.JSX.Element {
       if (key.return && current && ctx) {
         if (current.blocked) { setMessage("업무 PC 모드라 멈췄습니다. x로 충돌한 Skill을 빼거나 Esc로 돌아가세요."); return; }
         try {
-          apply(current);
-          if (ctx.shared) saveShared(ctx.project.root, { kits: [...kitsOn], skills: [...added] });
-          writeSelection(ctx.machine.library, { key: ctx.project.key, kits: [...kitsOn], skills: [...added], agentsOff: [...agentsOff] });
-          const files = [selectionPath(ctx.machine.library, ctx.project.key)];
-          if (ctx.movedFrom) {
-            const old = selectionPath(ctx.machine.library, ctx.movedFrom);
-            rmSync(old, { force: true });
-            files.push(old);
-          }
           let committed = false;
-          try {
-            committed = commitLibraryFiles(ctx.machine.library, isManaged(ctx.machine), files,
-              ctx.movedFrom ? `veyrix: move selection ${ctx.movedFrom} to ${ctx.project.key}` : `veyrix: select skills for ${ctx.project.key}`);
-          } catch (e) { setMessage(`선택은 저장했지만 커밋하지 못했습니다: ${errorText(e)}`); }
+          withLock("veyrix2 (화면) 적용", () => {
+            apply(current);
+            if (ctx.shared) saveShared(ctx.project.root, { kits: [...kitsOn], skills: [...added] });
+            writeSelection(ctx.machine.library, { key: ctx.project.key, kits: [...kitsOn], skills: [...added], agentsOff: [...agentsOff] });
+            const files = [selectionPath(ctx.machine.library, ctx.project.key)];
+            if (ctx.movedFrom) {
+              const old = selectionPath(ctx.machine.library, ctx.movedFrom);
+              rmSync(old, { force: true });
+              files.push(old);
+            }
+            try {
+              committed = commitLibraryFiles(ctx.machine.library, isManaged(ctx.machine), files,
+                ctx.movedFrom ? `veyrix: move selection ${ctx.movedFrom} to ${ctx.project.key}` : `veyrix: select skills for ${ctx.project.key}`);
+            } catch (e) { setMessage(`선택은 저장했지만 커밋하지 못했습니다: ${errorText(e)}`); }
+          });
           setLastApplied(current);
           setSelectionCommitted(committed);
           setCtx({ ...ctx, applied: readState(ctx.project.root), firstVisit: false, movedFrom: null, library: libraryStatus(ctx.machine.library, isManaged(ctx.machine)) });
@@ -289,7 +292,7 @@ export function App({ cwd, start = "auto" }: AppProps): React.JSX.Element {
     } else if (screen === "done") {
       if (input === "z" && ctx) {
         try {
-          const r = undo(ctx.project.root);
+          const r = withLock("veyrix2 (화면) 되돌리기", () => undo(ctx.project.root));
           setCtx({ ...ctx, applied: readState(ctx.project.root) });
           go("home");
           setMessage(r.undone ? "마지막 변경을 되돌렸습니다." : "되돌릴 변경이 없습니다.");

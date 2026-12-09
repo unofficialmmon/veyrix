@@ -3,17 +3,15 @@
   "id": "source-driven-development",
   "repository": "https://github.com/addyosmani/agent-skills",
   "ref": null,
-  "commit": "2686b620fc1fed2e8f60c704839c766b8594c6b6",
+  "commit": "57d90c8b288b6d87787e6451f24af6e095ef4488",
   "path": "skills/source-driven-development",
   "license": "MIT",
   "licenseFile": "LICENSE.source.txt",
   "files": {
     "LICENSE.source.txt": "6f202f8bd568cd730dbb2b0d1f8e243bc74c2fa1f64dbce9b2c7ea08bd5c9fd7",
-    "SKILL.md": "c59faf851377f0eeda45306398d16eb96d77ab1c2fd3e1a7fb58e9a0af33c1e9"
+    "SKILL.md": "36d95022095067b424c533041132e03577be99d4eb8165d30d76f1bb719e04c8"
   },
   "capabilities": [],
   "allowed": [],
-  "added": "v1-catalog",
-  "updatable": true,
-  "origin": "v1-catalog:external"
+  "added": "2026-12-08T20:14:26.626Z"
 }

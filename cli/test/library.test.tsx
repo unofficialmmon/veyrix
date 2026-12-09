@@ -1,9 +1,11 @@
 import assert from "node:assert/strict";
-import { existsSync, mkdirSync, readFileSync, rmSync, statSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { afterEach, beforeEach, describe, it } from "node:test";
 import { render } from "ink-testing-library";
+import { listSkills } from "../src/catalog.js";
 import { main } from "../src/cli.js";
 import { cloneLibrary, commitLibraryFiles, libraryStatus, syncLibrary } from "../src/libsync.js";
 import { defaultLibrary, readMachine, writeMachine } from "../src/machine.js";
@@ -57,6 +59,26 @@ describe("scan", () => {
     assert.deepEqual(r.capabilities, ["native-frontmatter", "network", "scripts"]);
   });
 
+  it("distinguishes a UTF-8 BOM at byte zero from hidden text without trusting extensions", () => {
+    const dir = join(sb.base, "demo");
+    write(join(dir, "SKILL.md"), DEMO);
+    write(join(dir, "schema"), "\uFEFF<schema>한글</schema>");
+    write(join(dir, "repeated"), "\uFEFF\uFEFFtext");
+    write(join(dir, "middle.xsd"), "word\uFEFFword");
+    write(join(dir, "later"), "line 1\n\uFEFFline 2");
+    write(join(dir, "identifier.py"), "variable\u200Dname");
+    write(join(dir, "word-joiner"), "한\u2060글");
+    write(join(dir, "bidi"), "\uFEFF\u202Etext\n\u2066text\n\u200Ftext");
+    writeFileSync(join(dir, "invalid.xsd"), Buffer.from([0xef, 0xbb, 0xbf, 0x61, 0xff]));
+    const r = scanSkill(dir, "demo");
+    assert.deepEqual(r.findings.filter(f => f.severity === "block").map(f => [f.path, f.line, f.code]), [
+      ["bidi", 1, "hidden-unicode"], ["bidi", 2, "hidden-unicode"], ["bidi", 3, "hidden-unicode"],
+      ["identifier.py", 1, "hidden-unicode"],
+      ["invalid.xsd", 1, "hidden-unicode"], ["later", 2, "hidden-unicode"], ["middle.xsd", 1, "hidden-unicode"],
+      ["repeated", 1, "hidden-unicode"], ["word-joiner", 1, "hidden-unicode"],
+    ]);
+  });
+
   it("passes a plain instruction-only Skill and recognizes licenses", () => {
     const dir = join(sb.base, "good");
     write(join(dir, "SKILL.md"), DEMO.replace("demo", "good"));
@@ -99,6 +121,72 @@ describe("library add and update", () => {
     assert.throws(() => addSkill(sb.library, src), /보관함에 이미 있습니다: demo/);
   });
 
+  it("registers a BOM-prefixed Skill without an allowance and hashes the unchanged source bytes", () => {
+    const files = { "SKILL.md": "\uFEFF" + DEMO, "schema.xsd": "\uFEFF<schema>한글</schema>" };
+    repo(upstream, Object.fromEntries(Object.entries(files).map(([p, body]) => [`skills/demo/${p}`, body])), "UTF-8 BOM");
+    const src = { url: url(upstream), ref: "main", path: "skills/demo" };
+    assert.deepEqual(addSkill(sb.library, src).blocking, []);
+    const rec = readSource(sb.library, "demo")!;
+    assert.equal(rec.repository, src.url);
+    assert.equal(rec.commit, git(upstream, "rev-parse", "HEAD").trim());
+    assert.deepEqual(rec.allowed, []);
+    for (const [path, body] of Object.entries(files)) {
+      assert.deepEqual(readFileSync(join(sb.library, "skills/demo", path)), Buffer.from(body));
+      assert.equal(rec.files[path], createHash("sha256").update(body).digest("hex"));
+    }
+    assert.equal(listSkills(sb.library).find(s => s.id === "demo")?.description, "Demo Skill for tests. Use when testing.");
+  });
+
+  // Stage a real Git symlink even on PCs without permission to create filesystem links.
+  function stageLink(path: string, target: string) {
+    const blob = join(sb.base, "link-target");
+    write(blob, target);
+    const sha = git(upstream, "hash-object", "-w", blob).trim();
+    git(upstream, "update-index", "--add", "--cacheinfo", `120000,${sha},${path}`);
+  }
+
+  it("adds and syncs a Skill without its upstream CLAUDE.md symlink", () => {
+    stageLink("skills/demo/CLAUDE.md", "SKILL.md");
+    git(upstream, "commit", "-qm", "contributor guide alias");
+    writeMachine({ agents: ["codex"], mode: "work", library: sb.library });
+    const lines: string[] = [];
+    const out = (s: string) => lines.push(s);
+    assert.equal(main(["library", "add", url(upstream), "--path", "skills/demo", "--yes"], out), 0, lines.join("\n"));
+    writeSelection(sb.library, { key: "github.com/me/order-api", kits: [], skills: ["demo"], agentsOff: [] });
+    const status = main(["sync", "--project", sb.project, "--yes"], out);
+    assert.equal(status, 0, lines.join("\n"));
+    assert.match(lines[0]!, /CLAUDE\.md/);
+    assert.deepEqual(Object.keys(readSource(sb.library, "demo")!.files).sort(), ["LICENSE.source.txt", "SKILL.md", "run.sh"]);
+    for (const dir of [join(sb.library, "skills/demo"), join(sb.project, ".agents/skills/demo")]) {
+      assert.deepEqual(readdirSync(dir).sort(), ["LICENSE.source.txt", "SKILL.md", "run.sh"]);
+      assert.equal(readFileSync(join(dir, "SKILL.md"), "utf8"), DEMO);
+    }
+  });
+
+  it("omits directory, dangling and license symlinks from the update preview and installed snapshot", () => {
+    const src = { url: url(upstream), ref: "main", path: "skills/demo" };
+    addSkill(sb.library, src);
+    for (const [path, target] of Object.entries({
+      "skills/demo/run.sh": "missing", "skills/demo/other": "../evil", "LICENSE": "skills/demo/SKILL.md",
+    })) stageLink(path, target);
+    git(upstream, "commit", "-qm", "replace files with aliases");
+    const preview = updateSkill(sb.library, "demo", { dryRun: true });
+    assert.deepEqual(preview.changes, { added: [], removed: ["LICENSE.source.txt", "run.sh"], changed: [] });
+    assert.equal(preview.licenseFile, null);
+    assert.equal(readFileSync(join(sb.library, "skills/demo/run.sh"), "utf8"), "#!/bin/sh\necho hi\n");
+    assert.ok(updateSkill(sb.library, "demo").written.length);
+    assert.deepEqual(readdirSync(join(sb.library, "skills/demo")), ["SKILL.md"]);
+    assert.deepEqual(Object.keys(readSource(sb.library, "demo")!.files), ["SKILL.md"]);
+  });
+
+  it("refuses a symlink in place of SKILL.md without registering the Skill", () => {
+    stageLink("skills/demo/SKILL.md", "../evil/SKILL.md");
+    git(upstream, "commit", "-qm", "linked entry point");
+    assert.throws(() => addSkill(sb.library, { url: url(upstream), ref: "main", path: "skills/demo" }), /SKILL\.md/);
+    assert.equal(existsSync(join(sb.library, "skills/demo")), false);
+    assert.equal(readSource(sb.library, "demo"), null);
+  });
+
   it("stops on hidden characters and adds only with an explicit --allow", () => {
     const src = { url: url(upstream), ref: "main", path: "skills/evil" };
     const r = addSkill(sb.library, src);
@@ -124,6 +212,61 @@ describe("library add and update", () => {
     const again = updateSkill(sb.library, "demo");
     assert.deepEqual(again.written, []);
     assert.equal(again.upToDate, true);
+  });
+
+  it("records the new commit when the upstream moved on but the Skill's files did not change", () => {
+    addSkill(sb.library, { url: url(upstream), ref: "main", path: "skills/demo" });
+    const before = readFileSync(join(sb.library, "skills/demo/SKILL.md"), "utf8");
+    repo(upstream, { "README.md": "unrelated\n" }, "unrelated change");
+    const head = git(upstream, "rev-parse", "HEAD").trim();
+    assert.notEqual(outdatedSkills(sb.library)[0]!.current, head, "reported outdated before");
+    const preview = updateSkill(sb.library, "demo", { dryRun: true });
+    assert.deepEqual([preview.upToDate, preview.written], [false, []]);
+    const r = updateSkill(sb.library, "demo");
+    assert.equal(r.recordOnly, true);
+    assert.deepEqual(r.written, [join(sb.library, "sources", "demo.json")]);
+    assert.equal(readSource(sb.library, "demo")!.commit, head);
+    assert.equal(readFileSync(join(sb.library, "skills/demo/SKILL.md"), "utf8"), before, "Skill files untouched");
+    const o = outdatedSkills(sb.library)[0]!;
+    assert.equal(o.latest, o.current, "no longer reported outdated");
+  });
+
+  it("follows a Skill whose upstream moved with --source: record only when identical, replace when changed", () => {
+    addSkill(sb.library, { url: url(upstream), ref: "main", path: "skills/demo" });
+    const files = { "LICENSE": MIT, "skills/demo/SKILL.md": DEMO, "skills/demo/run.sh": "#!/bin/sh\necho hi\n" };
+    const moved = repo(join(sb.base, "moved"), files, "moved here");
+    git(upstream, "rm", "-rqf", "skills/demo");
+    git(upstream, "commit", "-qm", "skills moved to another repository");
+    assert.throws(() => updateSkill(sb.library, "demo"), (e: Error & { code?: string }) => e.code === "NOT_A_SKILL");
+    const src = { url: url(moved), ref: "main", path: "skills/demo" };
+    const r = updateSkill(sb.library, "demo", { source: src });
+    assert.equal(r.recordOnly, true);
+    assert.deepEqual(r.movedFrom, { url: url(upstream), ref: "main", path: "skills/demo" });
+    const rec = readSource(sb.library, "demo")!;
+    assert.deepEqual([rec.repository, rec.path, rec.commit], [url(moved), "skills/demo", git(moved, "rev-parse", "HEAD").trim()]);
+    assert.deepEqual(updateSkill(sb.library, "demo").written, [], "later updates use the new source");
+
+    repo(moved, { "skills/demo/SKILL.md": DEMO + "Moved and edited\n" }, "edit");
+    const elsewhere = repo(join(sb.base, "elsewhere"), { "LICENSE": MIT, "pkg/demo/SKILL.md": DEMO + "Elsewhere\n" }, "elsewhere");
+    const r2 = updateSkill(sb.library, "demo", { source: { url: url(elsewhere), ref: "main", path: "pkg/demo" } });
+    assert.equal(r2.recordOnly, undefined);
+    assert.equal(readFileSync(join(sb.library, "skills/demo/SKILL.md"), "utf8"), DEMO + "Elsewhere\n");
+    assert.equal(readSource(sb.library, "demo")!.path, "pkg/demo");
+  });
+
+  it("drops the static quality entry of a curated Skill it replaces, so the catalog check stays fresh", () => {
+    addSkill(sb.library, { url: url(upstream), ref: "main", path: "skills/demo" });
+    const qualityPath = join(sb.library, "catalog", "quality.json");
+    const entry = { behavior: "NOT_RUN", metrics: { body_lines: 1, body_tokens_estimate: 1, description_chars: 1 }, static: "PASS", warnings: [] };
+    write(qualityPath, JSON.stringify({ schema: 1, skills: { demo: entry, other: entry } }));
+    repo(upstream, { "skills/demo/SKILL.md": DEMO + "More\n" }, "change");
+    assert.deepEqual(updateSkill(sb.library, "demo", { dryRun: true }).written, []);
+    assert.ok(JSON.parse(readFileSync(qualityPath, "utf8")).skills.demo, "dry run keeps the entry");
+    const r = updateSkill(sb.library, "demo");
+    assert.ok(r.written.includes(qualityPath));
+    const text = readFileSync(qualityPath, "utf8");
+    assert.deepEqual(Object.keys(JSON.parse(text).skills), ["other"]);
+    assert.ok(text.endsWith("}\n") && text.startsWith('{\n  "schema": 1'), "canonical format of tools/check_catalog.py");
   });
 });
 
@@ -206,9 +349,9 @@ describe("library sync", () => {
     repo(other, { "skills/c/SKILL.md": "---\nname: c\ndescription: C.\n---\n" }, "tool change upstream");
     git(other, "push", "-q", "origin", "HEAD");
     writeSelection(lib, { key: "github.com/me/x", kits: [], skills: ["a"], agentsOff: [] });
-    commitLibraryFiles(lib, true, [join(lib, "projects", "github.com__me__x.json")], "select x");
+    commitLibraryFiles(lib, true, [join(lib, "projects", "github.com__me__x.json")], "veyrix: select skills for x");
     assert.deepEqual(syncLibrary(lib), { pulled: 1, pushed: 1 });
-    assert.match(git(remote, "log", "--oneline", "-2"), /select x[\s\S]*tool change upstream/);
+    assert.match(git(remote, "log", "--oneline", "-2"), /select skills for x[\s\S]*tool change upstream/);
     assert.ok(existsSync(join(lib, "skills/c/SKILL.md")));
   });
 
@@ -237,6 +380,40 @@ describe("library sync", () => {
     repo(lib, { "y.txt": "2\n" }, "local side");
     assert.throws(() => syncLibrary(lib), /양쪽에 새 커밋이 있습니다/);
     assert.equal(git(lib, "status", "--porcelain").trim(), "", "nothing left half-done");
+  });
+
+  it("a preview only fetches and counts: it commits, pulls and pushes nothing", () => {
+    const other = join(sb.base, "other-pc");
+    git(sb.base, "clone", "-q", remote, other);
+    repo(other, { "skills/c/SKILL.md": "---\nname: c\ndescription: C.\n---\n" }, "from other PC");
+    git(other, "push", "-q", "origin", "HEAD");
+    repo(lib, { "projects/github.com__me__done.json": "{}\n" }, "veyrix: select skills for done");
+    writeSelection(lib, { key: "github.com/me/pending", kits: [], skills: ["a"], agentsOff: [] });
+    const head = git(lib, "rev-parse", "HEAD").trim();
+    const remoteHead = git(remote, "rev-parse", "HEAD").trim();
+    assert.deepEqual(syncLibrary(lib, { preview: true }), { pulled: 0, pushed: 0, incoming: 1, outgoing: 2, preview: true });
+    assert.equal(git(lib, "rev-parse", "HEAD").trim(), head, "nothing committed or pulled");
+    assert.equal(git(remote, "rev-parse", "HEAD").trim(), remoteHead, "nothing pushed");
+    assert.deepEqual(libraryStatus(lib, true).dirty, ["projects/github.com__me__pending.json"], "pending selection left as it was");
+  });
+
+  it("does not replay a hand-made commit, even one that touches only skills/", () => {
+    const other = join(sb.base, "other-pc");
+    git(sb.base, "clone", "-q", remote, other);
+    repo(other, { "x.txt": "1\n" }, "remote side");
+    git(other, "push", "-q", "origin", "HEAD");
+    repo(lib, { "skills/a/SKILL.md": "---\nname: a\ndescription: A, edited by hand.\n---\n" }, "edit preserved skill");
+    assert.throws(() => syncLibrary(lib), /양쪽에 새 커밋이 있습니다/);
+    assert.equal(git(remote, "log", "-1", "--format=%s").trim(), "remote side", "the hand edit was not pushed");
+  });
+
+  it("names uncommitted tracked changes instead of reporting diverged history", () => {
+    const other = join(sb.base, "other-pc");
+    git(sb.base, "clone", "-q", remote, other);
+    repo(other, { "x.txt": "1\n" }, "remote side");
+    git(other, "push", "-q", "origin", "HEAD");
+    write(join(lib, "skills/a/SKILL.md"), "changed by hand\n");
+    assert.throws(() => syncLibrary(lib), (e: Error & { code?: string }) => e.code === "LIBRARY_DIRTY" && /skills\/a\/SKILL\.md/.test(e.message));
   });
 
   it("never commits in a folder the user manages", () => {
@@ -274,6 +451,32 @@ describe("cli library and sync", () => {
     assert.match(lines.at(-1)!, /보관함 폴더라 건너뜁니다/);
     assert.doesNotMatch(lines.at(-1)!, /저장된 선택이 없습니다/);
     assert.equal(existsSync(join(sb.library, ".agents")), false);
+  });
+
+  it("a sync preview in a managed library pushes nothing, and --yes stops when the library changed since", () => {
+    const seed = repo(join(sb.base, "seed"), { "skills/a/SKILL.md": "---\nname: a\ndescription: A.\n---\n", "kits/.keep": "" });
+    const remote = join(sb.base, "remote.git");
+    git(sb.base, "clone", "-q", "--bare", seed, remote);
+    const lib = defaultLibrary();
+    cloneLibrary(url(remote), lib);
+    writeMachine({ agents: ["codex"], mode: "work", library: lib, sync: "git" });
+    writeSelection(lib, { key: "github.com/me/order-api", kits: [], skills: ["a"], agentsOff: [] });
+    commitLibraryFiles(lib, true, [join(lib, "projects", "github.com__me__order-api.json")], "veyrix: select skills for github.com/me/order-api");
+    const remoteHead = git(remote, "rev-parse", "HEAD").trim();
+    const lines: string[] = [];
+    const out = (s: string) => lines.push(s);
+    assert.equal(main(["sync", "--project", sb.project], out), 0);
+    assert.match(lines.at(-1)!, /미리보기: 받을 커밋 0 · 올릴 커밋 1/);
+    assert.equal(git(remote, "rev-parse", "HEAD").trim(), remoteHead, "the preview pushed nothing");
+    assert.equal(existsSync(join(sb.project, ".agents")), false);
+
+    repo(lib, { "skills/a/SKILL.md": "---\nname: a\ndescription: A, updated by another session.\n---\n" }, "veyrix: update skill a (abc)");
+    assert.equal(main(["sync", "--project", sb.project, "--yes"], out), 2);
+    assert.match(lines.at(-1)!, /미리보기 뒤에 계획이 바뀌었습니다/);
+    assert.equal(existsSync(join(sb.project, ".agents")), false, "nothing written");
+    assert.equal(main(["sync", "--project", sb.project, "--yes"], out), 0);
+    assert.match(readFileSync(join(sb.project, ".agents/skills/a/SKILL.md"), "utf8"), /updated by another session/);
+    assert.match(git(remote, "log", "-1", "--format=%s"), /update skill a/);
   });
 
   it("sync applies the saved selection after a preview", () => {

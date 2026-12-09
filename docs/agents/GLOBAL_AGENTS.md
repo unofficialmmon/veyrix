@@ -1,6 +1,6 @@
 # Global Agent Instructions
 
-Revision: 2026-12-01. This guide explains the global instruction baseline. The baseline
+Revision: 2026-12-08. This guide explains the global instruction baseline. The baseline
 rules themselves live in one place: [`instructions/global/AGENTS.md`](../../instructions/global/AGENTS.md),
 pinned and hashed in `catalog/instructions.json`.
 
@@ -42,8 +42,8 @@ the current request, then project instructions, then the global baseline, then S
   `regression-proof`, `security-review` and `source-driven-development`. Left out:
   `systematic-debugging` (Claude Code already has it from the superpowers plugin),
   `verification-before-completion` (`NO_CLEAR_GAIN`, and it conflicts with `engineering-quality`),
-  `test-driven-development` (conflicts with projects that do not commit tests) and `plain-code`
-  (repeats the baseline's "Simplicity").
+  `test-driven-development` (conflicts with projects that do not commit tests) and `ponytail`
+  (a session mode that changes reply style; the baseline's "Simplicity" covers the rules).
 - A Skill in `global.json` is not repeated in a project selection.
 - Project Skills: kits for the stack, then one Skill per role.
 - Project instructions follow the authoring prompt's criteria: its sections, 50–120 lines, concise

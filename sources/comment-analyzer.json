@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "id": "comment-analyzer",
+  "repository": "https://github.com/anthropics/claude-plugins-official",
+  "ref": null,
+  "commit": "e599fbcef8b361848e833ec5e3f5de10f450dac7",
+  "path": "plugins/pr-review-toolkit/agents/comment-analyzer.md",
+  "license": "Apache-2.0",
+  "licenseFile": "LICENSE.source.txt",
+  "files": {
+    "LICENSE.source.txt": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+    "SKILL.md": "4f58e11957f73914dac4cccafd6eb3b1ec4e807a439696135d1d65dc9d61781f",
+    "UPSTREAM_AGENT.md": "4a9c1f2eb8234a4b9231983e75739663d512e1aed242388964a165a719b84698"
+  },
+  "capabilities": [],
+  "allowed": [],
+  "added": "v1-catalog",
+  "updatable": false,
+  "origin": "v1-catalog:external-wrapped"
+}

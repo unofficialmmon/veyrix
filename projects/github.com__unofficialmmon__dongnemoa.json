@@ -1,16 +1,20 @@
 {
   "schema": 1,
   "key": "github.com/unofficialmmon/dongnemoa",
-  "kits": [
-    "react-native-expo"
-  ],
+  "kits": [],
   "skills": [
-    "api-contract",
-    "discover-competitive-analysis",
+    "accessibility-react-native",
+    "animate-expo",
+    "awesome-code-cleanup",
+    "expo-data-fetching",
+    "expo-router",
+    "humanizer-ko",
     "impeccable",
+    "korean-privacy-terms",
     "no-ai-slop",
-    "ui-craft",
-    "ui-craft-heuristic"
+    "react-native-best-practices",
+    "react-native-testing",
+    "style-guide"
   ],
   "agentsOff": [
     "codex",

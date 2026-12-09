@@ -1,0 +1,39 @@
+{
+  "schema": 1,
+  "id": "fastify-best-practices",
+  "repository": "https://github.com/mcollina/skills.git",
+  "ref": "main",
+  "commit": "c75d70dbfbe991d8cec42aeda0b64ff14fbb9ac7",
+  "path": "skills/fastify",
+  "license": "MIT",
+  "licenseFile": "LICENSE.source.txt",
+  "files": {
+    "LICENSE.source.txt": "55b21f8286eae11ad53f43c3e3ae5bc2797efbfda786087fb547b9a54655947e",
+    "SKILL.md": "d1d90340de01fe4b13aadcc868e69a15f98bf03d1dd881bacbb4762b93e93733",
+    "rules/authentication.md": "3820b452deca8bd48070cc4388adb2c01f285e1591cff7529a6d4de6033bed8f",
+    "rules/configuration.md": "f045835db75309c63572e772e94775b9a70a2b526a4d918abc09ded7f2877cb0",
+    "rules/content-type.md": "46c40b5a40c4aebfcbf93e184064bbcc67b73055f9e2f5394945397e58564747",
+    "rules/cors-security.md": "3599c3583fefb93462f7f0532f39a8e5520cc720e1a62fe6950414b205a62d75",
+    "rules/database.md": "826b8fa648f95497a47f14eb701ea870fc4249bd61e6159b78da606ce0fd4d86",
+    "rules/decorators.md": "ffc34ee62a047b64db064993510d0ef5dbe8201b3f3c925bfcab17e04da615d9",
+    "rules/deployment.md": "db9154c99287180e5b8eb2cf13bad31613b2b4c083bdac5b11641d61795869fb",
+    "rules/error-handling.md": "b54cd93c36fe7626f496c6e70ba1b67389e096c8574398cb5b538d4b2579a133",
+    "rules/hooks.md": "79da189de22300ecf123c9ed06f81f86658bc1d961a0bcd289e31b11bc7918d2",
+    "rules/http-proxy.md": "2449409b0ddfe3784f4bc9de658c9a63cf3b9b266bbbeda090d7ec36305ef4ca",
+    "rules/logging.md": "cf79847834da476af7f169e73eabb78ad1809112de8e1650d25714d6f1cb172c",
+    "rules/performance.md": "c289c912f7b39d0c65cb7c3545dcda40767a948ce48d8d0eeccec21020410396",
+    "rules/plugins.md": "03c2c5b857321a6d826ee06010894c08d975278ea62aa4b6d9cfda82839e82fc",
+    "rules/routes.md": "c8f3a17b4f85e2080222cf9822015e41b02455c55b51cdb337de2137fac1fefb",
+    "rules/schemas.md": "950b5bed259b77fc675123815c4b5d1afa0ec896c5dd4a32089486f815ac2e6f",
+    "rules/serialization.md": "61c34b89811993d043a6064eb1dfe39c1e8560f3cad36745d37f0f3fd9952149",
+    "rules/testing.md": "84b1a8b78b876f2d7d4f182258237ef098c2acdaa9f803968110d377adeb54c1",
+    "rules/typescript.md": "4ce29b8786ad844494a61b6b2e45436c507c8997bcdad8298dd3b7356ceb1ad3",
+    "rules/websockets.md": "45def95a6c73b8d5c467c9ff36e0ec67bad8c6c42111f0124ab730f5651b8fe5",
+    "tile.json": "f400e91da712b3522b65f50db35415e8eea6d889abf5339230cdee8a0beb04fb"
+  },
+  "capabilities": [
+    "network"
+  ],
+  "allowed": [],
+  "added": "2026-12-07T16:54:57.746Z"
+}

@@ -6,6 +6,12 @@
 licenses, status and limitations. `catalog/migration.json` owns all 95 decisions.
 Nothing in this catalog is a blanket claim of correctness or model-output uplift.
 
+A preserved upstream snapshot can be replaced with `veyrix2 library update`. Its `sources/<id>.json`
+then records a commit other than the catalog pin (`upstream.revision`, else `origin.commit`).
+`tools/check_catalog.py` verifies such a Skill file by file against that record, leaves it out of
+`catalog/quality.json` and keeps the catalog entry as the reviewed baseline, status and limitations.
+Wrapped, adapted and single-file entries cannot be replaced this way (`UPDATED`).
+
 The recovered seed contains 44 Skills: 21 external, 14 previously adapted, three
 local-derived and six official-document-derived. It is 298 files / 1,381,907 bytes,
 not counting catalog metadata or CLI code. No `.apm` distribution mirrors remain.
@@ -118,6 +124,7 @@ The original 119-design Skill intake stays intact. Four pinned upstream addition
 | Add-on | Pinned MIT source | Scope |
 | --- | --- | --- |
 | `humanizer` | [blader/humanizer](https://github.com/blader/humanizer/tree/a32f24407364c74c812b43c15926d638bee1e072) | Prose editing. Preserves the root `SKILL.md` that upstream documents as a standalone install, plus the root `LICENSE` as `LICENSE.source.txt`. Does not install the upstream plugin or Pi package. |
+| `humanizer-ko` | [IsaacEryn/humanizer-ko](https://github.com/IsaacEryn/humanizer-ko/tree/e038289e6b16ca271170a48410276c7534e0bcd8) | Opt-in Korean prose editing, not authorship detection. Preserves `SKILL.md`, both genre references, `agents/openai.yaml` and the MIT license. Excludes repository instructions, plugin manifests, CI and validation scripts. Review new pins manually to keep this boundary. |
 | `diagram-design` | [cathrynlavery/diagram-design](https://github.com/cathrynlavery/diagram-design/tree/0ab077f2291e9056554d48a90c4ff45f0b7029a5) | HTML/SVG technical and product diagrams. Preserves the complete `skills/diagram-design` tree and the root `LICENSE`. Uses the earlier 1.0 snapshot from before the third-party icon bundle, not the current plugin's import or export tooling. |
 | `copywriting` | [coreyhaines31/marketingskills](https://github.com/coreyhaines31/marketingskills/tree/2bf95edb4ebd37198ab7fd18b99ba95c2145ec64/skills/copywriting) | New marketing page copy. Preserves the complete `skills/copywriting` tree and the root `LICENSE`. |
 | `copy-editing` | [coreyhaines31/marketingskills](https://github.com/coreyhaines31/marketingskills/tree/2bf95edb4ebd37198ab7fd18b99ba95c2145ec64/skills/copy-editing) | Editing existing marketing copy. Preserves the complete `skills/copy-editing` tree and the root `LICENSE`. |
@@ -145,6 +152,37 @@ Keep that managed file unchanged. Choose the default style or apply brand tokens
 in the generated project artifact. Templates reference external web fonts;
 onboarding may fetch a site. Veyrix does not install a browser tool, bundle fonts,
 or verify diagram rendering or model behavior.
+
+See [document and presentation Skills](DOCUMENT_SKILLS.md) for the per-format intake, attribution and decisions on overlapping alternatives.
+
+### Optional writing Skills (Veyrix 2)
+
+These four Skills are registered via `veyrix2 library add`. The complete source folders,
+including examples or agent metadata, are preserved with the root MIT licenses. The pins
+and SHA-256 inventories are in `sources/<id>.json`. None is in a kit or the global selection.
+
+- [`style-guide`](https://github.com/DaleSeo/korean-skills/tree/ae12ba27982ebeff03b46dc738365aaa34260d9a/skills/style-guide) checks consistency in Korean documents, not spelling. Use the project's glossary before its majority-use heuristic. Its examples are not language standards (e.g. the table labels `~합니다` as 해요체). Its Claude `allowed-tools` includes Write and Edit; review-only requests do not authorize file changes.
+- [`non-autoregressive-writing-pass`](https://github.com/msimchowitz/writing-skills/tree/214981fe02326f27b0fc8790d00eb4b731607073/for-agents/non-autoregressive-writing-pass) reviews headings, paragraph openings and transitions in a *finished* draft. It is not an outlining tool. Preserve uncertainty rather than adding a causal link to smooth a transition.
+
+Two serve narrower needs:
+
+- [`grammar-checker`](https://github.com/DaleSeo/korean-skills/tree/ae12ba27982ebeff03b46dc738365aaa34260d9a/skills/grammar-checker) proofreads Korean spelling, spacing and particles before publication. Separate errors from acceptable variants; for example, do not flag `10개` just because an example prefers `10 개`. As with `style-guide`, its Claude `allowed-tools` includes Write and Edit; a review request is not permission to modify files.
+- [`brand-voice`](https://github.com/affaan-m/ECC/tree/4adeee6732a12d1540f49a4d50a38ce8c97f9a53/skills/brand-voice) derives a reusable voice profile when the same author publishes repeatedly. Use samples the author supplies or authorizes. Do not collect private messages, fetch live X posts, or persist a personal profile without explicit permission. Its ECC-specific defaults are not defaults for Korean authors. Veyrix does not bundle `x-api`.
+
+See [writing overlap](SKILL_OVERLAP.md#글쓰기) for when to choose each. Model behavior on Korean documents is `NOT_RUN`.
+
+### Optional code comment Skills
+
+The three MIT Skills below retain their complete upstream Skill folders and root licenses. The fourth uses a Veyrix entrypoint because Anthropic publishes an agent, not a standalone Skill. See `sources/<id>.json` for pinned commits and file inventories.
+
+| Skill | Source | Role and boundary |
+| --- | --- | --- |
+| `writing-code-comments` | [PostHog/posthog](https://github.com/PostHog/posthog/tree/b79f1f59673133e87552b97739677a2526e863aa/.agents/skills/writing-code-comments) | Decide whether a comment earns its place. PostHog-specific conventions do not override the target project's rules. |
+| `comment-strategist` | [JUNERDD/skills](https://github.com/JUNERDD/skills/tree/40eecb31fd6db62ae98ca598e81eddca2e994984/skills/comment-strategist) | Choose what a needed comment explains and at what level, from a public contract to a local invariant. |
+| `awesome-code-cleanup` | [khasky/awesome-agent-skills](https://github.com/khasky/awesome-agent-skills/tree/994683b40803a74bbc7791f1cd6c8ae342a523ce/skills/awesome-code-cleanup) | Clean up existing comments without changing behavior. A comment-only request does not authorize refactoring or delegation. |
+| `comment-analyzer` | [Anthropic PR Review Toolkit](https://github.com/anthropics/claude-plugins-official/blob/e599fbcef8b361848e833ec5e3f5de10f450dac7/plugins/pr-review-toolkit/agents/comment-analyzer.md) | Final read-only review against implementation. The Apache-2.0 prompt is preserved as `UPSTREAM_AGENT.md`; the adapter does not install the plugin or register an agent. |
+
+See [the comment workflow](SKILL_OVERLAP.md#코드-주석) for how these complement the existing writing Skills. None is enabled by default.
 
 ## Android / Kotlin stack add-ons (2026-11-26)
 
@@ -194,6 +232,23 @@ Known limits (upstream bytes are preserved, so they stay in place):
 Not taken: Kakao `k-skill` (consumer place search through `npx -y` and a third-party proxy), Storybook
 official plugin Skills (Storybook 11), `i18next/i18n-best-practices` (single commit, promotional closing
 paragraph), and ArchUnit/Quartz candidates that were project-specific, wrong in examples or unlicensed.
+
+## Veyrix fit report (2026-12-09)
+
+`veyrix-fit` is a local Skill written for this catalog (`origin: local:authored`, `updatable: false`,
+MIT). It replaces a prompt the user typed in every project: read the project's Veyrix state, check that
+the Skills reach Claude Code, and list fitting library Skills by category (UI design, documents, AI tells
+in prose, project development). `recheck` limits the review to changes since the project's selection was
+saved. It is meant for the global selection (`veyrix2 global add veyrix-fit`), not for a kit.
+
+Limits:
+
+- Read-only by instruction only. It runs `veyrix2 status`, `global`, `library list`, `usage` and
+  `scorecard`; nothing enforces that it skips the write commands it lists as forbidden.
+- `disable-model-invocation: true` is Claude Code frontmatter: Claude Code loads the Skill only when the
+  user calls it. Other agents may ignore the key and pick the Skill from its description. Deployment is not
+  runtime approval.
+- Recommendations depend on Skill descriptions and the overlap guide; behavior is `NOT_RUN`.
 
 ## Removed Skills (2026-11-28)
 

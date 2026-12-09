@@ -1,6 +1,6 @@
 # Veyrix 2 · V5 이관
 
-작성: 2026-11-30. 대상: [REDESIGN.md](REDESIGN.md) §10의 V5. 원본 프로젝트는 아직 이관하지 않았습니다.
+작성: 2026-11-30. 대상: [REDESIGN.md](REDESIGN.md) §10의 V5. 원본 프로젝트 7개는 2026-11-30에 이관했습니다(§4).
 
 ## 1. 이관 방식
 
@@ -19,7 +19,7 @@ v1 카탈로그 출처는 `veyrix2 library import-v1`로 `sources/<id>.json`에 
 
 | 분류 | 개수 | `library update` |
 | --- | --- | --- |
-| upstream 그대로(`preserved`, 기본 카탈로그 `external`) | 80 | 가능 |
+| upstream 그대로(`preserved`, 기본 카탈로그 `external`) | 80 | 가능. 이후 `sources/<id>.json`이 파일을 소유하고 `catalog/quality.json` 정적 항목은 빠집니다 (2026-12-08 수정) |
 | Veyrix가 감싸거나 고침(`wrapped`, `external-adapted`, `external-wrapped`), 로컬 작성, 공식 문서 기반, 단일 파일만 가져온 것 | 140 | 거부 (원본을 다시 받으면 그 작업이 사라짐) |
 
 ## 2. 리허설 결과 (ACTUAL, 사본)

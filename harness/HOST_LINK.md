@@ -25,8 +25,8 @@ node "$link" room "$ROOM" "${binding[@]}" && cd "$ROOM"
 
 |명령|사용법|이번에 확인한 범위|
 |---|---|---|
-|`claude`|프로젝트 `.mcp.json`의 이름·서버 명령·작업을 확인하고 이 서버를 허용한다. “Veyrix 작업 상태를 조회해 줘.”|Claude Code 2.1.331의 프로젝트 발견/승인 대기. 명시적으로 같은 config를 선택한 실제 CLI가 로컬 합성 모델의 요청으로 `vh_task_status`를 호출하고 결과를 받음. 대화형 trust 클릭은 시험하지 않음|
-|`codex`|신뢰하는 프로젝트에서 `.codex/config.toml`을 로드하고 같은 요청을 한다.|codex-cli 0.145.0의 실제 app-server thread에서 프로젝트 MCP 도구 목록과 호출 결과 확인. 모델 호출 없이 검증|
+|`claude`|프로젝트 `.mcp.json`의 이름·서버 명령·작업을 확인하고 이 서버를 허용한다. “Veyrix 작업 상태를 조회해 줘.”|Claude Code 2.1.331(2026-12-09 2.1.340 재검증)의 프로젝트 발견/승인 대기. 명시적으로 같은 config를 선택한 실제 CLI가 로컬 합성 모델의 요청으로 `vh_task_status`를 호출하고 결과를 받음. 대화형 trust 클릭은 시험하지 않음|
+|`codex`|신뢰하는 프로젝트에서 `.codex/config.toml`을 로드하고 같은 요청을 한다.|codex-cli 0.145.0(2026-12-09 0.172.0 재검증)의 실제 app-server thread에서 프로젝트 MCP 도구 목록과 호출 결과 확인. 모델 호출 없이 검증|
 |`pi`|프로젝트 `.pi/mcp.json`을 검토하고 호스트의 정상 trust 절차를 거친다. `pi mcp list`로 연결 확인.|Pi 1.4.0이 신뢰하지 않는 방은 무시, 신뢰한 방에서는 서버 및 `vh_task_status` 하나를 발견. 일반 Pi의 쓰기 도구에 Harness 가드를 설치한 것이 아님|
 |`opencode`|“이 디렉터리에서 `./vh-status`를 실행해 상태를 읽어 줘.” 또는 터미널에서 직접 `./vh-status`.|v2.0.23 native shell → 같은 계약의 상태 반환을 로컬 합성 모델로 확인. MCP 자동 연결은 확인하지 못해서 OpenCode 서버 설정을 만들지 않음. shell 권한이 없으면 확대하지 말고 터미널 사용|
 
@@ -39,4 +39,4 @@ node "$link" room "$ROOM" "${binding[@]}" && cd "$ROOM"
 - **Claude/Codex에서 파일을 수정했다고 Harness가 그 수정을 중재하거나 기록하지 않는다.** 원본에 Harness가 통제하는 편집·테스트가 필요하면 [전용 Pi의 `code` 경로](PI_CODING.md)를 사용한다. 외부 편집 결과는 따로 허용된 사본과 [후보 대조/반영 후 Gate](SECOND_HOST.md) 절차를 이용한다. 상태 도구 자체에는 편집 기능이 없다. 별도 [RG-01 사본 편집 실험](SECOND_HOST.md)에서는 Claude의 `Read`/`Edit`, Codex의 `apply_patch` 후보가 각각 전용 Pi를 거쳐 재검증되는 것까지 확인했다. 일반 사용자의 Claude/Codex 세션이 원본에 쓰거나 Gate를 직접 실행할 수 있다는 뜻은 아니다. 일반 호스트의 shell·다른 MCP 도구·같은 UID 프로세스까지 격리하지 않는다.
 - 프로젝트 연결 해제는 해당 호스트를 닫고 운영자가 추가한 엔트리만 제거하면 된다. 작업 중단은 별도의 `veyrix2 harness task stop`이다. 방을 닫거나 서버가 종료돼도 승인·예산·잠금·task state를 바꾸지 않는다.
 
-실험 재현(해당 고정 Linux 환경): `bash test/run-host-link.sh`. 버전/바이너리가 맞지 않으면 중단한다. 사용자 HOME 및 외부 네트워크 없이 폐기 namespace에서 새 작업/프로필을 사용한다. 실제 계정·유료 모델·Docker는 사용하지 않는다.
+실험 재현(해당 고정 Linux 환경): `bash test/run-host-link.sh`. [2026-12-09 재검증](evidence/host-link-recheck-20261209/RESULTS.md). 버전/바이너리가 맞지 않으면 중단한다. 사용자 HOME 및 외부 네트워크 없이 폐기 namespace에서 새 작업/프로필을 사용한다. 실제 계정·유료 모델·Docker는 사용하지 않는다.

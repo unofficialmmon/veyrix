@@ -4,7 +4,7 @@
 |---|---|---|
 |Pi CLI 1.4.0 전용 TUI/RPC|승인된 경로 편집, 고정 Gate 재실행, 인계|해당 task의 admission과 범위·예산 안에서만|
 |OpenCode v2.0.23 CLI|① 과거 검토 패킷에 제안 반환 ② 별도 RG-01 사본에서 native `read`/`edit`로 **후보 파일** 생성|없음. 원본 workspace/state/socket/세션을 주지 않음|
-|Claude Code 2.1.331 / Codex CLI 0.145.0|RG-01 별도 사본에서 각각 `Read`/`Edit` 또는 `apply_patch`로 후보 생성|없음. 전용 Pi가 별도 승인으로 반영·검증|
+|Claude Code 2.1.339 / Codex CLI 0.172.0 (이전 2.1.331 / 0.145.0)|RG-01 별도 사본에서 각각 `Read`/`Edit` 또는 `apply_patch`로 후보 생성. 2026-12-09 재검증 통과|없음. 전용 Pi가 별도 승인으로 반영·검증|
 
 두 역할을 조합한 [실행 기록](evidence/multihost-MWn4dNZs/RESULTS.md)이 있다. 서로 다른 host가 **한 작업 결과에 기여**하지만 같은 task를 동시에 편집하거나 admission을 주고받지 않는다. 다음 두 항목을 구분한다.
 
@@ -22,7 +22,7 @@ bash test/run-rg01-multihost.sh claude-interrupted # 편집 결과가 나온 후
 bash test/run-rg01-multihost.sh codex-interrupted
 ```
 
-각 명령은 새 작업·사본·상태를 만든다. Claude의 편집은 임시 파일을 만든 뒤 이름을 바꾸므로 **폐기 사본의 `src/` 디렉터리**를 쓰기 허용한다. 단일 경로만 쓰도록 강제한 프로필이 아니다. 회수 시 기존 파일 하나만 남았는지 검사한다. Codex는 단일 파일 쓰기 mount와 자체 `workspace-write` sandbox를 함께 사용했다. 두 경우 모두 원래 workspace·state·Docker socket을 host root에 제공하지 않는다. `*-interrupted`에서는 후보·영수증 없이 부모가 `DRAFT`에 남는다. `codex-regression`은 지문 일치에도 불구하고 반영 후 `ACTUAL_FAIL`과 `INCOMPLETE`를 확인하는 대조군이다. **명령의 종료 0은 예상한 시험 결과를 관찰했다는 뜻**이다. Gate PASS·원본 편집 adapter·자동 해결률과 구분한다. 결과 및 회고 (원본 보관: `evidence/editor-recheck-36gqd0n8/RESULTS.md`).
+각 명령은 새 작업·사본·상태를 만든다. Claude의 편집은 임시 파일을 만든 뒤 이름을 바꾸므로 **폐기 사본의 `src/` 디렉터리**를 쓰기 허용한다. 단일 경로만 쓰도록 강제한 프로필이 아니다. 회수 시 기존 파일 하나만 남았는지 검사한다. Codex는 단일 파일 쓰기 mount와 자체 `workspace-write` sandbox를 함께 사용했다. 두 경우 모두 원래 workspace·state·Docker socket을 host root에 제공하지 않는다. `*-interrupted`에서는 후보·영수증 없이 부모가 `DRAFT`에 남는다. `codex-regression`은 지문 일치에도 불구하고 반영 후 `ACTUAL_FAIL`과 `INCOMPLETE`를 확인하는 대조군이다. **명령의 종료 0은 예상한 시험 결과를 관찰했다는 뜻**이다. Gate PASS·원본 편집 adapter·자동 해결률과 구분한다. 결과 및 회고 (원본 보관: `evidence/editor-recheck-36gqd0n8/RESULTS.md`). **2026-12-09 재검증:** Claude Code 2.1.339는 `claude`·`claude-interrupted`가 이전과 같은 결과다. Codex CLI 0.172.0도 세 Codex 경우가 이전과 같은 결과다. 시험 장치는 현재 바이너리 pin, `gpt-5.5` 모델 라벨, Codex sandbox가 새로 가리는 `.aws`의 빈 mount point로 갱신했다. Codex `workspace-write` sandbox는 그대로 켠다. [재검증 결과](evidence/editor-recheck-20261209/RESULTS.md).
 
 ### 후보 파일 인계 — 배포 패키지의 운영자 도구
 

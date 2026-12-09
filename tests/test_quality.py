@@ -37,6 +37,12 @@ class SkillQualityTests(unittest.TestCase):
                            files={'references/a.md': 'Plain reference.\n'})
         self.assertEqual(checker.skill_quality(skill)['static'], 'PASS')
 
+    def test_bom_does_not_hide_frontmatter_from_quality_checks(self):
+        skill = make_skill(self.root, 'bom-skill')
+        entry = skill / 'SKILL.md'
+        entry.write_bytes(b'\xef\xbb\xbf' + entry.read_bytes())
+        self.assertEqual(self.warnings(skill), [])
+
     def test_each_rule_is_detected(self):
         cases = {
             'NAME': make_skill(self.root, 'dir-name', name='other-name'),
@@ -57,7 +63,8 @@ class SkillQualityTests(unittest.TestCase):
 class QualityIndexTests(unittest.TestCase):
     def test_real_index_is_current_and_complete(self):
         out = checker.check(REPO)
-        self.assertEqual(out['quality']['pass'] + out['quality']['warn'], out['skills'])
+        # Curated Skills replaced by `veyrix2 library update` are checked against sources/<id>.json instead.
+        self.assertEqual(out['quality']['pass'] + out['quality']['warn'], out['skills'] - out['updated'])
         data = json.loads((REPO / 'catalog/quality.json').read_bytes())
         self.assertEqual(set(data['criteria']), set(checker.QUALITY_CRITERIA))
         summary = json.loads((REPO / 'evals/results/summary.json').read_bytes())['skills']

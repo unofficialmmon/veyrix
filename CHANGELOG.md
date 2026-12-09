@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased — simplicity guard (2026-12-08)
+
+- Global baseline revision 2026-12-08: the Simplicity section now asks for an interface only with two
+  implementations, explicit calls over framework indirection for the same rule, no copying of existing
+  complexity, and requirements (not mechanisms) in contracts. A security requirement places a check;
+  it does not justify an extra layer.
+- Remove the locally authored `plain-code` pilot, its source record, pilot document and the
+  `plain-code-vs-ponytail` conflict rule. The pilot evaluation was never run.
+- The `spring-maven` kit selects `ponytail` instead of `plain-code`.
+
 ## Unreleased — stack Skills and kits (2026-12-01)
 
 - Register `spring-batch`, `i18next` and `storybook` with `veyrix2 library add` (pinned commits, licenses
@@ -157,7 +167,7 @@
 - Add locally authored `plain-code` to the `java-spring-maven` base profile only.
   Existing pins are unchanged; projects receive it after an explicit update.
 - Limit `codebase-design` vocabulary to design discussion in its limitation.
-- Add the [plain-code pilot evaluation design](docs/PLAIN_CODE_PILOT.md).
+- Add the plain-code pilot evaluation design (removed with `plain-code` on 2026-12-08).
   Model-output effect remains NOT_RUN.
 
 ## Unreleased — simplicity and architecture add-ons

@@ -52,16 +52,6 @@
       "static": "PASS",
       "warnings": []
     },
-    "animate-expo": {
-      "behavior": "NOT_RUN",
-      "metrics": {
-        "body_lines": 260,
-        "body_tokens_estimate": 4305,
-        "description_chars": 523
-      },
-      "static": "PASS",
-      "warnings": []
-    },
     "api-contract": {
       "behavior": "NOT_RUN",
       "metrics": {
@@ -81,6 +71,31 @@
       },
       "static": "PASS",
       "warnings": []
+    },
+    "baoyu-article-illustrator": {
+      "behavior": "NOT_RUN",
+      "metrics": {
+        "body_lines": 174,
+        "body_tokens_estimate": 2970,
+        "description_chars": 250
+      },
+      "static": "WARN",
+      "warnings": [
+        "CHAINED_REFERENCE",
+        "MISSING_REFERENCE"
+      ]
+    },
+    "baoyu-slide-deck": {
+      "behavior": "NOT_RUN",
+      "metrics": {
+        "body_lines": 353,
+        "body_tokens_estimate": 4805,
+        "description_chars": 239
+      },
+      "static": "WARN",
+      "warnings": [
+        "CHAINED_REFERENCE"
+      ]
     },
     "baseline-ui": {
       "behavior": "NOT_RUN",
@@ -164,6 +179,16 @@
         "CHAINED_REFERENCE"
       ]
     },
+    "comment-analyzer": {
+      "behavior": "NOT_RUN",
+      "metrics": {
+        "body_lines": 5,
+        "body_tokens_estimate": 112,
+        "description_chars": 191
+      },
+      "static": "PASS",
+      "warnings": []
+    },
     "component-canvas": {
       "behavior": "NOT_RUN",
       "metrics": {
@@ -227,6 +252,16 @@
       "warnings": [
         "CHAINED_REFERENCE"
       ]
+    },
+    "crafting-effective-readmes": {
+      "behavior": "NOT_RUN",
+      "metrics": {
+        "body_lines": 75,
+        "body_tokens_estimate": 617,
+        "description_chars": 149
+      },
+      "static": "PASS",
+      "warnings": []
     },
     "create-design-md": {
       "behavior": "NOT_RUN",
@@ -303,6 +338,18 @@
       "static": "PASS",
       "warnings": []
     },
+    "documd-visuals": {
+      "behavior": "NOT_RUN",
+      "metrics": {
+        "body_lines": 139,
+        "body_tokens_estimate": 2994,
+        "description_chars": 1016
+      },
+      "static": "WARN",
+      "warnings": [
+        "CHAINED_REFERENCE"
+      ]
+    },
     "edge-to-edge": {
       "behavior": "NOT_RUN",
       "metrics": {
@@ -312,19 +359,6 @@
       },
       "static": "PASS",
       "warnings": []
-    },
-    "emil-design-eng": {
-      "behavior": "NOT_RUN",
-      "metrics": {
-        "body_lines": 671,
-        "body_tokens_estimate": 6707,
-        "description_chars": 155
-      },
-      "static": "WARN",
-      "warnings": [
-        "BODY_LINES",
-        "BODY_TOKENS"
-      ]
     },
     "engineering-quality": {
       "behavior": "NOT_RUN",
@@ -438,6 +472,18 @@
       "static": "PASS",
       "warnings": []
     },
+    "frontend-slides": {
+      "behavior": "NOT_RUN",
+      "metrics": {
+        "body_lines": 377,
+        "body_tokens_estimate": 6925,
+        "description_chars": 311
+      },
+      "static": "WARN",
+      "warnings": [
+        "BODY_TOKENS"
+      ]
+    },
     "generated-code": {
       "behavior": "NOT_RUN",
       "metrics": {
@@ -474,6 +520,18 @@
         "body_lines": 494,
         "body_tokens_estimate": 8300,
         "description_chars": 297
+      },
+      "static": "WARN",
+      "warnings": [
+        "BODY_TOKENS"
+      ]
+    },
+    "humanizer-ko": {
+      "behavior": "NOT_RUN",
+      "metrics": {
+        "body_lines": 489,
+        "body_tokens_estimate": 5483,
+        "description_chars": 314
       },
       "static": "WARN",
       "warnings": [
@@ -521,18 +579,6 @@
       },
       "static": "PASS",
       "warnings": []
-    },
-    "jetpack-compose-performance": {
-      "behavior": "NOT_RUN",
-      "metrics": {
-        "body_lines": 162,
-        "body_tokens_estimate": 5071,
-        "description_chars": 199
-      },
-      "static": "WARN",
-      "warnings": [
-        "BODY_TOKENS"
-      ]
     },
     "jpa-patterns": {
       "behavior": "NOT_RUN",
@@ -612,6 +658,18 @@
         "BODY_TOKENS"
       ]
     },
+    "marp-slide": {
+      "behavior": "NOT_RUN",
+      "metrics": {
+        "body_lines": 234,
+        "body_tokens_estimate": 2087,
+        "description_chars": 312
+      },
+      "static": "WARN",
+      "warnings": [
+        "MISSING_REFERENCE"
+      ]
+    },
     "maven-build": {
       "behavior": "NOT_RUN",
       "metrics": {
@@ -638,16 +696,6 @@
         "body_lines": 256,
         "body_tokens_estimate": 1668,
         "description_chars": 202
-      },
-      "static": "PASS",
-      "warnings": []
-    },
-    "mobile-native": {
-      "behavior": "NOT_RUN",
-      "metrics": {
-        "body_lines": 308,
-        "body_tokens_estimate": 4002,
-        "description_chars": 738
       },
       "static": "PASS",
       "warnings": []
@@ -762,16 +810,6 @@
       "static": "PASS",
       "warnings": []
     },
-    "plain-code": {
-      "behavior": "NOT_RUN",
-      "metrics": {
-        "body_lines": 57,
-        "body_tokens_estimate": 767,
-        "description_chars": 280
-      },
-      "static": "PASS",
-      "warnings": []
-    },
     "playwright-cli": {
       "behavior": "NOT_RUN",
       "metrics": {
@@ -821,6 +859,16 @@
         "body_lines": 93,
         "body_tokens_estimate": 1179,
         "description_chars": 370
+      },
+      "static": "PASS",
+      "warnings": []
+    },
+    "pptx-generator": {
+      "behavior": "NOT_RUN",
+      "metrics": {
+        "body_lines": 239,
+        "body_tokens_estimate": 1848,
+        "description_chars": 280
       },
       "static": "PASS",
       "warnings": []
@@ -996,16 +1044,6 @@
         "body_lines": 73,
         "body_tokens_estimate": 1703,
         "description_chars": 869
-      },
-      "static": "PASS",
-      "warnings": []
-    },
-    "source-driven-development": {
-      "behavior": "NOT_RUN",
-      "metrics": {
-        "body_lines": 213,
-        "body_tokens_estimate": 2400,
-        "description_chars": 308
       },
       "static": "PASS",
       "warnings": []
@@ -2207,16 +2245,6 @@
         "body_lines": 117,
         "body_tokens_estimate": 828,
         "description_chars": 225
-      },
-      "static": "PASS",
-      "warnings": []
-    },
-    "vite": {
-      "behavior": "NOT_RUN",
-      "metrics": {
-        "body_lines": 65,
-        "body_tokens_estimate": 522,
-        "description_chars": 187
       },
       "static": "PASS",
       "warnings": []

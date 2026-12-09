@@ -2,19 +2,20 @@
   "schema": 1,
   "key": "github.com/unofficialmmon/atelier",
   "kits": [
+    "postgresql",
     "react-vite"
   ],
   "skills": [
-    "animate",
-    "design-taste-frontend",
+    "capacitor-expert",
+    "capacitor-react",
     "emil-design-eng",
+    "fastify-best-practices",
     "fixing-accessibility",
-    "gstack-design-review",
+    "humanizer-ko",
     "impeccable",
-    "redesign-existing-projects",
-    "review-animations",
-    "ui-ux-pro-max",
-    "web-design-guidelines"
+    "mobile-native",
+    "style-guide",
+    "ux-writing"
   ],
   "agentsOff": [
     "antigravity",

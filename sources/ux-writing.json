@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "id": "ux-writing",
+  "repository": "https://github.com/toss/apps-in-toss-harness.git",
+  "ref": "main",
+  "commit": "91231e8935d813226b1840327bf8a54ac7184885",
+  "path": "packages/agent-plugin/shared/skills/ux-writing",
+  "license": "BSD",
+  "licenseFile": "LICENSE.source.txt",
+  "files": {
+    "LICENSE.source.txt": "330449396f757a8892ec609620d5863a3a3c622d82d0e9408f81dde6f7febea6",
+    "SKILL.md": "bb3230c4836f84b5cbacfb81ca59d362e5c647242d94e4578cf5a0c823d5629b"
+  },
+  "capabilities": [],
+  "allowed": [],
+  "added": "2026-12-07T16:54:56.950Z"
+}

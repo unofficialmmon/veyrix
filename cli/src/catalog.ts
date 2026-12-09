@@ -1,6 +1,6 @@
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
-import { readJson } from "./fsutil.js";
+import { decodeSkillText, readJson } from "./fsutil.js";
 import { SKILL_ID } from "./library.js";
 import { frontmatterField, splitFrontmatter } from "./frontmatter.js";
 
@@ -18,7 +18,7 @@ interface CatalogEntry { status?: string; limitations?: string[] }
 
 function frontmatterDescription(path: string): string {
   try {
-    const fm = splitFrontmatter(readFileSync(path, "utf8"));
+    const fm = splitFrontmatter(decodeSkillText(readFileSync(path)));
     return fm ? (frontmatterField(fm.head, "description") ?? "").replace(/\s+/g, " ") : "";
   } catch {
     return "";

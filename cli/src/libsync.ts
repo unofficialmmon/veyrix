@@ -66,23 +66,46 @@ const isVeyrixWrite = (f: string): boolean => VEYRIX_FILES.includes(f) || VEYRIX
 export interface SyncResult {
   pulled: number;
   pushed: number;
+  /** Preview only: remote commits a real sync would pull, local commits and pending selections it would push. */
+  incoming?: number;
+  outgoing?: number;
+  preview?: true;
 }
 
-/** Fetch, fast-forward only, then push local commits. Never merges or rebases on its own. */
-export function syncLibrary(lib: string): SyncResult {
+/** Veyrix's own commit subjects; only these are replayed onto the remote automatically. */
+const VEYRIX_SUBJECT = /^veyrix: /;
+
+/**
+ * Fetch, then fast-forward (or replay Veyrix's own commits) and push local commits.
+ * A preview only fetches and counts: it commits, pulls and pushes nothing.
+ */
+export function syncLibrary(lib: string, opts: { preview?: boolean } = {}): SyncResult {
+  const pendingSpec = ["projects", "global.json"];
+  if (opts.preview) {
+    git(lib, ["fetch", "--quiet", "origin"], "보관함 업데이트 확인");
+    const st = libraryStatus(lib, true);
+    const pending = changedPaths(lib, pendingSpec).length;
+    return { pulled: 0, pushed: 0, incoming: st.behind, outgoing: st.ahead + (pending ? 1 : 0), preview: true };
+  }
   // Selections saved while a commit could not be made (for example, no Git identity yet) are committed first.
-  const pending = changedPaths(lib, ["projects", "global.json"]).map((p) => join(lib, ...p.split("/")));
+  const pending = changedPaths(lib, pendingSpec).map((p) => join(lib, ...p.split("/")));
   commitLibraryFiles(lib, true, pending, "veyrix: record pending project selections");
   git(lib, ["fetch", "--quiet", "origin"], "보관함 업데이트 확인");
   const before = libraryStatus(lib, true);
   let pulled = 0;
   if (before.behind > 0) {
+    const modified = runGit(lib, ["diff", "--name-only", "HEAD"]).out.split("\n").filter(Boolean);
+    if (modified.length) {
+      throw new VeyrixError("LIBRARY_DIRTY", `보관함에 커밋하지 않은 변경이 있어 원격 변경을 받을 수 없습니다: ${modified.slice(0, 5).join(", ")}`,
+        `${lib}에서 그 변경을 커밋하거나 되돌린 뒤 다시 동기화하세요.`);
+    }
     if (before.ahead > 0) {
-      // Local commits that touch only what Veyrix itself commits (selections, registered Skills and their
-      // sources, evaluation results) are replayed on top of the remote. Anything else, or a conflict, is
-      // left for the user.
+      // Local commits Veyrix made itself (by subject) that touch only what Veyrix commits (selections,
+      // registered Skills and their sources, evaluation results) are replayed on top of the remote.
+      // Anything else, or a conflict, is left for the user.
       const touched = runGit(lib, ["diff", "--name-only", "@{upstream}...HEAD"]).out.split("\n").filter(Boolean);
-      const onlyVeyrix = touched.length > 0 && touched.every(isVeyrixWrite);
+      const subjects = runGit(lib, ["log", "--format=%s", "@{upstream}..HEAD"]).out.split("\n").filter(Boolean);
+      const onlyVeyrix = touched.length > 0 && touched.every(isVeyrixWrite) && subjects.every((t) => VEYRIX_SUBJECT.test(t));
       const rebased = onlyVeyrix && runGit(lib, ["rebase", "--quiet", "@{upstream}"]).ok;
       if (!rebased) {
         if (onlyVeyrix) runGit(lib, ["rebase", "--abort"]);

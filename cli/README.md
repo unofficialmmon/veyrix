@@ -115,8 +115,11 @@ The library is the veyrix repository. In PC setup, choose one of:
 
 - **Managed by Veyrix** (`~/.veyrix/repo`, cloned from the address you type). Changing a project's
   selection commits only that `projects/<key>.json` file locally; `y` on the project screen or
-  `veyrix2 sync` fetches, fast-forwards and pushes. If both sides have new commits, Veyrix stops and asks
-  you to resolve it with Git.
+  `veyrix2 sync --yes` fetches, fast-forwards and pushes. Local commits Veyrix made itself (subject
+  `veyrix: ...`) that touch only `projects/`, `skills/`, `sources/`, `evals/results/`, `global.json` or
+  `catalog/quality.json` are replayed on top of new remote commits; any other local commit, a conflict or
+  an uncommitted change to a tracked file stops and asks you to resolve it with Git. `veyrix2 sync` and
+  `veyrix2 global sync` without `--yes` only fetch and count what a real sync would pull and push.
 - **A folder you manage** (for example a development checkout). Veyrix writes selections there but never
   commits or pushes.
 
@@ -125,6 +128,7 @@ veyrix2 library add https://github.com/owner/repo/tree/main/skills/name   # prev
 veyrix2 library add owner/repo/skills/name@v1.2.0 --yes                     # add (pinned to the exact commit)
 veyrix2 library outdated                                                    # compare each added Skill with its source
 veyrix2 library update name --yes                                           # re-download, rescan, replace
+veyrix2 library update name --source owner/new-repo/skills/name --yes      # the upstream moved: follow it
 veyrix2 sync --yes                                                          # update the library, apply this project's saved selection
 ```
 
@@ -132,11 +136,21 @@ Run `sync` from a project folder. In the library folder itself it syncs the libr
 step.
 
 Adding a Skill downloads one commit, scans it and records `sources/<id>.json` (repository, ref, commit,
-path, license, file hashes). Files are stored without execute bits. A repository-root license is copied
-as `LICENSE.source.txt`. The scan reports abilities (`scripts`, `network`, `native-frontmatter`,
+path, license, file hashes). `library add` and `library update` import only regular files from the Git
+tree, without execute bits. They skip symlinks rather than following or copying them. The review lists
+skipped links in the Skill folder; `SKILL.md` itself must be a regular file. A regular repository-root
+license is copied as `LICENSE.source.txt` if the Skill folder has no license of its own. Updating a curated
+catalog Skill also removes its static entry from `catalog/quality.json`: from then on `sources/<id>.json`
+owns its files ([Catalog](../docs/CATALOG.md)). When the source moved on but the Skill's files did not change,
+`library update` records only the new commit (and the new source with `--source`), so `library outdated` stops
+reporting it. The scan reports abilities (`scripts`, `network`, `native-frontmatter`,
 `binary`) and stops on hidden or direction-changing characters, download-and-run (`curl … | sh`),
 decode-and-run and destructive commands. A stopping finding needs an explicit `--allow <code>`; there is
-no general override. Passing the scan does not prove a Skill is safe.
+no general override. In text files, regardless of extension, the scan ignores one leading UTF-8 BOM
+(`EF BB BF` at byte zero) only if the whole file is valid UTF-8 without NUL bytes. A second BOM,
+`U+FEFF` later in the file, word joiners and bidi controls still block registration. This affects only
+the scanner and metadata view: copies and SHA-256 records include the original bytes. The scan does
+not decode binary resources or certify a Skill as safe.
 
 ## Share mode (V4)
 
@@ -230,6 +244,8 @@ veyrix2 global undo
   overlay instead.
 - An agent whose user folder is moved (`CLAUDE_CONFIG_DIR`, `PI_CODING_AGENT_DIR`, `OPENCODE_CONFIG_DIR`,
   `XDG_CONFIG_HOME`) is refused.
+- `global undo` reverses the most recent global apply under the same checks as `undo`. When that apply came
+  from `add`, `remove` or `instructions`, it also restores and commits the previous `global.json`.
 - `migrate` takes over the files v1 wrote that are unchanged, saves the v1 selection to `global.json` and
   retires `~/.agents/veyrix/` after a backup. It changes no Skill or instruction file; the next sync
   re-renders the instructions with the `veyrix2` header.
@@ -246,7 +262,19 @@ veyrix2 global undo
   `.claude/skills/`, `.zcode/skills/` and `.veyrix/`.
 - Protection level: anything Veyrix did not write, or a file changed since Veyrix wrote it, is a conflict.
   `work` stops before writing; `personal` backs it up to `~/.veyrix/backups/` and overwrites.
-- `undo` reverses the most recent apply when nothing changed since.
+- `undo` reverses the most recent apply when nothing changed since: it stops with `UNDO_STALE` and changes
+  nothing if the state, an owned file or an owned link differs from what that apply wrote. It restores only the
+  Veyrix block of `.git/info/exclude`; other lines stay. A project undo reverts files only; the saved selection
+  in the library stays, so the next sync applies it again.
+
+- One Veyrix write at a time per PC: every command that can write (and each write on the screens) holds
+  `~/.veyrix/lock`. Another run waits up to 30 seconds, then stops with `BUSY` naming the holder. A lock whose
+  process is gone is taken over. `status`, `detect`, `usage`, `scorecard`, `library list|outdated` and the
+  model runs of `eval` do not take it.
+- `--yes` after a preview: `sync --yes` and `global ... --yes` stop with `PLAN_CHANGED` (exit 2) and write
+  nothing when the plan differs from a preview of the same command shown in the last hour (the library
+  changed in between). Running `--yes` again applies the plan just shown. Without a recent preview, `--yes`
+  applies directly.
 
 Scripting commands (no screens): `veyrix2 apply`, `veyrix2 undo`, `veyrix2 detect` — see `veyrix2 --help`.
 Exit codes: `0` done or preview, `2` input or state error (JSON with `code` and `next_action`),

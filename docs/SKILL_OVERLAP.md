@@ -24,6 +24,12 @@
 
 역할이 다른 스킬은 함께 골라도 됩니다. 예: 방향 1개 + 점검 1개 + 다듬기 1개.
 
+모션의 이름만 찾을 때는 개별 선택형 `animation-vocabulary`를 씁니다. 예: “팝오버가 열릴 때 목표 크기를 살짝 넘었다가 돌아오는 효과” → `Pop in`. 구현·감사나 다른 모션 Skill의 필수 의존성이 아닙니다.
+
+**`improve-animations`는 개별 선택형입니다.** 처음에는 `find-animation-opportunities`의 발견·제안까지만 도입하고 계획 작성은 별도 검토 대상으로 남겼습니다. [검토한 MIT 원본](https://github.com/emilkowalski/skills/tree/f2a50de0df80919bea4a498af1c7d2b38bce5ebf/skills/improve-animations)은 개별 diff 리뷰와 달리 저장소 전체의 모션 토큰·접근성·일관성을 점검하고 `plans/` 또는 `animation-plans/`에 우선순위별 계획을 씁니다. `execute <plan>`은 예외적으로 별도 worktree의 서브에이전트에 수정을 위임하는 모드입니다. 감사 요청은 실행이나 위임 승인이 아닙니다.
+
+이 고정본의 [`PLAN-TEMPLATE.md`](https://github.com/emilkowalski/skills/blob/f2a50de0df80919bea4a498af1c7d2b38bce5ebf/skills/improve-animations/PLAN-TEMPLATE.md#L19-L35) 19·22·29·35행에는 중첩된 Markdown 코드 펜스 바로 앞에 `U+200B`가 있습니다. 파일 시작의 BOM이 아닙니다. 이 커밋을 고정해 등록할 때만 `--allow hidden-unicode`를 사용했습니다. 예외는 출처 기록에 남으며 저장소 전체 예외가 아닙니다. 다른 커밋으로 갱신할 때는 이전 허용 코드를 재사용하지 말고 새 파일을 다시 검토합니다.
+
 ## 충돌 규칙
 
 `catalog/conflicts.json`은 서로 반대되는 지시를 주는 조합을 기록합니다.
@@ -36,7 +42,13 @@
 | `superpowers-plan-execution-modes` | `executing-plans` | `subagent-driven-development` | 같은 계획에 현재 세션 실행과 태스크별 위임을 섞지 않습니다. 둘을 선택해도 배포는 막지 않습니다. |
 | `code-simplifier-pair` | `code-simplification` | `code-simplifier` | Addy의 절차는 Anthropic 에이전트를 바탕으로 합니다. 한 편집에는 하나만 씁니다. |
 | `completion-verification-criteria` | `engineering-quality` | `verification-before-completion` | 둘 다 완료 판정 기준을 정합니다. 프로젝트마다 하나를 고릅니다. |
-| `plain-code-vs-ponytail` | `plain-code` | `ponytail` | 둘 다 새 코드 작성 방식을 지시합니다. 하나를 주 구현 지침으로 정합니다. |
+
+아래 두 조합은 `catalog/conflicts.json`에 기록하지 않습니다. `mermaid-diagrams`와 `slide-design`은 `veyrix2 library add`로 등록한 Skill이라 큐레이션 카탈로그 규칙의 대상이 아닙니다. 고를 때 직접 확인합니다.
+
+- `documd-visuals`와 `mermaid-diagrams`: 같은 Markdown 도표에 서로 다른 문법을 요구합니다. 최종 뷰어에 맞춰 하나를 고릅니다.
+- `slide-design`과 `baoyu-slide-deck`: 전자는 발표자가 있는 슬라이드, 후자는 발표자 없이 읽는 이미지 덱에 맞춥니다.
+
+[문서·발표 Skill 선택표](DOCUMENT_SKILLS.md)에는 파일 형식별 선택 기준과 보류 사유가 있습니다.
 
 v1 CLI는 양쪽에서 하나 이상씩 선택되면 경고했습니다(배포는 막지 않음). `veyrix2`는 이 파일을 읽지 않으므로
 고를 때 이 표를 직접 확인합니다. `tools/check_catalog.py`는 규칙의 형식, 알려진 ID, 정렬, 양쪽이 겹치지 않음을 검사합니다.
@@ -60,11 +72,26 @@ v1의 묶음 add-on은 v2 키트로 옮기지 않았습니다. `veyrix2`에서�
 | 역할 | 스킬 | 메모 |
 | --- | --- | --- |
 | 일반 산문 다듬기 | `humanizer`, `writing-clearly-and-concisely` | 둘 다 Wikipedia의 AI 글 패턴을 근거로 씁니다. 하나만 고릅니다. |
+| 한국어 산문 윤문 | `humanizer-ko` | 번역투·이중 피동·종결어미를 다듬을 때 고릅니다. 같은 초안에 `humanizer`와 연달아 적용하지 않습니다. 기술 용어와 ‘검토 중’ 같은 확신 수준은 보존합니다. |
+| 한국어 문서 표기 일관성 | `style-guide` | 같은 대상을 가리키는 용어·종결어미·날짜 표기가 섞였는지 봅니다. 예를 들어 ‘사용자/유저’ 혼용은 검토하되, 권한이 다른 ‘관리자/운영자’는 합치지 않습니다. |
+| 완성된 보고서의 문맥 | `non-autoregressive-writing-pass` | 제목과 문단 첫 문장, 앞 문단의 끝과 다음 문단의 시작을 대조합니다. ‘오류 원인’ 아래에 관측값만 있다면 제목을 고치고, 확인되지 않은 원인을 지어내지 않습니다. |
 | 마케팅 문구 | `copywriting`, `copy-editing` | 새 문구 작성과 기존 문구 편집으로 나뉩니다. 함께 써도 됩니다. |
+| 한국어 출판 전 교정 | `grammar-checker` | 조사·맞춤법·띄어쓰기를 봅니다. 여러 표기가 모두 맞는데 하나로 통일할 일이면 `style-guide`를 고릅니다. |
+| 반복 발행하는 글의 문체 | `brand-voice` | 제공받은 샘플에서 다음 글에 재사용할 프로필을 만듭니다. 한 편 윤문은 `humanizer`로 충분합니다. `brandkit`의 `VOICE.md`를 이미 쓴다면 승인 없이 별도 프로필을 저장하지 않습니다. |
 | 쉬운 영어 문서 | `simple-english` | 영어 문서용입니다. 채팅 답변 형식에도 영향을 줍니다. |
 
 `copywriting`과 `copy-editing`도 AI 티 제거 규칙을 담습니다. 마케팅 문구에는 이 둘을 쓰고,
 일반 산문 다듬기 스킬을 같은 문서에 겹쳐 쓰지 않습니다.
+
+한국어 윤문을 비교하려면 두 Skill에 같은 원문을 **따로** 줍니다. 예: “FTS API의 수집 주기는 현재 30초로 설정되어져 있습니다. 운영팀은 15초로의 변경을 검토 중입니다.” `FTS API`·담당 팀·두 수치·검토 상태·합쇼체를 그대로 두고 어색한 피동만 자연스럽게 고치는지 봅니다. 이미 자연스러운 문장까지 많이 바꿨다고 가점을 주지 않습니다.
+
+## 코드 주석
+
+- **핵심 — 작성·정리:** `writing-code-comments`로 주석을 남길 이유가 있는지 판단합니다. 필요한 주석은 `comment-strategist`로 계약·제약을 어디까지 설명할지 정합니다. 기존 주석을 일괄 정리하는 요청이면 `awesome-code-cleanup`을 사용하되 코드 동작은 바꾸지 않습니다.
+- **핵심 — 문장:** 한국어 번역투는 `humanizer-ko`, 프로젝트 용어·문체 통일은 `style-guide`, 명확성과 간결성은 `writing-clearly-and-concisely`를 고릅니다. 윤문으로 조건·수치·식별자의 의미를 바꾸지 않습니다.
+- **최종 검증:** `comment-analyzer`로 변경된 주석을 실제 구현과 대조합니다. 틀리거나 근거가 없는 설명은 위치와 수정 제안만 보고합니다.
+
+역할 구분은 선택 기준입니다. 일곱 스킬을 자동으로 활성화하거나 순서대로 실행하지 않습니다.
 
 ## TypeUI 스타일 계열
 
@@ -103,12 +130,13 @@ TypeUI add-on 67개는 각각 스타일 하나의 짧은 DESIGN.md(약 1.5KB)를
 
 | 스킬 | 쓰는 시점 | 켜는 방법 |
 | --- | --- | --- |
-| `plain-code` | 구현 전 구조 선택 | `spring-maven` 키트(파일럿) |
-| `ponytail` | 세션 전체(말투 포함) | 사용자가 세션 모드로 켬 |
+| `ponytail` | 세션 전체(말투 포함) | `spring-maven` 키트, 또는 개별 선택 |
 | `code-simplification`, `code-simplifier` | 동작하는 코드 정리 | 개별 선택 |
 
-`plain-code`와 `ponytail`을 함께 고르면 구현 지침이 겹칩니다. 둘 중 하나를 주 지침으로 정합니다.
-두 조합 모두 `catalog/conflicts.json`에 규칙으로 기록되어 있습니다.
+2026-12-08에 로컬 파일럿 `plain-code`를 카탈로그에서 지우고 `spring-maven` 키트의 구현 지침을
+`ponytail`로 바꿨습니다. 파일럿 평가는 실행하지 않았습니다. 실제 프로젝트에서 과설계가 반복되어 사용자가
+결정했습니다. `ponytail`의 "기존 구조를 유지한다"는 문장은 전역 기준의 Simplicity 규칙("기존 복잡도를
+따라 하지 않는다")이 우선합니다. 두 정리 스킬 조합은 `catalog/conflicts.json`에 규칙으로 기록되어 있습니다.
 
 리뷰 계열(`engineering-quality`의 change-review, `requesting-code-review`, `receiving-code-review`,
 `ponytail-review`, `security-review`)과 `test-driven-development`/`regression-proof`는 쓰는 시점과

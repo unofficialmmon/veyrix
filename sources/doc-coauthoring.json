@@ -1,0 +1,16 @@
+{
+  "schema": 1,
+  "id": "doc-coauthoring",
+  "repository": "https://github.com/anthropics/skills.git",
+  "ref": "c82f95bc9d46711013adb11f692bcd915f559ce0",
+  "commit": "c82f95bc9d46711013adb11f692bcd915f559ce0",
+  "path": "skills/doc-coauthoring",
+  "license": null,
+  "licenseFile": null,
+  "files": {
+    "SKILL.md": "2e47d78846faeea4a56e9809c52700087a15a2155a3f293a3efbaded81398ef4"
+  },
+  "capabilities": [],
+  "allowed": [],
+  "added": "2026-12-05T08:58:56.413Z"
+}

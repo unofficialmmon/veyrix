@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "id": "expo-overview",
+  "repository": "https://github.com/expo/skills.git",
+  "ref": "1223b9b2e3e2081f6728369472601990515d9c58",
+  "commit": "1223b9b2e3e2081f6728369472601990515d9c58",
+  "path": "plugins/expo/skills/expo-overview",
+  "license": "MIT",
+  "licenseFile": "LICENSE.source.txt",
+  "files": {
+    "LICENSE.source.txt": "49c5f9c7097c9a940ff663a54c27a4c60e379df6cc2b3052df0d37a09a85df93",
+    "SKILL.md": "514d4f8df9187d94b3d68545397a0b51a8ef2bdec7d23ae3b051aa52ad32125b",
+    "agents/openai.yaml": "a488fa6e5659f702b5e27d4bcc1ab601cc64c0fc001404d64fcdef1627f81494",
+    "references/launch-without-dev-menu.md": "77108a76b757756c96a3457c4fcba41254243e50822fa755a50f910f3d67bbc5"
+  },
+  "capabilities": [],
+  "allowed": [],
+  "added": "2026-12-07T16:32:20.937Z"
+}

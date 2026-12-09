@@ -1,6 +1,6 @@
-import { existsSync, readFileSync, statSync } from "node:fs";
+import { lstatSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { listFiles } from "./fsutil.js";
+import { decodeSkillText, listFiles } from "./fsutil.js";
 import { SKILL_ID } from "./library.js";
 import { frontmatterField, splitFrontmatter } from "./frontmatter.js";
 
@@ -26,7 +26,7 @@ export interface ScanResult {
 }
 
 const SCRIPT_EXT = /\.(sh|bash|zsh|ps1|bat|cmd|py|js|mjs|cjs|ts|rb|pl)$/i;
-const HIDDEN = /[​-‍⁠﻿‪-‮⁦-⁩]/;
+const HIDDEN = /[\u200B-\u200D\u2060\uFEFF\p{Bidi_Control}]/u;
 const PIPE_TO_SHELL = /(curl|wget|iwr|Invoke-WebRequest)[^\n|]*\|\s*(sudo\s+)?(sh|bash|zsh|iex|python3?|node)\b/i;
 const DESTRUCTIVE = /\brm\s+-[a-z]*r[a-z]*f?\s+(\/|~|\$HOME)(\s|$)|\bmkfs\b|\bdd\s+if=.+of=\/dev\//i;
 const DECODE_EXEC = /base64\s+(-d|--decode)[^\n|]*\|\s*(sh|bash)|\beval\s*\(\s*(atob|Buffer\.from)/i;
@@ -38,7 +38,7 @@ function isText(buf: Buffer): boolean {
 }
 
 /** Static scan of a Skill folder before it enters the library. Passing is not a safety proof. */
-export function scanSkill(dir: string, id: string): ScanResult {
+export function scanSkill(dir: string, id: string, files = listFiles(dir)): ScanResult {
   const findings: Finding[] = [];
   const caps = new Set<Capability>();
   const add = (f: Finding) => findings.push(f);
@@ -47,10 +47,10 @@ export function scanSkill(dir: string, id: string): ScanResult {
   let name: string | null = null;
   let description = "";
   let bodyLines = 0;
-  if (!existsSync(skillMd)) {
+  if (!files.includes("SKILL.md") || !lstatSync(skillMd).isFile()) {
     add({ code: "missing-skill-md", severity: "block", path: "SKILL.md", detail: "폴더에 SKILL.md가 없습니다." });
   } else {
-    const text = readFileSync(skillMd, "utf8");
+    const text = decodeSkillText(readFileSync(skillMd));
     const fm = splitFrontmatter(text);
     if (!fm) add({ code: "no-frontmatter", severity: "block", path: "SKILL.md", detail: "SKILL.md에 YAML frontmatter가 없습니다." });
     else {
@@ -73,15 +73,15 @@ export function scanSkill(dir: string, id: string): ScanResult {
     }
   }
 
-  for (const rel of listFiles(dir)) {
+  for (const rel of files) {
     const full = join(dir, ...rel.split("/"));
-    const st = statSync(full);
+    const st = lstatSync(full);
     if (!st.isFile()) { add({ code: "link", severity: "block", path: rel, detail: "Skill 안의 링크는 받지 않습니다." }); continue; }
     const buf = readFileSync(full);
     const script = SCRIPT_EXT.test(rel) || (st.mode & 0o111) !== 0;
     if (script) caps.add("scripts");
     if (!isText(buf)) { caps.add("binary"); if (buf.length > 5_000_000) add({ code: "large-binary", severity: "warn", path: rel, detail: `${Math.round(buf.length / 1e6)} MB 바이너리 파일입니다.` }); continue; }
-    const lines = buf.toString("utf8").split("\n");
+    const lines = decodeSkillText(buf).split("\n");
     lines.forEach((text, i) => {
       const line = i + 1;
       if (HIDDEN.test(text)) add({ code: "hidden-unicode", severity: "block", path: rel, line, detail: "보이지 않거나 글자 방향을 바꾸는 문자는 지시를 숨길 수 있습니다." });

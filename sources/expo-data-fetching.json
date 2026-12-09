@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "id": "expo-data-fetching",
+  "repository": "https://github.com/expo/skills.git",
+  "ref": "1223b9b2e3e2081f6728369472601990515d9c58",
+  "commit": "1223b9b2e3e2081f6728369472601990515d9c58",
+  "path": "plugins/expo/skills/expo-data-fetching",
+  "license": "MIT",
+  "licenseFile": "LICENSE.source.txt",
+  "files": {
+    "LICENSE.source.txt": "49c5f9c7097c9a940ff663a54c27a4c60e379df6cc2b3052df0d37a09a85df93",
+    "SKILL.md": "868f06c0254081ceb3bd74e42a4dd7ab8d75cb49e2f708ef31d5b14acce2c624",
+    "agents/openai.yaml": "50254d420a1db8e631ee24aaf8463708a525049059ac391b0d219dce8ce82e0a",
+    "references/expo-router-loaders.md": "3e07880ea5c97a7260c8cdf63cf6160ec46704e17a43a217cf5ef5c02a8d846b",
+    "references/offline-and-cancellation.md": "750f7f25acc4e6143a6ff4daacffbcd5daf64370540a75e7b3a4f3b4b1aa462c"
+  },
+  "capabilities": [
+    "network"
+  ],
+  "allowed": [],
+  "added": "2026-12-07T16:32:23.684Z"
+}

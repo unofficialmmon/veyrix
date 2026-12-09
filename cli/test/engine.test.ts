@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { existsSync, mkdirSync, readFileSync, readlinkSync, readdirSync, renameSync, symlinkSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, readlinkSync, readdirSync, renameSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, it } from "node:test";
 import { apply, undo } from "../src/apply.js";
@@ -195,6 +195,32 @@ describe("undo", () => {
     apply(plan(input({ skills: ["spring-boot"] })));
     write(join(sb.project, ".veyrix/state.json"), readFileSync(join(sb.project, ".veyrix/state.json"), "utf8").replace('"work"', '"personal"'));
     assert.throws(() => undo(sb.project), /마지막 적용 뒤에 프로젝트가 바뀌었습니다/);
+  });
+
+  it("refuses and deletes nothing when a deployed file was edited after the apply", () => {
+    apply(plan(input()));
+    const edited = join(sb.project, ".agents/skills/spring-boot/SKILL.md");
+    write(edited, "user edit\n");
+    const before = inventory(sb.project);
+    assert.throws(() => undo(sb.project), (e: Error & { code?: string }) => e.code === "UNDO_STALE" && /\.agents\/skills\/spring-boot\/SKILL\.md/.test(e.message));
+    assert.deepEqual(inventory(sb.project), before, "nothing changed");
+  });
+
+  it("refuses when an owned link was replaced after the apply", () => {
+    apply(plan(input()));
+    const link = join(sb.project, ".claude/skills/java-style");
+    rmSync(link);
+    write(join(link, "SKILL.md"), "my own copy\n");
+    assert.throws(() => undo(sb.project), (e: Error & { code?: string }) => e.code === "UNDO_STALE" && /\.claude\/skills\/java-style/.test(e.message));
+    assert.equal(readFileSync(join(link, "SKILL.md"), "utf8"), "my own copy\n");
+  });
+
+  it("restores only the Veyrix block of .git/info/exclude and keeps lines the user added since", () => {
+    apply(plan(input()));
+    write(join(sb.project, ".git", "info", "exclude"), excludeText() + "/my-local-secret.env\n");
+    assert.equal(undo(sb.project).undone, true);
+    assert.match(excludeText(), /^\/my-local-secret\.env$/m);
+    assert.equal(excludeText().includes(BEGIN), false);
   });
 
   it("keeps backups under VEYRIX_HOME, not in the project", () => {

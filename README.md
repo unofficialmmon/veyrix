@@ -134,7 +134,7 @@ carry limitations that the review screen prints before you apply.
   [docs/WORPSENSE_DESIGN_SKILLS.md](docs/WORPSENSE_DESIGN_SKILLS.md),
   [docs/FREE_DESIGN_RESEARCH_SKILLS.md](docs/FREE_DESIGN_RESEARCH_SKILLS.md),
   [docs/EXTERNAL_TOOLS.md](docs/EXTERNAL_TOOLS.md)
-- Quality and evaluation: [docs/QUALITY.md](docs/QUALITY.md), [docs/PLAIN_CODE_PILOT.md](docs/PLAIN_CODE_PILOT.md),
+- Quality and evaluation: [docs/QUALITY.md](docs/QUALITY.md),
   [evals/README.md](evals/README.md)
 - Global scope research: [docs/GLOBAL_SCOPE_PLAN.md](docs/GLOBAL_SCOPE_PLAN.md),
   [docs/GLOBAL_SCOPE_P0.md](docs/GLOBAL_SCOPE_P0.md)

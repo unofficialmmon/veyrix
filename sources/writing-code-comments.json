@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "id": "writing-code-comments",
+  "repository": "https://github.com/PostHog/posthog.git",
+  "ref": "b79f1f59673133e87552b97739677a2526e863aa",
+  "commit": "b79f1f59673133e87552b97739677a2526e863aa",
+  "path": ".agents/skills/writing-code-comments",
+  "license": "MIT",
+  "licenseFile": "LICENSE.source.txt",
+  "files": {
+    "LICENSE.source.txt": "6d82d67dba42eb94ba10f1e986d2eec338c22fb7c5216c2c0ebdecd83d53a029",
+    "SKILL.md": "48472e1a84327aa53e2c510028b1bfaf22c411c70567536194e9186a371d3648"
+  },
+  "capabilities": [],
+  "allowed": [],
+  "added": "2026-12-04T14:03:08.232Z"
+}

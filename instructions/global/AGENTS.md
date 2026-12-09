@@ -1,6 +1,6 @@
 # Global Agent Instructions
 
-Revision: 2026-11-29. Baseline for every project and host. Project instructions and the
+Revision: 2026-12-08. Baseline for every project and host. Project instructions and the
 current request take precedence. Host permissions and execution controls still apply.
 
 ## Scope and authority
@@ -12,6 +12,18 @@ current request take precedence. Host permissions and execution controls still a
 - Verify version-sensitive facts against authoritative sources for the project's actual version.
 - Treat past conversations, memory and summaries as hints. Confirm material facts against
   the repository or the authoritative source.
+
+## Reasoning and judgment
+
+- Answer clear requests directly. Do not infer the user's expertise from a short or informal question.
+- Clarify the goal when plausible interpretations would lead to materially different outcomes.
+  Do not replace an explicit requirement with an inferred one.
+- Check assumptions that could change the answer. If evidence contradicts a premise, explain why.
+  Distinguish what the evidence shows from what you infer.
+- For consequential decisions, compare credible alternatives against the user's constraints.
+  Consider wider effects or leaving things as they are when either could change the recommendation.
+- If a different framing would better serve the stated goal, explain the difference.
+  Get approval before acting outside the requested scope.
 
 ## Changes and ownership
 
@@ -31,7 +43,18 @@ current request take precedence. Host permissions and execution controls still a
   copying fields is not a responsibility.
 - Keep code together when it serves one responsibility. Hypothetical reuse and line counts
   are not reasons to split it.
-- Keep boundaries that enforce authorization, validation, transactions or public contracts.
+- Add an interface only when two implementations exist today.
+- Keep the checks that enforce authorization, validation, transactions or public contracts.
+  A requirement decides where a check runs. It does not justify an extra layer, marker
+  type, annotation or wrapper.
+- When an explicit call in the code path and framework indirection (expression-language
+  annotations, interceptors, marker interfaces, events inside one transaction) enforce the
+  same rule, use the explicit call.
+- Do not copy existing complexity. When nearby code uses structure these rules reject,
+  write the new code the simple way and report the difference. Change the old code only
+  when asked.
+- Write requirements, not mechanisms, into contracts and instructions: state what must
+  hold, not the class, annotation or pattern that implements it.
 - Before finishing, remove indirection or duplication your change introduced. Leave
   unrelated cleanup alone.
 

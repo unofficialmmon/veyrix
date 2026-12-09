@@ -3,26 +3,24 @@
   "id": "jetpack-compose-performance",
   "repository": "https://github.com/android/skills",
   "ref": null,
-  "commit": "7f7b21730a605d112ca9f79b6e40105ce7b670ee",
+  "commit": "3b5552aefa4cdf0fe5996a002ff4dea7f0e14fe9",
   "path": "jetpack-compose/jetpack-compose-performance",
   "license": "Apache-2.0",
   "licenseFile": "LICENSE.source.txt",
   "files": {
     "LICENSE.source.txt": "58d1e17ffe5109a7ae296caafcadfdbe6a7d176f0bc4ab01e12a689b0499d8bd",
-    "SKILL.md": "65d71d1b946670fb80af4c6b9d302a469eaa344b9543ada39d007164e8cbf0d0",
+    "SKILL.md": "ee512f95f861c9c9672b06fcc8231486cef77f020738177c7368ad86e1fed78c",
     "references/android/develop/ui/compose/custom-modifiers.md": "b4ede8f37dc56c54f3621a5ad21f91a649450a9854bc1bacc1a24eb65fe31b38",
     "references/android/develop/ui/compose/performance/backwards-write.md": "e9b5b1afa36dca37f9548a8d706cc8474b3f03e61bc77037dfa6ab7b1a2169b7",
-    "references/android/develop/ui/compose/performance/stability/strongskipping.md": "2b9a119e62a7ca476cc0321db268141ce543510e76a44d71aaf81d6e71cc0b89",
+    "references/android/develop/ui/compose/performance/stability/strongskipping.md": "d27b901373f1970b024f2ead35778f93d7f1759ccd76b6e100edf746c50d889a",
     "references/animation.md": "fe21a3bc55b85b807e3655f427f00e3898a7a0da0590a9fe2825a20d43e440fe",
     "references/effects-and-threading.md": "4a612526c8e9d28d26fb51b1d942d1b34a1fa2316dfe43d2869206dda49bbfa3",
     "references/graphics-performance.md": "3dc5881c2fb8eb4bcbf59b410008d995321a5fd2583e98194ee42407bdb7d266",
     "references/layouts.md": "619da0bd169a2a2c1b7e99868ab358a3be8c06f25f2bef0dd15353670ce12c06",
     "references/lazy-layouts.md": "68a0a4f43d311e4d57238ce745d0de775b1948748ab462608d5cbfe8f07b9bfe",
-    "references/state-and-stability.md": "6f6fc25867fcec92ddfc635f78e79c42e3a205df718f32159042e57c68edc2e5"
+    "references/state-and-stability.md": "12acd82b5c1d31672e829ee30652f013b15715fbf1a46ffb29234d0d2b5e56d9"
   },
   "capabilities": [],
   "allowed": [],
-  "added": "v1-catalog",
-  "updatable": true,
-  "origin": "v1-catalog:external"
+  "added": "2026-12-08T20:18:49.920Z"
 }

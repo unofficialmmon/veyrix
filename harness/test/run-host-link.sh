@@ -7,7 +7,7 @@ R=$(mktemp -d /tmp/vh-host-link-XXXXXXXX); echo "Disposable host-link probe: $R"
 mkdir -p "$R"/{bin,home,logs,link/{tools,node_modules},project/{.veyrix-harness,test}}
 for t in node claude codex opencode; do cp -L "$(command -v "$t")" "$R/bin/$t"; done
 P=$(dirname "$(realpath "$(command -v pi)")")/../..; cp -R "$P" "$R/pi-pkg"
-(cd "$R"; printf '%s  %s\n' 4c00839cf46beb2b38ec310105f2d538f7f9321fe46c636299b74bcab94626b1 bin/claude a2a05dafaa1acb002a45eaec0a462de5b13694fcfcd7bc43305f14781ce7be14 bin/codex a233de331f4438336e604d8e006fdab18e5911c4ece16de8e502eb61394c3586 bin/opencode e79626f2dd6f94aa45d30f3fa63cd84319a6eefcd150b353cfaf274366926774 pi-pkg/dist/bundle/cli.js | sha256sum -c --quiet)
+(cd "$R"; printf '%s  %s\n' cbb5466c580f0d0dbff671571eba215867736d43af8e7b894446fd4393aac5b4 bin/claude ad83b94c093f0cdd8176a6bc8005a461bdf23a759863e157d40f562b8a9d664d bin/codex a233de331f4438336e604d8e006fdab18e5911c4ece16de8e502eb61394c3586 bin/opencode e79626f2dd6f94aa45d30f3fa63cd84319a6eefcd150b353cfaf274366926774 pi-pkg/dist/bundle/cli.js | sha256sum -c --quiet)
 cp -R dist package.json "$R/link/"; cp -R node_modules/{ajv,fast-deep-equal,fast-uri,json-schema-traverse,require-from-string} "$R/link/node_modules/"
 cp tools/host-link.mjs "$R/link/tools"; cp test/host-link-{clients,protocol}.integration.py "$R/"; cp examples/verifier-config.json "$R/project/.veyrix-harness/config.json"; touch "$R/project/test/unit.test.mjs"
 env -i R="$R" PATH="$R/bin:/usr/sbin:/usr/bin:/bin" unshare -Urmpnf --mount-proc bash -s <<'NS'

@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "id": "awesome-code-cleanup",
+  "repository": "https://github.com/khasky/awesome-agent-skills.git",
+  "ref": "994683b40803a74bbc7791f1cd6c8ae342a523ce",
+  "commit": "994683b40803a74bbc7791f1cd6c8ae342a523ce",
+  "path": "skills/awesome-code-cleanup",
+  "license": "MIT",
+  "licenseFile": "LICENSE.source.txt",
+  "files": {
+    "LICENSE.source.txt": "e9cf09486af0e8966d6ad3c1e886177cfbe69e735ade0c25021d70d40ac94e0b",
+    "SKILL.md": "878939fabd299e0dbb9cfdad9093e626b7f41454378e1792701a0b14b0da0acc",
+    "evals/eval_queries.json": "b47b068c529ac7a23837881e6e86729f0188dcb02ebc6eb51df5b22ffcc958e0"
+  },
+  "capabilities": [],
+  "allowed": [],
+  "added": "2026-12-04T14:03:06.869Z"
+}

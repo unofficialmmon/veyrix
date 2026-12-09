@@ -62,12 +62,49 @@ class FixtureCase(unittest.TestCase):
 class RealCatalogTests(unittest.TestCase):
     def test_real_catalog_integrity_and_migration(self):
         out = checker.check(REPO)
-        self.assertEqual(out['skills'], 220)
-        self.assertEqual(out['registered'], 6)
+        self.assertEqual(out['skills'], 228)
+        # `veyrix2 library add` registers Skills on main without a PR, so the registered total is derived
+        # from the tree instead of pinned: every folder outside the curated catalog is registered, and
+        # every source record names a Skill folder.
+        folders = {p.name for p in (REPO / 'skills').iterdir() if p.is_dir()}
+        curated = set(read_json(REPO / 'catalog/skills.json')['skills']) | set(read_json(REPO / 'catalog/additions.json')['skills'])
+        self.assertEqual(out['registered'], len(folders - curated))
+        self.assertEqual(sorted({p.stem for p in (REPO / 'sources').glob('*.json')} - folders), [], 'source record without a Skill folder')
         self.assertEqual(out['migration'], {'KEEP': 43, 'DEFER': 3, 'EXCLUDE': 49})
-        self.assertEqual(out['conflicts'], 7)
+        self.assertEqual(out['conflicts'], 6)
         self.assertEqual(out['instructions'], 1)
         self.assertEqual(out['host_runtime'], 'NOT_RUN')
+
+    def test_writing_skills_are_individually_selectable(self):
+        global_skills = read_json(REPO / 'global.json')['skills']
+        kit_skills = {skill for kit in (REPO / 'kits').glob('*.json')
+                      for skill in read_json(kit)['skills']}
+        for name in ('style-guide', 'non-autoregressive-writing-pass', 'grammar-checker', 'brand-voice',
+                     'humanizer-ko', 'writing-clearly-and-concisely', 'writing-code-comments',
+                     'comment-strategist', 'awesome-code-cleanup', 'comment-analyzer'):
+            with self.subTest(name=name):
+                record = read_json(REPO / 'sources' / f'{name}.json')
+                self.assertEqual(record['id'], name)
+                self.assertNotIn(name, global_skills)
+                self.assertNotIn(name, kit_skills)
+
+    def test_comment_analyzer_preserves_agent_as_reference_only(self):
+        record = read_json(REPO / 'sources/comment-analyzer.json')
+        self.assertFalse(record['updatable'])
+        self.assertEqual(record['origin'], 'v1-catalog:external-wrapped')
+        self.assertEqual(set(record['files']), {'SKILL.md', 'UPSTREAM_AGENT.md', 'LICENSE.source.txt'})
+        for path, sha in record['files'].items():
+            self.assertEqual(hashlib.sha256((REPO / 'skills/comment-analyzer' / path).read_bytes()).hexdigest(), sha)
+
+    def test_humanizer_ko_is_a_runtime_only_snapshot(self):
+        record = read_json(REPO / 'sources/humanizer-ko.json')
+        self.assertFalse(record['updatable'])  # a whole-repository update would import plugins and scripts
+        self.assertEqual(set(record['files']), {
+            'LICENSE.source.txt', 'SKILL.md', 'agents/openai.yaml',
+            'references/academic-papers.md', 'references/spoken-scripts.md',
+        })
+        for path, sha in record['files'].items():
+            self.assertEqual(hashlib.sha256((REPO / 'skills/humanizer-ko' / path).read_bytes()).hexdigest(), sha)
 
     def test_byte_count_covers_every_snapshot(self):
         actual = sum(p.stat().st_size for p in (REPO / 'skills').rglob('*') if p.is_file())
@@ -99,14 +136,6 @@ class RealCatalogTests(unittest.TestCase):
         for name, entry in entries().items():
             if entry['status'] == 'conditional':
                 self.assertTrue(entry['limitations'], name)
-
-    def test_plain_code_is_local_with_limitations(self):
-        entry = read_json(REPO / 'catalog/additions.json')['skills']['plain-code']
-        self.assertEqual(entry['origin']['repository'], 'unofficialmmon/veyrix')
-        self.assertNotIn('upstream', entry)
-        self.assertEqual((entry['status'], entry['host_runtime']), ('available', 'NOT_RUN'))
-        self.assertTrue(entry['limitations'])
-        self.assertEqual(set(entry['files_git_blob']), {'LICENSE', 'SKILL.md'})
 
 
 class MigrationLedgerTests(FixtureCase):
@@ -183,15 +212,16 @@ class SnapshotIntegrityTests(FixtureCase):
         self.assert_code('SYMLINK')
 
     def test_frontmatter_name_must_match_folder(self):
-        path = self.root / 'skills/plain-code/SKILL.md'
-        data = path.read_bytes().replace(b'name: plain-code', b'name: other-name', 1)
+        path = self.root / 'skills/regression-proof/SKILL.md'
+        data = path.read_bytes().replace(b'name: regression-proof', b'name: other-name', 1)
         path.write_bytes(data)
         additions = read_json(self.root / 'catalog/additions.json')
-        additions['skills']['plain-code']['files_git_blob']['SKILL.md'] = git_blob(data)
+        additions['skills']['regression-proof']['files_git_blob']['SKILL.md'] = git_blob(data)
         write(self.root, 'catalog/additions.json', encoded(additions))
         self.assert_code('FRONTMATTER')
 
     def test_upstream_trees_reconstruct_from_recorded_blobs(self):
+        updated = checker.updated_ids(REPO)  # replaced by `veyrix2 library update`; sources/<id>.json owns the files
         for name, entry in read_json(REPO / 'catalog/additions.json')['skills'].items():
             intake = entry.get('intake')
             if not intake:
@@ -199,9 +229,11 @@ class SnapshotIntegrityTests(FixtureCase):
             with self.subTest(skill=name):
                 checker.check_intake(name, entry)
                 self.assertEqual(checker.upstream_tree_hash(intake['upstream_files']), intake['upstream_tree'])
-                for item in intake['upstream_files'].values():
-                    data = (REPO / entry['path'] / item['path']).read_bytes()
-                    self.assertEqual(checker.git_blob(data), item['git_blob'])
+                # Only the folder bytes move to sources/<id>.json after an update; the reviewed intake record still holds.
+                if name not in updated:
+                    for item in intake['upstream_files'].values():
+                        data = (REPO / entry['path'] / item['path']).read_bytes()
+                        self.assertEqual(checker.git_blob(data), item['git_blob'])
                 if intake['kind'] == 'wrapped':
                     self.assertEqual(intake['upstream_files']['SKILL.md']['path'], 'UPSTREAM_SKILL.md')
                     self.assertEqual(entry['upstream']['sourceType'], 'external-wrapped')
@@ -348,3 +380,78 @@ class RegisteredSkillTests(FixtureCase):
         summary['skills']['fresh-skill'] = {'behavior': 'IMPROVED', 'evidence': 'evals/results/x.json'}
         write(self.root, 'evals/results/summary.json', json.dumps(summary))
         self.assertEqual(checker.check(self.root)['result'], 'PASS')
+
+
+class UpdatedCatalogSkillTests(FixtureCase):
+    """`veyrix2 library update` replaces a preserved curated snapshot: sources/<id>.json then owns its files."""
+
+    def update(self, name, files, commit='b' * 40, drop_quality=True):
+        folder = self.root / 'skills' / name
+        shutil.rmtree(folder)
+        for rel, text in files.items():
+            write(self.root, f'skills/{name}/{rel}', text)
+        record = read_json(self.root / 'sources' / f'{name}.json')
+        record.update({'commit': commit, 'added': '2026-12-08T00:00:00Z',
+                       'files': {rel: hashlib.sha256(text.encode()).hexdigest() for rel, text in files.items()}})
+        record.pop('updatable', None)
+        record.pop('origin', None)
+        write(self.root, f'sources/{name}.json', json.dumps(record))
+        if drop_quality:
+            quality = read_json(self.root / 'catalog/quality.json')
+            del quality['skills'][name]
+            write(self.root, 'catalog/quality.json', encoded(quality))
+
+    def candidate(self):
+        """A preserved external snapshot that has not been updated yet, so the cases hold on any library state."""
+        quality = read_json(self.root / 'catalog/quality.json')['skills']
+        catalog = read_json(self.root / 'catalog/skills.json')['skills']
+        return next(n for n, e in sorted(catalog.items())
+                    if e.get('upstream', {}).get('sourceType') == 'external' and not e.get('adapted_files')
+                    and read_json(self.root / 'sources' / f'{n}.json')['commit'] == e['upstream']['revision']
+                    and n in quality)
+
+    def files(self, name):
+        return {'SKILL.md': f'---\nname: {name}\ndescription: Updated upstream Skill.\n---\nNew body\n',
+                'LICENSE.source.txt': 'MIT License\n'}
+
+    def test_updated_external_snapshot_passes_against_its_source_record(self):
+        before = checker.check(self.root)
+        name = self.candidate()
+        self.update(name, self.files(name))
+        result = checker.check(self.root)
+        self.assertEqual(result['result'], 'PASS')
+        self.assertEqual(result['updated'], before['updated'] + 1)
+        self.assertEqual(result['skills'], before['skills'], 'the reviewed catalog entry stays')
+        self.assertNotIn(name, checker.compute_quality(self.root)['skills'])
+
+    def test_edited_file_after_update_fails(self):
+        name = self.candidate()
+        self.update(name, self.files(name))
+        write(self.root, f'skills/{name}/SKILL.md', f'---\nname: {name}\ndescription: edited\n---\n')
+        self.assert_code('HASH', f'{name}/SKILL.md')
+
+    def test_update_that_keeps_the_quality_entry_is_stale(self):
+        name = self.candidate()
+        self.update(name, self.files(name), drop_quality=False)
+        self.assert_code('QUALITY')
+
+    def test_updated_addition_counts_its_files_once(self):
+        """An addition replaced by `veyrix2 library update` counts its current files, not also its reviewed baseline."""
+        quality = read_json(self.root / 'catalog/quality.json')['skills']
+        additions = read_json(self.root / 'catalog/additions.json')['skills']
+        name = next(n for n, e in sorted(additions.items())
+                    if (e.get('intake') or {}).get('kind') == 'preserved' and not e.get('adapted_files')
+                    and read_json(self.root / 'sources' / f'{n}.json')['commit'] == checker.catalog_pin(e)
+                    and n in quality)
+        self.update(name, self.files(name))
+        result = checker.check(self.root)
+        files = [p for p in (self.root / 'skills').rglob('*') if p.is_file()]
+        self.assertEqual(result['files'], len(files))
+        self.assertEqual(result['bytes'], sum(p.stat().st_size for p in files))
+
+    def test_adapted_or_wrapped_snapshot_cannot_be_replaced_from_upstream(self):
+        for name in ('java-style', 'impeccable'):
+            with self.subTest(name=name):
+                self.setUp()
+                self.update(name, self.files(name))
+                self.assert_code('UPDATED', name)

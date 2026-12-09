@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "id": "humanizer-ko",
+  "repository": "https://github.com/IsaacEryn/humanizer-ko",
+  "ref": null,
+  "commit": "e038289e6b16ca271170a48410276c7534e0bcd8",
+  "path": "",
+  "license": "MIT",
+  "licenseFile": "LICENSE.source.txt",
+  "files": {
+    "LICENSE.source.txt": "6a209752bbd7526ef40a062248ad6d6565683f77eb84cf1c81c70da1580a2f0d",
+    "SKILL.md": "8bbb49cd48ac7788a3991421f12d1c0837e9d43a2045a63117b3c71dfc31d02d",
+    "agents/openai.yaml": "749dcb94751039b5e5c1d4e39a9e766bb17348045eb28c4cda46625a30d348e2",
+    "references/academic-papers.md": "e8ff1469ca259e6121e21ad7d766d10aeb682024db285cd522cc65698f6c771f",
+    "references/spoken-scripts.md": "7648e44957b99f8ff94bf94360bf35a3b732adf16b939c38c360ad9455723ab6"
+  },
+  "capabilities": [],
+  "allowed": [],
+  "added": "v1-catalog",
+  "updatable": false,
+  "origin": "v1-catalog:single-file"
+}

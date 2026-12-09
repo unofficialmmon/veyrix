@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "id": "documentation",
+  "repository": "https://github.com/mcollina/skills.git",
+  "ref": "c75d70dbfbe991d8cec42aeda0b64ff14fbb9ac7",
+  "commit": "c75d70dbfbe991d8cec42aeda0b64ff14fbb9ac7",
+  "path": "skills/documentation",
+  "license": "MIT",
+  "licenseFile": "LICENSE.source.txt",
+  "files": {
+    "LICENSE.source.txt": "55b21f8286eae11ad53f43c3e3ae5bc2797efbfda786087fb547b9a54655947e",
+    "SKILL.md": "5c5a5a169459a5be92966c41e6128cc537990d647a495a7755ba72b10bc833ca",
+    "tile.json": "b4378f41ca1099220c69ff4b6249ced5f688a184ed868e0f05832589c6e7026c"
+  },
+  "capabilities": [],
+  "allowed": [],
+  "added": "2026-12-05T09:22:33.996Z"
+}

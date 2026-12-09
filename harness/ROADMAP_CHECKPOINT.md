@@ -24,7 +24,7 @@
 |---|---|---|
 |Pi 1.4.0 전용 TUI/RPC 소스 수정|guarded native callback, immutable task/profile/lease, scope/보호 경로 확인. 프로필 drift·중단 후 진입 거부 (`local-policy`, 실제 Pi suite)|임의 Pi extension·우회 실행·사용자 전체 HOME 격리|
 |승인된 Gate 검증|project trust/requiredControls를 dispatch 전 재검사. 부족한 요구는 `REQUIRED_CONTROLS_UNSUPPORTED`. Docker는 별도 rootless endpoint·고정 image + captured bytes, 부모 사망 시 보류|preview=승인, 모델 통신도 network-none, 운영 서비스/청구 강제|
-|Claude Code 2.1.331 / Codex CLI 0.145.0 후보 편집|각각 별도 RG-01 사본에서 실제 도구로 편집 → Pi 반영 → 같은 Gate red/green. 응답 유실·오답 후보도 별도 시험. 재검토 (원본 보관: `evidence/editor-recheck-36gqd0n8/RESULTS.md`)|원본 쓰기 권한 없음. 고정된 한 파일과 합성 provider; 일반 프로젝트 자동 편집·효용·모델 실력 미입증|
+|Claude Code 2.1.331 / Codex CLI 0.145.0 후보 편집|각각 별도 RG-01 사본에서 실제 도구로 편집 → Pi 반영 → 같은 Gate red/green. 응답 유실·오답 후보도 별도 시험. 재검토 (원본 보관: `evidence/editor-recheck-36gqd0n8/RESULTS.md`). 2026-12-09: Claude Code 2.1.339, Codex CLI 0.172.0 재검증 통과 ([재검증](evidence/editor-recheck-20261209/RESULTS.md))|원본 쓰기 권한 없음. 고정된 한 파일과 합성 provider; 일반 프로젝트 자동 편집·효용·모델 실력 미입증|
 |OpenCode v2.0.23 CLI 후보 편집|한 파일 사본만 쓰기 가능한 시험 환경·결정적 provider. host 실패 후 일부 변경은 채택하지 않음. 따로 고정한 후보 지문·기준 파일이 다르면 반영 검토 거부|원본 직접 편집·임의 OpenCode 프로필 통제·독립 모델 효용|
 |OpenCode v2.0.23 CLI 의견|[고정 시험 조건](SECOND_HOST.md)에서 원본 없는 합성 packet, loopback provider, advertised tools 0. `approved:true` 응답은 `review-suggestion`이 거부|실사용 사용자 프로필에 대한 제약, 의견의 근거·품질 인증, 실행 권한|
 |독립 reader / workflow|개인 파일/예상 pin/버전/관계 및 기존 기록만 점검. 새 model tool/args/approve/skip 없음|수신자 신원, 효과 부재, 현재 산출물 재검증|

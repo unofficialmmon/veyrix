@@ -32,7 +32,7 @@ Veyrix 2 (`cli/`, TypeScript, binary `veyrix2`). The Python v1 CLI was removed o
 - PC writes: `~/.veyrix/machine.json`, `~/.veyrix/backups/`, and a managed library clone
   `~/.veyrix/repo`. In a managed library Veyrix commits `projects/*.json` (and `skills/`, `sources/` via
   `library add/update`; `evals/results/` and the behavior fields of `catalog/quality.json` via
-  `eval`), pushes on sync, and rebases local commits that touch only those Veyrix-written paths (a conflict stops). It never commits
+  `eval`), pushes on `sync --yes` (a preview only fetches), and rebases its own local commits that touch only those Veyrix-written paths (a conflict stops). One write runs at a time (`~/.veyrix/lock`). It never commits
   a library folder the user manages.
 - Global scope (`veyrix2 global`): the selection is library `global.json`; writes only
   `~/.agents/skills/<id>/`, links `~/.claude/skills/<id>`, the rendered
