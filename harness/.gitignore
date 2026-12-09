@@ -1,7 +1,0 @@
-node_modules/
-coverage/
-dist/
-*.tsbuildinfo
-/evidence/**
-!/evidence/*/
-!/evidence/*/RESULTS.md

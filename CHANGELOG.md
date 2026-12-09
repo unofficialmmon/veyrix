@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased — remove Harness (2026-12-09)
+
+- Remove the task verifier `harness/` and its `veyrix2 harness` entry point. Development stopped; the
+  code is archived outside this repository (`veyrix-harness`, tag `frozen-2026-12-09`).
+- Remove `veyrix2 harness log` (local session log, Pi/Claude Code/Codex assist hooks, zsh
+  registration) and its tests. Run `veyrix2 harness log disconnect` with the previous version before
+  upgrading if you used `log connect`.
+- `npm run build` copies the repository `LICENSE` into `dist/` (the removed Harness staging step did
+  it before). CI packs the plain CLI, installs it on Linux and macOS, and keeps the `.tgz` artifact.
+
 ## Unreleased — simplicity guard (2026-12-08)
 
 - Global baseline revision 2026-12-08: the Simplicity section now asks for an interface only with two

@@ -5,8 +5,7 @@ A personal Skill library and per-project Skill deployment for coding agents: **C
 
 This repository is both the CLI (`veyrix2`, TypeScript, in [`cli/`](cli/README.md)) and the curated
 library it deploys from: complete, pinned Skill snapshots with their licenses and provenance. Skill
-deployment does not authorize a Harness task, install tools, change agent settings or write project
-`AGENTS.md`/`CLAUDE.md`.
+deployment does not install tools, change agent settings or write project `AGENTS.md`/`CLAUDE.md`.
 
 ```text
 library (this repository, one per user, synced across PCs)
@@ -17,11 +16,9 @@ library (this repository, one per user, synced across PCs)
         └─ global:   ~/.agents/skills/<id>/, ~/.claude/skills/<id>, rendered global instructions
 ```
 
-`veyrix2 harness` runs the separate [task verifier](harness/README.md). Unlike `veyrix2 eval`, which evaluates a Skill with a model, `veyrix2 harness verify` runs one operator-reviewed project Gate. It neither deploys Skills nor approves a task.
-
 ## Install
 
-Install **one prebuilt Veyrix package** with Node.js 22+ and npm. Use your usual user-owned npm prefix. No source checkout, TypeScript build, Docker, or separate recorder is needed. Git is used by Skill library workflows, not by session logging.
+Install **one prebuilt Veyrix package** with Node.js 22+ and npm. Use your usual user-owned npm prefix. No source checkout or TypeScript build is needed. Git is used by Skill library workflows.
 
 For this candidate, download **`veyrix-cli-2.0.0-alpha.4.tgz`** from the artifacts of a successful [release branch CI run](https://github.com/unofficialmmon/veyrix/actions/workflows/ci.yml?query=branch%3Arelease%2Fcli-alpha4). Sign in to GitHub. Install the tarball as downloaded; do not unpack it or use the repository ZIP.
 
@@ -31,41 +28,28 @@ For this candidate, download **`veyrix-cli-2.0.0-alpha.4.tgz`** from the artifac
 npm install --global "$HOME/Downloads/veyrix-cli-2.0.0-alpha.4.tgz"
 ```
 
-Installation never touches shell startup files or host settings; the package has no install script. Manual per-shell activation remains available on macOS/Linux. See the [cross-host guide](cli/README.md#review-an-intervention-across-pi-codex-and-claude-code). Only the **Gate verifier** requires Linux and Node 24.15.0.
+Installation never touches shell startup files or host settings; the package has no install script.
 
-### Mac: connect assist to new zsh terminals
-
-Choose this if you want ordinary **`pi`, `codex` and `claude`** launches in new zsh terminals to use Veyrix. Run it once after installing, from your existing **user-owned** npm installation, without sudo:
-
-```zsh
-veyrix2 harness log connect
-```
-
-Look for **`Veyrix zsh: REGISTERED`** or **`ALREADY_REGISTERED`**. Open a **new terminal**, enter your project and launch a host as usual. No `eval`, manual shell-file edit, per-request prefix or project setup. For Codex, review and trust the Veyrix commands in **`/hooks`** on first use; `connect` never approves them. After exit, use `veyrix2 harness log review` in the same directory. Request/reply excerpts are off. This does not attach to an existing session or a GUI.
-
-To undo only the automatic connection, run **`veyrix2 harness log disconnect`** before uninstalling, then open a new terminal. Your previous shell setup and local history remain. See [zsh registration and its limits](cli/README.md#automatic-zsh-connection).
+The task verifier (`veyrix2 harness`) and the session log and assist commands (`veyrix2 harness log`) were removed on 2026-12-09. If you ran `veyrix2 harness log connect`, run `veyrix2 harness log disconnect` with your current version **before** you upgrade, then open a new terminal.
 
 ### Build from source (maintainers)
 
-To reproduce the integrated package on Linux with Node **24.15.0**, from the repository root:
+To reproduce the package with Node 22+, from the repository root:
 
 ```sh
-npm --prefix harness ci --ignore-scripts
-cd cli && npm ci --ignore-scripts && npm run build:integrated
+cd cli && npm ci --ignore-scripts && npm run build
 npm pack --ignore-scripts            # veyrix-cli-<version>.tgz; does not install or publish
 ```
 
-To try the tarball without replacing your current install, stay in `cli/` and use a temporary prefix on the supported Linux runtime:
+To try the tarball without replacing your current install, stay in `cli/` and use a temporary prefix:
 
 ```sh
 prefix=$(mktemp -d)
 npm install --global --prefix "$prefix" --ignore-scripts "./veyrix-cli-$(node -p 'require("./package.json").version').tgz"
-"$prefix/bin/veyrix2" harness --help
+"$prefix/bin/veyrix2" --version
 ```
 
 For a release, use the `veyrix-cli-<version>.tgz` artifact from the **successful `push` CI run of the exact `main` commit** to be tagged. That run installs the same `.tgz` on Linux and macOS. Attach that file to the matching `v<package version>` GitHub Release without rebuilding it. CI itself has read-only repository permissions and does not publish a release. Do not publish this private npm package to a registry.
-
-The tarball exposes only `veyrix2`. Replace `vh <args>` in external scripts with `veyrix2 harness <args>`. Do not rename Pi's `/vh` command, `vh_verify` tool, flags, or stored records. The Harness runtime restriction does not apply to ordinary `veyrix2` commands. For rollback, select the previous CLI prefix and standalone Harness build; keep the same evidence directory. Pending tasks are not resumed, and old readers do not support tasks created with the new v2 ownership profile. No automatic migration, release or uninstall is required.
 
 The Python v1 CLI (`veyrix`) was removed on 2026-12-01. v1 projects and v1 global state move with
 `veyrix2 migrate` and `veyrix2 global migrate`; see [docs/V2_MIGRATION.md](docs/V2_MIGRATION.md).

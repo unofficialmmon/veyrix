@@ -1,7 +1,0 @@
-{
-  "profile": "test-gate-claims-v1",
-  "criteria": [
-    {"id": "local-window", "claim": "안내문의 서울 점검 일시가 원본의 UTC 시작·종료 시각과 일치한다", "gateIds": ["window"]},
-    {"id": "service-impact", "claim": "안내문의 변경 ID와 기능별 영향 표가 원본과 일치한다", "gateIds": ["impact"]}
-  ]
-}
