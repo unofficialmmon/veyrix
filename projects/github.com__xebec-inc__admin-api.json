@@ -10,16 +10,12 @@
   ],
   "skills": [
     "api-contract",
-    "awesome-code-cleanup",
-    "comment-analyzer",
-    "comment-strategist",
     "generated-code",
     "humanizer-ko",
     "mybatis-dynamic-sql",
     "mybatis-generator",
     "style-guide",
-    "writing-clearly-and-concisely",
-    "writing-code-comments"
+    "writing-clearly-and-concisely"
   ],
   "agentsOff": [
     "antigravity"
