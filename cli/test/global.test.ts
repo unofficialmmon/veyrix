@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { existsSync, readFileSync, readlinkSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, readlinkSync, rmSync, writeFileSync } from "node:fs";
 import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { dirname, join, resolve } from "node:path";
@@ -40,8 +40,9 @@ describe("global instructions rendering", () => {
     write(join(sb.home, ".agents", "AGENTS.local.md"), "\n## Personal\n\n- Answer in Korean.\n\n");
     const r = renderInstructions(sb.library, sb.home, ["claude", "codex", "antigravity"]);
     const body = HEADER + "# Global Agent Instructions\n\n- Be precise.\n\n## Personal\n\n- Answer in Korean.\n";
-    assert.deepEqual(Object.keys(r).sort(), [".agents/AGENTS.md", ".claude/rules/veyrix-global.md", ".gemini/config/rules/veyrix-global.md"]);
+    assert.deepEqual(Object.keys(r).sort(), [".agents/AGENTS.md", ".claude/rules/veyrix-global.md", ".codex/AGENTS.md", ".gemini/config/rules/veyrix-global.md"]);
     assert.equal(r[".claude/rules/veyrix-global.md"], body);
+    assert.equal(r[".codex/AGENTS.md"], body);
     assert.equal(r[".agents/AGENTS.md"], body);
     assert.equal(r[".gemini/config/rules/veyrix-global.md"], "---\ntrigger: always_on\n---\n" + body);
   });
@@ -121,6 +122,29 @@ describe("global sync", () => {
     } finally { delete process.env.CLAUDE_CONFIG_DIR; }
   });
 
+  it("owns ~/.codex/AGENTS.md like the other agent files: stops on the user's own file, refuses CODEX_HOME", () => {
+    writeGlobal(sb.library, { skills: [], instructions: ["codex"] });
+    write(join(sb.home, ".codex", "AGENTS.md"), "my own Codex rules\n");
+    const before = homeFiles();
+    const p = globalPlan(readMachine()!);
+    assert.equal(p.blocked, true);
+    assert.deepEqual(p.conflicts.map((c) => c.path), [".codex/AGENTS.md"]);
+    assert.throws(() => apply(p), /Veyrix가 만든 것이 아닙니다/);
+    assert.deepEqual(homeFiles(), before, "the user's file is left alone");
+
+    rmSync(join(sb.home, ".codex", "AGENTS.md"));
+    apply(globalPlan(readMachine()!));
+    assert.equal(readFileSync(join(sb.home, ".codex", "AGENTS.md"), "utf8"), readFileSync(join(sb.home, ".agents", "AGENTS.md"), "utf8"));
+
+    write(join(sb.home, ".codex", "AGENTS.override.md"), "override\n");
+    assert.match(globalPlan(readMachine()!).notes.join(" "), /AGENTS\.override\.md/);
+
+    process.env.CODEX_HOME = join(sb.base, "elsewhere");
+    try {
+      assert.throws(() => globalPlan(readMachine()!), /CODEX_HOME/);
+    } finally { delete process.env.CODEX_HOME; }
+  });
+
   it("skips instructions for agents this PC does not use and says why", () => {
     writeMachine({ agents: ["codex"], mode: "personal", library: sb.library });
     writeGlobal(sb.library, { skills: [], instructions: ["claude"] });
@@ -189,8 +213,9 @@ describe("veyrix2 global commands", () => {
     assert.deepEqual(readGlobal(sb.library)?.skills, ["verify-first"]);
     assert.ok(existsSync(join(sb.home, ".agents", "skills", "verify-first", "SKILL.md")));
     const o2 = out();
-    assert.equal(main(["global", "instructions", "codex"], o2.fn), 2);
-    assert.match(o2.lines.join("\n"), /지침 대상이 아닙니다: codex/);
+    assert.equal(main(["global", "instructions", "vim"], o2.fn), 2);
+    assert.match(o2.lines.join("\n"), /지침 대상이 아닙니다: vim/);
+    assert.equal(main(["global", "instructions", "codex"], out().fn), 0, "Codex is an instruction target");
     assert.equal(main(["global", "undo"], out().fn), 0);
     assert.equal(existsSync(join(sb.home, ".agents", "skills", "verify-first")), false);
     const o3 = out();

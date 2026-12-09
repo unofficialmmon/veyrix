@@ -253,13 +253,13 @@ veyrix2 global undo
   `~/.claude/skills/<id>`; ZCode reads `~/.agents/skills` itself. Antigravity's personal Skill folder is not supported yet.
 - Instructions are the library template `instructions/global/AGENTS.md` (hash in
   `catalog/instructions.json`) plus your `~/.agents/AGENTS.local.md`, rendered into owned copies:
-  `~/.agents/AGENTS.md` and one per agent (paths in [docs/GLOBAL_SCOPE.md](../docs/GLOBAL_SCOPE.md)).
-  Codex is not a target; `~/.claude/CLAUDE.md`, `~/.codex/AGENTS.md` and `~/.gemini/GEMINI.md` are never written.
+  `~/.agents/AGENTS.md` and one per agent (paths in [docs/GLOBAL_SCOPE.md](../docs/GLOBAL_SCOPE.md)),
+  including Codex's `~/.codex/AGENTS.md`. `~/.claude/CLAUDE.md` and `~/.gemini/GEMINI.md` are never written.
 - Conflicts always stop here, on a personal PC too: other tools install Skills and rules in the same
   folders, and Veyrix never replaces what it did not write. An edited rendered copy also stops; change the
   overlay instead.
-- An agent whose user folder is moved (`CLAUDE_CONFIG_DIR`, `PI_CODING_AGENT_DIR`, `OPENCODE_CONFIG_DIR`,
-  `XDG_CONFIG_HOME`) is refused.
+- An agent whose user folder is moved (`CLAUDE_CONFIG_DIR`, `CODEX_HOME`, `PI_CODING_AGENT_DIR`,
+  `OPENCODE_CONFIG_DIR`, `XDG_CONFIG_HOME`) is refused.
 - `global undo` reverses the most recent global apply under the same checks as `undo`. When that apply came
   from `add`, `remove` or `instructions`, it also restores and commits the previous `global.json`.
 - `migrate` takes over the files v1 wrote that are unchanged, saves the v1 selection to `global.json` and

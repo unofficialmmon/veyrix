@@ -25,7 +25,7 @@ the current request, then project instructions, then the global baseline, then S
 
 | Layer | Holds | Where | Owner | How to change |
 | --- | --- | --- | --- | --- |
-| 1. Global instructions | Working rules that hold for every host and project | Baseline + overlay, rendered per host (see [Host files](#host-files)). Codex: a manual copy of `~/.agents/AGENTS.md` in `~/.codex/AGENTS.md`. Claude Code loading mechanics: `~/.claude/CLAUDE.md` ([GLOBAL_CLAUDE.md](GLOBAL_CLAUDE.md)) | Catalog (baseline), you (overlay, Codex and Claude files) | Baseline by pull request; edit the overlay; then `veyrix2 global sync --yes` |
+| 1. Global instructions | Working rules that hold for every host and project | Baseline + overlay, rendered per host (see [Host files](#host-files)). Claude Code loading mechanics: `~/.claude/CLAUDE.md` ([GLOBAL_CLAUDE.md](GLOBAL_CLAUDE.md)) | Catalog (baseline), you (overlay and Claude file) | Baseline by pull request; edit the overlay; then `veyrix2 global sync --yes` |
 | 2. Global Skills | Procedures that every project uses | Library `global.json` → `~/.agents/skills/<id>/`, links in `~/.claude/skills/<id>` | Library | `veyrix2 global add\|remove <id> --yes` |
 | 3. Project Skills | Stack and role Skills for one repository | Library `projects/<key>.json` (kits and Skills) | Library | Project screen, then `veyrix2 sync` on each PC |
 | 4. Project instructions | Durable facts and contracts of one repository | Project `AGENTS.md`; `CLAUDE.md` absent or starting with `@AGENTS.md` | Project | [PROJECT_AGENTS_AUTHORING_PROMPT.md](PROJECT_AGENTS_AUTHORING_PROMPT.md) |
@@ -33,8 +33,7 @@ the current request, then project instructions, then the global baseline, then S
 - Rules go in instructions; procedures go in Skills. "Attach evidence before claiming completion" is a
   rule. How to check a change is a Skill.
 - Write one baseline for every host. Do not write host-specific behavior rules. A host gets its own
-  section only for loading mechanics; today that is Claude Code. Codex is not a Veyrix target, so
-  re-copy its file after each global sync.
+  section only for loading mechanics; today that is Claude Code.
 - Use the same overlay on every PC.
 - A global Skill must help in every project whatever the stack, must not share a role with another
   selected Skill ([SKILL_OVERLAP.md](../SKILL_OVERLAP.md), `catalog/conflicts.json`), and needs
@@ -93,12 +92,13 @@ Skill discovery paths are in [cli/README.md](../../cli/README.md#engine-v1) and
 | --- | --- | --- | --- | --- |
 | OpenCode | `~/.config/opencode/AGENTS.md`; without it, `~/.claude/CLAUDE.md` | `~/.config/opencode/AGENTS.md` (`opencode`) | `AGENTS.md` from the workspace up to the project root; `CLAUDE.md` in a directory without `AGENTS.md` | Files are combined; conflicts are not resolved. OMO Slim, when enabled, owns delegation and agent roles. |
 | Pi | `~/.pi/agent/AGENTS.md` (`PI_CODING_AGENT_DIR` moves the agent directory) | `~/.pi/agent/AGENTS.md` (`pi`) | `AGENTS.md` or `CLAUDE.md` in the working directory and its parents | `AGENTS.override.md` replaces `AGENTS.md`/`CLAUDE.md` in the same directory only. |
+| Codex | `~/.codex/AGENTS.override.md` if non-empty, otherwise `~/.codex/AGENTS.md` (`CODEX_HOME` moves the folder) | `~/.codex/AGENTS.md` (`codex`) | `AGENTS.override.md`, then `AGENTS.md`, then `project_doc_fallback_filenames`, one per directory from the project root to the working directory | Only the first non-empty global file is read. Codex stops adding files once their combined size reaches 32 KiB (`project_doc_max_bytes`). Checked 2026-12-09. |
 | Claude Code | `~/.claude/CLAUDE.md`, `~/.claude/rules/*.md` | `~/.claude/rules/veyrix-global.md` (`claude`) | `CLAUDE.md` or `.claude/CLAUDE.md` | Reads `AGENTS.md` only when no `CLAUDE.md` exists (v2.1.277+, configurable). |
 | ZCode | `~/.zcode/AGENTS.md` | `~/.zcode/AGENTS.md` (`zcode`) | `AGENTS.md` at the workspace root only | No subdirectory files and no `@import` expansion. |
 | Antigravity | `~/.gemini/AGENTS.md`, `~/.gemini/GEMINI.md`, `~/.gemini/config/rules/*.md` | `~/.gemini/config/rules/veyrix-global.md` with `trigger: always_on` (`antigravity`) | `AGENTS.md` or `GEMINI.md` in the workspace and parents up to the repository root; `.agents/rules/*.md` | Rules are cumulative. Files in `rules/` need YAML frontmatter. Limit 24,000 bytes per file. |
 
-Veyrix never writes `~/.claude/CLAUDE.md`, `~/.gemini/GEMINI.md` or `~/.codex/AGENTS.md`. Host
-loading of the rendered copies is NOT_RUN.
+Veyrix never writes `~/.claude/CLAUDE.md` or `~/.gemini/GEMINI.md`. Host loading of the rendered
+copies is NOT_RUN.
 
 Host boundaries:
 

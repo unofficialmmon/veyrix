@@ -15,9 +15,13 @@ const INDEX = "catalog/instructions.json";
 export const OVERLAY = ".agents/AGENTS.local.md";
 export const SOURCE = ".agents/AGENTS.md";
 
-/** Where each agent reads user-level instructions. Codex is not a target (it reads ~/.codex/AGENTS.md, which stays the user's). */
+/**
+ * Where each agent reads user-level instructions. Codex reads one global file, `AGENTS.override.md` or else
+ * `AGENTS.md` in CODEX_HOME (default ~/.codex), so Veyrix owns `AGENTS.md` as it owns Pi's and OpenCode's.
+ */
 export const INSTRUCTION_TARGETS: Partial<Record<AgentId, string>> = {
   claude: ".claude/rules/veyrix-global.md",
+  codex: ".codex/AGENTS.md",
   zcode: ".zcode/AGENTS.md",
   pi: ".pi/agent/AGENTS.md",
   opencode: ".config/opencode/AGENTS.md",
@@ -37,6 +41,7 @@ const FRONTMATTER = "---\ntrigger: always_on\n---\n";
 export function relocated(agent: AgentId, home: string, env: NodeJS.ProcessEnv = process.env): string | null {
   const moved = (value: string | undefined, expected: string) => !!value && resolve(value) !== resolve(home, expected);
   if (agent === "claude" && moved(env.CLAUDE_CONFIG_DIR, ".claude")) return "CLAUDE_CONFIG_DIR";
+  if (agent === "codex" && moved(env.CODEX_HOME, ".codex")) return "CODEX_HOME";
   if (agent === "pi" && moved(env.PI_CODING_AGENT_DIR, ".pi/agent")) return "PI_CODING_AGENT_DIR";
   if (agent === "opencode") {
     if (moved(env.OPENCODE_CONFIG_DIR, ".config/opencode")) return "OPENCODE_CONFIG_DIR";

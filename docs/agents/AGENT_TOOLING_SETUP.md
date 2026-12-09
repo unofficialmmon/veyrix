@@ -55,12 +55,10 @@ WSL PC에 적용한 Claude Code / Codex / Pi 도구 구성을 이 PC에 똑같�
 - rtk init -g --agent pi --hook-only
 
 ## 전역 지침 (Veyrix)
-- veyrix2 global로 현재 상태를 보고, 지침 대상을 claude, opencode, pi로 맞춘 뒤
+- veyrix2 global로 현재 상태를 보고, 지침 대상을 claude, codex, antigravity, opencode, pi로 맞춘 뒤
   veyrix2 global sync --yes를 실행해. 이 PC에 없는 에이전트는 빼.
-- Codex는 Veyrix 지침 대상이 아니야. ~/.agents/AGENTS.md를 ~/.codex/AGENTS.md로 복사하고,
-  첫 줄은 다음 형식의 주석으로 해:
-  <!-- Copy of ~/.agents/AGENTS.md (rendered by veyrix2), made YYYY-MM-DD. Codex is not a Veyrix target: re-copy after `veyrix2 global sync`. -->
-  기존 파일이 있으면 직접 고친 내용이 있는지 diff로 먼저 확인해.
+- ~/.codex/AGENTS.md가 이미 있으면 Veyrix가 멈춰. 예전에 손으로 만든 사본이면 ~/.agents/AGENTS.md와
+  diff로 비교하고, 직접 고친 내용은 ~/.agents/AGENTS.local.md로 옮긴 뒤 지워.
 
 ## 확인
 - claude mcp list, codex mcp get serena, pi mcp list로 연결과 도구 수를 확인해.

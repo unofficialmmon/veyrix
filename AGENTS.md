@@ -21,8 +21,9 @@ Veyrix 2 (`cli/`, TypeScript, binary `veyrix2`). The Python v1 CLI was removed o
 - Decisions: suggestions read only project-root manifest files and are applied only after the
   user confirms (no silent inference); a personal PC backs up and overwrites conflicting Skill files
   with undo, a work PC stops; scan findings are allowed only per code (`--allow <code>`). There is
-  no generic override, and project CLAUDE.md/AGENTS.md, `~/.claude/CLAUDE.md`, `~/.codex/AGENTS.md`,
-  settings and credentials are never written.
+  no generic override, and project CLAUDE.md/AGENTS.md, `~/.claude/CLAUDE.md`, settings and
+  credentials are never written. `~/.codex/AGENTS.md` is written only as an owned global instruction
+  copy (`codex` target), never over a file Veyrix did not write.
 - Project writes: selected Skill copies in `.agents/skills/<id>/`, Claude Code links (or copies) in
   `.claude/skills/<id>` (ZCode reads `.agents/skills` itself; `.zcode/skills/<id>` links from earlier
   versions are removed when owned), `.veyrix/state.json`, one marked block in

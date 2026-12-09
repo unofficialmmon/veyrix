@@ -72,7 +72,11 @@ export function globalPlan(m: Machine, sel: Omit<GlobalSelection, "schema"> | nu
   });
   if (skills.length && m.agents.includes("antigravity")) p.notes.push("Antigravity의 개인 Skill 폴더는 아직 지원하지 않습니다. Antigravity는 프로젝트를 통해서만 전역 Skill을 봅니다.");
   const skipped = (sel?.instructions ?? []).filter((a) => !instructionAgents.includes(a));
-  if (skipped.length) p.notes.push(`지침을 쓰지 않은 에이전트: ${skipped.map((a) => agentById(a).name).join(", ")}. ${skipped.includes("codex") ? "Codex는 지침 대상이 아닙니다. " : ""}이 PC에서 끈 에이전트는 건너뜁니다.`);
+  if (skipped.length) p.notes.push(`지침을 쓰지 않은 에이전트: ${skipped.map((a) => agentById(a).name).join(", ")}. 이 PC에서 끈 에이전트는 건너뜁니다.`);
+  const override = join(home, ".codex", "AGENTS.override.md");
+  if (instructionAgents.includes("codex") && existsSync(override) && readFileSync(override).length > 0) {
+    p.notes.push("Codex는 ~/.codex/AGENTS.override.md가 비어 있지 않으면 그 파일만 읽고 ~/.codex/AGENTS.md는 읽지 않습니다.");
+  }
   if (instructionAgents.includes("claude")) p.notes.push("Claude Code는 ~/.claude/CLAUDE.md도 읽습니다. 중복을 피하려면 기본 지침을 한 곳에만 두세요.");
   return p;
 }
