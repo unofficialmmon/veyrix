@@ -22,6 +22,7 @@ test('guided run: real PTY, default cwd and single gate, no dispatch/store befor
     p = terminal(f.workspace, ['run', '--state-dir', f.state]);
     const shown = await p.until('[y/N]:');
     assert.match(shown, /Gate: unit/); assert.match(shown, /샌드박스/); assert.match(shown, /복사·입력 불필요/);
+    assert.match(shown, /소스·테스트 파일 내용은 계획 지문에 포함되지 않습니다/);
     await noStore(f.state); await assert.rejects(fs.stat(path.join(f.workspace, 'marker')));
     p.send({ input: 'y\n' }); const result = await p.closed;
     assert.equal(result.code, 0, result.output); assert.match(result.output, /결과: ACTUAL_PASS/); assert.match(result.output, /통과 1 \/ 실패 0/);

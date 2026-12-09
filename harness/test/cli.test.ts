@@ -24,6 +24,7 @@ test('compiled CLI inspect -> explicit approved verify -> report; exit 0/1/2', a
     await f.save(); const common=['--workspace',f.workspace,'--config',f.configPath];
     const inspection=await launch(['inspect',...common]).closed; assert.equal(inspection.code,0,inspection.stderr);
     const plan=JSON.parse(inspection.stdout); assert.equal(plan.recordType,'verifier-plan');
+    assert.match(plan.planDigestScope,/^Binds config bytes, executable identities, test file paths/); assert.match(plan.planDigestScope,/Source and test file contents are not included/);
     const args=['verify',...common,'--gate','unit','--state-dir',f.state];
     assert.equal((await launch(args).closed).code,2);
     const pass=await launch([...args,'--approve',plan.planDigest]).closed; assert.equal(pass.code,0,pass.stdout+pass.stderr);

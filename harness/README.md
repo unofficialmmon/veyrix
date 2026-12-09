@@ -155,7 +155,7 @@ veyrix2 harness run --workspace "$PROJECT"
 # 계획을 검토하고 y + Enter. digest 복사 불필요.
 ```
 
-파일 목록·설정·tsx package 변경으로 `planDigest`가 달라질 수 있다. `run`은 매번 계획을 보여주며 확인 후 변경은 차단한다. 자동화용 `verify --approve`에서는 이전 값을 무작정 재사용하거나 inspect 출력에서 자동 승인하지 말고 다시 검토한다. 저장된 과거 evidence는 그대로이며 현재 freshness/VERIFIED를 뜻하지 않는다.
+파일 목록·설정·tsx package 변경으로 `planDigest`가 달라질 수 있다. 반대로 소스·테스트 파일 **내용**은 `planDigest`에 포함되지 않는다. 같은 승인으로 이후 수정된 코드를 검사한다. `run` 화면과 `inspect`의 `planDigestScope`가 이 범위를 표시한다. 테스트 bytes를 고정하려면 [고정 테스트 입력](FIXED_TEST_INPUTS.md)을 사용한다. `run`은 매번 계획을 보여주며 확인 후 변경은 차단한다. 자동화용 `verify --approve`에서는 이전 값을 무작정 재사용하거나 inspect 출력에서 자동 승인하지 말고 다시 검토한다. 저장된 과거 evidence는 그대로이며 현재 freshness/VERIFIED를 뜻하지 않는다.
 
 ## 작업별 검증 기록: `task`
 
