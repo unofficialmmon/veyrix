@@ -48,6 +48,7 @@ project. Disk state does not prove that an agent loaded or used a Skill; the can
 | Overlay | `~/.agents/AGENTS.local.md` (optional; read, never written) | You |
 | Rendered source | `~/.agents/AGENTS.md` | Veyrix |
 | `claude` | `~/.claude/rules/veyrix-global.md` | Veyrix |
+| `codex` | `~/.codex/AGENTS.md` | Veyrix |
 | `zcode` | `~/.zcode/AGENTS.md` | Veyrix |
 | `pi` | `~/.pi/agent/AGENTS.md` | Veyrix |
 | `opencode` | `~/.config/opencode/AGENTS.md` | Veyrix |
@@ -60,12 +61,18 @@ project. Disk state does not prove that an agent loaded or used a Skill; the can
   change the overlay instead.
 - An existing file at a target that Veyrix does not own stops the apply. Move what you need into the
   overlay and delete the file, or leave that agent out of `instructions`.
-- An agent whose user folder is moved (`CLAUDE_CONFIG_DIR`, `PI_CODING_AGENT_DIR`, `OPENCODE_CONFIG_DIR`,
-  `XDG_CONFIG_HOME`) is refused (`RELOCATED`).
+- An agent whose user folder is moved (`CLAUDE_CONFIG_DIR`, `CODEX_HOME`, `PI_CODING_AGENT_DIR`,
+  `OPENCODE_CONFIG_DIR`, `XDG_CONFIG_HOME`) is refused (`RELOCATED`).
+- Codex reads only one global file: `~/.codex/AGENTS.override.md` if it is non-empty, otherwise
+  `~/.codex/AGENTS.md`. The plan notes a non-empty override; Veyrix does not touch it. Codex stops adding
+  instruction files once their combined size reaches 32 KiB (`project_doc_max_bytes`); its documentation
+  does not say whether the global file counts toward that limit.
 - Rendered copies over 32 KiB, or over 24,000 bytes for Antigravity, are refused.
-- Veyrix never writes `~/.claude/CLAUDE.md`, `~/.gemini/GEMINI.md` or `~/.codex/AGENTS.md`. Codex is not
-  an instruction target. If you enable `claude`, keep the baseline in only one of `~/.claude/CLAUDE.md`
-  and the rendered rule to avoid duplicates.
+- Veyrix never writes `~/.claude/CLAUDE.md` or `~/.gemini/GEMINI.md`. If you enable `claude`, keep the
+  baseline in only one of `~/.claude/CLAUDE.md` and the rendered rule to avoid duplicates.
+- Codex became a target on 2026-12-09. A copy you made by hand before then is not Veyrix's and stops
+  the apply: check it against `~/.agents/AGENTS.md`, move personal lines into the overlay, delete it, then
+  sync.
 - Project `AGENTS.md` stays project-owned.
 
 ## Moving from v1

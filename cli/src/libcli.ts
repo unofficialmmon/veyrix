@@ -366,7 +366,7 @@ export function globalCommand(input: CommandInput, out: Out): number {
     if (!args.length) throw new VeyrixError("USAGE", "veyrix2 global instructions에는 에이전트나 none이 필요합니다", GLOBAL_USAGE);
     const agents = args.includes("none") ? [] : args;
     const bad = agents.find((a) => !isAgentId(a) || !INSTRUCTION_TARGETS[a]);
-    if (bad) throw new VeyrixError("USAGE", `지침 대상이 아닙니다: ${bad}`, "claude, zcode, pi, opencode, antigravity 중에서 고르세요 (Codex는 자체 ~/.codex/AGENTS.md를 씁니다).");
+    if (bad) throw new VeyrixError("USAGE", `지침 대상이 아닙니다: ${bad}`, "claude, codex, zcode, pi, opencode, antigravity 중에서 고르세요.");
     next = { ...current, instructions: agents as AgentId[] };
   } else if (sub === "sync") {
     if (isManaged(m)) { const r = syncLibrary(m.library, { preview: !input.yes }); library = r; lines.push(libraryLine(r)); }
