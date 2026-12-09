@@ -1,6 +1,6 @@
 # Global Agent Instructions
 
-Revision: 2026-12-08. Baseline for every project and host. Project instructions and the
+Revision: 2026-12-10. Baseline for every project and host. Project instructions and the
 current request take precedence. Host permissions and execution controls still apply.
 
 ## Scope and authority
@@ -39,8 +39,11 @@ current request take precedence. Host permissions and execution controls still a
 ## Simplicity
 
 - Use the framework's standard mechanism for ordinary features.
-- Name the responsibility each new layer, type or file owns today. Forwarding a call or
-  copying fields is not a responsibility.
+- Name the responsibility each new layer, type or file owns today. Keep a layer the
+  project's architecture defines, and a response DTO, even when it only forwards a call or
+  copies fields. Where the project has no convention, use the framework's standard
+  layering (for example Controller → Service → Repository) and a response DTO with a
+  separate mapper. Do not add other layers or types that only forward or copy.
 - Keep code together when it serves one responsibility. Hypothetical reuse and line counts
   are not reasons to split it.
 - Add an interface only when two implementations exist today.
@@ -50,13 +53,13 @@ current request take precedence. Host permissions and execution controls still a
 - When an explicit call in the code path and framework indirection (expression-language
   annotations, interceptors, marker interfaces, events inside one transaction) enforce the
   same rule, use the explicit call.
-- Do not copy existing complexity. When nearby code uses structure these rules reject,
-  write the new code the simple way and report the difference. Change the old code only
-  when asked.
+- Follow the structure and conventions of the existing code, even where these rules would
+  choose a simpler form. You may note the difference in one line. Change the old structure
+  only when asked.
 - Write requirements, not mechanisms, into contracts and instructions: state what must
   hold, not the class, annotation or pattern that implements it.
-- Before finishing, remove indirection or duplication your change introduced. Leave
-  unrelated cleanup alone.
+- Before finishing, remove indirection or duplication your change introduced beyond what
+  the project's structure requires. Leave unrelated cleanup alone.
 
 ## Verification and reporting
 

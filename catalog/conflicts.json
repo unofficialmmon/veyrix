@@ -17,27 +17,14 @@
     {
       "evidence": [
         "skills/no-ai-slop/SKILL.md:18",
-        "skills/ui-craft/UPSTREAM_SKILL.md:45",
-        "skills/typeui-*/DESIGN.md (fontFamily: \"Inter\")"
+        "skills/ui-craft/UPSTREAM_SKILL.md:45"
       ],
       "id": "no-ai-slop-vs-inter-defaults",
-      "reason": "no-ai-slop forbids shipping Inter or Geist. UI Craft recommends Inter/Geist/DM Sans as fallbacks, and these TypeUI presets specify Inter.",
+      "reason": "no-ai-slop forbids shipping Inter or Geist. UI Craft recommends Inter/Geist/DM Sans as fallbacks when no brand font exists.",
       "skills_a": [
         "no-ai-slop"
       ],
       "skills_b": [
-        "typeui-bento",
-        "typeui-colorful",
-        "typeui-flat",
-        "typeui-geometric",
-        "typeui-levels",
-        "typeui-material",
-        "typeui-minimal",
-        "typeui-neobrutalism",
-        "typeui-premium",
-        "typeui-roku",
-        "typeui-sleek",
-        "typeui-storytelling",
         "ui-craft"
       ]
     },

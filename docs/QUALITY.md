@@ -6,7 +6,7 @@ selects them automatically.
 
 | Scope | Reference |
 | --- | --- |
-| Code review | engineering-quality / change-review |
+| Code review | lean-code (review mode) |
 | Change impact | engineering-quality / change-impact |
 | Architecture consistency | engineering-quality / architecture-consistency |
 | Completion verification | engineering-quality / completion-verification |

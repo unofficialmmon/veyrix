@@ -11,7 +11,7 @@ A profile name alone does not prove runtime or complete language expertise.
 | Profile | OMO role and selected IDs |
 | --- | --- |
 | `frontend-web` | designer: `frontend-design`, `web-design-guidelines` |
-| `react-native-expo` | designer: `animate-expo`, `ui-ux-pro-max`; Vercel native reference is an explicit conditional add-on |
+| `react-native-expo` | designer: `animate-expo`, `ui-ux-pro-max`; Vercel native reference was an explicit conditional add-on (removed 2026-12-10) |
 | `flutter` | fixer: `flutter-add-widget-test`, `flutter-build-responsive-layout`, `flutter-setup-declarative-routing` |
 | `java-spring-maven` | fixer: `java-style`, `maven-build`, `ponytail`, `spring-boot` |
 | `java-spring` | fixer: `java-style`, `spring-boot` |
@@ -39,8 +39,8 @@ profile unchanged:
 
 | Gap | Candidates | Decision |
 | --- | --- | --- |
-| `frontend-web`, `react-native-expo`, `swift-ios` select only `designer` | `vercel-react-native-skills`, `swift-testing-expert` | No change. Both are `conditional`, and `tools/check_catalog.py` keeps conditional IDs out of profiles. No stack-neutral implementer Skill exists for `frontend-web`. |
-| No profile selects a testing Skill | `vitest`, `react-testing`, `python-testing-patterns`, `compose-ui-testing-patterns` | No change. Each assumes a test framework the stack does not imply; two are `conditional`. Use the add-on. |
+| `frontend-web`, `react-native-expo`, `swift-ios` select only `designer` | `vercel-react-native-skills` (removed 2026-12-10), `swift-testing-expert` | No change. Both are `conditional`, and `tools/check_catalog.py` keeps conditional IDs out of profiles. No stack-neutral implementer Skill exists for `frontend-web`. |
+| No profile selects a testing Skill | `vitest`, `react-testing`, `python-testing-patterns` (removed 2026-12-10), `compose-ui-testing-patterns` | No change. Each assumes a test framework the stack does not imply; two are `conditional`. Use the add-on. |
 | `engineering-quality` is not in any profile | All profiles | No change. It is an opt-in quality layer and conflicts with `verification-before-completion` (warning only). |
 
 ## Optional add-ons
@@ -54,8 +54,6 @@ profile unchanged:
 | `generated` | fixer: `generated-code` |
 | `jetpack-compose-performance` | fixer: `jetpack-compose-performance` |
 | `jpa` | fixer: `jpa-patterns` |
-| `kotlin-backend-jpa-entity-mapping` | fixer: `kotlin-backend-jpa-entity-mapping` |
-| `kotlin-spring-proxy-compatibility` | fixer: `kotlin-spring-proxy-compatibility` |
 | `mariadb` | fixer: `mariadb-features`, `mariadb-query-optimization` |
 | `maven` | fixer: `maven-build` |
 | `mobile-web` | designer: `mobile-native` |
@@ -71,7 +69,6 @@ profile unchanged:
 | `postgresql` | fixer: `supabase-postgres-best-practices` |
 | `shadcn` | designer: `shadcn` |
 | `playwright-cli` | fixer: `playwright-cli` |
-| `python-testing` | fixer: `python-testing-patterns` |
 | `react-testing` | fixer: `react-testing` |
 | `redis` | fixer: `redis-connections`, `redis-core` |
 | `source-verification` | librarian: `source-driven-development` |
@@ -89,9 +86,9 @@ Example conventional YAML:
 ```yaml
 schema: 1
 repository: https://github.com/unofficialmmon/veyrix.git
-profile: python
-addons: [python-testing]
-accept_limitations: [python-testing-patterns]
+profile: node
+addons: [nestjs]
+accept_limitations: [nestjs-best-practices]
 ```
 
 For a project that explicitly wants the common quality layer:
@@ -113,12 +110,13 @@ Use add-ons only where the project actually uses the relevant technology.
 
 The initial suite added 97 design add-ons without altering the original 26
 add-ons above. The independent selectors below add a further 50. See
-[all 16 ordered recipes, vendor choices and 67 TypeUI style choices](DESIGN_SKILLS.md).
+[all 16 ordered recipes and vendor choices](DESIGN_SKILLS.md). The 67 TypeUI styles, the four
+`stitch-*` Skills and the three Penpot Skills were removed on 2026-12-10.
 UI Craft command lenses explicitly select their core
-companion; Stitch generate explicitly selects its design-system/prompt companions.
+companion.
 There is no implicit dependency installer or automatic pipeline.
 
-Select one style packet (`typeui-<style>`), not every visual style at once. Choose the
+Choose the
 base kit from the actual project stack; `frontend-web` does not assume Vite
 and `react-native-expo` does not install Expo or native modules.
 
@@ -132,8 +130,7 @@ Select `emil-design-eng` without Taste, and select `animate`,
 `web-design-guidelines` independently. The v1 add-on `gstack-design-review` was a
 two-Skill bundle; `gstack-design-review` alone is the live-review Skill.
 
-UI Craft lenses retain their `ui-craft` core. Stitch generation retains only its
-declared prompt/design-system companions. Conditional acceptance still applies.
+UI Craft lenses retain their `ui-craft` core. Conditional acceptance still applies.
 The v1 selector index (`catalog/design-selectors.json`) was removed with the v1 CLI;
 in `veyrix2` each design Skill is selected on its own and its `required_skills` companions
 are added automatically.
@@ -141,12 +138,10 @@ are added automatically.
 ## Android / Kotlin stack add-ons
 
 `navigation-3`, `jetpack-compose-performance` and `compose-ui-testing-patterns`
-are opt-in for Compose projects. `kotlin-backend-jpa-entity-mapping` and
-`kotlin-spring-proxy-compatibility` are opt-in for Kotlin Spring projects.
+are opt-in for Compose projects. The Kotlin Spring add-ons
+`kotlin-backend-jpa-entity-mapping` and `kotlin-spring-proxy-compatibility` were removed on 2026-12-10.
 `kotlin-android` and the other base profiles are unchanged. See the
 [pins, limits and reviewed exclusions](ANDROID_KOTLIN_SKILLS.md).
-With `jpa`, prefer `kotlin-backend-jpa-entity-mapping` for Kotlin entity shape,
-equality and ID modeling.
 
 ## Simplicity and architecture
 
@@ -187,18 +182,18 @@ companions are unavailable; glossary/ADR edits are not a side effect of installa
 Pick one primary Skill per role. `catalog/conflicts.json` lists contradicting
 pairs; the CLI reports them as warning-only `notes` and `conflicts`. Lean
 `design-landing-core` and `design-portfolio-core` keep one direction Skill each.
-See [overlap guidance and TypeUI families](SKILL_OVERLAP.md).
+See [overlap guidance](SKILL_OVERLAP.md).
 
 ## Writing / technical diagrams
 
 Select one prose editor: `humanizer` or `writing-clearly-and-concisely` (requires
 `accept_limitations: [writing-clearly-and-concisely]`). Select `copywriting` for new
 marketing copy and `copy-editing` for existing copy. Select `simple-english` for plain
-English documentation. Select `diagram-design` for HTML/SVG diagrams; it requires
-`accept_limitations: [diagram-design]`. See the
+English documentation. For diagrams, select `mermaid-diagrams`; `diagram-design` was
+removed on 2026-12-10. See the
 [upstream pins and usage limits](CATALOG.md#writing-and-diagram-add-ons) and
 [overlap guidance](SKILL_OVERLAP.md#글쓰기).
 
 ## Penpot / competitive research
 
-`design-penpot` distributes `penpot-foundations`, `penpot-build-screen` and `penpot-anti-slop` as conditional guidance. Each requires explicit `accept_limitations`. `discover-competitive-analysis` is an independent research add-on. See [FREE_DESIGN_RESEARCH_SKILLS.md](FREE_DESIGN_RESEARCH_SKILLS.md).
+The v1 add-on `design-penpot` distributed `penpot-foundations`, `penpot-build-screen` and `penpot-anti-slop`; all three were removed on 2026-12-10. `discover-competitive-analysis` is an independent research add-on. See [FREE_DESIGN_RESEARCH_SKILLS.md](FREE_DESIGN_RESEARCH_SKILLS.md).

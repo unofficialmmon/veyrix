@@ -47,3 +47,12 @@ Superpowers additions
 The 14 distributed Skills from obra/superpowers are attributed to Jesse Vincent.
 Each complete upstream Skill tree is preserved with the upstream MIT license.
 See docs/SUPERPOWERS_SKILLS.md for the pinned source and the held snapshot.
+
+Removed snapshots (2026-12-10)
+------------------------------
+104 Skills were removed from the library. They include all Bergside/TypeUI,
+Superdesign, Penpot, Remotion, Blender and After Effects snapshots, Vercel React
+Native, four of the five Google Labs Stitch snapshots, and Anthropic's
+canvas-design, algorithmic-art and theme-factory. Where the sections above
+describe them, they describe earlier distributions. Git history keeps their
+license and provenance records. See docs/CATALOG.md.

@@ -273,7 +273,8 @@
     "python-testing-patterns": {
       "decision": "KEEP",
       "old_path": "skills/python/python-testing-patterns",
-      "reason": "KEEP conditional testing add-on: failing email example and strict async fixture limitations are retained; explicit acceptance required."
+      "reason": "KEEP conditional testing add-on: failing email example and strict async fixture limitations are retained; explicit acceptance required.",
+      "removed": "2026-12-10: removed from the library by owner decision (unused stack; no kit or project selected it). The KEEP decision records the earlier review. See docs/CATALOG.md, Removed Skills (2026-12-10)."
     },
     "python-type-safety": {
       "decision": "KEEP",

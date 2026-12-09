@@ -1,5 +1,33 @@
 # Changelog
 
+## Unreleased — Skill cleanup (2026-12-10)
+
+- Remove 104 Skills by owner decision: 67 TypeUI presets, 24 out-of-scope or other-platform Skills
+  (video and motion, image generation, slides, Stitch/Penpot/Superdesign), five unused-stack Skills,
+  four diagram Skills that duplicate `mermaid-diagrams`, `ui-skills-root`, `open-code-review`,
+  `component-canvas` and `i-have-adhd`. The inkmaid selection drops `typeui-editorial`.
+- The removal policy now allows removing an unselected duplicate of a role that a kept Skill covers. See
+  [Removed Skills (2026-12-10)](docs/CATALOG.md#removed-skills-2026-12-10).
+- `catalog/migration.json` keeps the historical KEEP decision of `python-testing-patterns` with a
+  `removed` record; `tools/check_catalog.py` requires a KEEP ID with that record to be absent.
+
+## Unreleased — lean-code (2026-12-10)
+
+- Add `lean-code`, a locally adapted Skill for code review, repository audit, explicit simplification and
+  comment checks, built on the ponytail family. See [lean-code (2026-12-10)](docs/CATALOG.md#lean-code-2026-12-10).
+  It joins the global selection (`global.json`); project selections are unchanged.
+- `engineering-quality`: remove the change-review reference and the "code review" trigger; code review moved
+  to `lean-code`. Change impact, architecture consistency and completion verification stay.
+
+## Unreleased — follow existing structure (2026-12-10)
+
+- Global instructions (`instructions/global/AGENTS.md`, revision 2026-12-10): follow the structure and
+  conventions of existing code instead of writing new code the simpler way; keep a layer the project's
+  architecture defines and a response DTO even when it only forwards or copies; where a project has no
+  convention, use the framework's standard layering and a response DTO with a separate mapper.
+- `java-style`: keep existing descriptive comments, give an obvious method its JavaDoc summary, and use
+  Korean when a repository has no established comment language.
+
 ## Unreleased — remove Harness (2026-12-09)
 
 - Remove the task verifier `harness/` and its `veyrix2 harness` entry point. Development stopped; the

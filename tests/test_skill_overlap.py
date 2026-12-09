@@ -1,7 +1,6 @@
 """Overlap guidance: integrity of the recorded conflict rules in catalog/conflicts.json."""
 from __future__ import annotations
 
-import re
 import tempfile
 import unittest
 from pathlib import Path
@@ -45,16 +44,6 @@ class ConflictCatalogTests(unittest.TestCase):
         actual = sorted(p.parent.name for p in (REPO / 'skills').glob('typeui-*/DESIGN.md')
                         if 'fontFamily: "Inter"' in p.read_text())
         self.assertEqual(sorted(n for n in rule['skills_b'] if n.startswith('typeui-')), actual)
-
-    def test_typeui_family_table_covers_each_style_once(self):
-        text = (REPO / 'docs/SKILL_OVERLAP.md').read_text()
-        section = text.split('## TypeUI 스타일 계열', 1)[1].split('\n## ', 1)[0]
-        table = section.split('| --- | --- |', 1)[1]
-        rows = [line for line in table.splitlines() if line.startswith('| ')]
-        listed = [m for row in rows for m in re.findall(r'`([a-z-]+)`', row.split('|')[2])]
-        actual = sorted(p.name[len('typeui-'):] for p in (REPO / 'skills').glob('typeui-*') if p.is_dir())
-        self.assertEqual(sorted(listed), actual)
-        self.assertEqual(len(listed), len(set(listed)))
 
 
 if __name__ == '__main__':

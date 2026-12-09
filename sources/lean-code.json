@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "id": "lean-code",
+  "repository": "unofficialmmon/veyrix",
+  "ref": null,
+  "commit": "local-adapted-2026-12-10",
+  "path": "skills/lean-code",
+  "license": "MIT AND Apache-2.0",
+  "licenseFile": "LICENSE",
+  "files": {
+    "LICENSE": "d378d94c0cf947be88331bdb3e8b73f270ac093582f1013887454b7e45a2e4d0",
+    "LICENSE.apache-2.0.txt": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+    "NOTICE": "4953cd8cbf519020d57ebc20d1aa2f5d5b9e8e0fd85c4002eed20357307b34f8",
+    "SKILL.md": "08a9e2593c78023edb7a9de62a409cdd58129d245490a633ebd833f05969f07a",
+    "references/audit.md": "1fa52d9c7363d6e262d34228f8273cbece042a928a768a534fe6acc247400e44",
+    "references/comments.md": "bb26483bf307147b2c2bc0e05dcac4724830fe9a652b812f490bd53a3d7b7c73",
+    "references/defaults.md": "bcab7591673366d69d7ecb4d86fc2ddd3f9b94edd5c38fd8fa1a5500c6fa24a0",
+    "references/output-format.md": "4da84b2a5b0c50cabf474740e500f628505e08af485fe990d4826c40fabd9ba2",
+    "references/review-checklist.md": "df26d867d788b706d903fadbd4f7899e597858b3292a8f6e1afea8829eb1bbf4",
+    "references/simplify.md": "43029a4c699ac66eef29491385e51909d0351b522687fd10895847d04ea4ff86"
+  },
+  "capabilities": [],
+  "allowed": [],
+  "added": "2026-12-10",
+  "updatable": false,
+  "origin": "local:adapted"
+}
