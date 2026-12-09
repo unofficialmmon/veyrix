@@ -1201,11 +1201,10 @@
       },
       "files_git_blob": {
         "LICENSE": "e1bbc714f4150d16b9990d69ea29d85337873eda",
-        "SKILL.md": "9ba8ca124dfac1a9be64fc021174d69a9febbdf3",
+        "SKILL.md": "038b70c3022de8d88b25b258bc7d0182c48629a0",
         "agents/openai.yaml": "9781dc6fd73ec7d087bfd462354b23428887f4c8",
         "references/architecture-consistency.md": "16ba9e6405b94382f1049b18d03d587a2c7fbd85",
         "references/change-impact.md": "943735c62434343771589e95a820fa320c9cba03",
-        "references/change-review.md": "d9a42a53ac98533e2b16994c5cd6367c9a895e2a",
         "references/completion-verification.md": "c7d67d575596e7adac058b0f4065869ac8512bf6"
       },
       "host_runtime": "NOT_RUN",

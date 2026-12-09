@@ -1,6 +1,6 @@
 ---
 name: engineering-quality
-description: Review a code change against its requested scope, assess cross-boundary impact and architecture consistency, or verify completion with claim-specific evidence. Use for code review, meaningful multi-module or public-contract changes, and before reporting an implementation complete. Select only the relevant reference; this is not an orchestration or mandatory full-review workflow.
+description: Assess cross-boundary impact and architecture consistency of a change, or verify completion with claim-specific evidence. Use for meaningful multi-module or public-contract changes and before reporting an implementation complete. Code review belongs to lean-code. Select only the relevant reference; this is not an orchestration or mandatory full-review workflow.
 ---
 
 # Engineering Quality
@@ -13,7 +13,6 @@ review request as read-only unless implementation is separately authorized.
 
 | Need | Read |
 | --- | --- |
-| Review a proposed or completed change | [Change review](references/change-review.md) |
 | Cross-module, API, DB, event, configuration or generated-contract change | [Change impact](references/change-impact.md) |
 | Changed dependency direction, ownership, state or architectural boundary | [Architecture consistency](references/architecture-consistency.md) |
 | Claim that implementation, verification or a repair is complete | [Completion verification](references/completion-verification.md) |
@@ -21,7 +20,7 @@ review request as read-only unless implementation is separately authorized.
 For a small local correction, use completion verification without automatically
 loading the other references. For a bug fix, use `regression-proof` if available
 and permitted. For a changed trust boundary, use `security-review` if available
-and permitted. Do not read denied Skills directly, install missing Skills, or
+and permitted. For a code review, use `lean-code` if available and permitted. Do not read denied Skills directly, install missing Skills, or
 claim a specialist review occurred when it did not.
 
 ## Shared contract

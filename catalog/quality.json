@@ -254,9 +254,9 @@
     "engineering-quality": {
       "behavior": "NOT_RUN",
       "metrics": {
-        "body_lines": 39,
-        "body_tokens_estimate": 548,
-        "description_chars": 381
+        "body_lines": 38,
+        "body_tokens_estimate": 542,
+        "description_chars": 363
       },
       "static": "PASS",
       "warnings": []

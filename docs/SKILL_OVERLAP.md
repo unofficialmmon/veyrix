@@ -82,6 +82,11 @@ v1의 묶음 add-on은 v2 키트로 옮기지 않았습니다. `veyrix2`에서�
 
 ## 코드 주석
 
+2026-12-10부터 주석 작성·정리·검증은 로컬 각색 Skill `lean-code`(주석 모드)가 맡습니다. 아래 첫째·셋째 줄의
+`writing-code-comments`, `comment-strategist`, `awesome-code-cleanup`, `comment-analyzer`는 `lean-code`의 재료로
+남은 원본입니다. `lean-code`를 고른 프로젝트에서는 함께 고르지 않습니다. 주석을 줄이는 원본 규칙은 사용자 기본값
+(설명 주석 유지, 공개 메서드마다 Javadoc/JSDoc)과 반대입니다.
+
 - **핵심 — 작성·정리:** `writing-code-comments`로 주석을 남길 이유가 있는지 판단합니다. 필요한 주석은 `comment-strategist`로 계약·제약을 어디까지 설명할지 정합니다. 기존 주석을 일괄 정리하는 요청이면 `awesome-code-cleanup`을 사용하되 코드 동작은 바꾸지 않습니다.
 - **핵심 — 문장:** 한국어 번역투는 `humanizer-ko`, 프로젝트 용어·문체 통일은 `style-guide`, 명확성과 간결성은 `writing-clearly-and-concisely`를 고릅니다. 윤문으로 조건·수치·식별자의 의미를 바꾸지 않습니다.
 - **최종 검증:** `comment-analyzer`로 변경된 주석을 실제 구현과 대조합니다. 틀리거나 근거가 없는 설명은 위치와 수정 제안만 보고합니다.
@@ -103,15 +108,25 @@ v1의 묶음 add-on은 v2 키트로 옮기지 않았습니다. `veyrix2`에서�
 | --- | --- | --- |
 | `ponytail` | 세션 전체(말투 포함) | `spring-maven` 키트, 또는 개별 선택 |
 | `code-simplification`, `code-simplifier` | 동작하는 코드 정리 | 개별 선택 |
+| `lean-code` | 리뷰, 감사, 요청받은 단순화, 주석 점검 | 전역 선택 (`global.json`) |
 
 2026-12-08에 로컬 파일럿 `plain-code`를 카탈로그에서 지우고 `spring-maven` 키트의 구현 지침을
 `ponytail`로 바꿨습니다. 파일럿 평가는 실행하지 않았습니다. 실제 프로젝트에서 과설계가 반복되어 사용자가
-결정했습니다. `ponytail`의 "기존 구조를 유지한다"는 문장은 전역 기준의 Simplicity 규칙("기존 복잡도를
-따라 하지 않는다")이 우선합니다. 두 정리 스킬 조합은 `catalog/conflicts.json`에 규칙으로 기록되어 있습니다.
+결정했습니다. 2026-12-10에 전역 기준의 Simplicity 규칙도 "기존 코드의 구조와 관례를 따른다"로 바뀌어,
+`ponytail`의 "기존 구조를 유지한다"와 같은 방향이 되었습니다. 두 정리 스킬 조합은 `catalog/conflicts.json`에
+규칙으로 기록되어 있습니다.
 
-리뷰 계열(`engineering-quality`의 change-review, `requesting-code-review`, `receiving-code-review`,
+`lean-code`(2026-12-10)는 `ponytail`, `ponytail-review`, `ponytail-audit`을 바탕으로 `code-simplification`,
+`awesome-code-cleanup`, 주석 Skill 일부와 `engineering-quality`의 change-review(2026-12-10 삭제)를 합친 로컬 각색 Skill입니다.
+리뷰·감사·단순화에서 이 원본들과 역할이 같으므로 한 프로젝트에 함께 고르지 않습니다. `ponytail`의 작성 시점
+규칙은 `lean-code`에 넣지 않았습니다. 그 규칙은 전역 기준으로 옮길 후보입니다. `lean-code`는 등록 Skill이라
+`catalog/conflicts.json`에 넣을 수 없어 여기에 적습니다.
+
+리뷰 계열(`lean-code`, `requesting-code-review`, `receiving-code-review`,
 `ponytail-review`, `security-review`)과 `test-driven-development`/`regression-proof`는 쓰는 시점과
-질문이 달라 충돌 규칙을 두지 않습니다. 프로젝트의 기존 리뷰·테스트 절차를 우선합니다.
+질문이 달라 충돌 규칙을 두지 않습니다. 프로젝트의 기존 리뷰·테스트 절차를 우선합니다. 코드 리뷰는
+`lean-code`로 모았습니다. 2026-12-10에 `engineering-quality`의 change-review 참조를 지웠습니다.
+`engineering-quality`에는 영향 분석, 구조 일관성, 완료 검증이 남습니다. 신뢰 경계는 `security-review`, 버그 수정 증명은 `regression-proof`가 계속 맡습니다.
 
 MyBatis 3개, Redis 2개, MariaDB 2개는 층이 달라서 함께 씁니다.
 `vitest`, `react-testing`, `playwright-cli`는 단위·컴포넌트·브라우저로 경계가 나뉩니다.

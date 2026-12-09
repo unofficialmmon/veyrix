@@ -11,6 +11,14 @@
 - `catalog/migration.json` keeps the historical KEEP decision of `python-testing-patterns` with a
   `removed` record; `tools/check_catalog.py` requires a KEEP ID with that record to be absent.
 
+## Unreleased — lean-code (2026-12-10)
+
+- Add `lean-code`, a locally adapted Skill for code review, repository audit, explicit simplification and
+  comment checks, built on the ponytail family. See [lean-code (2026-12-10)](docs/CATALOG.md#lean-code-2026-12-10).
+  It joins the global selection (`global.json`); project selections are unchanged.
+- `engineering-quality`: remove the change-review reference and the "code review" trigger; code review moved
+  to `lean-code`. Change impact, architecture consistency and completion verification stay.
+
 ## Unreleased — follow existing structure (2026-12-10)
 
 - Global instructions (`instructions/global/AGENTS.md`, revision 2026-12-10): follow the structure and

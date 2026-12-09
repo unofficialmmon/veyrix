@@ -231,6 +231,36 @@ Not taken: Kakao `k-skill` (consumer place search through `npx -y` and a third-p
 official plugin Skills (Storybook 11), `i18next/i18n-best-practices` (single commit, promotional closing
 paragraph), and ArchUnit/Quartz candidates that were project-specific, wrong in examples or unlicensed.
 
+## lean-code (2026-12-10)
+
+`lean-code` is a locally adapted Skill (`origin: local:adapted`, `updatable: false`). Its own text is MIT;
+adapted `comment-analyzer` text stays Apache-2.0, so the record's `license` is `MIT AND Apache-2.0`.
+The owner built it in steps: a written brief, rule candidates with exact sources, then an adopt, edit or
+drop decision per rule. It reviews a change, audits a repository, simplifies on explicit request without
+changing behavior, and checks comments. Reports are in Korean. Its base is `ponytail`, `ponytail-review`
+and `ponytail-audit`; it adds parts of `code-simplification`, `awesome-code-cleanup`, `comment-strategist`,
+`writing-code-comments` (change-history comments only), `comment-analyzer` and the change-review reference
+of `engineering-quality`. `skills/lean-code/NOTICE` lists each source with its commit, path, license and
+use, and carries the MIT notices; `LICENSE.apache-2.0.txt` covers the adapted `comment-analyzer` text.
+
+Owner decisions override the sources: the project's existing structure and conventions come first; layers
+the project defines and response DTOs are kept; `references/defaults.md` holds the owner's defaults for
+projects without a convention; comments that say what the code does stay; public methods get Javadoc or
+JSDoc when there is no convention. Write-time rules, ponytail levels, `code-simplifier` and the
+comment-minimizing rules were left out. The source Skills stay in the catalog as reference snapshots.
+
+Limits:
+
+- Owner pilot (2026-12-10, Claude Code, the Skill file read directly): 34 independent cases with no missed
+  or false findings, and the owner agreed with all 16 findings on two real diffs of a personal project.
+  Audit, comment and apply modes, a simplification that should change code, invocation of the deployed
+  Skill, and other hosts are `NOT_RUN`.
+- Selected globally (`global.json`) from 2026-12-10; no project or kit selects it yet. The source records
+  carry no structured list of adaptation sources; `NOTICE` is the record.
+- The change-review reference of `engineering-quality` was removed on 2026-12-10 when its rules moved here.
+  `engineering-quality` keeps change impact, architecture consistency and completion verification; its
+  `origin` commit predates this removal.
+
 ## Veyrix fit report (2026-12-09)
 
 `veyrix-fit` is a local Skill written for this catalog (`origin: local:authored`, `updatable: false`,
