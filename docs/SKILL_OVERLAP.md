@@ -106,7 +106,7 @@ v1의 묶음 add-on은 v2 키트로 옮기지 않았습니다. 표의 `design-ta
 
 | 스킬 | 쓰는 시점 | 켜는 방법 |
 | --- | --- | --- |
-| `ponytail` | 세션 전체(말투 포함) | `spring-maven` 키트, 또는 개별 선택 |
+| `ponytail` | 세션 전체(말투 포함) | 개별 선택 (2026-12-10 `spring-maven` 키트에서 빠짐, 참고용 원본) |
 | `code-simplification`, `code-simplifier` | 동작하는 코드 정리 | 개별 선택 |
 | `lean-code` | 리뷰, 감사, 요청받은 단순화, 주석 점검 | 전역 선택 (`global.json`) |
 

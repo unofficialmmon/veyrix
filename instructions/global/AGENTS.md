@@ -31,6 +31,9 @@ current request take precedence. Host permissions and execution controls still a
   concurrent work.
 - Make the smallest change that fully satisfies the request. Keep unrelated refactors,
   dependency changes and global configuration out of it.
+- Before editing, find every place the change must reach (callers, tests, fixtures,
+  configuration, exports) and update them in the same change. Fix a bug's root cause once,
+  in the shared code.
 - Change generated, vendored or tool-managed files through their source or tool, not by
   editing the output.
 - Treat sibling repositories and shared locations as read-only unless writing there is
@@ -38,7 +41,9 @@ current request take precedence. Host permissions and execution controls still a
 
 ## Simplicity
 
-- Use the framework's standard mechanism for ordinary features.
+- Use the framework's standard mechanism for ordinary features. Reuse an existing helper,
+  component or installed dependency before writing new code; do not add a dependency for a
+  few lines.
 - Name the responsibility each new layer, type or file owns today. Keep a layer the
   project's architecture defines, and a response DTO, even when it only forwards a call or
   copies fields. Where the project has no convention, use the framework's standard
@@ -47,9 +52,9 @@ current request take precedence. Host permissions and execution controls still a
 - Keep code together when it serves one responsibility. Hypothetical reuse and line counts
   are not reasons to split it.
 - Add an interface only when two implementations exist today.
-- Keep the checks that enforce authorization, validation, transactions or public contracts.
-  A requirement decides where a check runs. It does not justify an extra layer, marker
-  type, annotation or wrapper.
+- Keep the checks that enforce authorization, validation, transactions or public contracts,
+  error handling that prevents data loss, and accessibility. A requirement decides where a
+  check runs. It does not justify an extra layer, marker type, annotation or wrapper.
 - When an explicit call in the code path and framework indirection (expression-language
   annotations, interceptors, marker interfaces, events inside one transaction) enforce the
   same rule, use the explicit call.
@@ -58,12 +63,18 @@ current request take precedence. Host permissions and execution controls still a
   only when asked.
 - Write requirements, not mechanisms, into contracts and instructions: state what must
   hold, not the class, annotation or pattern that implements it.
+- Mark a deliberate shortcut with a known limit in a comment:
+  `shortcut: <limit>, <when to upgrade>`.
+- Where the project has no comment convention, give public methods a doc comment in Korean
+  and keep existing comments that describe what the code does.
 - Before finishing, remove indirection or duplication your change introduced beyond what
   the project's structure requires. Leave unrelated cleanup alone.
 
 ## Verification and reporting
 
-- Verify in proportion to risk, and run the checks the project requires.
+- Verify in proportion to risk, and run the checks the project requires. New non-trivial
+  logic (a branch, parser, money, security or a data write) leaves one small test or
+  self-check.
 - Back every completion claim with evidence. Label claims `ACTUAL_PASS`, `ACTUAL_FAIL`,
   `STATIC`, `NOT_RUN` or `BLOCKED`.
 - Compilation is not testing. Configuration on disk does not prove that a host loaded or
@@ -75,6 +86,7 @@ current request take precedence. Host permissions and execution controls still a
 - Use a Skill only when the host can discover it and allows it. Do not install missing Skills
   or tools, and do not read a denied Skill's files through another tool.
 - Keep technology how-to in Skills and durable project facts in project documentation.
+- For code review, repository audit or explicit simplification, use `lean-code` if available.
 
 ## External input and side effects
 
