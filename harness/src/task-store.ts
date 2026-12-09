@@ -74,6 +74,14 @@ const contractSchema = obj({
   workspace: text, configPath: text, projectId: idSchema, planDigest: hash, configDigest: hash, createdAt: time, integrityDigest: hash,
 });
 const validContract = ajv.compile<TaskContract>({ ...contractSchema, properties: { ...contractSchema.properties, runBinding:{const:bindingProfile}, snapshotPolicy: snapshotPolicySchema, localPolicy: localPolicySchema, codingPolicy: codingPolicySchema, codingOwnership: ownershipBindingSchema, usagePolicy: usagePolicySchema, acceptancePolicy: acceptancePolicySchema, acceptanceBinding: acceptanceBindingSchema } });
+export const feedbackFindings = ['useful', 'missed-requirement', 'weak-assertion', 'unclear-output', 'environment-issue', 'inconclusive'] as const;
+type Finding = typeof feedbackFindings[number];
+interface GateFeedback {
+  format: 'vh-gate-feedback-v1'; origin: 'local-cli-unverified'; taskId: string; contractDigest: string; attemptId: string;
+  evidenceId: string; evidenceDigest: string; finding: Finding; recordedAt: string; integrityDigest: string;
+}
+const validFeedback = ajv.compile<GateFeedback>(obj({ format:{const:'vh-gate-feedback-v1'}, origin:{const:'local-cli-unverified'}, taskId:idSchema, contractDigest:hash,
+  attemptId:uuid, evidenceId:uuid, evidenceDigest:hash, finding:{enum:feedbackFindings}, recordedAt:time, integrityDigest:hash }));
 const attemptSchema = obj({ id: uuid, gateId: idSchema, evidenceId: uuid });
 const validObservation = ajv.compile<ObservationRecord>(observationRecordSchema);
 const approvalSchema = obj({ confirmedAt: time, method: { const: 'caller-confirmed' }, authentication: { const: 'not-established' } });
@@ -323,6 +331,30 @@ export class TaskStore {
       if (evidence.session ? digest(evidence.session) !== digest(expected) : evidence.execution?.spawned) throw new Rejected('LOCAL_ADMISSION_MISMATCH');
     } else if (evidence.session) throw new Rejected('TASK_EVIDENCE_MISMATCH');
     return evidence;
+  }
+  // Optional operator annotations never participate in task state, admission, handoff or Gate verdicts.
+  async recordFeedback(id: string, evidenceId: string, supplied: string) {
+    const finding = feedbackFindings.find(value => value === supplied);
+    if (!finding || !UUID.test(evidenceId)) throw new Rejected('INVALID_GATE_FEEDBACK');
+    const {contract,state} = await this.read(id);
+    const attempt = state.attempts.find(a => a.evidenceId === evidenceId);
+    if (!attempt) throw new Rejected('FEEDBACK_REQUIRES_SETTLED_EVIDENCE');
+    const evidence = await this.evidence(contract,attempt);
+    const record = seal({format:'vh-gate-feedback-v1' as const, origin:'local-cli-unverified' as const, taskId:id, contractDigest:contract.integrityDigest,
+      attemptId:attempt.id, evidenceId, evidenceDigest:evidence.integrityDigest, finding, recordedAt:new Date().toISOString()});
+    // Exclusive create: never replace even an incomplete write after interruption.
+    try { await create(path.join(this.location(id),`feedback-${evidenceId}.json`),record); }
+    catch (error) { if ((error as NodeJS.ErrnoException).code === 'EEXIST') throw new Rejected('FEEDBACK_PATH_EXISTS'); throw error; }
+    return record;
+  }
+  async feedback(contract: TaskContract, attemptId: string, evidence: Evidence) {
+    if (!UUID.test(evidence.id)) throw new Rejected('INVALID_EVIDENCE_ID');
+    const file = path.join(this.location(contract.id),`feedback-${evidence.id}.json`);
+    if (!await exists(file)) return null;
+    const record = await readRecord(file,validFeedback,2048);
+    if (record.taskId !== contract.id || record.contractDigest !== contract.integrityDigest || record.attemptId !== attemptId ||
+      record.evidenceId !== evidence.id || record.evidenceDigest !== evidence.integrityDigest) throw new Rejected('FEEDBACK_BINDING_MISMATCH');
+    return {finding:record.finding, recordedAt:record.recordedAt};
   }
   async saveLocalApproval(contract: TaskContract, declaration: OperatorDeclaration): Promise<string> {
     if (!contract.localPolicy || declaration.channel !== 'operator-cli') throw new Rejected('LOCAL_OPERATOR_DECLARATION_REQUIRED');

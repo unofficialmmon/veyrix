@@ -5,7 +5,7 @@ TypeScript rewrite described in [docs/REDESIGN.md](../docs/REDESIGN.md). It repl
 
 ## Optional Harness command
 
-The [integrated tarball](../README.md#install) provides `veyrix2 harness --help` on Linux with Node 24.15.0. It has no `vh` bin. The same package provides `veyrix2 harness log` on macOS and Linux with Node 22+. A CLI-only source build also supports logging; only the Gate verifier requires the integrated build. `veyrix2 harness verify` does not perform a Skill evaluation, `sync`, or task approval.
+The [integrated tarball](../README.md#install) provides `veyrix2 harness --help` on Linux with Node 24.15.0. Run `veyrix2 harness pilot` for the bundled first-use guide; reading it does not start a task or connect to Docker. For a small existing Node Git copy without Harness config, `veyrix2 harness draft-config --help` explains how to print a read-only Docker Gate proposal. It neither trusts nor runs project code. It has no `vh` bin. The same package provides `veyrix2 harness log` on macOS and Linux with Node 22+. A CLI-only source build also supports logging; only the Gate verifier requires the integrated build. `veyrix2 harness verify` does not perform a Skill evaluation, `sync`, or task approval.
 
 ## Local sessions on macOS and Linux
 

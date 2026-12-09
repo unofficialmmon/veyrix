@@ -102,8 +102,11 @@ export async function taskHandoff(input:HandoffOptions):Promise<TaskHandoff>{
   };
   const first=await sample(),{contract:c,state:s,status}=first,reasons=new Set<string>();
   if(!s.approval)reasons.add('TASK_NOT_APPROVED');
-  if(status.operationPending||first.barriers.workspace==='PRESENT')reasons.add('UNRESOLVED_OPERATION_OR_BARRIER');
-  if(first.barriers.session||s.local?.admissionId)reasons.add('SESSION_STILL_RECORDED');
+  const operationBarrier=status.operationPending||first.barriers.taskOperation||first.barriers.workspace==='PRESENT';
+  const sessionRecorded=!!first.barriers.session||!!s.local?.admissionId;
+  const hasBarrier=operationBarrier||sessionRecorded;
+  if(operationBarrier)reasons.add('UNRESOLVED_OPERATION_OR_BARRIER');
+  if(sessionRecorded)reasons.add('SESSION_STILL_RECORDED');
   if(!c.acceptancePolicy)reasons.add('ACCEPTANCE_MAPPING_REQUIRED');
   if(!c.snapshotPolicy?.requiredFiles?.length)reasons.add('REQUIRED_FILES_NOT_DECLARED');
   const gates:TaskHandoff['gates']=[],inputDigests:string[]=[];
@@ -139,7 +142,7 @@ export async function taskHandoff(input:HandoffOptions):Promise<TaskHandoff>{
   if(agreement!=='MATCHED_RECORDED_INPUTS')reasons.add(agreement==='UNOBSERVED'?'EXECUTION_INPUTS_UNOBSERVED':'GATES_USED_DIFFERENT_INPUTS');
   let current:InputObservation|null=null,comparison:TaskHandoff['currentInputs']['comparison']='UNKNOWN';
   let outside:{changedPaths:string[];changesTruncated:boolean}={changedPaths:[],changesTruncated:false};
-  if(o.currentInputs==='observe'&&s.approval&&!status.operationPending&&first.barriers.workspace==='ABSENT'){
+  if(o.currentInputs==='observe'&&s.approval&&!hasBarrier){
     try{
       const plan=await loadPlan(workspace,c.configPath,c.configDigest);
       if(plan.planDigest!==c.planDigest)throw new Rejected('PLAN_DRIFT');
@@ -182,7 +185,7 @@ export async function taskHandoff(input:HandoffOptions):Promise<TaskHandoff>{
   const body:Omit<TaskHandoff,'integrityDigest'>={schemaVersion:1,recordType:'verifier-task-handoff',method:'read-only-review-preparation',taskId:c.id,contractDigest:c.integrityDigest,planDigest:c.planDigest,
     status:reasons.size?'INCOMPLETE':'REVIEW_INPUTS_AVAILABLE',recordConsistency:consistency,reasonCodes:[...reasons].sort(),
     task:{phase:status.phase,stopRequested:status.stopRequested,attemptsUsed:status.attemptsUsed,maxAttempts:status.maxAttempts,pendingGateAttempt:s.active?.id??null,pendingFileOperation:s.coding?.active?.id??null},
-    pendingInvestigation:pendingInvestigation(s,consistency,status.operationPending||first.barriers.taskOperation||first.barriers.workspace==='PRESENT'||!!first.barriers.session||!!s.local?.admissionId,first.bound?.runId??null),
+    pendingInvestigation:pendingInvestigation(s,consistency,hasBarrier,first.bound?.runId??null),
     barriers:{taskOperation:first.barriers.taskOperation,workspace:first.barriers.workspace,session:first.barriers.session?'PRESENT':'ABSENT'},gates,executionInputAgreement:agreement,
     currentInputs:{method:o.currentInputs,comparison,capturedAt:current?.capturedAt??null,requiredFiles:(c.snapshotPolicy?.requiredFiles??[]).map(p=>{
       const e=current?.entries.find(e=>e.path===p),observed=e?.kind==='file'&&!e.issue&&!!e.contentDigest;

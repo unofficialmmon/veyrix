@@ -8,13 +8,13 @@ import os from 'node:os';
 import {spawn,execFile} from 'node:child_process';
 import {promisify} from 'node:util';
 import {fileURLToPath} from 'node:url';
-import {exact,digest,byteDigest,within,DOCKER_IMAGE,validateConfig} from '../dist/src/config.js';
+import {exact,digest,byteDigest,within,DOCKER_IMAGE} from '../dist/src/config.js';
 import {stateRoot} from '../dist/src/store.js';
 import {TaskStore} from '../dist/src/task-store.js';
 import {confirm,preview} from '../dist/src/terminal.js';
 import {packageRun,packageDir} from './package-run.mjs';
 import {rejectVeyrix2Project} from '../dist/src/coding-policy.js';
-import {discover,projectRoot,textFile,fail,stat} from './auto-plan.mjs';
+import {proposedConfig,discover,projectRoot,textFile,fail,stat} from './auto-plan.mjs';
 const self=fileURLToPath(import.meta.url),cli=fileURLToPath(new URL('../dist/src/cli.js',import.meta.url));
 const names=['claude','codex','pi','opencode'];const sha=b=>byteDigest(Buffer.from(b)),quote=s=>"'"+s.replaceAll("'","'\\''")+"'";
 const out=s=>console.log(s),pinOk=s=>/^sha256:[a-f0-9]{64}$/.test(s??'');
@@ -62,7 +62,6 @@ async function openRoute(s,root,name){
 }
 async function reserve(s,root){const dir=routeDir(s.hub,root);await fs.mkdir(dir,{mode:0o700});return dir;}
 async function attach(s,profile,pin){const b=await binding(profile,pin);if(b.stateRoot!==s.state||await exact(b.workspace,'directory')!==b.workspace)fail('STATE_OR_ROOT_MISMATCH');await rejectVeyrix2Project(b.workspace);const dir=await reserve(s,b.workspace);await put(path.join(dir,'route.json'),JSON.stringify({profile,pin}));}
-function template(p,backend){const paths=[...p.scope,...p.context,...p.inputs],{client,socket,daemonId}=backend;return validateConfig({schemaVersion:1,recordType:'verifier-config',projectId:'auto-project',execution:{trustedProjectCode:true,requiredControls:[],backend:{profile:'docker-input-image-v1',client,socket,daemonId,image:DOCKER_IMAGE,platform:'linux/amd64',watchdog:'container-gate-timeout-v1'}},snapshot:{profile:'workspace-inputs-v2',readPaths:paths,requiredFiles:paths,excludePaths:[],dependencyRoots:[],outputPaths:[]},taskGatePolicy:{profile:'required-test-gates-v1',requiredGateIds:['unit']},gates:{unit:{kind:'command',claimKind:'test',executable:'node',argv:['--test','--test-reporter=tap',...p.context],cwd:'.',env:{},envPassthrough:[],home:'temp',parser:'node-test-tap-v1',minimumTests:p.leaves.length,timeoutMs:10000,maxOutputBytes:1048576,waivable:false,testExpectations:{profile:'node-required-leaves-v1',requiredPaths:p.leaves.map(n=>[n])},testInputs:{profile:'fixed-test-inputs-v1',files:p.pins}}}});}
 async function run(s,name){
   if(!process.stdin.isTTY||!process.stdout.isTTY)fail('INTERACTIVE_TTY_REQUIRED');if(!Object.hasOwn(s.hosts,name))fail('HOST_NOT_REGISTERED');
   const cwd=await exact(process.cwd(),'directory'),signal=new AbortController().signal;
@@ -83,7 +82,7 @@ async function run(s,name){
   }
   if(!s.backend||within(root,s.backend.client)||await filePin(s.backend.client)!==s.backend.clientPin)fail('DOCKER_CLIENT_CHANGED');
   if(within(root,s.hub)||within(root,s.state)||within(s.hub,root)||within(s.state,root))fail('DIRECTORY_OVERLAP');
-  const c=p.mode==='proposed'?JSON.stringify(template(p,s.backend),null,2)+'\n':null;
+  const c=p.mode==='proposed'?JSON.stringify(proposedConfig(p,s.backend,true),null,2)+'\n':null;
   out(`추천 수정 파일: ${p.scope.map(x=>preview(x)).join(', ')}\n호스트에 제공할 문맥: ${p.context.map(x=>preview(x)).join(', ')||'없음'}\nGate: ${p.gates.map(x=>preview(x)).join(', ')} · ${c?'기존 파일을 덮어쓰지 않고 .veyrix-harness/config.json 생성':'기존 프로젝트 설정 유지'}`);
   if(c)out(`설정에 trustedProjectCode: true를 기록합니다. 기존 npm 스크립트 전체 대신 아래 파일·이름을 대상으로 하는 Gate입니다.\n고정 Node 테스트: ${p.leaves.map(x=>preview(x)).join(', ')}\nDocker: ${preview(s.backend.client)} · ${preview(s.backend.socket)} · ${preview(s.backend.daemonId)} · ${DOCKER_IMAGE}\nGate 전용 추가 입력: ${p.inputs.join(', ')||'없음'}`);
   if(!await confirm(signal,'이 범위로 새 작업을 준비할까요? 다음 승인에서 원본 자동 반영 계획을 확인합니다.'))return 2;

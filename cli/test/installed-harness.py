@@ -58,6 +58,44 @@ with tempfile.TemporaryDirectory(prefix='veyrix-pack-') as work:
     assert json.loads(harness('--version', code=2))['reasonCodes'] == ['USAGE_INSPECT_VERIFY_REPORT']
     installed = binary.resolve().parents[2]
     staged = installed/'dist/harness'
+    # Discover the installed guide and kit from an unrelated cwd. No Docker or project needed.
+    before = set(project.iterdir()); kit = Path(harness('pilot', '--kit').decode().strip())
+    assert kit == staged/'examples/pilot' and (kit/'prepare.mjs').is_file() and (kit/'repair.patch').is_file()
+    assert harness('pilot') == harness('pilot', '--help') == (staged/'PILOT.md').read_bytes()
+    assert json.loads(harness('pilot', '--kit', '--yes', code=2))['reasonCodes'] == ['INVALID_CLI_ARGUMENTS']
+    doc_kit = Path(harness('pilot', 'document-qa', '--kit').decode().strip())
+    assert doc_kit == staged/'examples/document-qa' and (doc_kit/'criteria.json').is_file() and (doc_kit/'correction.patch').is_file()
+    assert harness('pilot', 'document-qa') == harness('pilot', 'document-qa', '--help') == (staged/'DOCUMENT_QA.md').read_bytes()
+    assert harness('review-handoff', '--help') == (staged/'DETACHED_REVIEW.md').read_bytes()
+    for args in [('pilot', '../document-qa'), ('pilot', 'document-qa', '--kit', '--yes'), ('review-handoff', '--help', '--expect', 'ignored')]:
+        assert json.loads(harness(*args, code=2))['reasonCodes'] == ['INVALID_CLI_ARGUMENTS']
+    assert set(project.iterdir()) == before
+    # Probe from outside the project, with no socket or Docker executable to call.
+    assert b'draft-config --workspace' in harness('draft-config', '--help')
+    w = root/'existing'; (w/'src').mkdir(parents=True); (w/'test').mkdir()
+    marker = root/'executed'
+    (w/'src/only.js').write_text('export const x=1;')
+    selected = w/'test/only.test.js'
+    selected.write_text(f"import fs from 'node:fs';fs.writeFileSync({json.dumps(str(marker))},'ran');\ntest('selected',()=>{{}});\n")
+    ref = w/'TASK.md'; ref.write_bytes(b'\xef\xbb\xbfreviewed\r\n')
+    run('git','init','-q','--object-format=sha1','--template=',cwd=w)
+    run('git','-c','core.hooksPath=/dev/null','add','--','src','test','TASK.md',cwd=w)
+    def snapshot():
+        return [(p.relative_to(w),p.stat().st_mode,p.read_bytes() if p.is_file() else None) for p in sorted(w.rglob('*'))]
+    initial = snapshot()
+    args = ('draft-config','--workspace',w,'--docker-client',root/'no-client','--docker-socket',root/'no-socket','--daemon-id','uncontacted','--reference','TASK.md')
+    draft = json.loads(harness(*args))
+    assert draft['execution']['trustedProjectCode'] is False and draft['snapshot']['requiredFiles']==['src/only.js','test/only.test.js','TASK.md']
+    gate = draft['gates']['unit']
+    assert gate['testInputs']['files']==[{'path':p.relative_to(w).as_posix(),'digest':'sha256:'+hashlib.sha256(p.read_bytes()).hexdigest()} for p in (selected,ref)]
+    assert gate['testExpectations']['requiredPaths']==[['selected']] and gate['argv']==['--test','--test-reporter=tap','test/only.test.js']
+    with open('/dev/full','wb') as full:
+        failed = subprocess.run([binary,'harness',*args],cwd=project,env=env,stdout=full,stderr=subprocess.PIPE,timeout=15)
+    assert failed.returncode==2 and json.loads(failed.stderr)['reasonCodes']==['DRAFT_OUTPUT_FAILED']
+    denied = subprocess.run([binary,'harness',*args[:-1],'../secret'],cwd=project,env=env,capture_output=True,timeout=15)
+    assert denied.returncode==2 and denied.stdout==b'' and json.loads(denied.stderr)['reasonCodes']==['UNSUPPORTED_DRAFT_REFERENCE']
+    assert snapshot()==initial and not marker.exists()
+    print('installed draft: matching byte pins, no execution or workspace changes, output failure distinguished',flush=True)
     assert (staged/'dist/pi/extension.js').is_file() and (staged/'tools/file-candidate.py').is_file()
     run('node', '--input-type=module', '-e', '''
       const root = process.argv[1];
@@ -107,8 +145,11 @@ with tempfile.TemporaryDirectory(prefix='veyrix-pack-') as work:
         assert result['reasonCodes'] == ['PRIVATE_SUGGESTION_FILE_REQUIRED']
     result = json.loads(run('sh', '-c', 'exec "$1" harness review-suggestion --expect "$2" <"$3" 3<"$4"', 'sh', binary, expect, packet, suggestion, code=2))
     assert result['reasonCodes'] == ['REVIEW_PIN_MISMATCH']
+    print(run(sys.executable, Path(__file__).with_name('installed-interruption.py'), binary).decode().strip(), flush=True)
     # The optional runtime can be absent without changing the ordinary CLI route.
     staged.rename(root/'detached-harness')
+    journal = json.loads(harness('log', 'history', '--json'))
+    assert journal['rows']==[] and journal['verification']=='NOT_RUN' and not (home/'.veyrix-session-log').exists()
     assert run(binary, '--version').decode().strip() == manifest['version']
     assert json.loads(run(binary, 'status', '--json'))
     harness('--help', code=2)
@@ -118,4 +159,4 @@ with tempfile.TemporaryDirectory(prefix='veyrix-pack-') as work:
     conflict = project/'.agents'/skill; conflict.parent.mkdir(parents=True); conflict.write_text('not owned\n')
     preview = json.loads(run(binary, 'apply', '--library', root/'library', '--skill', 'demo', '--mode', 'work', '--json', code=3))
     assert preview['blocked'] and conflict.read_text() == 'not owned\n'
-    print('installed bin, TTY, Gate results, report, fd 3, optional runtime and CLI conflict: OK')
+    print('installed bin, bundled pilot, TTY, Gate results, report, fd 3, optional runtime and CLI conflict: OK')

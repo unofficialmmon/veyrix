@@ -23,6 +23,9 @@ import type { UsageStopPolicy } from '../src/usage-policy.ts';
 
 const cli=process.env.VH_PI_CLI;
 const extension=fileURLToPath(new URL('../dist/pi/extension.js',import.meta.url));
+// Optional release check: use the actual installed bin, not the checkout's compiled entry.
+const installedBin = process.env.VH_INSTALLED_VEYRIX2;
+const harnessCommand = installedBin ? [installedBin, 'harness'] : [process.execPath, fileURLToPath(new URL('../dist/src/cli.js', import.meta.url))];
 const pause=(ms:number)=>new Promise<void>(r=>setTimeout(r,ms));
 const cases:Record<string,[string,unknown]>={
   tsx:['vh_verify',{gateId:'tsx-unit'}],pass:['vh_verify',{gateId:'unit'}],fail:['vh_verify',{gateId:'red'}],zero:['vh_verify',{gateId:'zero'}],timeout:['vh_verify',{gateId:'timeout'}],
@@ -125,9 +128,8 @@ async function session(late=false,required=false,domain=false,docker=false,task=
     '--vh-config',f.configPath,'--vh-approve',plan.planDigest,'--vh-gates',(boundTask?.gateIds??Object.keys(f.config.gates)).join(','),'--vh-state-dir',f.state,'--model','fixture/fixture','--thinking','off'];
   const env={PATH:process.env.PATH,HOME:home,TMPDIR:process.env.TMPDIR,PI_CODING_AGENT_DIR:agent,XDG_CONFIG_HOME:path.join(home,'config'),XDG_STATE_HOME:path.join(home,'state'),XDG_CACHE_HOME:path.join(home,'cache'),TERM:'dumb',NO_COLOR:'1',PI_OFFLINE:'1'};
   const driver=fileURLToPath(new URL('./pi-tui-driver.py',import.meta.url));
-  const codeCli=fileURLToPath(new URL('../dist/src/cli.js',import.meta.url));
-  const codeArgs=[codeCli,'code','--id',boundTask?.id??'missing','--pi',cli,'--agent-dir',agent,'--model','fixture/fixture','--workspace',f.workspace,'--state-dir',f.state];
-  const child= coding==='tui'?spawn('python3',[driver,process.execPath,...codeArgs],{cwd:f.workspace,env:{...env,TERM:'xterm-256color'},stdio:['pipe','pipe','pipe']}):spawn(process.execPath,args,{cwd:f.workspace,env,stdio:['pipe','pipe','pipe']});
+  const codeArgs=[...harnessCommand,'code','--id',boundTask?.id??'missing','--pi',cli,'--agent-dir',agent,'--model','fixture/fixture','--workspace',f.workspace,'--state-dir',f.state];
+  const child= coding==='tui'?spawn('python3',[driver,...codeArgs],{cwd:f.workspace,env:{...env,TERM:'xterm-256color'},stdio:['pipe','pipe','pipe']}):spawn(process.execPath,args,{cwd:f.workspace,env,stdio:['pipe','pipe','pipe']});
   const closed=new Promise<void>(resolve=>child.once('close',()=>resolve()));let buffer='',stdout='',stderr='';const events:any[]=[];
   child.stderr.on('data',b=>stderr+=b);child.stdout.on('data',b=>{stdout+=b;buffer+=b;for(;;){const at=buffer.indexOf('\n');if(at<0)break;const line=buffer.slice(0,at);buffer=buffer.slice(at+1);try{events.push(JSON.parse(line));}catch{}}});
   const until=async(predicate:()=>boolean)=>{for(let i=0;i<2250;i++){if(predicate())return;if(crashed)throw Error('test-owned Pi process was intentionally terminated');if(child.exitCode!==null)throw Error(`Pi exited ${child.exitCode}: ${stderr}`);await pause(20);}throw Error(`Pi event timeout: ${stderr}\n${stdout.slice(-4000)}`);};
@@ -141,7 +143,7 @@ async function session(late=false,required=false,domain=false,docker=false,task=
     if(!child.stdin.destroyed)child.stdin.end();await Promise.race([closed,pause(2000)]);if(child.exitCode===null){child.kill('SIGTERM');await Promise.race([closed,pause(coding==='tui'?6000:2000)]);}if(child.exitCode===null){child.kill('SIGKILL');await closed;}
     await new Promise<void>(resolve=>server.close(()=>resolve()));
     const shutdownLease=local&&!crashed?await new SessionLeases(f.state).read(digest(f.workspace)):null;
-    if(process.env.VH_TEST_ARTIFACTS){const dir=path.join(process.env.VH_TEST_ARTIFACTS,coding?`pi-coding-${coding}-${fault}${managed?'-managed':''}${runtime?'-runtime':''}${usage?'-usage':''}${namedTests?'-named-tests':''}-${path.basename(f.root)}`:late?'pi-late':required?'pi-required':crashed?'pi-local-crash':local?((docker?'pi-local-docker':'pi-local')+'-'+path.basename(f.root)):docker?'pi-docker':task?'pi-task':domain?'pi-domain':'pi-minimal');await fs.mkdir(dir,{recursive:true});await fs.writeFile(path.join(dir,'rpc.jsonl'),stdout);await fs.writeFile(path.join(dir,'stderr.log'),stderr);await fs.writeFile(path.join(dir,'provider.json'),JSON.stringify(requests,null,2));await fs.writeFile(path.join(dir,'launch.json'),JSON.stringify(coding==='tui'?{executable:'python3',args:[driver,process.execPath,...codeArgs],env:{...env,TERM:'xterm-256color'},cwd:f.workspace}:{executable:process.execPath,args,env,cwd:f.workspace},null,2));await fs.cp(f.root,path.join(dir,'fixture'),{recursive:true});}
+    if(process.env.VH_TEST_ARTIFACTS){const dir=path.join(process.env.VH_TEST_ARTIFACTS,coding?`pi-coding-${coding}-${fault}${managed?'-managed':''}${runtime?'-runtime':''}${usage?'-usage':''}${namedTests?'-named-tests':''}-${path.basename(f.root)}`:late?'pi-late':required?'pi-required':crashed?'pi-local-crash':local?((docker?'pi-local-docker':'pi-local')+'-'+path.basename(f.root)):docker?'pi-docker':task?'pi-task':domain?'pi-domain':'pi-minimal');await fs.mkdir(dir,{recursive:true});await fs.writeFile(path.join(dir,'rpc.jsonl'),stdout);await fs.writeFile(path.join(dir,'stderr.log'),stderr);await fs.writeFile(path.join(dir,'provider.json'),JSON.stringify(requests,null,2));await fs.writeFile(path.join(dir,'launch.json'),JSON.stringify(coding==='tui'?{executable:'python3',args:[driver,...codeArgs],env:{...env,TERM:'xterm-256color'},cwd:f.workspace}:{executable:process.execPath,args,env,cwd:f.workspace},null,2));await fs.cp(f.root,path.join(dir,'fixture'),{recursive:true});}
     try{
       if(beforeClean)await beforeClean();
       if(local&&!crashed)assert.equal(shutdownLease,null,'orderly Pi shutdown must release its local verifier session');
@@ -379,8 +381,14 @@ test('actual Pi death after durable mutation intent retains active barrier/sessi
   }finally{await c.close();}
 });
 
-test('actual Harness code launcher enters existing Pi TUI and completes a synthetic native-edit/verification loop',{timeout:90000,skip:!process.env.VH_DOCKER_SOCKET},async()=>{
-  const c=await session(false,false,false,true,true,true,'tui');try{
+test('actual Harness code launcher enters existing Pi TUI and completes a synthetic native-edit/verification loop',{timeout:90000,skip:!installedBin && !process.env.VH_DOCKER_SOCKET},async()=>{
+  const c=await session(false,false,false,true,true,true,'tui','none',false,false,false,8,false,false,false,{handoff:true}); let repaired=false;
+  const report=async(action:'handoff'|'history'='handoff')=>{
+    const [bin,...prefix]=harnessCommand;
+    const {stdout}=await promisify(execFile)(bin,[...prefix,'task',action,'--workspace',c.f.workspace,'--state-dir',c.f.state,'--id',c.boundTask!.id,...(action==='handoff'?['--current-inputs','observe']:[]),'--json']);
+    return JSON.parse(stdout);
+  };
+  try{
     await c.until(()=>c.events.some(e=>e.type==='terminal_output'&&e.text.includes('fixture')));
     let ready=false;for(let i=0;i<300;i++){if((await taskStatus(c.taskContext,c.boundTask!.id,false)).local?.admission){ready=true;break;}await pause(20);}assert.ok(ready);
     // Initial model footer precedes session_start; do not submit during Pi startup.
@@ -388,7 +396,18 @@ test('actual Harness code launcher enters existing Pi TUI and completes a synthe
     const state=await taskStatus(c.taskContext,c.boundTask!.id,false);assert.equal(state.local!.admission!.host.frontend,'tui');assert.equal(state.coding!.mutationsUsed,2);assert.equal(state.attemptsUsed,2);
     assert.deepEqual(state.history.map(h=>h.status),['ACTUAL_FAIL','ACTUAL_PASS']);assert.equal(state.completion,'UNAVAILABLE');
     assert.equal(await fs.readFile(path.join(c.f.workspace,'src/value.mjs'),'utf8'),'export const value = 2;\n');
-  }finally{await c.close();}
+    const active=await report();assert.equal(active.status,'INCOMPLETE');assert.ok(active.reasonCodes.includes('SESSION_STILL_RECORDED'));assert.equal(active.currentInputs.capturedAt,null);
+    repaired=true;
+  }finally{await c.close(repaired?async()=>{
+    const handoff=await report();
+    assert.equal(handoff.status,'REVIEW_INPUTS_AVAILABLE'); assert.equal(handoff.completion,'UNAVAILABLE');
+    assert.equal(handoff.executionInputAgreement,'MATCHED_RECORDED_INPUTS'); assert.equal(handoff.currentInputs.comparison,'MATCHED_OBSERVATIONS');
+    assert.equal(handoff.claimTruth,'NOT_ESTABLISHED');
+    const history=await report('history'); assert.deepEqual(history.summary,{settled:2,unreviewed:2,findings:{}});
+    const [red,green]=history.rows; assert.equal(red.gateReview.status,'ACTUAL_FAIL'); assert.equal(green.gateReview.status,'ACTUAL_PASS');
+    assert.deepEqual(green.request.criterionIds,['value-regression']); assert.equal(green.response.evidenceId,handoff.gates[0].evidenceId);
+    assert.equal(history.pending,null); assert.equal(history.currentInputs,'NOT_OBSERVED');
+  }:undefined);}
 });
 
 test('actual Pi local operator session: idle exclusion, fresh context, epochs, baseline and cumulative budgets',{timeout:90000},async()=>{

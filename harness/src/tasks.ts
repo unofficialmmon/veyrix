@@ -128,6 +128,28 @@ export async function approveTask(context: TaskContext, id: string, displayedCon
     throw error;
   } finally { if (!commitUnknown) await release(); }
 }
+/** Replay referenced attempts, not a transcript or an audit of calls rejected before reservation. */
+export async function taskHistory(context: TaskContext, id: string) {
+  const store = await storeFor(context), {contract,state} = await store.read(id);
+  const rows = [];
+  const findings: Record<string,number> = {};
+  for (const attempt of state.attempts) {
+    const e = await store.evidence(contract,attempt), feedback = await store.feedback(contract,attempt.id,e);
+    if (feedback) findings[feedback.finding] = (findings[feedback.finding] ?? 0) + 1;
+    rows.push({request:{attemptId:attempt.id, gateId:attempt.gateId,
+      criterionIds:(contract.acceptancePolicy?.criteria ?? []).filter(c=>c.gateIds.includes(attempt.gateId)).map(c=>c.id)},
+      response:{evidenceId:e.id, capturedAt:e.capturedAt, executionOutcome:e.execution?.outcome ?? null, tests:e.tests},
+      gateReview:{status:e.status, reasonCodes:e.reasonCodes, namedTests:e.testExpectations?.state ?? null}, operatorFeedback:feedback});
+  }
+  const end = await store.read(id);
+  if (end.contract.integrityDigest !== contract.integrityDigest || end.state.integrityDigest !== state.integrityDigest) throw new Rejected('TASK_HISTORY_CHANGED');
+  return {format:'vh-task-history-v1', taskId:id, contractDigest:contract.integrityDigest, planDigest:contract.planDigest,
+    revision:state.revision, goalDigest:digest(contract.goal), runBinding:contract.runBinding ?? null, rows,
+    pending:state.active ? {attemptId:state.active.id, gateId:state.active.gateId, reservedAt:state.active.reservedAt} : null,
+    summary:{settled:rows.length, unreviewed:rows.filter(r=>!r.operatorFeedback).length, findings},
+    feedbackAuthentication:'NOT_ESTABLISHED', currentInputs:'NOT_OBSERVED', executionAuthority:'NONE', claimTruth:'NOT_ESTABLISHED', completion:'UNAVAILABLE'} as const;
+}
+
 export async function taskStatus(context: TaskContext, id: string, observeCurrent = true): Promise<TaskView> {
   const store = await storeFor(context); const { contract, state } = await store.read(id);
   const stopped = await store.stopped(contract); const pending = !!state.active || !!state.coding?.active || await store.locked(id);

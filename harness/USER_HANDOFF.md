@@ -66,6 +66,24 @@ veyrix2 harness task handoff --workspace "$WORKSPACE" --state-dir "$STATE_DIR" -
 
 `handoff`의 exit 0은 **보고서를 성공적으로 만들었다**는 뜻이다. `INCOMPLETE`도 exit 0일 수 있다. 이를 `&& deploy` 같은 완료 허가로 쓰지 않는다. 손상된 기록/부적절한 인자는 BLOCKED/exit2다.
 
+### 반복 사용: Gate 요청 → 응답 → 검토 의견
+
+승인된 task의 Gate를 평소대로 실행한다. 같은 비공개 `STATE_DIR`와 workspace를 유지하면, CLI를 종료해도 **정산된 시도마다** Gate 요청, evidence ID, 실행 결과, 자동 판정이 남는다. 별도 녹화나 서버는 필요 없다.
+
+```sh
+veyrix2 harness task history --id "$TASK_ID" --workspace "$WORKSPACE" --state-dir "$STATE_DIR"
+# 필요할 때만: 사람이 확인한 행의 실제 evidence ID를 지정한다. 최신 PASS를 자동 선택하지 않는다.
+veyrix2 harness task feedback --id "$TASK_ID" --workspace "$WORKSPACE" --state-dir "$STATE_DIR" \\
+  --evidence "$EVIDENCE_ID" --finding weak-assertion
+veyrix2 harness task history --id "$TASK_ID" --workspace "$WORKSPACE" --state-dir "$STATE_DIR" --json
+```
+
+`rows[].request`는 Gate와 연결한 기준 ID, `response`는 기록 시각·증거 ID·테스트 개수, `gateReview`는 기계 판정이다. 운영자 의견은 `operatorFeedback`으로 구분하며 기본값은 `null`이다. `summary`에서 미검토 수와 의견별 횟수를 확인한다. 예컨대 PASS인데 assertion이 약했다면 다음 **새 작업**에 더 강한 회귀 테스트를 제안한다. 이전 PASS·예산·승인을 고치지 않는다.
+
+- 의견은 evidence당 한 번이며 `useful`, `missed-requirement`, `weak-assertion`, `unclear-output`, `environment-issue`, `inconclusive` 중 하나다. 자동으로 사람의 평가를 추측하지 않으며 작성자 신원을 인증하지 않는다. 저장/출력에 실패하면 덮어쓰지 말고 먼저 이력을 조회한다. 기록과 의견은 개별 파일 단위로 읽으며, 동시에 추가된 의견까지 원자적으로 조회했다는 뜻은 아니다.
+- 이력 조회는 실행·승인·현재 소스 관찰 없이 이미 남은 기록을 읽는다. `pending`은 응답이 확정되지 않은 예약이다. 예약 이전 거부, 일반 채팅, 모델 응답 원문, 직접 실행한 비-task 명령은 이 이력에 없다.
+- 새 의견 파일은 task 디렉터리에 비공개로 저장한다. 자유 문장·소스·로그 본문을 의견에 복사하지 않는다. **기존** 계약에는 목표와 경로가, evidence에는 제한된 실행 로그가 있을 수 있다. 보관 기간은 운영자가 정하며 자동 삭제·외부 전송은 하지 않는다.
+
 ### 보고서 해석
 
 | 표시 | 해야 할 일 |
@@ -75,10 +93,12 @@ veyrix2 harness task handoff --workspace "$WORKSPACE" --state-dir "$STATE_DIR" -
 | `CURRENT_INPUTS_DIFFER`, `GATES_USED_DIFFERENT_INPUTS` | 현재/각 Gate의 관측 입력이 다름. 기존 승인 범위·남은 예산에서 수정 및 필요한 Gate 재검증을 에이전트가 계획한다 |
 | `GATE_WINDOW_INPUTS_DIFFER`, `GATE_WINDOW_INPUTS_UNOBSERVED`, `GATE_WINDOW_PLAN_CHANGED` / `GATE_WINDOW_PLAN_UNCONFIRMED` | Gate 실행 복사본과 전후 관측 또는 실행 직후 계획이 불일치/불명. 현재 파일이 같아 보여도 이전 기록을 그대로 보존하고 원인을 조사한다. 문제가 해결됐고 기존 승인·남은 예산·barrier 조건이 허용할 때만 새 검증을 계획한다. |
 | `CURRENT_INPUTS_NOT_REQUESTED` | 기본 기록 전용 조회의 정상 한계. 현재 bytes 비교가 필요하면 `--current-inputs observe` 사용 |
-| `SESSION_STILL_RECORDED` | 활성 세션의 정상 종료부터 확인. PID/오래된 시각만으로 죽은 owner라고 추정하지 않음 |
+| `SESSION_STILL_RECORDED` | 작업 또는 같은 작업공간에 세션이 기록돼 있다. Gate/수정 예약이 없어도 `--current-inputs observe`는 현재 파일을 읽지 않는다. 소유 세션의 정상 종료를 먼저 확인한다. PID나 기록 시각은 종료 증거가 아니다. |
 | `UNRESOLVED_OPERATION_OR_BARRIER` | 새 실행 중지, 기록 보존. Gate `diagnose`/수정 `task diagnose`로 조사하며 잠금 삭제·채택·재실행 금지 |
 | `PLAN_DRIFT`, 고정 test/관리 metadata 변경 | 기준을 통과시키려고 해시나 metadata를 바꾸지 않는다. 변경의 정당성을 검토하고 별도 새 계약이 필요한지 에이전트가 설명한다 |
 | `PROJECT_GATE_FLOOR_NOT_DECLARED`, `FIXED_TEST_INPUTS_REQUIRED`, `REQUIRED_FILES_NOT_DECLARED` | 기존 작업을 자동 승격하지 않음. 더 강한 인계 조건이 필요하면 새 설정·새 task를 검토한다 |
+
+승인한 acceptance 매핑이 있으면 텍스트에도 요구사항별 Gate와 마지막 evidence ID를 표시한다. `ALL_LATEST_PASS`는 그 요구사항에 연결한 Gate의 과거 기록이 모두 PASS였다는 뜻이다. 지금 진행 중인 시도의 결과나 요구사항 충족 판정이 아니다.
 
 `task handoff`는 최신 **참조된** evidence만 읽고, 전후 task/stop/lock/session metadata를 비교한다. 모든 선택 Gate의 named-test PASS, Docker materialization identity, 선택한 현재 input, 최초 baseline 밖 변경과 프로젝트 최소 기준을 확인한다. 파일 내용·대화·인증·원문 로그를 보고서에 복사하지 않는다. readonly 검사이며 상태/카운터/승인/잠금을 변경하지 않는다.
 
@@ -88,7 +108,7 @@ veyrix2 harness task handoff --workspace "$WORKSPACE" --state-dir "$STATE_DIR" -
 
 **검토 대상 파일을 찾을 때:** Gate별 `scopedRequiredFiles`에 필수 파일 중 수정 선언 범위 안에 있는 경로와 입력 복사본 지문이 표시된다. 실패한 Gate도 복사본을 식별할 수 있고, 없는 지문은 null이다. 이는 현재 파일의 검증이나 작성자 증명이 아니다. [비코드 공지 문서 사례](DOCUMENT_QA.md).
 
-**미해결 예약을 조사할 때:** JSON의 `pendingInvestigation`을 먼저 본다. `ACTIVE_FILE_RESERVATION`이면 `target.taskId`와 `target.operationId`를 사용해 **같은 workspace와 state-dir에서** 아래 명령으로 기록을 조회할 수 있다. 인계 자체는 이 명령을 실행하지 않는다. 대상이 있어도 결과 파일은 없거나 손상됐을 수 있다.
+**미해결 예약을 조사할 때:** 텍스트의 `작업 상태`와 `Gate별 마지막 확정 기록`을 구분한다. `OPERATION_PENDING`과 이전 `ACTUAL_PASS`가 함께 보여도 그 PASS는 미정산 시도의 결과가 아니다. 텍스트가 진단 명령을 제공하면 `WORKSPACE`와 `STATE_DIR`를 원래 작업과 같은 절대경로로 지정하고 그 명령만 실행한다. JSON에서는 `pendingInvestigation`을 먼저 본다. `ACTIVE_FILE_RESERVATION`이면 `target.taskId`와 `target.operationId`를 사용해 **같은 workspace와 state-dir에서** 아래 명령으로 기록을 조회할 수 있다. 인계 자체는 이 명령을 실행하지 않는다. 대상이 있어도 결과 파일은 없거나 손상됐을 수 있다.
 
 ```sh
 veyrix2 harness task diagnose --workspace "$WORKSPACE" --state-dir "$STATE_DIR" --id "$TASK_ID" --operation "$OPERATION_ID" --json

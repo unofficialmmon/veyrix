@@ -6,6 +6,20 @@ import { blocked, createVerifier, executionBlockReason } from './verifier.ts';
 import type { Options, Result } from './verifier.ts';
 import { redact } from './redact.ts';
 
+// Wait for the entire write; Node calls the callback before emitting a stream error.
+export function writeOutput(stream: NodeJS.WriteStream, data: Buffer | string): Promise<boolean> {
+  return new Promise(resolve => {
+    const failed = () => resolve(false);
+    stream.once('error', failed);
+    try {
+      stream.write(data, error => {
+        if (error) failed();
+        else { stream.off('error', failed); resolve(true); }
+      });
+    } catch { stream.off('error', failed); failed(); }
+  });
+}
+
 // Quote before scrubbing so controls in configured arguments cannot alter the approval screen.
 function literal(value: string): string {
   return JSON.stringify(value).replace(/[\p{Cf}\u007f-\u009f\u2028\u2029]/gu, c => `\\u{${c.codePointAt(0)!.toString(16)}}`);

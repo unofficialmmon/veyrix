@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import * as fs from 'node:fs/promises';
 import path from 'node:path';
 import { fixture, testGate } from './helpers.ts';
-import { createTask, approveTask, taskReview, runTask, taskStatus, stopTask, listTasks } from '../src/tasks.ts';
+import { createTask, approveTask, taskReview, runTask, taskStatus, taskHistory, stopTask, listTasks } from '../src/tasks.ts';
 import { TaskStore } from '../src/task-store.ts';
 import { Store } from '../src/store.ts';
 import { digest } from '../src/config.ts';
@@ -42,6 +42,47 @@ test('task draft -> confirmed -> red/green/red evidence history; no automatic co
     assert.deepEqual(s.gatesWithoutLatestPass, ['unit']); assert.equal(s.scopeEnforcement, 'declaration-only');
     assert.ok(s.recordedExecutionMs > 0); assert.deepEqual(await fs.readFile(f.configPath), bytes);
     assert.equal((await new Store(f.state).read(s.history[1].evidenceId)).status, 'ACTUAL_PASS');
+  } finally { await f.clean(); }
+});
+
+test('history replays stored Gate requests, responses and reviews without running or reading current config', async () => {
+  const f = await setup({goal:'PRIVATE_GOAL_MARKER'});
+  try {
+    assert.deepEqual((await taskHistory(f.context,'fix')).rows,[]);
+    await assert.rejects(runTask(f.context,'fix'),code('TASK_NOT_APPROVED'));
+    assert.equal((await taskHistory(f.context,'fix')).summary.settled,0);
+    await f.approve(); await f.put('test/pass.test.mjs', "import test from 'node:test'; test('x',()=>{throw Error('PRIVATE_LOG_MARKER')})");
+    const red = await runTask(f.context,'fix');
+    await f.put('test/pass.test.mjs',"import test from 'node:test'; test('x',()=>{})"); const green = await runTask(f.context,'fix');
+    const eid = green.result.evidenceId!, dir = f.store.location('fix');
+    const before = await fs.readFile(path.join(dir,'state.json'));
+    const other = await createTask({...f.context,configPath:f.configPath},input({id:'other'}));
+    await assert.rejects(f.store.recordFeedback(other.id,eid,'useful'),code('FEEDBACK_REQUIRES_SETTLED_EVIDENCE'));
+    await assert.rejects(f.store.recordFeedback('fix',green.attemptId,'useful'),code('FEEDBACK_REQUIRES_SETTLED_EVIDENCE'));
+    await assert.rejects(f.store.recordFeedback('fix',eid,'free text forbidden'),code('INVALID_GATE_FEEDBACK'));
+    await f.put('.veyrix-harness/config.json','not a config anymore');
+    const results = await Promise.allSettled(['weak-assertion','useful'].map(flag=>f.store.recordFeedback('fix',eid,flag)));
+    assert.equal(results.filter(r=>r.status==='fulfilled').length,1); assert.ok(results.some(r=>r.status==='rejected'&&r.reason.code==='FEEDBACK_PATH_EXISTS'));
+    const h = await taskHistory(f.context,'fix');
+    assert.deepEqual(h.rows.map(r=>[r.response.evidenceId,r.gateReview.status,r.response.tests?.failed]),[[red.result.evidenceId,'ACTUAL_FAIL',1],[eid,'ACTUAL_PASS',0]]);
+    assert.equal(h.rows[0].operatorFeedback,null); assert.ok(h.rows[1].operatorFeedback); assert.equal(h.summary.unreviewed,1);
+    assert.equal(h.summary.findings[h.rows[1].operatorFeedback.finding],1); assert.equal(h.pending,null); assert.equal(h.currentInputs,'NOT_OBSERVED');
+    for (const value of ['PRIVATE_GOAL_MARKER','PRIVATE_LOG_MARKER',f.workspace]) assert.ok(!JSON.stringify(h).includes(value));
+    assert.deepEqual(await fs.readFile(path.join(dir,'state.json')),before); assert.equal(h.completion,'UNAVAILABLE');
+  } finally { await f.clean(); }
+});
+
+test('feedback is private and evidence-bound; a broken opinion cannot alter a Gate or its budget', async () => {
+  const f = await setup(); try {
+    await f.approve(); const first = await runTask(f.context,'fix'), second = await runTask(f.context,'fix');
+    const eid = first.result.evidenceId!, dir = f.store.location('fix'), file = path.join(dir,`feedback-${eid}.json`);
+    await f.store.recordFeedback('fix',eid,'useful'); assert.equal((await fs.stat(file)).mode & 0o777,0o600);
+    await fs.chmod(file,0o644); await assert.rejects(taskHistory(f.context,'fix'),code('INSECURE_TASK_STORE')); await fs.chmod(file,0o600);
+    await fs.copyFile(file,path.join(dir,`feedback-${second.result.evidenceId}.json`)); await assert.rejects(taskHistory(f.context,'fix'),code('FEEDBACK_BINDING_MISMATCH'));
+    await fs.writeFile(file,'{'); await assert.rejects(taskHistory(f.context,'fix'),code('CORRUPT_TASK_RECORD'));
+    await assert.rejects(f.store.recordFeedback('fix',eid,'useful'),code('FEEDBACK_PATH_EXISTS'));
+    const s = await taskStatus(f.context,'fix',false); assert.equal(s.attemptsUsed,2); assert.equal(s.gates[0].latestStatus,'ACTUAL_PASS');
+    assert.equal((await runTask(f.context,'fix')).task.attemptsUsed,3);
   } finally { await f.clean(); }
 });
 

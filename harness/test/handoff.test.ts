@@ -3,10 +3,12 @@ import assert from 'node:assert/strict';
 import * as fs from 'node:fs/promises';
 import path from 'node:path';
 import {randomUUID} from 'node:crypto';
-import {execFile} from 'node:child_process';
+import {execFile,spawnSync} from 'node:child_process';
 import {promisify} from 'node:util';
 import {fileURLToPath} from 'node:url';
 import {dockerFixture} from './docker-fixture.ts';
+import {localFixture} from './local-fixture.ts';
+import {openLocalSession, closeLocalSession} from '../src/local-session.ts';
 import {fixture as nativeFixture} from './helpers.ts';
 import {byteDigest,digest,loadPlan,validateConfig} from '../src/config.ts';
 import {createTask,approveTask,taskReview,stopTask,runTask} from '../src/tasks.ts';
@@ -78,7 +80,8 @@ test('pending Gate attempt is not a run link, even if a loose run UUID exactly m
   const lock=await new Store(f.state).acquire(digest(f.workspace),collision);try{
    const h=await f.report();assert.equal(h.status,'INCOMPLETE');assert.equal(h.gates[0].evidenceId,previous);assert.equal(h.task.pendingGateAttempt,collision);
    assert.deepEqual(h.pendingInvestigation,{basis:'GATE_RUN_NOT_BOUND',target:null});assert.equal(h.currentInputs.capturedAt,null);
-   assert.match(formatHandoff(h),/Gate 예약 ID는 run ID가 아닙니다/);assert.throws(()=>encodeReview(h),/PENDING_REVIEW_NOT_PORTABLE/);
+   const text=formatHandoff(h);assert.match(text,/Gate 예약 ID는 run ID가 아닙니다/);assert.ok(!text.includes('veyrix2 harness diagnose --id'));
+   assert.ok(text.includes('OPERATION_PENDING'));assert.ok(text.includes('ALL_LATEST_PASS'));assert.ok(text.includes(previous));assert.throws(()=>encodeReview(h),/PENDING_REVIEW_NOT_PORTABLE/);
   }finally{await lock?.();}
  }finally{await f.archive('attempt-run-collision');}
 });
@@ -110,6 +113,17 @@ test('export-review refuses pending or incomplete task without emitting importab
   await rejects([],'EXPORT_REQUIRES_INPUT_OBSERVATION');await rejects(['--current-inputs','observe'],'REVIEW_INPUTS_REQUIRED');
   await metadata(f);const release=await f.store.acquire(f.c.id);try{await rejects(['--current-inputs','observe'],'PENDING_REVIEW_NOT_PORTABLE');}finally{await release();}
  }finally{await f.archive('export-refused');}
+});
+test('export-review reports delivery failure if the packet or pin cannot be written',async()=>{
+ const f=await fixture();try{
+  await metadata(f);const args=[cli,'task','export-review','--workspace',f.workspace,'--state-dir',f.state,'--id',f.c.id,'--current-inputs','observe'];
+  const full=await fs.open('/dev/full','w');try{
+   const packetFailed=spawnSync(process.execPath,args,{stdio:['ignore',full.fd,'pipe'],encoding:'utf8',timeout:60000});
+   assert.equal(packetFailed.stderr.trim(),'["REVIEW_OUTPUT_FAILED"]');assert.equal(packetFailed.status,2);
+   const pinFailed=spawnSync(process.execPath,args,{stdio:['ignore','pipe',full.fd],encoding:'utf8',timeout:60000});
+   assert.equal(JSON.parse(pinFailed.stdout).format,'vh-detached-review-v1');assert.equal(pinFailed.status,2);
+  }finally{await full.close();}
+ }finally{await f.clean();}
 });
 test('local review can succeed without a scoped required artifact; detached v1 cannot',async()=>{
  const f=await fixture();try{
@@ -201,6 +215,23 @@ for(const kind of ['task','workspace'] as const)test(`pending ${kind} barrier pr
   await fs.writeFile(f.configPath,'MUST NOT READ WHILE PENDING');const before=await fs.readFile(path.join(f.store.location(f.c.id),'state.json'));
   const h=await f.report();assert.deepEqual(h.pendingInvestigation,{basis:'BARRIER_WITHOUT_RESERVATION',target:null});assert.equal(h.currentInputs.capturedAt,null);assert.ok(h.reasonCodes.includes('UNRESOLVED_OPERATION_OR_BARRIER'));assert.deepEqual(await fs.readFile(path.join(f.store.location(f.c.id),'state.json')),before);await release();
  }finally{await f.archive('barrier-'+kind);}
+});
+test('a session alone defers current input observation for its task and other tasks in the workspace',async()=>{
+ const f=await localFixture();try{
+  const a=await f.create('editing'),b=await f.create('review');await f.approve(a);await f.approve(b);
+  const report=(taskId:string)=>taskHandoff({workspace:f.workspace,stateRoot:f.state,taskId,currentInputs:'observe'});
+  const owner=await openLocalSession(f.context,a.id,a.integrityDigest,await f.host());
+  try{
+   for(const id of [a.id,b.id]){
+    const h=await report(id);assert.deepEqual(h.barriers,{taskOperation:false,workspace:'ABSENT',session:'PRESENT'});
+    assert.equal(h.pendingInvestigation.basis,'BARRIER_WITHOUT_RESERVATION');assert.equal(h.currentInputs.capturedAt,null);
+    assert.ok(h.reasonCodes.includes('CURRENT_INPUTS_NOT_OBSERVED_WHILE_PENDING'));assert.equal(h.status,'INCOMPLETE');
+   }
+   await fs.writeFile(f.configPath,'do not parse while the session is recorded');
+   assert.ok(!(await report(a.id)).reasonCodes.includes('PLAN_DRIFT'));
+  }finally{await f.save();await closeLocalSession(f.context,a.id,owner);}
+  assert.ok((await report(b.id)).currentInputs.capturedAt);
+ }finally{await f.clean();}
 });
 test('handoff catches state/stop changes during reads without asserting atomicity',async t=>{
  const f=await fixture();try{await metadata(f);const original=Store.prototype.readWithManifest;let count=0;t.mock.method(Store.prototype,'readWithManifest',async function(this:Store,id:string){const r=await original.call(this,id);if(++count===3)await f.store.stop(f.c.id);return r;});
