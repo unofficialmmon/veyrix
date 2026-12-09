@@ -13,6 +13,7 @@ import { withLock } from "./lock.js";
 import { forgetPreview, matchesPreview, planDigest, rememberPreview } from "./preview.js";
 import { isManaged, libraryExists, readMachine, type Machine } from "./machine.js";
 import { plan, type Plan } from "./plan.js";
+import { mainWorktree } from "./project.js";
 import { projectFor, selectedSkills } from "./selection.js";
 import { effectiveSelection, readShared, shareProject, unshareProject, SHARE_FILE } from "./share.js";
 import { addSkill, importV1Catalog, outdatedSkills, parseSource, readSource, updateSkill, type Review } from "./source.js";
@@ -147,11 +148,15 @@ export function syncCommand(input: CommandInput, out: Out): number {
   }
   const sel = effectiveSelection(m.library, project);
   if (!sel.saved) {
+    // A linked worktree runs sync to restore Skills (for example in a worktree tool's setup step); nothing to restore is a failure there.
+    const main = mainWorktree(project.root);
+    const worktree = main !== project.root;
     lines.push(sel.movedFrom
       ? `프로젝트   ${project.key}: Git 원격이 생겨 키가 바뀌었습니다. 터미널에서 veyrix2를 열어 확인하면 ${sel.movedFrom}의 선택을 이 키로 옮깁니다.`
       : `프로젝트   ${project.key}: 저장된 선택이 없습니다. 터미널에서 veyrix2를 열어 고르세요.`);
-    out(input.json ? JSON.stringify({ library, project: project.key, saved: false, movedFrom: sel.movedFrom }, null, 2) : lines.join("\n"));
-    return 0;
+    if (worktree) lines.push(`           이 폴더는 ${main}의 워크트리입니다. 복구할 선택이 없어 실패로 끝냅니다. 아무것도 쓰지 않았습니다.`);
+    out(input.json ? JSON.stringify({ library, project: project.key, saved: false, movedFrom: sel.movedFrom, ...(worktree ? { code: "NO_SELECTION", mainWorktree: main } : {}) }, null, 2) : lines.join("\n"));
+    return worktree ? 2 : 0;
   }
   const agents = m.agents.filter((a) => !sel.agentsOff.includes(a));
   const p = plan({ root: project.root, library: m.library, skills: selectedSkills(sel.kits, sel.skills, readKits(m.library)), agents, mode: m.mode, linkMode: m.linkMode, shared: sel.shared });
@@ -273,6 +278,7 @@ export function usageCommand(input: CommandInput, out: Out): number {
   const selected = withCompanions(m.library, selectedSkills(sel.kits, sel.skills, readKits(m.library))).skills;
   if (input.json) { out(JSON.stringify({ project: project.key, ...u, selected: Object.fromEntries(selected.map((id) => [id, callsFor(u, id)])) }, null, 2)); return 0; }
   const lines = [`Skill 호출: ${project.key} · ${u.since.slice(0, 10)}부터 (Claude Code 세션 ${u.sessions}개. 다른 에이전트는 Skill 호출을 기록하지 않습니다)`];
+  if (u.worktrees.length > 1) lines.push(`  같은 저장소의 워크트리 ${u.worktrees.length - 1}곳에서 시작한 세션도 셉니다. 이미 지운 워크트리의 세션은 셀 수 없습니다.`);
   for (const id of selected) lines.push(`  ${String(callsFor(u, id)).padStart(4)}  ${id}`);
   const other = Object.entries(u.calls).filter(([k]) => !selected.some((id) => k === id || k.endsWith(`:${id}`)));
   if (other.length) lines.push("  그 밖에 호출된 Skill (플러그인이거나 Veyrix가 관리하지 않음):", ...other.sort((a, b) => b[1] - a[1]).map(([k, v]) => `  ${String(v).padStart(4)}  ${k}`));

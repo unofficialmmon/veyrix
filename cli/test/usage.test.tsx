@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { symlinkSync } from "node:fs";
+import { realpathSync, symlinkSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, it } from "node:test";
 import { render } from "ink-testing-library";
@@ -9,7 +9,7 @@ import { scorecard } from "../src/scorecard.js";
 import { projectFor, writeSelection } from "../src/selection.js";
 import { App } from "../src/ui/App.js";
 import { callsFor, encodeProjectDir, skillUsage } from "../src/usage.js";
-import { sandbox, write, type Sandbox } from "./helpers.js";
+import { git, sandbox, write, type Sandbox } from "./helpers.js";
 
 const SKILLS = {
   "java-style": { "SKILL.md": "---\nname: java-style\ndescription: Java style rules.\n---\n" },
@@ -53,6 +53,46 @@ describe("skillUsage", () => {
     session(encodeProjectDir(link), "d", [call("spring-boot", link)]);
     session(`${encodeProjectDir(link)}-gone`, "e", [call("spring-boot", join(link, "gone", "deeper"))]);
     assert.equal(callsFor(skillUsage(sb.project, 30, now), "spring-boot"), 2, "a deleted subfolder under the link still counts");
+  });
+
+  it("counts sessions from this repository's linked worktrees but not from other repositories", () => {
+    const before = process.env.CLAUDE_CONFIG_DIR;
+    process.env.CLAUDE_CONFIG_DIR = join(sb.home, ".claude");
+    try {
+      const commit = (dir: string) => git(dir, "-c", "user.name=t", "-c", "user.email=t@example.invalid", "commit", "-q", "--allow-empty", "-m", "init");
+      commit(sb.project);
+      // Worktree tools such as Orca put worktrees in a folder of their own, not under the project.
+      const wt = join(sb.base, "orca", "workspaces", "fix-login");
+      git(sb.project, "worktree", "add", "-q", "-b", "fix-login", wt);
+      session(encodeProjectDir(wt), "w", [call("spring-boot", wt)]);
+      session(`${encodeProjectDir(wt)}-api`, "w2", [call("spring-boot", join(wt, "api"))]);
+      // Another repository with its own worktree: never counted.
+      const other = join(sb.base, "elsewhere");
+      git(sb.base, "init", "-q", other);
+      commit(other);
+      const otherWt = join(sb.base, "orca", "workspaces", "other-task");
+      git(other, "worktree", "add", "-q", "-b", "other-task", otherWt);
+      session(encodeProjectDir(other), "x", [call("spring-boot", other)]);
+      session(encodeProjectDir(otherWt), "y", [call("spring-boot", otherWt)]);
+
+      const fromMain = skillUsage(sb.project, 30, now);
+      assert.equal(fromMain.sessions, 4, "2 main-folder sessions + 2 worktree sessions");
+      assert.equal(callsFor(fromMain, "spring-boot"), 2);
+      assert.deepEqual(fromMain.worktrees.map((p) => realpathSync.native(p)), [sb.project, wt].map((p) => realpathSync.native(p)));
+      const fromWorktree = skillUsage(wt, 30, now);
+      assert.equal(fromWorktree.sessions, 4, "the same count from inside the worktree");
+      assert.equal(callsFor(fromWorktree, "java-style"), 2);
+
+      const text: string[] = [];
+      assert.equal(main(["usage", "--days", "3650", "--project", wt], (x) => text.push(x)), 0);
+      assert.match(text.join("\n"), /워크트리 1곳에서 시작한 세션도 셉니다\. 이미 지운 워크트리의 세션은 셀 수 없습니다/);
+
+      // Known limit: Git no longer lists a removed worktree, so its sessions drop out.
+      git(sb.project, "worktree", "remove", wt);
+      assert.equal(callsFor(skillUsage(sb.project, 30, now), "spring-boot"), 0);
+    } finally {
+      if (before === undefined) delete process.env.CLAUDE_CONFIG_DIR; else process.env.CLAUDE_CONFIG_DIR = before;
+    }
   });
 
   it("returns nothing when there are no transcripts", () => {

@@ -490,6 +490,29 @@ describe("cli library and sync", () => {
     assert.equal(main(["sync", "--project", sb.project, "--yes"], out), 0);
     assert.ok(existsSync(join(sb.project, ".agents/skills/base-skill/SKILL.md")));
   });
+
+  it("sync without a saved selection exits 0 in the main checkout but fails in a linked worktree", () => {
+    writeMachine({ agents: ["claude"], mode: "personal", library: sb.library });
+    const lines: string[] = [];
+    const out = (s: string) => lines.push(s);
+    assert.equal(main(["sync", "--project", sb.project, "--yes"], out), 0, "a plain checkout keeps exit 0");
+    assert.match(lines.at(-1)!, /저장된 선택이 없습니다/);
+
+    git(sb.project, "-c", "user.name=t", "-c", "user.email=t@example.invalid", "commit", "-q", "--allow-empty", "-m", "init");
+    const wt = join(sb.base, "orca", "workspaces", "fix-login");
+    git(sb.project, "worktree", "add", "-q", "-b", "fix-login", wt);
+    assert.equal(main(["sync", "--project", wt, "--yes"], out), 2, "a worktree setup step must not pass silently");
+    assert.match(lines.at(-1)!, /저장된 선택이 없습니다/);
+    assert.match(lines.at(-1)!, /워크트리/);
+    assert.equal(main(["sync", "--project", wt], out), 2, "the preview fails the same way");
+    assert.equal(main(["sync", "--project", wt, "--yes", "--json"], out), 2);
+    assert.equal(JSON.parse(lines.at(-1)!).code, "NO_SELECTION");
+    assert.equal(existsSync(join(wt, ".agents")), false, "nothing written");
+
+    writeSelection(sb.library, { key: "github.com/me/order-api", kits: [], skills: ["base-skill"], agentsOff: [] });
+    assert.equal(main(["sync", "--project", wt, "--yes"], out), 0, lines.at(-1));
+    assert.ok(existsSync(join(wt, ".agents/skills/base-skill/SKILL.md")));
+  });
 });
 
 describe("screens with a managed library", () => {

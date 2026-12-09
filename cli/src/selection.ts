@@ -3,7 +3,7 @@ import { isAgentId, type AgentId } from "./agents.js";
 import { readJson, writeJson } from "./fsutil.js";
 import type { Kit } from "./kits.js";
 import { SKILL_ID, VeyrixError } from "./library.js";
-import { gitRemote, gitRoot, projectKey, resolveSshHost } from "./project.js";
+import { gitRemote, gitRoot, mainWorktree, projectKey, resolveSshHost } from "./project.js";
 
 /** What one project turns on. Stored in the library so every PC sees the same choice. */
 export interface Selection {
@@ -29,8 +29,11 @@ export function projectFor(dir: string): ProjectRef {
   return { root, key, name: basename(root) };
 }
 
-/** The key of a project without a Git remote: its folder name. Other PCs find it only by the same name. */
-export const localKey = (root: string): string => `local/${basename(root).toLowerCase()}`;
+/**
+ * The key of a project without a Git remote: its folder name. Other PCs find it only by the same name.
+ * A linked worktree uses the main worktree's folder name, so every worktree of one repository shares the key.
+ */
+export const localKey = (root: string): string => `local/${basename(mainWorktree(root)).toLowerCase()}`;
 
 export const isLocalKey = (key: string): boolean => key.startsWith("local/");
 
