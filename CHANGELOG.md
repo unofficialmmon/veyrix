@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased — project selections follow lean-code (2026-12-10)
+
+- `lean-code` is selected globally, so projects drop the Skills it replaces: `awesome-code-cleanup` (five
+  projects), `comment-analyzer` and `writing-code-comments` (two), `comment-strategist` (one), `ponytail-review`
+  and `ponytail-audit` (one) and `ponytail` (one project; the `spring-maven` kit keeps it until its write-time
+  rules move to the global instructions).
+- Drop `no-ai-slop` from five project selections.
+- The `web-frontend` kit selects `ui-craft` instead of `frontend-design`, following the one-pack UI decision.
+  Projects that still select `impeccable`, `ui-ux-pro-max` or `design-taste-frontend` are unchanged pending
+  per-project choices.
+
 ## Unreleased — Skill cleanup (2026-12-10)
 
 - Remove 104 Skills by owner decision: 67 TypeUI presets, 24 out-of-scope or other-platform Skills
