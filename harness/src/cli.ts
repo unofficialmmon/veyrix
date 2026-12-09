@@ -134,6 +134,7 @@ export async function main(argv: string[]): Promise<number> {
           ...(plan.config.snapshot.requiredFiles ? { requiredFiles: plan.config.snapshot.requiredFiles.map(p => redact(p, known)) } : {}) } } : {}),
         gates: Object.fromEntries(Object.entries(plan.config.gates).map(([id, gate]) => [id, { ...gate, argv: gate.argv.map(a => redact(a, Object.values(gate.env))), env: Object.keys(gate.env),
           resolvedArgv: (plan.bindings[id].executionArgv ?? gate.argv).map(a => redact(a, Object.values(gate.env))), ...(plan.bindings[id].tsx ? { loader: plan.bindings[id].tsx } : {}) }])),
+        planDigestScope: 'Binds config bytes, executable identities, test file paths, loader/launcher digests, Node version and Docker client. Source and test file contents are not included; the same approval checks later edits (fixed testInputs digests are part of the config).',
         warning: plan.config.execution.backend ? 'Experimental local Docker input image: authorized file contents copied to daemon; no original workspace mount or native fallback. Not certified host isolation, atomic source snapshot, native write authority, or VERIFIED completion.' : 'Trusted project code runs with OS-user privileges. No sandbox, native write authority, or VERIFIED completion.' })); return 0;
     }
     if (!flags.gate) throw new Rejected('GATE_REQUIRED');

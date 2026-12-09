@@ -76,6 +76,7 @@ export function formatPlan(plan: Plan, gateId: string, stateDirectory: string, s
     `trustedProjectCode: ${plan.config.execution.trustedProjectCode}`,
     `필수 통제: ${plan.config.execution.requiredControls.length ? plan.config.execution.requiredControls.map(c => preview(c)).join(', ') : '없음'}`,
     `계획 지문: ${plan.planDigest} (복사·입력 불필요)`,
+    '계획 지문 범위: 설정 bytes, 실행 파일, 테스트 경로, loader/launcher, Node·Docker client identity. 소스·테스트 파일 내용은 계획 지문에 포함되지 않습니다. 같은 확인으로 이후 수정된 코드를 검사합니다 (고정 테스트 입력의 지문은 설정에 포함).',
     ...(plan.config.snapshot ? (selection === 'task' || plan.config.snapshot.requiredFiles?.length || plan.config.snapshot.profile === 'workspace-inputs-v2' ? [
       `추가 입력 관찰: ${plan.config.snapshot.profile} (모든 Gate 공통, 부분 관찰)`,
       `읽을 경로: ${plan.config.snapshot.readPaths.map(p => preview(p, known)).join(', ')} (디렉터리는 재귀)`,
