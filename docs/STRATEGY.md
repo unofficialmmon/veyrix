@@ -158,6 +158,8 @@ catalog/index.json      # 위에서 생성되는 읽기 전용 색인 (사람이
 
 ## 6. veyrix-harness 합병 경로
 
+> **중단 (2026-12-09):** Harness 개발을 중단하고 veyrix에서 제거했습니다. 아래 절은 기록입니다.
+>
 > **보류 (2026-11-30):** 합병은 보류합니다. 현재 작업은 [REDESIGN.md](REDESIGN.md)의 Veyrix 2 재설계입니다. 아래는 나중을 위한 기록입니다.
 
 harness 문서의 경계를 따릅니다: **Harness = 작업·검증·인계의 기준 시스템, Veyrix = Skill 배포·소유권의 기준 시스템**(`veyrix-harness/PRODUCT_DIRECTION.md`).

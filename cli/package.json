@@ -10,20 +10,13 @@
   },
   "files": [
     "dist/src",
-    "dist/harness",
-    "dist/LICENSE",
-    "tools/install-assist.mjs",
-    "tools/session-log.mjs",
-    "tools/pi-assist.mjs",
-    "tools/native-assist.mjs",
-    "tools/review-intent.mjs"
+    "dist/LICENSE"
   ],
   "engines": {
     "node": ">=22"
   },
   "scripts": {
-    "build": "tsc -p tsconfig.json",
-    "build:integrated": "npm run build && npm --prefix ../harness run build && node scripts/stage-harness.mjs",
+    "build": "tsc -p tsconfig.json && node -e \"require('node:fs').copyFileSync('../LICENSE', 'dist/LICENSE')\"",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "npm run build && node --test --test-concurrency=1 \"dist/test/**/*.test.js\""
   },

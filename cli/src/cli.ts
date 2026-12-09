@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { resolve } from "node:path";
-import { existsSync, realpathSync } from "node:fs";
+import { realpathSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { detectAgents, isAgentId, type AgentId } from "./agents.js";
 import { apply, undo } from "./apply.js";
@@ -37,9 +37,6 @@ function parse(argv: string[]): Args {
 }
 
 const HELP = `veyrix2 ${VERSION}
-
-  veyrix2 harness log --help   macOS/Linux: 평소 CLI의 로컬 세션 기록 (검증 실행 없음)
-  veyrix2 harness <명령>    작업 검증 CLI. 도움말: veyrix2 harness --help
 
   veyrix2                  프로젝트 화면을 엽니다 (처음에는 PC 설정을 엽니다). 터미널이 아니면 상태를 출력합니다.
   veyrix2 setup            PC 설정 화면을 엽니다: 에이전트, 보호 수준, 보관함.
@@ -204,26 +201,6 @@ async function openScreens(start: "setup" | "auto"): Promise<void> {
 
 const invoked = process.argv[1] ? realpathSync(process.argv[1]) : "";
 if (invoked === fileURLToPath(import.meta.url)) {
-  const argv = process.argv.slice(2);
-  if (argv[0] === "harness" && argv[1] === "log") {
-    // Plain operator metadata: never import the verifier, inspect a project, or lift its runtime checks.
-    const entry = new URL("../../tools/session-log.mjs", import.meta.url);
-    const { sessionLog } = await import(entry.href);
-    process.exitCode = await sessionLog(argv.slice(2));
-  } else if (argv[0] === "harness") {
-    const entry = new URL("../harness/dist/src/cli.js", import.meta.url);
-    if (!existsSync(entry)) {
-      console.error("Harness가 없는 CLI 빌드입니다. 통합 설치물을 사용하거나 cli/에서 npm run build:integrated를 실행하세요.");
-      process.exitCode = 2;
-    } else if (process.platform !== "linux" || process.version !== "v24.15.0") {
-      console.error("Harness 실행에는 Linux와 Node v24.15.0이 필요합니다. 로컬 사용 기록만 필요하면 veyrix2 harness log --help (macOS/Linux, Node 22+).");
-      process.exitCode = 2;
-    } else {
-      const harness = await import(entry.href);
-      process.exitCode = await harness.main(argv.slice(1));
-    }
-  } else {
-    const code = main(argv);
-    if (code >= 0) process.exit(code);
-  }
+  const code = main(process.argv.slice(2));
+  if (code >= 0) process.exit(code);
 }
