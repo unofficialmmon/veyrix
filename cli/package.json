@@ -1,6 +1,6 @@
 {
   "name": "veyrix-cli",
-  "version": "2.0.0-alpha.3",
+  "version": "2.0.0-alpha.4",
   "description": "Veyrix 2: personal Skill library and per-project deployment for coding agents",
   "license": "MIT",
   "private": true,

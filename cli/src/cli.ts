@@ -12,7 +12,7 @@ import { status, statusText } from "./status.js";
 import { evalCommand, globalCommand, libraryCommand, migrateCommand, scorecardCommand, shareCommand, syncCommand, usageCommand, type CommandInput } from "./libcli.js";
 import { withLock } from "./lock.js";
 
-export const VERSION = "2.0.0-alpha.3";
+export const VERSION = "2.0.0-alpha.4";
 
 interface Args { cmd: string; rest: string[]; flags: Map<string, string[]>; bools: Set<string> }
 

@@ -23,12 +23,12 @@ library (this repository, one per user, synced across PCs)
 
 Install **one prebuilt Veyrix package** with Node.js 22+ and npm. Use your usual user-owned npm prefix. No source checkout, TypeScript build, Docker, or separate recorder is needed. Git is used by Skill library workflows, not by session logging.
 
-For this candidate, download **`veyrix-cli-2.0.0-alpha.3.tgz`** from the artifacts of a successful [release branch CI run](https://github.com/unofficialmmon/veyrix/actions/workflows/ci.yml?query=branch%3Arelease%2Fcli-alpha3). Sign in to GitHub. Install the tarball as downloaded; do not unpack it or use the repository ZIP.
+For this candidate, download **`veyrix-cli-2.0.0-alpha.4.tgz`** from the artifacts of a successful [release branch CI run](https://github.com/unofficialmmon/veyrix/actions/workflows/ci.yml?query=branch%3Arelease%2Fcli-alpha4). Sign in to GitHub. Install the tarball as downloaded; do not unpack it or use the repository ZIP.
 
 ### Install the package
 
 ```sh
-npm install --global "$HOME/Downloads/veyrix-cli-2.0.0-alpha.3.tgz"
+npm install --global "$HOME/Downloads/veyrix-cli-2.0.0-alpha.4.tgz"
 ```
 
 Installation never touches shell startup files or host settings; the package has no install script. Manual per-shell activation remains available on macOS/Linux. See the [cross-host guide](cli/README.md#review-an-intervention-across-pi-codex-and-claude-code). Only the **Gate verifier** requires Linux and Node 24.15.0.
