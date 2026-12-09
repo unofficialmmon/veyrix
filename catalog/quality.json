@@ -452,8 +452,8 @@
     "java-style": {
       "behavior": "NOT_RUN",
       "metrics": {
-        "body_lines": 282,
-        "body_tokens_estimate": 3393,
+        "body_lines": 283,
+        "body_tokens_estimate": 3418,
         "description_chars": 399
       },
       "static": "PASS",

@@ -11,6 +11,15 @@
 - `catalog/migration.json` keeps the historical KEEP decision of `python-testing-patterns` with a
   `removed` record; `tools/check_catalog.py` requires a KEEP ID with that record to be absent.
 
+## Unreleased — follow existing structure (2026-12-10)
+
+- Global instructions (`instructions/global/AGENTS.md`, revision 2026-12-10): follow the structure and
+  conventions of existing code instead of writing new code the simpler way; keep a layer the project's
+  architecture defines and a response DTO even when it only forwards or copies; where a project has no
+  convention, use the framework's standard layering and a response DTO with a separate mapper.
+- `java-style`: keep existing descriptive comments, give an obvious method its JavaDoc summary, and use
+  Korean when a repository has no established comment language.
+
 ## Unreleased — remove Harness (2026-12-09)
 
 - Remove the task verifier `harness/` and its `veyrix2 harness` entry point. Development stopped; the

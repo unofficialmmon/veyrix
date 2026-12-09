@@ -118,7 +118,8 @@ contract-significant exceptions with `@throws`.
 - Controllers explain endpoint purpose, authentication/context requirements,
   and request parameters.
 - Services explain the business action and meaningful actor or state rules.
-- Avoid comments that merely restate obvious code.
+- Keep existing comments that describe what the code does; do not delete them only because
+  they restate the code.
 - Do not modify or add application-level JavaDoc to generated/tool-owned source.
 
 ## Line wrapping
@@ -189,10 +190,10 @@ Do not add, remove, or semantically change annotations as formatting-only work.
 
 For handwritten Java/Spring source where the repository or project language requires documentation:
 
-- Begin the JavaDoc with a concise summary in the repository or project's language; use Korean only when that language or its conventions call for it.
+- Begin the JavaDoc with a concise summary in the repository or project's language; when the repository has no established comment language, write Korean.
 - Document meaningful parameters with `@param`, non-void public methods with `@return`, and contract-significant exceptions with `@throws`.
 - Document DTO records in terms of business meaning, wire representation, and nullability; controllers in terms of endpoint, authentication, and request meaning; and services in terms of business action, actor, and state semantics.
-- Explain business or wire contracts rather than restating obvious code. Exclude generated and other tool-owned source.
+- Explain business or wire contracts where they exist; an obvious method still gets its short summary. Exclude generated and other tool-owned source.
 
 ## Constructor and Lombok safety
 

@@ -31,7 +31,9 @@ established helper/library reuse, bounded constant extraction, and a final integ
 changed-code style closure before claiming Java-style completion. Spring/Quarkus
 architecture examples, project-layout templates and mandatory TDD/coverage guidance
 remain excluded. Framework-specific guidance must respect the actual project version,
-formatter and maintained contracts.
+formatter and maintained contracts. On 2026-12-10 the owner changed three JavaDoc lines:
+existing comments that describe what the code does are kept, an obvious method still gets
+its summary, and a repository without an established comment language uses Korean.
 
 ## Known limits and conditional acceptance
 
