@@ -42,7 +42,7 @@ describe("projectFor in linked worktrees", () => {
     return dir;
   };
   const withBase = (fn: (base: string) => void) => {
-    const base = realpathSync(mkdtempSync(join(tmpdir(), "veyrix2-worktree-")));
+    const base = realpathSync.native(mkdtempSync(join(tmpdir(), "veyrix2-worktree-")));
     try { fn(base); } finally { rmSync(base, { recursive: true, force: true }); }
   };
 
