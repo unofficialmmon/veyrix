@@ -1,29 +1,42 @@
 #!/usr/bin/env node
 import path from 'node:path';
-import { pathToFileURL } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { readFile } from 'node:fs/promises';
 import { createVerifier, loadPlan, blockedError, executionBlockReason, view } from './verifier.ts';
 import { Store, stateRoot } from './store.ts';
-import { Rejected } from './config.ts';
+import { exact, Rejected } from './config.ts';
 import { redact } from './redact.ts';
-import { formatResult, runGuided } from './terminal.ts';
+import { formatResult, runGuided, writeOutput } from './terminal.ts';
 import { workMain } from './work.ts';
 import { taskMain } from './task-cli.ts';
 import { diagnose } from './diagnose.ts';
 import { launchPi } from './launch-pi.ts';
 import { reviewStdin, reviewSuggestionInputs } from './detached-review.ts';
 
+const draftHelp = `veyrix2 harness draft-config --workspace DIR --docker-client FILE --docker-socket SOCKET --daemon-id ID [--reference TASK.md|README.md]
+설정이 없는 독립 Git 사본의 작은 Node 프로젝트 전용. workspace, client, socket은 절대경로입니다.
+숨김·관리 경로, linked worktree, 패키지 설치가 필요한 프로젝트는 지원하지 않습니다. NO_LOCAL_GIT_INDEX이면 원본이 아닌 별도 사본에 검토한 공개 입력의 index를 먼저 준비하세요.
+상위 폴더의 관리 표식 유무, 사본의 package.json(있으면), .git/index, 제한된 파일 목록과 테스트 선언을 확인합니다. --reference는 이미 입력 목록에 있는 문서 한 개의 바이트도 고정합니다.
+성공: stdout에 trustedProjectCode: false인 verifier-config 초안만 출력합니다. 실패: stderr에 차단 사유, exit 2.
+작업공간 밖의 새 비공개 파일에 저장하세요. 기존 설정으로 리다이렉트하지 마세요. 셸이 먼저 파일을 자릅니다.
+프로젝트·설정·task를 쓰거나 Docker 연결, 테스트 실행, 신뢰 승인, 호스트 시작을 하지 않습니다.
+snapshot.readPaths는 실행 시 복사할 입력이지 쓰기 권한이 아닙니다. gates.unit.argv, testExpectations.requiredPaths와 testInputs.files를 실제 테스트·요구사항과 대조하세요. 추정한 이름이 전체 검사를 보장하지 않습니다.
+Docker endpoint와 통제까지 검토하고 실행을 신뢰할 때만 사본에 새 .veyrix-harness/config.json을 준비하세요. inspect → task start(별도 승인) → task run → task handoff 순서입니다.`;
+
 const help = `Veyrix Harness — 검증 CLI + 제한된 Pi coding
 
 프로젝트 디렉터리에서:
   veyrix2 harness run
 
+draft-config  기존 Node Git 사본의 Docker 검사 설정 초안 출력 (쓰기·실행·승인 없음): draft-config --help
+pilot [document-qa]  설치된 장바구니 또는 문서 QA 실습 안내. --kit은 예제 경로만 출력 (생성·승인·실행 없음)
 run      계획을 표시하고 y/yes 확인 후 한 번 실행 (TTY 전용)
          --workspace DIR --config FILE --state-dir DIR --gate ID
          Gate가 하나면 자동 선택; 여러 개면 --gate 필수
 inspect  실행 계획 JSON (실행하지 않음): --workspace DIR --config FILE
 verify   결과 JSON: --workspace DIR --config FILE --gate ID --approve DIGEST --state-dir DIR
 report   저장된 결과 JSON: --id UUID --state-dir DIR
-review-handoff 별도 작업공간 없는 기록 조회: --expect sha256:... < 비공개-패킷.json (실행·현재 검증 없음)
+review-handoff 별도 작업공간 없는 기록 조회: --expect sha256:... < 비공개-패킷.json (송수신 안내: --help)
 review-suggestion 검토 제안의 기록 참조만 확인: --expect sha256:... < 패킷.json 3< 제안.json (두 파일 모두 비공개)
 diagnose 예약·증거·Docker journal 읽기 전용 조사: --id UUID --workspace DIR --state-dir DIR
          선택: --backend-check read-only --config FILE (명시한 로컬 daemon의 기록된 ID만 조회)
@@ -42,10 +55,24 @@ export async function main(argv: string[]): Promise<number> {
   const abort = () => controller?.abort();
   try {
     if (argv.length === 1 && (argv[0] === '--help' || argv[0] === 'help')) { console.log(help); return 0; }
+    const root = new URL(import.meta.url.endsWith('.ts') ? '../' : '../../', import.meta.url);
+    if (argv[0] === 'draft-config' && argv.length === 2 && argv[1] === '--help') { console.log(draftHelp); return 0; }
+    if (argv[0] === 'review-handoff' && argv.length === 2 && argv[1] === '--help') {
+      process.stdout.write(await readFile(await exact(fileURLToPath(new URL('DETACHED_REVIEW.md', root)), 'file')));
+      return 0;
+    }
+    if (argv[0] === 'pilot') {
+      const document = argv[1] === 'document-qa', options = argv.slice(document ? 2 : 1);
+      if (options.length > 1 || (options.length === 1 && !['--kit', '--help'].includes(options[0]))) throw new Rejected('INVALID_CLI_ARGUMENTS');
+      if (options[0] === '--kit') console.log(await exact(fileURLToPath(new URL(document ? 'examples/document-qa' : 'examples/pilot', root)), 'directory'));
+      else process.stdout.write(await readFile(await exact(fileURLToPath(new URL(document ? 'DOCUMENT_QA.md' : 'PILOT.md', root)), 'file')));
+      return 0;
+    }
     if (argv[0] === 'work') return await workMain(argv.slice(1));
     if (argv[0] === 'task') return await taskMain(argv.slice(1));
     const [command, ...args] = argv;
     const allowed: Record<string, string[]> = {
+      'draft-config': ['workspace', 'docker-client', 'docker-socket', 'daemon-id', 'reference'],
       'review-handoff': ['expect'], 'review-suggestion': ['expect'], run: ['workspace', 'config', 'state-dir', 'gate'],
       inspect: ['workspace', 'config'], verify: ['workspace', 'config', 'state-dir', 'gate', 'approve'], report: ['state-dir', 'id'],
       diagnose: ['workspace', 'config', 'state-dir', 'id', 'backend-check'],
@@ -57,6 +84,13 @@ export async function main(argv: string[]): Promise<number> {
       const key = args[i].slice(2); const value = args[i + 1];
       if (!args[i].startsWith('--') || !allowed[command].includes(key) || Object.hasOwn(flags, key) || !value || value.startsWith('--')) throw new Rejected('INVALID_CLI_ARGUMENTS');
       flags[key] = value;
+    }
+    if (command === 'draft-config') {
+      const {draftConfig, planFailureReason} = await import(new URL('tools/auto-plan.mjs', root).href);
+      const config = await draftConfig(flags.workspace, {client:flags['docker-client'], socket:flags['docker-socket'], daemonId:flags['daemon-id']}, flags.reference)
+        .catch((error:unknown) => { throw new Rejected(planFailureReason(error)); });
+      if (!await writeOutput(process.stdout, JSON.stringify(config,null,2)+'\n')) throw new Rejected('DRAFT_OUTPUT_FAILED');
+      return 0;
     }
     if (command === 'review-handoff'||command === 'review-suggestion') {
       if(!flags.expect)throw new Rejected('REVIEW_PIN_REQUIRED');
@@ -108,7 +142,12 @@ export async function main(argv: string[]): Promise<number> {
     const result = await verifier.verify({ gateId: flags.gate }, controller.signal);
     console.log(JSON.stringify(result));
     return result.status === 'ACTUAL_PASS' ? 0 : result.status === 'ACTUAL_FAIL' ? 1 : 2;
-  } catch (error) { const result = blockedError(error); console.log(argv[0] === 'run' ? formatResult(result) : JSON.stringify(result)); return 2; }
+  } catch (error) {
+    const result = blockedError(error);
+    if (argv[0] === 'draft-config') await writeOutput(process.stderr, JSON.stringify(result)+'\n');
+    else console.log(argv[0] === 'run' ? formatResult(result) : JSON.stringify(result));
+    return 2;
+  }
   finally { process.removeListener('SIGINT', abort); process.removeListener('SIGTERM', abort); }
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) process.exitCode = await main(process.argv.slice(2));

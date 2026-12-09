@@ -2,13 +2,16 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import {constants} from 'node:fs';
-import {exact,byteDigest,validateConfig} from '../dist/src/config.js';
+import os from 'node:os';
+import {exact,within,byteDigest,validateConfig,DOCKER_IMAGE,Rejected} from '../dist/src/config.js';
 import {packageChecks} from './package-plan.mjs';
 import {observeIndex} from '../dist/src/git-index.js';
 import {executionBlockReason} from '../dist/src/verifier.js';
 import {protectedCodingPath,checkCodingWorkspace,rejectVeyrix2Project,validateCodingPolicy} from '../dist/src/coding-policy.js';
 
-export const fail=code=>{throw Object.assign(new Error(code),{code});};
+// Callers running from TypeScript source have a different Rejected constructor than the built planner.
+export {reason as planFailureReason} from '../dist/src/verifier.js';
+export const fail=code=>{throw new Rejected(code);};
 export async function stat(p){try{return await fs.lstat(p);}catch(e){if(e.code==='ENOENT')return null;throw e;}}
 export async function textFile(p,max=65536,privateOnly=false){
   await exact(path.dirname(p),'directory');const fd=await fs.open(p,constants.O_RDONLY|constants.O_NOFOLLOW|constants.O_NONBLOCK);
@@ -42,11 +45,52 @@ async function filesIn(root,dir,test){
       if(e.isDirectory())await visit(p,depth+1);else if(e.isFile()&&(test?/\.(test|spec)\.(mjs|cjs|js)$/:/\.(mjs|cjs|js)$/).test(e.name)&&(!test?!/\.(test|spec)\./.test(e.name):true))result.push(p);else fail('NONSTANDARD_LAYOUT');}}
   await visit(dir,0);return result.sort();
 }
-export async function discover(root,backend){
+// Shared with interactive enrollment. A standalone draft always passes false;
+// only enrollment's separately confirmed creation flow may persist a trusted config.
+export function proposedConfig(p,{client,socket,daemonId},trustedProjectCode){
+  const paths=[...p.scope,...p.context,...p.inputs];
+  return validateConfig({schemaVersion:1,recordType:'verifier-config',projectId:'auto-project',
+    execution:{trustedProjectCode,requiredControls:[],backend:{profile:'docker-input-image-v1',client,socket,daemonId,image:DOCKER_IMAGE,platform:'linux/amd64',watchdog:'container-gate-timeout-v1'}},
+    snapshot:{profile:'workspace-inputs-v2',readPaths:paths,requiredFiles:paths,excludePaths:[],dependencyRoots:[],outputPaths:[]},
+    taskGatePolicy:{profile:'required-test-gates-v1',requiredGateIds:['unit']},gates:{unit:{kind:'command',claimKind:'test',executable:'node',
+      argv:['--test','--test-reporter=tap',...p.context],cwd:'.',env:{},envPassthrough:[],home:'temp',parser:'node-test-tap-v1',
+      minimumTests:p.leaves.length,timeoutMs:10000,maxOutputBytes:1048576,waivable:false,
+      testExpectations:{profile:'node-required-leaves-v1',requiredPaths:p.leaves.map(n=>[n])},testInputs:{profile:'fixed-test-inputs-v1',files:p.pins}}}});
+}
+
+export async function draftConfig(workspace,backend,reference){
+  if(!workspace||path.resolve(workspace)!==workspace||within(workspace,os.homedir()))fail('DRAFT_REQUIRES_PROJECT_ROOT');
+  if(workspace.split(path.sep).some(part=>part.startsWith('.'))||protectedCodingPath(workspace))fail('DRAFT_REQUIRES_STANDALONE_PROJECT');
+  const root=await exact(workspace,'directory');
+  if(!backend?.client||!backend.socket||!backend.daemonId)fail('DRAFT_REQUIRES_DOCKER_ENDPOINT');
+  if([backend.client,backend.socket].some(p=>p!==path.resolve(p)||within(root,p)||/[\p{Cc}\p{Cf}]/u.test(p))||
+    backend.client===backend.socket||!/^[-a-zA-Z0-9:]{1,128}(?![\s\S])/u.test(backend.daemonId))fail('INVALID_DOCKER_ENDPOINT');
+  if(reference!==undefined&&!['TASK.md','README.md'].includes(reference))fail('UNSUPPORTED_DRAFT_REFERENCE');
+  // Never infer a replacement for an enclosing project's policy. Do not inspect the user's global HOME metadata.
+  let depth=0;
+  for(let d=path.dirname(root);d!==path.dirname(d)&&d!==os.homedir();d=path.dirname(d)){
+    if(++depth>64)fail('DISCOVERY_LIMIT');
+    await rejectVeyrix2Project(d);
+    for(const marker of ['.git','.veyrix-harness','veyrix.yml','veyrix.yaml','veyrix.lock.json','.agents']){
+      if(await stat(path.join(d,marker)))fail('DRAFT_REQUIRES_STANDALONE_PROJECT');
+    }
+  }
+  await checkCodingWorkspace(root);
+  const p=await discover(root,backend,{draftOnly:true});
+  if(p.mode!=='proposed')fail(p.reason??'NO_COMPATIBLE_ROOM_PLAN');
+  if(reference!==undefined){
+    if(!p.inputs.includes(reference))fail('DRAFT_REFERENCE_NOT_IN_INPUTS');
+    p.pins.push({path:reference,digest:byteDigest(Buffer.from(await textFile(path.join(root,reference))))});
+  }
+  return proposedConfig(p,backend,false);
+}
+
+export async function discover(root,backend,{draftOnly=false}={}){
   const at=n=>path.join(root,n),has=async n=>Boolean(await stat(at(n)));
   await rejectVeyrix2Project(root);
   // Existing control data is never replaced by a guessed or weaker plan.
   if(await has('.veyrix-harness')){
+    if(draftOnly)fail('DRAFT_CONFIG_ALREADY_EXISTS');
     const raw=await textFile(at('.veyrix-harness/config.json'),131072);const c=JSON.parse(raw),b=c.execution?.backend;
     if(backend&&!b&&c.recordType==='verifier-config'&&!Object.hasOwn(c,'snapshot')){
       validateConfig(c);const blocked=executionBlockReason(c);if(blocked)fail(blocked);
@@ -61,6 +105,7 @@ export async function discover(root,backend){
     const context=required.filter(p=>refs.has(p)&&!protectedCodingPath(p,false));validateCodingPolicy({profile:'room-coding-v1',writePaths:scope,roomContext:context,maxMutations:20});
     return {mode:'configured',scope,context,configPin:byteDigest(Buffer.from(raw)),gates:Object.keys(c.gates)};
   }
+  if(draftOnly&&(!(await stat(at('.git')))?.isDirectory()||!(await stat(at('.git/index')))?.isFile()))fail('NO_LOCAL_GIT_INDEX');
   if(await has('pyproject.toml')||await has('pytest.ini'))return none('PYTHON_PROJECT',await has('pytest.ini')?'pytest (감지한 설정)':'Python 테스트 설정 확인');
   if(await has('go.mod'))return none('GO_PROJECT','go test ./...');if(await has('Cargo.toml'))return none('RUST_PROJECT','cargo test');
   if(await has('Makefile'))return none('MAKE_PROJECT','Makefile의 테스트 target 확인');

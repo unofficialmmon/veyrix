@@ -1,13 +1,133 @@
 # 프로젝트 어디서든 평소 CLI 이름으로 시작하기 (Linux · 대화형 Bash)
 
-**한 번 연결:** Harness 디렉터리에서 다음 두 줄을 실행한다. 프로젝트마다 반복하는 설정이 아니다. `~/.veyrix-auto`는 아직 없는 디렉터리여야 한다.
+**Mac에서 평소 zsh를 그대로 쓰면서 이력만 남기려면** [로컬 세션 기록](../cli/README.md#local-sessions-on-macos-and-linux)을 사용한다. 새 빌드의 `veyrix2 harness log shell`은 Docker 없이 동작한다. 아래 Linux 작업방과 달리 테스트를 실행하거나 대화 원문을 수집하지 않는다.
 
-```bash
-node tools/auto.mjs setup "$HOME/.veyrix-auto"
-source "$HOME/.veyrix-auto/activate.bash"
+**목표:** 프로젝트에서 `pi`, `codex`, `claude` 중 하나를 평소처럼 열고 요청한다. **`Veyrix 작업방`이 표시된 세션**에서 편집하고 정상 종료하면, Harness가 변경된 승인 파일을 프로젝트에 반영하고 테스트(Gate)를 실행한다. 일반 채팅이나 이미 열려 있는 세션을 감시하지 않는다.
+
+```text
+한 번        setup ── 로컬 Docker와 호스트 CLI 선택
+셸마다       source activate.bash ── 이 Bash에서만 평소 명령을 Harness에 연결
+프로젝트마다  cd 사본 → codex | claude | pi → 첫 계획과 쓰기 범위를 승인
+평소 사용    [Veyrix 작업방] → 자연어 요청 → CLI 정상 종료
+              ├─ 변경 없음 → NO_OBSERVED_EDIT (테스트 안 함)
+              └─ 승인 파일 변경 → 프로젝트에 반영 → Gate → 증거 ID
+나중에       task history로 이력 읽기 → 원할 때 task feedback으로 의견 추가
 ```
 
-새 터미널에서도 사용하려면 **두 번째 줄만** 본인 `~/.bashrc`에 추가한다. 제품은 셸 시작 파일을 수정하지 않는다. 이제 프로젝트 루트나 하위 폴더에서 `claude`, `codex`, `pi`, `opencode` 중 설치한 이름을 인자 없이 실행한다. 기존 alias/함수와 충돌하면 활성화하지 않는다. `command codex` 등은 명시적으로 일반 호스트를 실행하는 것이며 Harness의 관리를 받지 않는다.
+## 처음부터 따라 하기
+
+### 1. AI 대화창이 아닌 새 터미널 열기
+
+첫 연습은 실제 업무 프로젝트가 아닌 아래의 두 파일짜리 예제를 쓴다. **Linux x86_64, 대화형 Bash 4+, Node `v24.15.0`, Git, 신뢰하는 호스트 CLI 한 개 이상**, 지원하는 rootless Docker와 이미 있는 고정 이미지가 필요하다. Codex는 `codex` CLI, Claude는 `claude`(Claude Code) CLI다. 웹·GUI가 아니다. 실제 호스트를 열면 그 호스트의 기존 로그인·모델·요금 정책이 적용된다. 모델 호출 없이 기록 예시만 보고 싶다면 호스트를 열지 않는다.
+
+```bash
+bash --noprofile --norc -i
+```
+
+이어지는 명령은 이 **새 Bash**에서 실행한다. `exit`하면 원래 셸로 돌아간다.
+
+```bash
+uname -sm; node -v; git --version
+printf 'Bash %s\n' "$BASH_VERSION"
+type -P pi; type -P codex; type -P claude; type -P docker
+```
+
+원하는 CLI가 경로를 출력해야 한다. Node 버전이 다르거나 Docker·고정 이미지가 준비되지 않았으면 먼저 멈춘다. 다른 Docker나 native 실행으로 대체하지 않는다. 요구 환경은 [Docker 입력 실행](DOCKER_INPUTS.md)을 참고한다.
+
+### 2. 사용할 설치본 고르기 (설치·PATH 교체 없이 가능)
+
+통합 설치가 이미 PATH에 있으면 `V=$(type -P veyrix2)`를 쓴다. 별도 시험 설치를 쓸 때는 **그 설치의 `bin/veyrix2` 절대경로**를 `V`에 넣는다. 아래 두 줄은 개발 checkout이나 특정 cwd에 의존하지 않는다.
+
+```bash
+# 먼저 V를 지정한다. 예: V=$(type -P veyrix2)
+[[ -n ${V:-} && -x $V ]] || { echo '통합 설치물 bin/veyrix2의 경로를 먼저 지정하세요.'; exit 1; }
+AUTO=$(realpath "$(dirname "$(realpath "$V")")/../harness/tools/auto.mjs") || exit 1
+node "$AUTO" --help && "$V" harness task --help
+```
+
+`auto.mjs setup NEW_DIR`과 `history`, `feedback`이 도움말에 보여야 한다. 없으면 그 설치본으로 계속하지 않는다.
+
+### 3. 이 계정에서 한 번 설정하고, 이번 Bash에 연결하기
+
+```bash
+HUB="$HOME/.veyrix-auto"
+node "$AUTO" setup "$HUB"
+```
+
+- **처음만** `setup`한다. 본인 소유이며 남이 쓰지 못하는 상위 디렉터리를 쓴다. `HUB` 자체는 아직 없어야 한다. 설정 시 PATH에 있는 지원 CLI를 등록한다.
+- `이 로컬 Docker를 검증에 연결할까요?`에서 **본인이 승인한** 클라이언트·rootless 소켓인지 확인한 경우만 `y`를 입력한다. 기존 daemon ID와 고정 이미지 유무를 조회한다. 다운로드하지 않는다. `Docker 미연결`, `LOCAL_BACKEND_NOT_READY` 또는 예상하지 않은 endpoint라면 이 실습은 진행하지 않는다.
+- 출력된 host 경로와 `설정 pin`을 확인한다. `AUTO_DIRECTORY_EXISTS`라면 지우거나 덮어쓰지 않는다. 본인이 이미 준비하고 신뢰하는 설정인지 확인한 뒤 **다음 줄부터** 사용한다. 모르는 폴더의 스크립트는 source하지 않는다.
+
+```bash
+source "$HUB/activate.bash"
+type -t codex       # codex를 쓸 때. pi/claude를 쓰면 그 이름으로 확인
+```
+
+`function`이 기대값이다. `file`이면 일반 CLI다. `Existing … alias/function`이면 충돌한 셸에서 계속하지 않는다. 첫 실습에는 `.bashrc` 편집, `sudo`, 전역 설치가 필요 없다.
+
+### 4. 원본 대신 연습용 프로젝트 만들기
+
+아래 블록은 **새 비공개 디렉터리에만** 파일을 만든다. 패키지 설치, 커밋, 원격 Git 연결은 없다. 출력된 경로를 보관한다. 본인 프로젝트에 바로 붙여 넣지 않는다.
+
+```bash
+WORKSPACE=$(mktemp -d "$HOME/vh-first-XXXXXXXX") || exit 1
+cd -- "$WORKSPACE" || exit 1
+mkdir src test
+printf '%s\n' 'export const add = (a, b) => a - b;' > src/add.mjs
+printf '%s\n' "import test from 'node:test';" "import assert from 'node:assert/strict';" \
+  "import { add } from '../src/add.mjs';" "test('adds two numbers', () => assert.equal(add(2, 2), 4));" > test/add.test.mjs
+printf '%s\n' '{"scripts":{"test":"node --test test/add.test.mjs"}}' > package.json
+git -c core.hooksPath=/dev/null init -q --object-format=sha1 --template=
+git -c core.hooksPath=/dev/null add -- src/add.mjs test/add.test.mjs package.json
+printf '프로젝트: %s\n' "$WORKSPACE"
+```
+
+선택: `node --test test/add.test.mjs`로 문제를 직접 보면 `0`과 기대값 `4`가 달라 실패한다. 이 **수동** 실행은 Harness 이력이 아니다.
+
+### 5. CLI 열기 → 범위 승인 → 평소처럼 요청하기
+
+```bash
+codex        # 또는 claude 또는 pi. 한 번에 하나, 인자 없이
+```
+
+1. `프로젝트:`가 방금 만든 경로인지 확인한다. **수정 파일**은 `src/add.mjs`, **테스트**는 `test/add.test.mjs`, **Gate**는 `unit`이어야 한다. 첫 질문은 이 사본에 검사 설정과 작업을 준비할지 묻는다. `trustedProjectCode: true`의 대상과 Docker 입력 목록을 확인한다.
+2. 두 번째 승인은 승인 파일을 **프로젝트로 자동 반영**하고 테스트하는 계획·예산에 대한 것이다. 내용을 확인해야 `y`다. 계정·모델 사용 동의는 별개다.
+3. `관리 작업: … auto-…`의 **작업 ID**를 기억한다. `Veyrix 작업방 …`이 표시된 다음, CLI의 대화창에 입력한다:
+
+   > `src/add.mjs`의 add(2, 2)가 0이 아니라 4를 반환하게 수정해줘. 테스트는 변경하지 말고 새 파일도 만들지 마.
+
+4. 실제 파일 수정이 끝나면 호스트가 제공하는 **정상 종료** 기능으로 Bash 프롬프트까지 돌아온다. 터미널 창을 닫거나 `kill`로 종료하지 않는다. 단지 채팅 응답이 끝난 시점에는 종료 검사가 아직 실행되지 않는다.
+5. `unit: ACTUAL_PASS (증거 UUID)`가 기대값이다. 프로젝트 사본에서 `git diff -- src/add.mjs`로 실제 변경도 확인한다. `ACTUAL_FAIL`이면 **이미 반영된 변경은 남는다**. `NO_OBSERVED_EDIT`면 변경이 없어 검사하지 않았다. `자동 검증 안 됨` 뒤 일반 CLI를 열지 묻는다면 이 연습에서는 `n`이다.
+
+### 6. 종료 후 이력 읽고 의견 한 건 남기기
+
+새 터미널이라면 `V`와 `WORKSPACE`를 위에서 사용한 절대경로로 다시 지정한다. `STATE_DIR`은 **setup 당시** 선택한 경로를 읽는다. 새 상태 저장소를 만들지 않는다.
+
+```bash
+HUB="$HOME/.veyrix-auto"
+STATE_DIR=$(node -p 'JSON.parse(require("node:fs").readFileSync(process.argv[1], "utf8")).state' "$HUB/settings.json") || exit 1
+"$V" harness task list --workspace "$WORKSPACE" --state-dir "$STATE_DIR"
+read -r -p '목록에서 작업 ID 입력(auto-…): ' TASK_ID
+"$V" harness task history --id "$TASK_ID" --workspace "$WORKSPACE" --state-dir "$STATE_DIR"
+```
+
+이력에는 Gate별 실행 결과·테스트 개수·증거 ID가 나온다. **처음 연습을 한 번에 고치면 PASS 한 건만** 나오는 것이 정상이다. 이 경로는 수정 전 Gate를 자동으로 만들지 않는다. 질문/모델 응답 원문과 매번의 키 입력도 저장하지 않는다. 운영자가 실제로 도움이 되었다고 판단한 경우에만 다음 예처럼 한 번 적는다.
+
+```bash
+read -r -p '의견을 남길 행의 증거 UUID: ' EVIDENCE_ID
+"$V" harness task feedback --id "$TASK_ID" --workspace "$WORKSPACE" --state-dir "$STATE_DIR" \
+  --evidence "$EVIDENCE_ID" --finding useful
+"$V" harness task history --id "$TASK_ID" --workspace "$WORKSPACE" --state-dir "$STATE_DIR"
+```
+
+의견은 선택 사항이다. `useful` 외에 `unclear-output`, `weak-assertion`, `missed-requirement`, `environment-issue`, `inconclusive`가 있다. 증거당 한 번이며 PASS/FAIL을 덮어쓰지 않는다. `pending`은 응답 미확정이다. 잠금을 삭제하거나 자동 재실행하지 않는다.
+
+### 7. 내 프로젝트에서 반복 / 연결 끄기
+
+- 다음 날에는 **같은 설치본과 설정**을 유지한 채 새 대화형 Bash에서 `source "$HOME/.veyrix-auto/activate.bash"` 한 번 → **승인된 프로젝트 사본으로 `cd`** → `codex` / `claude` / `pi`다. 프로젝트마다 첫 등록은 필요하지만 매 프롬프트에 “Harness로”라고 쓸 필요는 없다. `.bashrc` 자동 활성화는 선택이다. 먼저 한 셸에서 성공을 확인한다.
+- 첫 실프로젝트도 비밀·운영 데이터 없는 독립 Git 사본을 쓴다. 알려진 작은 Node 테스트 구조부터 시작한다. **작업방은 호스트 자체의 샌드박스가 아니다.** 해당 모델 제공자에 선택한 파일을 보내도 되는지는 따로 확인한다.
+- 등록한 셸에서 `command codex`(또는 `command pi`, `command claude`)는 이번 한 번 **Harness 없이** 실행한다. 첫 단계에서 연 전용 Bash를 `exit`하면 그 셸의 연결만 사라진다. 기록을 삭제하거나 프로젝트 변경을 되돌리는 명령이 아니다.
+- 실행 파일·테스트·원본이 바뀌어 `WORK_HOST_CHANGED`, `ROOM_ORIGINAL_CHANGED`, `TEST_INPUTS_CHANGED` 등이 뜨면 멈춘다. `EXISTING_TASK_SELECT_PROFILE`이면 기존 작업/프로필을 확인한다. 새 허브를 만들거나 pin/잠금을 지워 우회하지 않는다. 아래는 자동 경로의 지원 범위와 제한이다.
 
 ### 처음 여는 폴더에서는?
 

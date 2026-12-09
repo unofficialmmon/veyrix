@@ -1,6 +1,6 @@
 """Opt-in packaged CLI pilot against an explicit existing rootless Docker endpoint.
 
-Args: freshly extracted package root (runtime deps staged separately), new evidence directory.
+Args: installed veyrix2 bin (or prior standalone package directory), empty private evidence directory.
 No original workspace, model, package install or interactive user required. PTY replies are synthetic.
 """
 import json
@@ -9,10 +9,12 @@ from pathlib import Path
 import subprocess
 import sys
 
-package, logs = (Path(arg).resolve(strict=True) for arg in sys.argv[1:])
-node = Path(subprocess.check_output(['which', 'node'], text=True).strip()).resolve(strict=True)
-cli = package / 'dist/src/cli.js'
-kit = package / 'examples/pilot'
+if sys.flags.optimize: raise RuntimeError('assertions required')
+os.umask(0o077)
+target, log_dir = sys.argv[1:]
+entry, logs = Path(target).absolute(), Path(log_dir).resolve(strict=True)
+assert logs.is_dir() and not any(logs.iterdir()) and not logs.stat().st_mode & 0o077
+node = 'node'  # Use the selected runtime on PATH; do not require a separate `which` program.
 checks = []
 
 
@@ -29,6 +31,10 @@ def check(name, predicate):
     checks.append(name)
 
 
+if entry.is_dir():  # Retain the standalone release comparison.
+    cli = [node, entry / 'dist/src/cli.js']; kit = entry / 'examples/pilot'
+else:
+    cli = [entry, 'harness']; kit = Path(command('kit', [*cli, 'pilot', '--kit']).strip())
 root = Path(command('prepare', [node, kit / 'prepare.mjs']).strip())
 assert root.parent == Path('/tmp').resolve() and root.name.startswith('vh-pilot-') and root.is_dir()
 workspace, state = root / 'workspace', root / 'state'
@@ -42,7 +48,7 @@ source_before = source.read_bytes()
 
 
 def task(action, *args, id='cart-pilot'):
-    return [node, cli, 'task', action, '--workspace', workspace, '--state-dir', state, '--id', id, *args]
+    return [*cli, 'task', action, '--workspace', workspace, '--state-dir', state, '--id', id, *args]
 
 
 def task_json(label, code, action, *args, id='cart-pilot'):
@@ -128,7 +134,15 @@ check('verified input comparison prepares review, not completion', final['status
       and final['task']['attemptsUsed'] == 4 and final['currentInputs']['outsideScopeChanges'] == []
       and final['barriers'] == {'taskOperation': False, 'workspace': 'ABSENT', 'session': 'ABSENT'}
       and all(g['testExpectationState'] == 'SATISFIED' for g in final['gates']))
-command('handoff-final-text', task('handoff', '--current-inputs', 'observe'))
+text = command('handoff-final-text', task('handoff', '--current-inputs', 'observe'))
+if not entry.is_dir():
+    lines = text.splitlines()
+    for criterion, result in zip(acceptance['criteria'], (fixed_remove, fixed_positive), strict=True):
+        header = f'  {criterion["id"]}: "{criterion["claim"]}" — ALL_LATEST_PASS'
+        i = lines.index(header)
+        check('text links ' + criterion['id'] + ' to its post-edit Gate result',
+              lines[i + 1].startswith(f'    {result["gateId"]}: ACTUAL_PASS; 기록 {result["evidenceId"]};')
+              and 'claimTruth NOT_ESTABLISHED' in text)
 
 # Fault injection only into this disposable fixture after preserving the final report.
 # Even the non-selected Gate's test bytes remain pinned.
@@ -142,6 +156,15 @@ update_test.write_bytes(pins_before[2])
 check('restoring bytes does not fall back to an older PASS', 'LATEST_GATE_NOT_PASS' in
       report('handoff-after-block', '--current-inputs', 'observe')['reasonCodes'])
 
-ids = [e['evidenceId'] for e in (red, base_positive, fixed_remove, fixed_positive)]
-print(json.dumps({'status': 'ACTUAL_PASS', 'scope': 'extracted npm package + fixture Docker CLI only; no model',
+runs = (red, base_positive, fixed_remove, fixed_positive)
+backend = json.loads(pins_before[0])['execution']['backend']
+check('each executed Gate used the selected daemon and base image, not the native runner',
+      all(r['execution']['cleanupScope'] == 'owned-docker-resources-only' and r['execution']['cleanupConfirmed']
+          and r['execution']['backend']['profile'] == backend['profile']
+          and r['execution']['backend']['daemonId'] == backend['daemonId']
+          and r['execution']['backend']['baseImage'] == backend['image'] for r in runs))
+check('handoff refers to both post-edit evidence records',
+      {g['gateId']: g['evidenceId'] for g in final['gates']} == {r['gateId']: r['evidenceId'] for r in (fixed_remove, fixed_positive)})
+ids = [r['evidenceId'] for r in runs]
+print(json.dumps({'status': 'ACTUAL_PASS', 'scope': 'packaged CLI + fixture Docker; operator patch, no model',
                   'checkCount': len(checks), 'checks': checks, 'dockerExecutionEvidenceIds': ids}, indent=2))

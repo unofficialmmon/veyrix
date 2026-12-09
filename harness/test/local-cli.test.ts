@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import * as fs from 'node:fs/promises';
+import { watch } from 'node:fs';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
@@ -12,7 +13,6 @@ import { SessionLeases } from '../src/session-lease.ts';
 import { digest } from '../src/config.ts';
 import { diagnose } from '../src/diagnose.ts';
 const cli = fileURLToPath(new URL('../dist/src/cli.js', import.meta.url));
-const pause = (ms: number) => new Promise<void>(r => setTimeout(r, ms));
 function launch(cwd: string, args: string[]) {
   const child = spawn(process.execPath, [cli, ...args], { cwd, env: { PATH: process.env.PATH, HOME: process.env.HOME, TMPDIR: process.env.TMPDIR }, stdio: ['ignore', 'pipe', 'pipe'] });
   let stdout = '', stderr = ''; child.stdout.on('data', b => stdout += b); child.stderr.on('data', b => stderr += b);
@@ -64,13 +64,72 @@ test('local creation flags are not accepted as run-time budget/approval expansio
   } finally { await f.archive('cli-injection'); }
 });
 
+async function waitForStart(f: Awaited<ReturnType<typeof localFixture>>, id: string, run: ReturnType<typeof launch>, markerName = 'started', watchdogMs = 60_000) {
+  const marker = path.join(f.workspace, markerName), since = performance.now();
+  // CLI startup and plan checks precede the Gate budget. Wait for readiness or actual CLI exit;
+  // the independent fixture watchdog is only for a wedged child.
+  const watcher = watch(f.workspace, { signal: AbortSignal.timeout(watchdogMs) });
+  const markerOrWatchdog = new Promise<'ready' | 'watchdog'>((resolve, reject) => {
+    const check = () => fs.stat(marker).then(() => resolve('ready'), e => { if (e.code !== 'ENOENT') reject(e); });
+    watcher.on('change', (_, name) => { if (name === markerName || name === null) void check(); });
+    watcher.once('error', reject);
+    watcher.once('close', () => resolve('watchdog'));
+    void check(); // Subscribe before checking: the child may already have published the marker.
+  });
+  const event = await Promise.race([markerOrWatchdog, run.closed]).finally(() => watcher.close());
+  if (event === 'ready') return;
+  const closed = event === 'watchdog' ? undefined : event;
+
+  // Capture what was observed before cleanup; neither a timeout nor a reservation proves dispatch.
+  const elapsedMs = Math.round(performance.now() - since);
+  const code = run.child.exitCode, signal = run.child.signalCode;
+  let status: string | null = null, reasonCodes: string[] = [], spawned: boolean | null = null;
+  if (closed) {
+    try {
+      const json = JSON.parse(closed.stdout);
+      const result = json?.recordType === 'verifier-task-run-result' ? json.result : json;
+      if (result?.recordType === 'verification-result' && ['BLOCKED', 'ACTUAL_FAIL', 'ACTUAL_PASS'].includes(result.status)) {
+        status = result.status;
+        reasonCodes = Array.isArray(result.reasonCodes) ? result.reasonCodes.filter((s: unknown) => typeof s === 'string' && /^[A-Z0-9_]{1,80}$/.test(s)).slice(0, 8) : [];
+        spawned = typeof result.execution?.spawned === 'boolean' ? result.execution.spawned : null;
+      }
+    } catch { /* A signal or non-JSON exit can have no result. Do not dump raw child output. */ }
+  }
+  const outcome = code === 2 && status === 'BLOCKED' ? 'CLI_REPORTED_BLOCKED' :
+    closed || code !== null || signal !== null ? 'CLI_EXITED' : 'NO_CLI_EXIT_OBSERVED';
+  const recorded = await new TaskStore(f.state, f.workspace).read(id).then(({ state }) => ({
+    approved: !!state.approval, admitted: !!state.local?.admissionId, reserved: !!state.active, attempts: state.attempts.length,
+  }), () => 'UNAVAILABLE');
+  throw Error(`Missing Gate start marker: ${outcome} ${JSON.stringify({ elapsedMs, code, signal, status, reasonCodes, spawned, recorded })}`);
+}
+
+test('missing start marker distinguishes a blocked CLI, no observed exit, and a Gate that failed without a marker', async () => {
+  const f = await localFixture();
+  try {
+    // Handshake in the fixture's private parent, outside the observed workspace.
+    await f.put('wait.mjs', "import {existsSync} from 'node:fs'; const t=setInterval(()=>{if(existsSync('../release')){clearInterval(t);process.exitCode=7}},20);");
+    const gate = f.config.gates.unit; delete gate.minimumTests;
+    Object.assign(gate, { claimKind: 'check', parser: 'exit-code-v1', argv: ['wait.mjs'], timeoutMs: 10000 }); await f.save();
+    const c = await f.create(); const args = ['task', 'run', '--id', c.id, '--state-dir', f.state, '--json'];
+    const draft = launch(f.workspace, args);
+    assert.equal((await draft.closed).code, 2);
+    await assert.rejects(waitForStart(f, c.id, draft), /CLI_REPORTED_BLOCKED.*TASK_NOT_APPROVED/);
+
+    await f.approve(c); const active = launch(f.workspace, args);
+    try { await assert.rejects(waitForStart(f, c.id, active, 'started', 20), /NO_CLI_EXIT_OBSERVED/); }
+    finally { await fs.writeFile(path.join(f.root, 'release'), 'yes'); await active.closed; }
+    assert.equal((await active.closed).code, 1);
+    await assert.rejects(waitForStart(f, c.id, active), /CLI_EXITED.*ACTUAL_FAIL.*EXIT_NONZERO.*"spawned":true.*"attempts":1/);
+  } finally { await f.clean(); }
+});
+
 test('local CLI cooperative stop cancels active verifier, settles budget and releases only its own session', async () => {
   const f = await localFixture(); let child: ReturnType<typeof launch> | undefined;
   try {
     await f.put('wait.mjs', "import fs from'node:fs';fs.writeFileSync('started','yes');setInterval(()=>{},1000);");
     const g = f.config.gates.unit; delete g.minimumTests; Object.assign(g, { claimKind: 'check', parser: 'exit-code-v1', argv: ['wait.mjs'], timeoutMs: 10000 }); await f.save();
     const c = await f.create(); await f.approve(c); const flags = ['--id', c.id, '--state-dir', f.state, '--json']; child = launch(f.workspace, ['task', 'run', ...flags]);
-    let started = false; for (let i = 0; i < 300; i++) { try { await fs.stat(path.join(f.workspace, 'started')); started = true; break; } catch { await pause(20); } } assert.ok(started);
+    await waitForStart(f, c.id, child);
     assert.equal((await launch(f.workspace, ['task', 'stop', ...flags]).closed).code, 0);
     const r = await child.closed; assert.equal(r.code, 1, r.stdout); const result = JSON.parse(r.stdout); assert.deepEqual(result.result.reasonCodes, ['CANCELLED']); assert.equal(result.task.local.admission, null); assert.ok(result.task.local.budget.chargedMs > 0); assert.equal(result.task.phase, 'STOPPED');
     assert.equal(await new SessionLeases(f.state).read(digest(f.workspace)), null);
@@ -80,11 +139,12 @@ test('local CLI cooperative stop cancels active verifier, settles budget and rel
 test('local CLI SIGKILL leaves session, active reservation and full time debit even after fixture child termination', async () => {
   const f = await localFixture(); let child: ReturnType<typeof launch> | undefined, pid: number | undefined;
   try {
-    await f.put('wait.mjs', "import fs from'node:fs';fs.writeFileSync('pid',String(process.pid));setInterval(()=>{},1000);");
+    await f.put('wait.mjs', "import fs from'node:fs';fs.writeFileSync('pid.tmp',String(process.pid));fs.renameSync('pid.tmp','pid');setInterval(()=>{},1000);");
     const g = f.config.gates.unit; delete g.minimumTests; Object.assign(g, { claimKind: 'check', parser: 'exit-code-v1', argv: ['wait.mjs'], timeoutMs: 10000 }); await f.save();
     const c = await f.create(); await f.approve(c); child = launch(f.workspace, ['task', 'run', '--id', c.id, '--state-dir', f.state, '--json']);
-    for (let i = 0; i < 300; i++) { try { pid = Number(await fs.readFile(path.join(f.workspace, 'pid'), 'utf8')); break; } catch { await pause(20); } } assert.ok(pid);
-    assert.equal(await fs.readlink(`/proc/${pid}/cwd`), f.workspace); child.child.kill('SIGKILL'); await child.closed;
+    await waitForStart(f, c.id, child, 'pid');
+    const candidate = Number(await fs.readFile(path.join(f.workspace, 'pid'), 'utf8')); assert.ok(Number.isSafeInteger(candidate) && candidate > 1);
+    assert.equal(await fs.readlink(`/proc/${candidate}/cwd`), f.workspace); pid = candidate; child.child.kill('SIGKILL'); await child.closed;
     process.kill(-pid, 'SIGKILL'); pid = undefined; // Disposable test-owned group only; not product recovery.
     const state = await new TaskStore(f.state, f.workspace).read(c.id); assert.ok(state.state.active); assert.equal(state.state.local?.chargedMs, 10000); assert.equal(state.state.attempts.length, 0);
     const lease = await new SessionLeases(f.state).read(digest(f.workspace)); assert.equal(lease?.admissionId, state.state.local?.admissionId);

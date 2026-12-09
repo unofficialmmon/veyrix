@@ -4,18 +4,13 @@
 
 ## 1. 준비 (Linux x64, Node v24.15.0, Bash)
 
-아래는 이 머신에서 검증한 **기존 rootless Docker endpoint**다. 다른 환경에서는 승인된 Unix 소켓·클라이언트·daemon ID와 이미 있는 지원 이미지가 필요하다. 준비나 실행이 차단되면 멈추고 에러를 전달한다. 통제를 제거하거나 다른 Docker/네이티브 실행으로 대체하지 않는다.
+통합 설치물의 `veyrix2 harness pilot`은 이 안내를 표시한다. `pilot --kit`은 같은 설치물에 든 예제 디렉터리만 출력한다. 둘 다 task를 만들거나 Docker에 연결하지 않는다. 소스 checkout으로 이동할 필요가 없다. 임시 prefix 설치라면 이 실습용 Bash에서만 그 prefix의 `bin`을 `PATH` 앞에 둔다.
 
-빌드된 Harness 디렉터리(또는 런타임 의존성이 설치된 패키지 루트)에서 실행한다. 기존 checkout에 `node_modules`가 있다면 새 설치는 필요 없다. npm `.tgz` 자체에는 의존성이 포함되지 않는다.
+실행 전 운영자가 승인한 기존 rootless Docker의 **클라이언트 절대 경로**, **로컬 Unix 소켓 절대 경로**, **예상 daemon ID**를 각각 `VH_DOCKER_CLIENT`, `VH_DOCKER_SOCKET`, `VH_DOCKER_DAEMON_ID`로 설정한다. [지원 이미지](DOCKER_INPUTS.md)는 해당 daemon에 이미 있어야 한다. 준비나 실행이 차단되면 멈춘다. 다른 daemon을 자동 선택하거나 이미지를 내려받거나 native 실행으로 대체하지 않는다.
 
 ```bash
-cd /home/lunardev/development/tools/veyrix-harness
-
-KIT="$PWD/examples/pilot"
-export VH_DOCKER_CLIENT=/home/lunardev/bin/docker
-export VH_DOCKER_SOCKET=/run/user/1000/docker.sock
-export VH_DOCKER_DAEMON_ID=0efdea95-2506-4231-bb39-af9ede79d0ac
-
+export VH_DOCKER_CLIENT VH_DOCKER_SOCKET VH_DOCKER_DAEMON_ID
+KIT=$(veyrix2 harness pilot --kit) &&
 ROOT=$(node "$KIT/prepare.mjs") && printf '실습 디렉터리: %s\n' "$ROOT"
 ```
 
@@ -65,6 +60,12 @@ pilot handoff --current-inputs observe --json > "$ROOT/handoff-final.json"
 ```
 
 최종 기대값: **`REVIEW_INPUTS_AVAILABLE`**, `MATCHED_RECORDED_INPUTS`, `MATCHED_OBSERVATIONS`, `completion: UNAVAILABLE`. 보고서 종료 코드 0은 **조회 성공**일 뿐이고 `INCOMPLETE`도 0일 수 있다. 입력 일치는 관측값 비교이며 전체 입력의 원자적 스냅샷이나 외부 편집 부재를 보증하지 않는다.
+
+### 실행 중 터미널을 잃었다면
+
+다음 Gate나 패치를 바로 적용하지 않는다. 같은 `ROOT`에서 `pilot handoff`로 기록만 조회한다. `OPERATION_PENDING`이나 남은 잠금·세션이 있으면 표의 마지막 PASS는 미정산 시도의 결과가 아니다. `--current-inputs observe`도 이때는 현재 파일을 읽지 않는다.
+
+위 기본 작업은 v1이다. `GATE_RUN_NOT_BOUND`이면 실행 ID를 추측하지 않는다. 새 실습에서 중단한 Gate의 진단까지 연결하고 싶다면 **처음 `pilot start` 할 때만** `--run-binding task-gate-run-v1`을 추가하고 표시된 v2 계약을 검토한다. 기존 작업을 변환하지 않는다. `MATCHED_GATE_RESERVATION`일 때 `WORKSPACE="$W"; STATE_DIR="$ROOT/state"`로 설정한 뒤 보고서의 `veyrix2 harness diagnose` 명령으로 기록만 조회한다. `EFFECT_UNRESOLVED`는 실행되지 않았다는 뜻이 아니다. 조회는 재실행·잠금 해제·예산 환불 승인이 아니다.
 
 ## 4. 도입 여부 판단
 

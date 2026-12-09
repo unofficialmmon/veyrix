@@ -9,6 +9,8 @@
 - **STRICT Modify, VERIFIED, 설계 0.2의 전체 TaskContract/Admission/ContractApproval은 구현하지 않았다.** bootstrap `verifier-task-*`와 새 opt-in `local-operator-v1` 검증 세션을 제공한다. 후자는 사용자가 선택한 개인 로컬 operator-CLI 신뢰 전제의 승인/세션/예산 기록이지 인간 인증이나 v0.2 전체 권한 계약이 아니다. 기존 `run`/`--approve`/작업을 자동 승격하지 않는다.
 - 현재 설정은 독립된 `verifier-config` 부분 계약이다. v0.2 전체 `project-config`/Task wire API와 호환된다고 주장하지 않는다. 이 비공개 0.1.0 인터페이스는 후속 구현에서 바뀔 수 있다.
 
+**반복 사용 이력:** `veyrix2 harness task history --id ID`는 자동으로 남은 Gate 요청·응답·판정을 정산된 순서로 보여 준다. `task feedback`은 특정 증거에 운영자 의견만 별도로 기록한다. [사용법과 기록 범위](USER_HANDOFF.md#반복-사용-gate-요청--응답--검토-의견).
+
 **중단된 Gate 조사:** 새 작업에만 `--run-binding task-gate-run-v1`을 명시하면 계약 v2를 만든다. 예약과 run owner의 관측이 일치할 때 `task handoff`가 해당 `diagnose --id`를 제공한다. 기존 v1은 그대로이며 복구·재실행 권한이 아니다. [조사 절차](INVESTIGATION.md). [오프라인 A/B/C 비교 도구](PAIRED_EVALUATION.md)는 별도이며 모델을 호출하지 않는다.
 
 **작업 흐름과 남은 경계:** `task workflow --id ID [--current-inputs observe] [--json]`는 승인·모든 선택 Gate·기준·인계·사람 검토의 의존 관계와 미해결 항목을 읽기 전용으로 보여 준다. [전체 단계별 구현/실험/보류 판정](ROADMAP_CHECKPOINT.md).
@@ -25,11 +27,25 @@
 
 **다른 CLI의 편집 후보를 받아 검증:** [사본 편집 → 후보 대조 → Pi 반영 → Gate 재실행](SECOND_HOST.md). RG-01에서 Claude Code, Codex CLI, OpenCode를 각각 사본 편집자로 시험했다. `tools/file-candidate.py`는 반영 전 기준/후보를, `tools/candidate-review.mjs`는 후보 bytes와 검토 패킷에 기록된 테스트 입력을 대조한다. 일반 세션에 원본 쓰기 권한을 이전하거나 자동 병합하는 기능은 아니다.
 
-**세션 밖 인계:** [DETACHED_REVIEW.md](DETACHED_REVIEW.md). `task export-review`가 준비된 작업의 검토 패킷을 출력하고 `review-handoff`가 원본 workspace·Pi·Docker 없이 과거 Gate/파일 지문을 보여 준다. 권한이나 현재 유효성은 이전하지 않는다.
+**세션 밖 인계:** `veyrix2 harness review-handoff --help`로 [송수신 절차](DETACHED_REVIEW.md)를 확인한다. `task export-review`가 준비된 작업의 검토 패킷을 출력하고 `review-handoff`가 원본 workspace·Pi·Docker 없이 과거 Gate/파일 지문을 보여 준다. 권한이나 현재 유효성은 이전하지 않는다.
 
-**비코드 산출물:** [고객 공지 문서 QA](DOCUMENT_QA.md). 같은 task CLI로 사실 원본을 고정하고, 시간대·기능별 영향이 틀린 공지를 거절한 뒤 문서 수정본의 Gate별 SHA-256을 검토한다. 문서 발행이나 의미 전체의 인증은 아니다.
+**비코드 산출물:** `veyrix2 harness pilot document-qa`로 설치된 [고객 공지 문서 QA](DOCUMENT_QA.md)를 연다. 같은 task CLI로 사실 원본을 고정하고, 시간대·기능별 영향이 틀린 공지를 거절한 뒤 문서 수정본의 Gate별 SHA-256을 검토한다. 문서 발행이나 의미 전체의 인증은 아니다.
 
-**원본 연결 전 도입 평가:** [PILOT.md](PILOT.md). 실제 Docker에서 회귀 수정 전후와 입력이 다른 PASS의 인계 경고를 확인한다. 별도 Pi 로그인/실제 모델 호출은 없다.
+**기존 Node 프로젝트에 첫 Gate 준비:** `veyrix2 harness draft-config --help`. 설정이 없는 독립 Git 사본에서만 사용한다. 의존성 설치가 필요 없는 `src/` 또는 `lib/`와 `test/` 또는 `tests/`의 작은 JS 프로젝트를 지원한다. 실제 프로젝트나 사용자 HOME을 대상으로 하지 않는다.
+
+```sh
+# WORKSPACE = 독립 사본. 세 Docker 값은 운영자가 이미 승인한 로컬 endpoint의 값이다.
+# stdout은 작업공간 밖의 새 비공개 파일로 받는다. 종료 코드가 0일 때만 검토한다.
+DRAFT=$(mktemp) || exit 2
+veyrix2 harness draft-config --workspace "$WORKSPACE" --docker-client "$DOCKER_CLIENT" \
+  --docker-socket "$DOCKER_SOCKET" --daemon-id "$DOCKER_DAEMON_ID" >"$DRAFT"
+```
+
+- `gates.unit.argv`와 `testExpectations.requiredPaths`를 실제 테스트와 대조한다. 이름 후보는 소스의 `test('이름', …)` 선언에서 읽는다. 수집된 전체 테스트나 요구사항 충족을 증명하지 않는다.
+- `snapshot.readPaths`는 **실행 시 Docker에 복사할 수 있는 입력**이다. 쓰기 허용 목록이 아니다. 모든 경로를 검토한다. `testInputs.files`는 바이트를 고정한 파일만 나열한다. Git index에 포함한 지시문도 고정하려면 `--reference TASK.md` 또는 `--reference README.md`를 명시한다.
+- 초안은 `trustedProjectCode: false`다. Docker 연결, Git 수정, 프로젝트 스크립트 실행, task 생성은 없다. 검토자가 코드·입력과 endpoint를 신뢰하는 경우에만 **사본에 없는 새** `.veyrix-harness/config.json`을 준비하고 해당 필드를 `true`로 결정한다. `inspect`로 계획을 다시 확인한다. task 승인과 `task run`은 별도다. 기존 설정, 관리 프로젝트, 지원하지 않는 도구 체인은 초안 대신 차단 사유를 반환한다.
+
+**원본 연결 전 도입 평가:** `veyrix2 harness pilot`으로 설치된 [장바구니 실습 안내](PILOT.md)를 연다. 안내만 보는 데는 프로젝트나 Docker가 필요 없다. 실제 Docker에서 회귀 수정 전후와 입력이 다른 PASS의 인계 경고를 확인한다. 별도 Pi 로그인/실제 모델 호출은 없다.
 
 **사용자가 지금 해야 할 일:** [USER_HANDOFF.md](USER_HANDOFF.md). 대상·목표·허용 범위를 정하고 계획/결과를 검토하면 된다. 설정 초안·검증은 에이전트가 준비하며 기존 smoke 재시험은 필요 없다. 기술적 미지원은 사용자 숙제로 넘기지 않는다.
 
@@ -236,6 +252,16 @@ PI_CODING_AGENT_DIR=/approved/dedicated-pi-agent pi \
 ```sh
 VH_PI_CLI=/path/to/pi-coding-agent/dist/bundle/cli.js npm run test:pi
 ```
+
+통합 tarball의 회귀를 확인하려면 `harness/`에서 아래 두 검사를 사용한다. 전제는 **임시 prefix에 설치한 bin**, 별도 테스트 HOME, 승인된 기존 rootless Docker와 고정 이미지다. [실습 안내](PILOT.md)의 `VH_DOCKER_CLIENT`, `VH_DOCKER_SOCKET`, `VH_DOCKER_DAEMON_ID`와 위 `VH_PI_CLI`를 명시적으로 export한다. 실계정이나 모델은 필요 없다.
+
+```bash
+export VH_INSTALLED_VEYRIX2="$prefix/bin/veyrix2"
+python3 test/pilot-release.integration.py "$VH_INSTALLED_VEYRIX2" "$(mktemp -d)"
+node --test --test-name-pattern='^actual Harness code launcher enters existing Pi TUI' test/pi.integration.ts
+```
+
+첫 검사는 운영자 패치 전후에 Docker로 실행한 두 Gate와 인계의 evidence ID를 대조한다. 두 번째 검사는 별도 fixture에서 설치한 `code`가 실행한 Pi TUI를 로컬 모의 응답으로 구동한다. 편집 전후 같은 Gate의 실패·통과와 종료 후 인계를 검사한다. 둘 다 사용자 프로젝트 수정이나 실제 모델의 성능 시험이 아니다.
 
 Docker case는 [DOCKER_INPUTS.md](DOCKER_INPUTS.md)의 세 `VH_DOCKER_*` 변수를 명시해야 실행되며, 없으면 해당 case는 SKIP/NOT_RUN이다.
 

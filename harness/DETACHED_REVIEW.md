@@ -4,7 +4,7 @@
 
 ### 1. 송신: 검토 가능한 작업에서만 출력
 
-예를 들어 [문서 QA](DOCUMENT_QA.md)에서 공지만 정정하고 두 Gate가 통과한 **직후**에 실행한다. `VH`, `W`, `S`는 해당 예제의 CLI, workspace, state-dir이다. 승인된 경로의 현재 입력 관찰이 필요하므로 `--current-inputs observe`를 명시해야 한다.
+설치된 CLI에서 `veyrix2 harness review-handoff --help`로 이 안내를 열 수 있다. [문서 QA](DOCUMENT_QA.md) 실습(`veyrix2 harness pilot document-qa`)에서 공지만 정정하고 두 Gate가 통과한 **직후**, 같은 Bash에서 실행한다. `W`, `S`는 실습에서 정한 workspace와 state-dir이다. 승인된 경로의 현재 입력 관찰이 필요하므로 `--current-inputs observe`를 명시해야 한다.
 
 ```bash
 umask 077
@@ -13,7 +13,7 @@ veyrix2 harness task export-review --workspace "$W" --state-dir "$S" \
   --id customer-notice --current-inputs observe >"$OUT/packet.json" 2>"$OUT/sender-pin" || exit 1
 ```
 
-성공 시 stdout은 단일 UTF-8 JSON + LF, stderr는 정확한 파일 바이트의 `sha256:…` 한 줄이다. 실패 시 exit 2, 패킷은 출력하지 않는다. 기존 파일로 리다이렉트하면 shell이 먼저 잘라내므로 반드시 새 비공개 경로를 쓴다. active 예약·잠금·세션·불일치 읽기, 최신 Gate 실패·누락, 다른 바이트의 PASS 또는 현재 drift이면 내보낼 수 없다. 로컬 handoff가 준비돼도 공통으로 식별된 **수정 선언 범위 내 필수 파일**이 없으면 v1 대상이 아니다. 중단된 작업은 원래의 `task handoff` / `diagnose`에서 조사한다.
+성공 시 stdout은 단일 UTF-8 JSON + LF, stderr는 정확한 파일 바이트의 `sha256:…` 한 줄이다. 검토 조건 미충족은 exit 2이며 패킷을 출력하지 않는다. 패킷 쓰기에 실패하면 성공 지문을 출력하지 않는다. 지문 쓰기에 실패해도 exit 2다. 출력 오류 시 파일에 일부 또는 전체 바이트가 남을 수 있으므로 두 출력 모두 사용하지 않는다. 성공은 출력 스트림에 썼다는 뜻이지 디스크 영구 보존이나 전송 완료 증명은 아니다. 기존 파일로 리다이렉트하면 shell이 먼저 잘라내므로 반드시 새 비공개 경로를 쓴다. active 예약·잠금·세션·불일치 읽기, 최신 Gate 실패·누락, 다른 바이트의 PASS 또는 현재 drift이면 내보낼 수 없다. 로컬 handoff가 준비돼도 공통으로 식별된 **수정 선언 범위 내 필수 파일**이 없으면 v1 대상이 아니다. 중단된 작업은 원래의 `task handoff` / `diagnose`에서 조사한다.
 
 별도 리뷰어의 구조화된 의견을 **실행하지 않고** 이 패킷의 기준·Gate·파일과 대조하려면 [두 번째 host 시험 및 `review-suggestion`](SECOND_HOST.md)을 참조한다.
 

@@ -1,4 +1,4 @@
-"""Opt-in packaged CLI + rootless Docker, local synthetic change notice. Args: package, fresh log directory."""
+"""Opt-in document QA. Args: installed veyrix2 bin (or standalone package), fresh private log directory."""
 import hashlib
 import json
 import os
@@ -7,9 +7,10 @@ import shutil
 import subprocess
 import sys
 
-package, logs = (Path(arg).resolve(strict=True) for arg in sys.argv[1:])
-assert not any(logs.iterdir()), 'use a new evidence directory'
-kit = package / 'examples/document-qa'
+if sys.flags.optimize: raise RuntimeError('assertions required')
+os.umask(0o077)
+entry, logs = (Path(arg).absolute() for arg in sys.argv[1:])
+assert logs.is_dir() and not any(logs.iterdir()) and not logs.stat().st_mode & 0o077, 'use a new private evidence directory'
 node = shutil.which('node')
 checks = []
 
@@ -31,6 +32,13 @@ def sha(p):
     return 'sha256:' + hashlib.sha256(p.read_bytes()).hexdigest()
 
 
+if entry.is_dir():
+    package = entry.resolve(strict=True); kit = package/'examples/document-qa'
+    cli = [node, package/'dist/src/cli.js']
+else:
+    cli = [entry, 'harness']; kit = Path(command('kit', [*cli, 'pilot', 'document-qa', '--kit']).strip())
+    # Only the test-only Node permission probe needs the package read allowlist.
+    package = entry.resolve(strict=True).parents[2]
 root = Path(command('prepare', [node, kit / 'prepare.mjs']).strip()).resolve(strict=True)
 assert root.parent == Path('/tmp').resolve() and root.name.startswith('vh-document-qa-')
 w, state = root / 'workspace', root / 'state'
@@ -41,7 +49,7 @@ pins = [sha(p) for p in fixed]
 
 
 def task(action, *flags):
-    return [node, package / 'dist/src/cli.js', 'task', action, '--workspace', w, '--state-dir', state, '--id', 'customer-notice', *flags]
+    return [*cli, 'task', action, '--workspace', w, '--state-dir', state, '--id', 'customer-notice', *flags]
 
 
 start = task('start', '--goal', '점검 안내문의 서울 일시와 기능별 영향 정정', '--scope', 'notice/customer.md',
@@ -91,17 +99,24 @@ check('both claim mappings have latest PASS, not completion', len(h['acceptance'
 # Detached review in a fresh directory. Node's test-only permission flags deny reads of
 # the source workspace/state: only the extracted package is on the read allowlist.
 export_args = task('export-review','--current-inputs','observe')
-raw = command('export', export_args)
-pin = (logs/'export.stderr').read_text().strip()
 receiver = logs/'receiver'; receiver.mkdir(mode=0o700)
-payload = receiver/'packet.json'; payload.write_bytes(raw.encode('utf-8')); payload.chmod(0o600)
+payload = receiver/'packet.json'
+with payload.open('xb') as output, (logs/'export.stderr').open('xb') as pin_output:
+    subprocess.run(export_args, stdout=output, stderr=pin_output, check=True, timeout=65)
+pin = (logs/'export.stderr').read_text().removesuffix('\n'); raw = payload.read_text()
 check('sender pin covers exact bytes and packet excludes original locations, claim prose and source', pin==sha(payload) and all(x not in raw for x in (str(w),str(state),'processNonce',json.loads((kit/'criteria.json').read_text())['criteria'][0]['claim'],notice.read_text().splitlines()[0])))
-review_cli = [node,'--permission','--allow-fs-read='+str(package),package/'dist/src/cli.js','review-handoff','--expect',pin]
+reader = cli[1:] if entry.is_dir() else [entry.resolve(strict=True),'harness']
+review_cli = [node,'--permission','--allow-fs-read='+str(package),*reader,'review-handoff','--expect',pin]
 probe = "const fs=require('node:fs');for(const p of process.argv.slice(1)){try{fs.readdirSync(p);process.exit(3)}catch(e){if(e.code!=='ERR_ACCESS_DENIED')throw e}}console.log('DENIED')"
 check('receiver test process cannot list original workspace or state root', command('receiver-read-probe',review_cli[:3]+['-e',probe,w,state],cwd=receiver,env={'HOME':str(receiver)}).strip()=='DENIED')
 with payload.open('rb') as input_file:
     seen = json.loads(command('detached',review_cli,cwd=receiver,env={'HOME':str(receiver)},stdin=input_file))
 check('package-only receiver sees the reviewed artifact and historical claims without workspace or session', seen['pin']==pin and seen['packet']['files']==[{'path':'notice/customer.md','materializedDigest':accepted}] and {g['gateId']:g['evidenceId'] for g in seen['packet']['gates']}==green and {c['id'] for c in seen['packet']['criteria']}=={'local-window','service-impact'} and seen['origin']=='NOT_AUTHENTICATED' and seen['evidenceRecheck']=='NOT_RUN' and seen['packet']['executionAuthority']=='NONE' and list(receiver.iterdir())==[payload])
+packet = seen['packet']
+check('historical claim digests and criterion-to-Gate links match the local handoff', packet['criteria'] == [
+    dict(id=c['id'],claimDigest='sha256:'+hashlib.sha256(c['claim'].encode()).hexdigest(),gateIds=[g['gateId'] for g in c['gates']])
+    for c in h['acceptance']['criteria']])
+check('same task and contracts, no current observation or completion claim', all(packet[k]==h[k] for k in ('taskId','contractDigest','planDigest','completion','claimTruth')) and seen['currentInputs']=='NOT_OBSERVED')
 with payload.open('rb') as input_file:
     denied = json.loads(command('wrong-pin',review_cli[:-1]+['sha256:'+'0'*64],2,cwd=receiver,stdin=input_file))
 check('wrong receiver pin refused', denied['reasonCodes']==['REVIEW_PIN_MISMATCH'])

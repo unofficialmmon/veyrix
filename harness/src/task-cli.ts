@@ -4,10 +4,10 @@ import { openLocalSession, closeLocalSession } from './local-session.ts';
 import { localProfileDigest } from './local-profile.ts';
 import { stateRoot } from './store.ts';
 import { blockedError } from './verifier.ts';
-import { confirm, formatPlan, formatResult, preview } from './terminal.ts';
-import { approveTask, createTask, listTasks, runTask, stopTask, taskReview, taskStatus } from './tasks.ts';
+import { confirm, formatPlan, formatResult, preview, writeOutput } from './terminal.ts';
+import { approveTask, createTask, listTasks, runTask, stopTask, taskHistory, taskReview, taskStatus } from './tasks.ts';
 import type { TaskContext, TaskView, TaskRun } from './tasks.ts';
-import { TaskStore } from './task-store.ts';
+import { feedbackFindings, TaskStore } from './task-store.ts';
 import { diagnoseFileOperation } from './file-diagnose.ts';
 import type { FileDiagnosis } from './file-diagnose.ts';
 import { parseAcceptancePolicy } from './acceptance.ts';
@@ -31,6 +31,9 @@ approve 고정된 작업/계획을 확인 (TTY 전용, 인간 인증 아님)
 run     승인된 작업의 Gate 1개 실행; 여러 개면 --gate ID 필요
 status  과거 검사 + opt-in 입력 변경 조회 (STALE/UNKNOWN, FRESH 없음)
 list    현재 workspace의 작업 목록 (최대 256개)
+history --id ID [--json]: 자동 보관된 task Gate 요청 → 응답 → 판정 및 운영자 의견. 미정산은 분리. 현재 파일 읽기·실행 없음
+feedback --id ID --evidence UUID --finding CODE [--json]: 확정 evidence 하나에 로컬 의견 1회 기록 (덮어쓰기·추가 권한 없음)
+         CODE: ${feedbackFindings.join(' | ')}. 검토자 인증이나 완료 승인이 아니며 원문 대화를 수집하지 않음
 workflow 승인→Gate→기준→인계→사람 검토 의존 관계 조회: --id ID [--current-inputs observe] [--json]; 실행/위임 없음
 handoff 사용자 검토 자료 점검: --id ID [--current-inputs observe] [--json]
 export-review 검토용 최소 기록 출력: --id ID --current-inputs observe (stdout 패킷 / stderr SHA-256; 실행 권한 없음)
@@ -61,25 +64,30 @@ STOP_REQUESTED/OPERATION_PENDING은 종료 확인 아님. 잠금 삭제/자동 t
 
 export function formatHandoff(h:TaskHandoff):string{
   const investigation=h.pendingInvestigation;
-  const hint=investigation.target?.command==='diagnose'?`읽기 전용 진단 (같은 --workspace 및 --state-dir 지정): diagnose --id ${investigation.target.runId} (완료/복구 권한 없음)` : investigation.target
-    ? `읽기 전용 진단 (같은 --workspace 및 --state-dir 지정): task diagnose --id ${investigation.target.taskId} --operation ${investigation.target.operationId}`
+  const location='--workspace "${WORKSPACE:?}" --state-dir "${STATE_DIR:?}"';
+  const hint=investigation.target?.command==='diagnose'?`veyrix2 harness diagnose --id ${investigation.target.runId} ${location}` : investigation.target
+    ? `veyrix2 harness task diagnose --id ${investigation.target.taskId} --operation ${investigation.target.operationId} ${location} --json`
     : {GATE_RUN_NOT_BOUND:'진단 연결 불가: Gate 예약 ID는 run ID가 아닙니다. 최근 결과로 대체하지 않습니다.',
        RUN_BINDING_UNCONFIRMED:'진단 연결 보류: 대응 기록 누락·불일치·읽기 불가. 실행 여부 불명.',
        BARRIER_WITHOUT_RESERVATION:'진단 연결 불가: 잠금·세션만으로 작업 ID를 결정할 수 없습니다.',
        HANDOFF_RECORDS_CHANGED:'진단 연결 보류: 읽는 동안 기록이 달라졌습니다. 인계 보고서를 다시 조회하세요.',
        NO_PENDING_RESERVATION:'기록된 미해결 예약의 진단 대상 없음.'}[investigation.basis];
   return [`검토 자료: ${h.taskId} — ${h.status} (완료 승인 아님)`,
+    `작업 상태: ${h.task.phase}; 검증 시도 ${h.task.attemptsUsed}/${h.task.maxAttempts} (미정산 예약 포함)`,
     `기록 비교: ${h.recordConsistency}; 입력: ${h.executionInputAgreement}; 현재: ${h.currentInputs.comparison}`,
+    ...(h.acceptance?formatAcceptance(h.acceptance):[]),
+    'Gate별 마지막 확정 기록 (미정산 예약의 결과가 아님):',
     ...h.gates.flatMap(g=>[`  ${g.gateId}: ${g.status}; ${g.evidenceId??'기록 없음'}; leaf ${g.testExpectationState??'미관찰'}`,
       ...g.scopedRequiredFiles.map(f=>`    선언 범위 내 필수 파일 (Gate 입력 복사본): ${preview(f.path)} — ${f.materializedDigest??'미관찰'}`),
       ...(g.status==='ACTUAL_PASS'?[`    실행 복사본 대비 관측: 실행 전 ${g.window.before}; 실행 후 ${g.window.after}; 실행 후 계획 ${g.window.planAfter}`]:[])]),
     ...h.currentInputs.requiredFiles.map(f=>`  필수 파일: ${preview(f.path)} — ${f.state}; ${f.digest??'미관찰'}`),
     `미해결 항목: ${h.reasonCodes.join(', ')||'관측한 검토 자료 조건에서는 없음'}`,
     `수정 예약: ${h.task.pendingFileOperation??'없음'}; Gate 예약: ${h.task.pendingGateAttempt??'없음'}`,
+    ...(investigation.target?['같은 작업공간과 상태 디렉터리를 WORKSPACE, STATE_DIR에 지정한 뒤 기록만 조회하세요:']:[]),
     hint,
     `barrier: task ${h.barriers.taskOperation}; workspace ${h.barriers.workspace}; session ${h.barriers.session}`,
     '남은 사용자 검토: 목표/산출물·assertion 의미·최초 기준 대비 변경. 원본/실계정 실험은 별도 범위 승인.',
-    'INCOMPLETE는 관련 기록/정상 종료 경로를 조사하세요. 잠금 삭제·orphan 채택·불명 효과 재실행 금지.',
+    '미정산 예약은 효과와 종료 여부가 불명입니다. 잠금 삭제·예산 환불·재실행 금지. 새 승인도 미정산 예약을 해제하지 않습니다.',
     '입력 일치는 관측 metadata 비교뿐이며 원자성/ABA 부재/외부 writer 배제나 FRESH가 아닙니다.',
     'freshness UNKNOWN / claimTruth NOT_ESTABLISHED / completion UNAVAILABLE / assurance advisory / isolation none',
     '사용 순서와 기술적 미지원 범위: USER_HANDOFF.md',
@@ -210,6 +218,7 @@ export async function taskMain(argv: string[]): Promise<number> {
     const allowed: Record<string, string[]> = {
       start: [...common, ...creation], create: [...common, ...creation, 'json'], approve: [...common, 'id'],
       'export-review': [...common, 'id', 'current-inputs'], diagnose: [...common, 'id', 'operation', 'json'], handoff: [...common, 'id', 'current-inputs', 'json'], workflow: [...common, 'id', 'current-inputs', 'json'],
+      history: [...common,'id','json'], feedback: [...common,'id','evidence','finding','json'],
       run: [...common, 'id', 'gate', 'json'], status: [...common, 'id', 'json'], stop: [...common, 'id', 'json'], list: [...common, 'json'],
     };
     if (!Object.hasOwn(allowed, action)) throw new Rejected('INVALID_TASK_COMMAND');
@@ -227,10 +236,29 @@ export async function taskMain(argv: string[]): Promise<number> {
       console.log(json ? JSON.stringify(list) : (list.tasks.map(t => `${t.taskId}: ${t.phase} — ${preview(t.title)}`).join('\n') || '등록된 작업이 없습니다.') + (list.truncated ? '\n목록은 256개로 제한됩니다.' : '')); return 0;
     }
     if (!flags.id) throw new Rejected('TASK_ID_REQUIRED', { message: '예: --id regression (작업을 찾을 때도 같은 id 사용)' });
+    if (action === 'history') {
+      const h = await taskHistory(context,flags.id);
+      const lines = () => [`작업 ${h.taskId} · 확정된 Gate 요청 ${h.summary.settled}건 · 운영자 의견 없음 ${h.summary.unreviewed}건`,
+        ...h.rows.map((r,i)=>{
+          const t = r.response.tests;
+          const counts = t ? `테스트 통과 ${t.passed}/${t.total}, 실패 ${t.failed}, skip ${t.skipped}, todo ${t.todo}, 취소 ${t.cancelled}` : '테스트 수 미관측';
+          return `${i+1}. ${r.response.capturedAt} · ${r.request.gateId} [기준: ${r.request.criterionIds.join(', ') || '미연결'}] → ${r.response.evidenceId} → ${r.gateReview.status} (${r.gateReview.reasonCodes.join(', ')}) · ${counts} · 운영자 의견: ${r.operatorFeedback?.finding ?? '미기록'}`;
+        }),
+        ...(h.pending ? [`미정산 Gate 요청: ${h.pending.gateId} / 예약 ${h.pending.attemptId} (응답·효과 미확정)`] : []),
+        '예약 전 거부·모델 대화는 포함하지 않습니다. 현재 입력 미관찰 / 검토자 미인증 / 완료 판정 없음.'];
+      if (!await writeOutput(process.stdout,(json ? JSON.stringify(h) : lines().join('\n'))+'\n')) return 2;
+      return 0;
+    }
+    if (action === 'feedback') {
+      const store = new TaskStore(context.stateRoot,await exact(context.workspace,'directory'));
+      const r = await store.recordFeedback(flags.id,flags.evidence,flags.finding);
+      return await writeOutput(process.stdout,(json ? JSON.stringify(r) : `운영자 의견 기록: ${r.evidenceId} / ${r.finding} (Gate 판정 불변)`)+'\n') ? 0 : 2;
+    }
     if (action === 'export-review') {
       if(flags['current-inputs']!=='observe')throw new Rejected('EXPORT_REQUIRES_INPUT_OBSERVATION');
       const bytes=encodeReview(await taskHandoff({...context,taskId:flags.id,currentInputs:'observe'}));
-      process.stdout.write(bytes);console.error(byteDigest(bytes));return 0;
+      if(!await writeOutput(process.stdout,bytes))throw new Rejected('REVIEW_OUTPUT_FAILED');
+      return await writeOutput(process.stderr,byteDigest(bytes)+'\n') ? 0 : 2;
     }
     if (action === 'handoff'||action === 'workflow') {
       if(flags['current-inputs']&&flags['current-inputs']!=='observe')throw new Rejected('INVALID_CLI_ARGUMENTS');
@@ -298,7 +326,7 @@ export async function taskMain(argv: string[]): Promise<number> {
     return result.result.status === 'ACTUAL_PASS' ? 0 : result.result.status === 'ACTUAL_FAIL' ? 1 : 2;
   } catch (error) {
     const result = blockedError(error);
-    if(argv[0]==='export-review')console.error(JSON.stringify(result.reasonCodes));
+    if(argv[0]==='export-review')await writeOutput(process.stderr,JSON.stringify(result.reasonCodes)+'\n');
     else console.log(json ? JSON.stringify(result) : formatResult(result));
     return 2;
   } finally { process.removeListener('SIGINT', abort); process.removeListener('SIGTERM', abort); }
