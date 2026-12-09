@@ -1,4 +1,4 @@
-"""One opt-in npm install; no eval/config step by the consumer. Use disposable homes only."""
+"""Installation changes nothing; one explicit `veyrix2 harness log connect` registers zsh. Use disposable homes only."""
 import hashlib
 import json
 import os
@@ -22,8 +22,8 @@ with tempfile.TemporaryDirectory(prefix='veyrix-auto-') as tmp:
         r = subprocess.run(args,cwd=project,env={**env,**(extra or {})},capture_output=True,text=True,timeout=120)
         if ok: assert r.returncode==0,(r.returncode,r.stdout,r.stderr)
         return r
-    def install(auto=False, scripts=True, artifact=asset):
-        return run(npm,'install','-g','--prefix',prefix,'--foreground-scripts',('--allow-scripts=file:'+str(artifact)) if scripts else '--ignore-scripts','--no-audit','--no-fund',artifact,extra={'VEYRIX_INSTALL_ASSIST':'zsh'} if auto else {})
+    def install(artifact=asset, to=prefix, extra=None):
+        return run(npm,'install','-g','--prefix',to,'--no-audit','--no-fund',artifact,extra=extra)
     def shell(cmd): # actual startup; no explicit source/eval. Linux uses Bash as a startup-file fixture.
         return run('/bin/zsh','-dic',cmd) if mac else run('/bin/bash','--noprofile','--rcfile',rc,'-ic',cmd)
     def launch(host):
@@ -31,13 +31,19 @@ with tempfile.TemporaryDirectory(prefix='veyrix-auto-') as tmp:
         try: return json.loads(r.stdout.strip().splitlines()[-1]) # distro interactive startup banners may precede the fixture
         except ValueError as e: raise AssertionError((host,r.stdout[:500],r.stderr[-500:])) from e
     def disconnect(ok=True): return run('veyrix2','harness','log','disconnect',ok=ok)
+    def connect(ok=True, bin='veyrix2'): return run(bin,'harness','log','connect',ok=ok)
     for host in ('pi','codex','claude'):
         p=hosts/host; p.write_text('#!/usr/bin/env node\nconsole.log(JSON.stringify([process.argv.slice(2),process.env.VEYRIX_ASSIST_LAUNCH||null,process.env.VEYRIX_ASSIST_EXCERPTS||null]))\n'); p.chmod(0o700)
-    if len(sys.argv)>2: install(artifact=Path(sys.argv[2]).resolve(strict=True), scripts=False) # actual prior release if available
-    install(auto=True,scripts=False); assert not rc.exists() # policy wins over opt-in
-    install(); assert not rc.exists() # scripts alone are not consent
+    if len(sys.argv)>2: install(artifact=Path(sys.argv[2]).resolve(strict=True)) # actual prior release if available
+    install(); assert not rc.exists() # installing is not consent
+    # The retired opt-in variable with scripts allowed still changes nothing: the package has no install script.
+    run(npm,'install','-g','--prefix',prefix,'--foreground-scripts','--allow-scripts=file:'+str(asset),'--no-audit','--no-fund',asset,extra={'VEYRIX_INSTALL_ASSIST':'zsh'}); assert not rc.exists()
+    assert 'postinstall' not in json.loads((prefix/'lib'/'node_modules'/'veyrix-cli'/'package.json').read_text()).get('scripts',{})
     for host in ('pi','codex','claude'): assert launch(host)==[[],None,None]
-    assert 'REGISTERED' in install(auto=True).stdout; assert rc.stat().st_mode & 0o777 == 0o600
+    # A source checkout (not an installed package) must not be pinned into the startup file.
+    checkout=root/'checkout'; shutil.copytree(prefix/'lib'/'node_modules'/'veyrix-cli',checkout/'cli',symlinks=True)
+    r=run('node',str(checkout/'cli'/'tools'/'session-log.mjs'),'connect',ok=False); assert r.returncode!=0 and 'PACKAGED_INSTALL_REQUIRED' in r.stderr and not rc.exists(),(r.stdout,r.stderr)
+    assert 'REGISTERED' in connect().stdout; assert rc.stat().st_mode & 0o777 == 0o600
     assert not (home/'.veyrix-session-log').exists() # installation didn't start a host
     for host in ('pi','codex','claude'):
         args,session,excerpts=launch(host); assert session and excerpts=='0',(host,args,session,excerpts)
@@ -57,15 +63,16 @@ for name,payload in [('UserPromptSubmit',{'prompt':'Review only'}),('PreToolUse'
     assert turn['scope']=='REVIEW_ONLY' and turn['tools'][0]['decision']=='DENY_REQUESTED' and turn['stopObserved']
     assert turn['request'] is None and turn['reply'] is None # default privacy even with hooks firing
     (hosts/'claude').write_bytes(original_host)
-    registered=rc.read_bytes(); assert 'ALREADY_REGISTERED' in install(auto=True).stdout and rc.read_bytes()==registered
-    other=root/'other-prefix'; other.mkdir(mode=0o700)
-    moved=run(npm,'install','-g','--prefix',other,'--foreground-scripts','--allow-scripts=file:'+str(asset),'--no-audit','--no-fund',asset,extra={'VEYRIX_INSTALL_ASSIST':'zsh'})
+    registered=rc.read_bytes(); assert 'ALREADY_REGISTERED' in connect().stdout and rc.read_bytes()==registered
+    install(); assert rc.read_bytes()==registered # reinstalling neither rewrites nor removes the block
+    other=root/'other-prefix'; other.mkdir(mode=0o700); install(to=other)
+    moved=connect(bin=str(other/'bin'/'veyrix2'))
     assert 'REGISTERED' in moved.stdout and rc.read_bytes().count(b'# >>> veyrix2 managed zsh assist')==1
     assert Path(launch('pi')[0][1]).is_relative_to(other) # old prefix still on PATH; new binding is pinned
     assert 'DISCONNECTED' in disconnect().stdout and not rc.exists(); assert launch('claude')==[[],None,None]
     # Real upgrade scenario: old activation plus unrelated custom definitions, no trailing newline.
     before=b'eval "$(veyrix2 harness log shell)"\nalias claude="echo kept-alias"\nfunction codex { echo kept-function; }'
-    rc.write_bytes(before); rc.chmod(0o640); install(auto=True)
+    rc.write_bytes(before); rc.chmod(0o640); connect()
     assert launch('pi')[1]; assert shell('claude').stdout.strip().endswith('kept-alias') and shell('codex').stdout.strip().endswith('kept-function')
     extra=b'\n# user added this later\n'; rc.write_bytes(rc.read_bytes()+extra); disconnect()
     assert rc.read_bytes()==before+extra and rc.stat().st_mode & 0o777==0o640 and launch('pi')==[[],None,None]
@@ -76,7 +83,6 @@ for name,payload in [('UserPromptSubmit',{'prompt':'Review only'}),('PreToolUse'
     hard=home/'other-rc'; os.link(rc,hard); assert disconnect(False).returncode!=0 and hard.read_bytes()==registered; hard.unlink()
     assert run('veyrix2','harness','log','disconnect',extra={'ZDOTDIR':str(project)},ok=False).returncode!=0 and rc.read_bytes()==registered
     secret=home/'unrelated'; secret.write_text('untouched'); rc.unlink(); rc.symlink_to(secret)
-    r=run(npm,'install','-g','--prefix',prefix,'--foreground-scripts','--allow-scripts=file:'+str(asset),asset,extra={'VEYRIX_INSTALL_ASSIST':'zsh'},ok=False)
-    assert r.returncode!=0 and rc.is_symlink() and secret.read_text()=='untouched'
+    r=connect(ok=False); assert r.returncode!=0 and rc.is_symlink() and secret.read_text()=='untouched'
     assert not any(project.iterdir()) and not any((home/x).exists() for x in ('.codex','.claude','.pi'))
-    print(json.dumps({'package':asset.name,'sha256':hashlib.sha256(asset.read_bytes()).hexdigest(),'node':run('node','-v').stdout.strip(),'shell':'zsh' if mac else 'bash-startup-fixture','autoLinked':3,'fixtureReview':turn['tools'][0]['decision'],'reinstall':'idempotent','disconnect':'restored','codexTrust':'untouched'}))
+    print(json.dumps({'package':asset.name,'sha256':hashlib.sha256(asset.read_bytes()).hexdigest(),'node':run('node','-v').stdout.strip(),'shell':'zsh' if mac else 'bash-startup-fixture','connected':3,'fixtureReview':turn['tools'][0]['decision'],'reinstall':'idempotent','disconnect':'restored','codexTrust':'untouched'}))

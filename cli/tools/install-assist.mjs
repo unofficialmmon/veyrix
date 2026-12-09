@@ -1,4 +1,4 @@
-// Explicit global install option only. Never execute the user's startup file at install time.
+// zsh registration for `veyrix2 harness log connect|disconnect`. Never execute the user's startup file.
 import { constants as C, closeSync, fstatSync, fsyncSync, lstatSync, linkSync, mkdtempSync, openSync, readFileSync, realpathSync, renameSync, rmSync, unlinkSync, writeFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
@@ -57,6 +57,8 @@ export function updateRegistration(enable) {
   if (enable) {
     if (process.execPath !== trustedPath(process.execPath) || join(dirname(self),'session-log.mjs') !== trustedPath(join(dirname(self),'session-log.mjs'))) fail('UNSAFE_INSTALL_PATH');
     if (lstatSync(dirname(self)).uid !== process.getuid()) fail('USER_OWNED_INSTALL_REQUIRED');
+    // Pin an installed package, never a source checkout that may move or change.
+    if (!self.endsWith(join('node_modules','veyrix-cli','tools','install-assist.mjs'))) fail('PACKAGED_INSTALL_REQUIRED');
   }
   const rc = join(home, '.zshrc'), old = snapshot(rc), bytes = old?.bytes ?? Buffer.alloc(0);
   const start = bytes.indexOf(marker), stop = bytes.indexOf(end);
@@ -87,16 +89,4 @@ export function updateRegistration(enable) {
     } finally { rmSync(dir,{recursive:true,force:true}); }
   }
   return enable ? 'REGISTERED' : 'DISCONNECTED';
-}
-
-if (process.argv[1] && realpathSync(process.argv[1]) === self && process.env.VEYRIX_INSTALL_ASSIST === 'zsh') {
-  try {
-    const prefix = process.env.npm_config_global_prefix;
-    if (process.env.npm_lifecycle_event !== 'postinstall' || process.env.npm_command !== 'install' || process.env.npm_config_global !== 'true' || !prefix ||
-        join(realpathSync(prefix),'lib/node_modules/veyrix-cli/tools/install-assist.mjs') !== self) fail('GLOBAL_PACKAGED_INSTALL_REQUIRED');
-    console.log(`Veyrix zsh: ${updateRegistration(true)} · 새 터미널부터 자동 연결 (본문 발췌 꺼짐). Codex 훅 신뢰는 별도입니다.`);
-  } catch (e) {
-    const code = e.code || e.message;
-    console.error('Veyrix zsh: '+(/^[A-Z0-9_]{1,64}$/u.test(code) ? code : 'REGISTRATION_FAILED')); process.exitCode = 2;
-  }
 }

@@ -14,7 +14,8 @@ const help = `veyrix2 harness log — macOS/Linux 로컬 CLI 세션 기록 (Node
   eval "$(veyrix2 harness log shell)"           # zsh/Bash 현재 셸에서만 연결
   eval "$(veyrix2 harness log shell --pi-assist)" # 선택: 새 셸에서 Pi edit 실패 조언 및 원본 /veyrix-review 연결
   eval "$(veyrix2 harness log shell --assist)"  # 세 호스트, 검토만 요청의 직접 편집 방지. Codex는 /hooks 승인 필요
-  veyrix2 harness log disconnect               # 설치 시 등록한 zsh 블록만 해제, 다음 터미널부터 적용
+  veyrix2 harness log connect                  # 새 zsh 터미널부터 세 호스트 assist 자동 연결 (~/.zshrc에 표시된 블록 추가)
+  veyrix2 harness log disconnect               # connect로 등록한 zsh 블록만 해제, 다음 터미널부터 적용
   shell --assist --excerpts                    # 선택: 요청·관측된 응답 발췌 최대 180자 로컬 저장
   veyrix2 harness log review [ID] [--json]     # 원본 요청별 개입·후속 응답, 기본은 최근 실행
   veyrix2 harness log review ID --original FILE [--json] # 선택한 Claude/Codex 원본 JSONL 한 파일의 도구 결과 대조
@@ -26,7 +27,7 @@ const help = `veyrix2 harness log — macOS/Linux 로컬 CLI 세션 기록 (Node
   FINDING: ${findings.join(' | ')}
   저장: ~/.veyrix-session-log/<시작 폴더 지문>/ · 전송 없음 · 검토자 미인증
   기본은 시작·종료 메타데이터만. --assist는 요청별 규칙·도구명·판정, --excerpts는 짧은 본문도 기록. 종료 0도 Gate PASS가 아닙니다.
-  command codex 등으로 한 번 우회. 자동 연결 설치를 선택하지 않았다면 새 셸에서 다시 연결하세요.`;
+  command codex 등으로 한 번 우회. connect로 자동 연결하지 않았다면 새 셸에서 다시 연결하세요.`;
 
 const refuse = message => { throw new Error(message); };
 const missing = e => e?.code === 'ENOENT';
@@ -164,6 +165,7 @@ export async function sessionLog(args) {
     const [action, id, value] = args;
     if (!args.length || (args.length === 1 && action === '--help')) { console.log(help); return 0; }
     if (!['darwin','linux'].includes(process.platform)) refuse('SESSION_LOG_REQUIRES_MACOS_OR_LINUX');
+    if (action === 'connect' && args.length === 1) { console.log('Veyrix zsh: '+(await import('./install-assist.mjs')).updateRegistration(true)+' · 새 터미널부터 자동 연결 (본문 발췌 꺼짐). Codex 훅 신뢰는 별도입니다.'); return 0; }
     if (action === 'disconnect' && args.length === 1) { console.log('Veyrix zsh: '+(await import('./install-assist.mjs')).updateRegistration(false)); return 0; }
     if (action === 'shell' && id === '--installed-assist' && args.length === 2) { console.log(await shell(id,false)); return 0; }
     if (action === 'shell' && (args.length===1 || (args.length===2 && ['--pi-assist','--assist'].includes(id)) || (args.length===3 && id==='--assist' && value==='--excerpts'))) {console.log(await shell(id,!!value));return 0;}
