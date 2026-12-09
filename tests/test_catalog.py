@@ -62,7 +62,7 @@ class FixtureCase(unittest.TestCase):
 class RealCatalogTests(unittest.TestCase):
     def test_real_catalog_integrity_and_migration(self):
         out = checker.check(REPO)
-        self.assertEqual(out['skills'], 132)
+        self.assertEqual(out['skills'], 128)
         # `veyrix2 library add` registers Skills on main without a PR, so the registered total is derived
         # from the tree instead of pinned: every folder outside the curated catalog is registered, and
         # every source record names a Skill folder.
@@ -71,7 +71,7 @@ class RealCatalogTests(unittest.TestCase):
         self.assertEqual(out['registered'], len(folders - curated))
         self.assertEqual(sorted({p.stem for p in (REPO / 'sources').glob('*.json')} - folders), [], 'source record without a Skill folder')
         self.assertEqual(out['migration'], {'KEEP': 43, 'DEFER': 3, 'EXCLUDE': 49})
-        self.assertEqual(out['conflicts'], 6)
+        self.assertEqual(out['conflicts'], 5)
         self.assertEqual(out['instructions'], 1)
         self.assertEqual(out['host_runtime'], 'NOT_RUN')
 
@@ -356,6 +356,8 @@ class RemovedSkillTests(unittest.TestCase):
         'archify', 'diagram-design', 'documd-visuals', 'draw-io',
         # A router Skill, a reviewer that needs a separate model provider, and two the owner declined.
         'ui-skills-root', 'open-code-review', 'component-canvas', 'i-have-adhd',
+        # UI direction duplicates after project re-selection; ui-craft is the one UI pack for web surfaces.
+        'impeccable', 'ui-ux-pro-max', 'design-taste-frontend', 'frontend-design',
     )
 
     def test_removed_ids_are_absent_everywhere(self):
@@ -503,7 +505,7 @@ class UpdatedCatalogSkillTests(FixtureCase):
         self.assertEqual(result['bytes'], sum(p.stat().st_size for p in files))
 
     def test_adapted_or_wrapped_snapshot_cannot_be_replaced_from_upstream(self):
-        for name in ('java-style', 'impeccable'):
+        for name in ('java-style', 'ui-craft'):
             with self.subTest(name=name):
                 self.setUp()
                 self.update(name, self.files(name))

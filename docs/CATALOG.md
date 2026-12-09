@@ -62,11 +62,12 @@ covered or runtime-tested.
 ## Frontend craft
 
 `frontend-craft` makes six references available to designer. Select by task;
-it is not a command to load every body for every UI change:
+it is not a command to load every body for every UI change.
+`design-taste-frontend` was removed on 2026-12-10; `ui-craft` now covers UI direction for web surfaces.
 
 | Task | Main reference |
 | --- | --- |
-| Landing/marketing/portfolio art direction | design-taste-frontend |
+| Landing/marketing/portfolio art direction | design-taste-frontend (removed 2026-12-10) |
 | Approved redesign of an existing UI | redesign-existing-projects |
 | Component/interaction craft | emil-design-eng |
 | Requested motion implementation | animate |
@@ -80,10 +81,10 @@ Existing project tokens, behavior and user constraints take precedence over
 stylistic preferences. Missing companion Skills/tools remain missing; no implicit
 installer or delegation framework is bundled to satisfy them.
 
-The large Taste entrypoint is intentionally preserved. Catalog size and loaded
+The large Taste entrypoint was preserved unchanged until its removal on 2026-12-10. Catalog size and loaded
 context are different; cost and result quality need matched host trials. CLI tests
-cannot certify a better design. Impeccable now has an explicit, conditional Skill
-snapshot; its engine/hooks/browser runtime remains external. Do not install
+cannot certify a better design. Impeccable had an explicit, conditional Skill
+snapshot until 2026-12-10; its engine/hooks/browser runtime was never installed. Do not install
 duplicate same-ID copies. See [the design suite](DESIGN_SKILLS.md).
 
 ## Explicit design-suite intake
@@ -287,7 +288,9 @@ guidance for a coding agent. See the [intake record](WORPSENSE_DESIGN_SKILLS.md)
 
 ## Removed Skills (2026-12-10)
 
-The owner removed 104 Skills. 96 were curated (95 in `catalog/additions.json`, one in
+The owner removed 108 Skills on this date, in two steps.
+
+First step: 104 Skills. 96 were curated (95 in `catalog/additions.json`, one in
 `catalog/skills.json`) and eight were registered with `veyrix2 library add`. Each lost its
 `skills/<id>/` folder, its `sources/<id>.json` record and its catalog entry. Only
 `typeui-editorial` was selected (by the inkmaid project); the owner removed it as well, and
@@ -302,6 +305,7 @@ it left that selection first. No kit and no global selection named any of them.
 | Router not needed | 1 | It picks UI Skills context through the external `ui-skills` CLI. The local UI Skills from the same repository stay and are selected one by one. | `ui-skills-root` |
 | Separate model provider | 1 | It needs the `ocr` CLI and its own configured model provider. | `open-code-review` |
 | Owner decision | 2 | Not needed. | `component-canvas`, `i-have-adhd` |
+| UI direction duplicates (second step) | 4 | Unselected after the project re-selection. `ui-craft` covers the UI direction role for web surfaces, and native apps use platform Skills. | `design-taste-frontend`, `frontend-design`, `impeccable`, `ui-ux-pro-max` |
 
 `catalog/conflicts.json` rule `no-ai-slop-vs-inter-defaults` now lists only `ui-craft` on
 its second side; the 12 TypeUI presets that specified Inter are gone. `python-testing-patterns`
@@ -313,6 +317,22 @@ A project selection that still names a removed ID makes `veyrix2` stop with `SKI
 while it plans the project's files, before it writes anything. Remove the ID from the selection. `veyrix2 migrate`
 copies a v1 lock's Skill IDs into the selection unchanged, so a v1 project that had a removed
 Skill (for example `python-testing-patterns`) gets the same stop after migration.
+
+Second step: four UI direction Skills, after the project selections were redone. Owner decision:
+one full UI pack, `ui-craft`, serves web surfaces, and native apps use platform Skills. The four
+were then unselected duplicates of the UI direction role, so the removal policy below applies.
+Three were curated in `catalog/additions.json` (`frontend-design`, `impeccable`,
+`ui-ux-pro-max`) and one in `catalog/skills.json` (`design-taste-frontend`). Each lost its
+`skills/<id>/` folder, its `sources/<id>.json` record and its catalog entry. The selections
+changed first: the `web-frontend` kit selects `ui-craft` instead of `frontend-design`, the
+`react-native-expo` kit drops `ui-ux-pro-max`, and every project selection that named one of
+them drops it (one project switches from `impeccable` to `ui-craft`). The `ui-craft` family stays.
+
+- `catalog/conflicts.json` loses the rule `impeccable-vs-ui-craft`.
+- `design-taste-frontend` keeps its historical KEEP decision in `catalog/migration.json` with a
+  `removed` record, like `python-testing-patterns`.
+- `frontend-design` keeps its historical EXCLUDE decision. Its design-suite re-intake record
+  (`reintroduced_from_exclusion`) left with its `catalog/additions.json` entry.
 
 ## Removal policy
 

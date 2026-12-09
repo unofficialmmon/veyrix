@@ -1,11 +1,24 @@
 # Changelog
 
+## Unreleased — design Skill cleanup (2026-12-10)
+
+- Owner decision: one full UI pack, `ui-craft`, serves web surfaces; native apps use platform Skills.
+- Project selections follow it. atelier switches `impeccable` to `ui-craft`. Web and native projects drop
+  `impeccable`, `ui-ux-pro-max` and `design-taste-frontend`. The native apps see-you-later, smartfarm and
+  inkmaid also drop the `ui-craft` family (`ui-craft-typeset` for inkmaid). The `react-native-expo` kit drops `ui-ux-pro-max` and keeps `animate-expo`.
+- Remove `impeccable`, `ui-ux-pro-max`, `design-taste-frontend` and `frontend-design` from the library. No
+  project, kit or global selection uses them any more, and `ui-craft` covers their UI direction role (unselected
+  duplicates under the removal policy). The `ui-craft` family stays. See
+  [Removed Skills (2026-12-10)](docs/CATALOG.md#removed-skills-2026-12-10).
+- `catalog/conflicts.json` drops `impeccable-vs-ui-craft`. `catalog/migration.json` keeps the historical KEEP
+  decision of `design-taste-frontend` with a `removed` record; `frontend-design` keeps its EXCLUDE decision.
+
 ## Unreleased — project selections follow lean-code (2026-12-10)
 
 - `lean-code` is selected globally, so projects drop the Skills it replaces: `awesome-code-cleanup` (five
   projects), `comment-analyzer` and `writing-code-comments` (two), `comment-strategist` (one), `ponytail-review`
-  and `ponytail-audit` (one) and `ponytail` (one project; the `spring-maven` kit keeps it until its write-time
-  rules move to the global instructions).
+  and `ponytail-audit` (one) and `ponytail` (one project). The `spring-maven` kit keeps `ponytail`; whether its
+  write-time rules move to the global instructions is still open (an earlier wording said they would).
 - Drop `no-ai-slop` from five project selections.
 - The `web-frontend` kit selects `ui-craft` instead of `frontend-design`, following the one-pack UI decision.
   Projects that still select `impeccable`, `ui-ux-pro-max` or `design-taste-frontend` are unchanged pending

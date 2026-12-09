@@ -50,9 +50,11 @@ See docs/SUPERPOWERS_SKILLS.md for the pinned source and the held snapshot.
 
 Removed snapshots (2026-12-10)
 ------------------------------
-104 Skills were removed from the library. They include all Bergside/TypeUI,
-Superdesign, Penpot, Remotion, Blender and After Effects snapshots, Vercel React
-Native, four of the five Google Labs Stitch snapshots, and Anthropic's
-canvas-design, algorithmic-art and theme-factory. Where the sections above
+108 Skills were removed from the library in two steps. They include all
+Bergside/TypeUI, Superdesign, Penpot, Remotion, Blender and After Effects
+snapshots, Vercel React Native, four of the five Google Labs Stitch snapshots,
+and Anthropic's canvas-design, algorithmic-art and theme-factory. The second
+step removed pbakaus/Impeccable, UI/UX Pro Max, Anthropic's frontend-design and
+Leon Lin/Taste's design-taste-frontend. Where the sections above
 describe them, they describe earlier distributions. Git history keeps their
 license and provenance records. See docs/CATALOG.md.

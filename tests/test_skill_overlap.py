@@ -24,7 +24,7 @@ class ConflictCatalogTests(unittest.TestCase):
         self.assertIn(message, str(exc.exception))
 
     def test_real_rules_pass_and_are_counted(self):
-        self.assertEqual(checker.check(REPO)['conflicts'], 6)
+        self.assertEqual(checker.check(REPO)['conflicts'], 5)
 
     def test_unknown_skill_in_rule_fails(self):
         data = read_json(self.path)
@@ -34,7 +34,7 @@ class ConflictCatalogTests(unittest.TestCase):
 
     def test_overlapping_sides_fail(self):
         data = read_json(self.path)
-        data['conflicts'][0]['skills_b'] = ['impeccable']
+        data['conflicts'][0]['skills_b'] = data['conflicts'][0]['skills_a']
         write(self.root, 'catalog/conflicts.json', encoded(data))
         self.assert_conflict_error('Overlapping conflict sides')
 

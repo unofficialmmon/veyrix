@@ -2,13 +2,14 @@
 
 Veyrix can vendor selected Skill **guidance and resources** without installing
 the related tool or service. The explicit [design suite](DESIGN_SKILLS.md) includes
-Impeccable, UI Craft, UI Skills, Superdesign, gstack design review, and Stitch
-snapshots. Their runtime ownership remains separate.
+UI Craft, UI Skills, Superdesign, gstack design review, and Stitch
+snapshots. Its Impeccable and UI/UX Pro Max snapshots were removed on 2026-12-10.
+Their runtime ownership remains separate.
 
 | Candidate | Separate adoption decision |
 | --- | --- |
-| Impeccable | Engine downloader, live browser, extension and native hooks are external. Preserve one Skill owner; use the documented launcher-unavailable fallback only for guidance. |
-| UI/UX Pro Max | Local data/scripts are copied. No Python installer or script execution is performed. Resolve the script from its deployed Skill directory. |
+| Impeccable | Engine downloader, live browser, extension and native hooks are external. Preserve one Skill owner; use the documented launcher-unavailable fallback only for guidance. Removed from the library on 2026-12-10. |
+| UI/UX Pro Max | Local data/scripts are copied. No Python installer or script execution is performed. Resolve the script from its deployed Skill directory. Removed from the library on 2026-12-10. |
 | UI Skills registry | Bundled local Skills are distinct from the external registry CLI and any later remote skill installs. |
 | UI Craft | CLI, MCP quality gates, hooks, persistent context and review-agent setup remain explicitly owned by the project/user. |
 | Superdesign | CLI authentication, cloud canvas/generation, uploads and usage costs need separate task authority. |

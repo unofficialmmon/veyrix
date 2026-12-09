@@ -3,6 +3,7 @@
 > **참고 (2026-12-01):** 제거된 v1 CLI 기준으로 쓴 기록입니다. v1의 프로필과 add-on은 키트(`kits/`)와 개별 Skill로 바뀌었고 `veyrix2`에서 고릅니다. 아래 카탈로그 내용은 그대로 유효합니다.
 
 > **참고 (2026-12-10):** TypeUI 스타일 67개, `superdesign`, Stitch 스킬 4개(`stitch-*`), Penpot 스킬 3개, `ui-skills-root`, `vercel-react-native-skills`를 보관함에서 삭제했습니다. 아래 표에서 "2026-12-10 삭제"로 표시한 항목은 추가 당시 기록입니다. 이유는 [Removed Skills (2026-12-10)](CATALOG.md#removed-skills-2026-12-10)에 있습니다.
+같은 날 프로젝트 선택을 다시 정한 뒤 UI 방향 스킬 4개(`impeccable`, `ui-ux-pro-max`, `design-taste-frontend`, `frontend-design`)도 삭제했습니다. 웹 화면의 UI 방향은 UI 팩 하나(`ui-craft`)가 맡고, 네이티브 앱은 플랫폼 Skill을 씁니다. `web-frontend` 키트는 `frontend-design` 대신 `ui-craft`를 고릅니다.
 
 이 문서는 요청된 12개 디자인 프로젝트와 16개 개발 용도 조합의 Veyrix 배포 범위를 기록합니다.
 기존 스킬 52개는 변경하지 않았습니다. 새 스킬 119개를 추가했습니다.
@@ -16,10 +17,10 @@
 
 | 프로젝트 | 새 스킬 | Veyrix 선택 | 범위 |
 | --- | ---: | --- | --- |
-| Impeccable | 1 | `impeccable` | 단일 스킬과 모든 포함 playbook/launcher/agent 리소스. 엔진·브라우저·hook 설치는 제외합니다. |
-| UI/UX Pro Max | 1 | `ui-ux-pro-max` | 로컬 데이터, 검색 스크립트, 참조 및 upstream 테스트를 포함합니다. |
-| Taste Skill | 0 | `design-taste-frontend`, `redesign-existing-projects`; 기존 묶음도 유지 | 기존 `design-taste-frontend`, `redesign-existing-projects`를 재사용합니다. 원본 버전을 자동 교체하지 않습니다. |
-| Anthropic Frontend Design | 1 | `frontend-design` | 원본 SKILL과 Apache-2.0 LICENSE.txt를 보존합니다. |
+| Impeccable | 1 | `impeccable` | 단일 스킬과 모든 포함 playbook/launcher/agent 리소스. 엔진·브라우저·hook 설치는 제외합니다. 2026-12-10 삭제. |
+| UI/UX Pro Max | 1 | `ui-ux-pro-max` | 로컬 데이터, 검색 스크립트, 참조 및 upstream 테스트를 포함합니다. 2026-12-10 삭제. |
+| Taste Skill | 0 | `design-taste-frontend`, `redesign-existing-projects`; 기존 묶음도 유지 | 기존 `design-taste-frontend`, `redesign-existing-projects`를 재사용합니다. 원본 버전을 자동 교체하지 않습니다. `design-taste-frontend`는 2026-12-10 삭제, `redesign-existing-projects`는 유지. |
+| Anthropic Frontend Design | 1 | `frontend-design` | 원본 SKILL과 Apache-2.0 LICENSE.txt를 보존합니다. 2026-12-10 삭제. |
 | Make Interfaces Feel Better | 1 | `interface-polish` | `make-interfaces-feel-better`와 전체 세부 참조를 포함합니다. |
 | UI Skills | 8 | `ui-skills`, `ui-skills-router` | 로컬 스킬 7개와 외부 CLI용 선택 라우터 1개입니다. 원격 registry 전체를 설치한 것은 아닙니다. 라우터 `ui-skills-root`는 2026-12-10 삭제. |
 | Vercel | 1 | `react-native`, 기존 React/Composition/Web 참조 | `vercel-react-native-skills`를 추가합니다(2026-12-10 삭제). 기존 3개 참조는 보존합니다. |
@@ -36,6 +37,7 @@
 화살표는 권장 작업 순서입니다. Veyrix가 스킬을 자동 실행하거나 순서를 강제하지 않습니다.
 add-on은 필요한 스킬을 사용 가능한 상태로 배포합니다. 실제 작업에서는 필요한 본문만 읽습니다.
 정렬된 `roles` 배열은 실행 순서가 아닙니다. 아래 순서를 담았던 `catalog/design-workflows.json`은 v1 CLI와 함께 지웠고, 이 표가 기록입니다. 이 조합들은 v2 키트로 옮기지 않았습니다.
+`impeccable`, `ui-ux-pro-max`, `design-taste-frontend`, `frontend-design`은 2026-12-10에 삭제했습니다. 이 절의 표와 설명에 남은 네 ID는 v1 당시 기록입니다.
 
 | 용도 | add-on | 권장 순서 | 명시적으로 수락할 제한 |
 | --- | --- | --- | --- |
@@ -72,10 +74,10 @@ Taste를 배포하지 않으려면 묶음 대신 필요한 Skill만 개별로 �
 
 ## 사용 예시
 
-`veyrix2`의 Skill 찾기(`s`)에서 위 표의 권장 순서에 있는 Skill을 개별로 고릅니다. 예를 들어 랜딩페이지는
-`design-taste-frontend`, `emil-design-eng`, `impeccable`을 고릅니다.
-조건부 Skill(`impeccable` 등)은 검토 화면에 표시되는 제한을 읽은 뒤 적용합니다.
-동반 Skill(`required_skills`)은 자동으로 함께 배포됩니다. Veyrix는 Impeccable engine, Expo, 네이티브 의존성을 설치하지 않습니다.
+`veyrix2`의 Skill 찾기(`s`)에서 필요한 Skill을 개별로 고릅니다. 예를 들어 웹 화면은
+`ui-craft`, `emil-design-eng`, `web-design-guidelines`를 고릅니다.
+조건부 Skill(`ui-craft-finalize` 등)은 검토 화면에 표시되는 제한을 읽은 뒤 적용합니다.
+동반 Skill(`required_skills`)은 자동으로 함께 배포됩니다. Veyrix는 Expo나 네이티브 의존성을 설치하지 않습니다.
 
 ## 이름 충돌과 원본 보존
 
@@ -91,7 +93,7 @@ adapter의 `SKILL.md`는 Veyrix 작성 파일입니다. upstream의 원래 `SKIL
 | UI Craft `animate` 및 generic 명령 | `ui-craft-animate` 등. 기존 Emil `animate`를 덮어쓰지 않습니다. |
 | gstack `design-review`, `plan-design-review` | `gstack-design-review`, `gstack-plan-design-review`. 다른 검토 도구와 구분합니다. |
 | Stitch `stitch::generate-design`, `stitch::react-components` | `stitch-generate-design`, `stitch-react-components`. 원본 identity는 보존 파일에 남깁니다. 2026-12-10 삭제. |
-| UI/UX Pro Max `CLAUDE_PLUGIN_ROOT` 경로 | 배포된 스킬의 절대 경로에서 `scripts/search.py`를 찾습니다. 원본 명령은 수정하지 않고 adapter가 host 경로를 안내합니다. |
+| UI/UX Pro Max `CLAUDE_PLUGIN_ROOT` 경로 | 배포된 스킬의 절대 경로에서 `scripts/search.py`를 찾습니다. 원본 명령은 수정하지 않고 adapter가 host 경로를 안내합니다. 2026-12-10 삭제. |
 
 UI Craft 명령의 공유 `references/` 경로는 함께 선택한 `ui-craft/references/`를 사용합니다.
 기존에 별도 설치된 같은 ID의 스킬은 Veyrix가 자동 인수하지 않습니다. 전역/추가 스킬 root도 실제 host inventory로 확인해야 합니다.
@@ -101,7 +103,6 @@ UI Craft 명령의 공유 `references/` 경로는 함께 선택한 `ui-craft/ref
 조건부 상태를 수락하는 것은 도구 설치·외부 전송·비용 발생·원격 실행 허가가 아닙니다.
 Veyrix는 스킬 파일만 배포합니다. 실제 도구 실행은 프로젝트 권한과 별도의 검토를 따라야 합니다.
 
-- Impeccable: launcher는 첫 실행에 사용자 홈으로 엔진을 다운로드할 수 있습니다. engine/live/detector/hooks는 설치하거나 실행하지 않았습니다. 미설치 시 upstream이 명시한 guidance-only fallback만 사용합니다.
 - gstack: 외부 CLI·계정·서비스·MCP·브라우저 또는 harness가 필요합니다. 로그인, 업로드, registry 설치, onboarding, telemetry, 자동 commit/ship은 이 추가 작업의 범위가 아닙니다.
 - UI Craft finalize/sddesign: 실제 CLI/MCP/검토 에이전트 기반 gate 실행 증거는 없습니다. 선택한 파일을 읽을 수 있다는 사실을 gate 통과로 보고하지 않습니다.
 - 모든 스킬: 파일 복사, 정적 해시 및 CLI 테스트는 디자인 결과·접근성·실기기 성능의 증거가 아닙니다. 실행권한 bit를 포함한 host 실행 환경도 별도로 확인합니다. 사용자 디자인 시스템과 접근성 조건이 스타일 취향보다 우선합니다.
@@ -110,7 +111,7 @@ Veyrix는 스킬 파일만 배포합니다. 실제 도구 실행은 프로젝트
 
 | 저장소 | 검토한 전체 commit SHA | 스킬 수 |
 | --- | --- | --- |
-| anthropics/skills | `dbd4588f9e1033efb41dad4bef2f7947c8993d44` | 1 |
+| anthropics/skills | `dbd4588f9e1033efb41dad4bef2f7947c8993d44` | 1 (2026-12-10 삭제) |
 | bergside/awesome-design-skills | `f631a09b4fcc0166f2e2c1a8c81906ef680c57e8` | 67 (2026-12-10 삭제) |
 | claudiusararu/unslop-ui-skill | `f954aaf0d21c47d66bfc318b1aab904cf650c109` | 1 |
 | educlopez/ui-craft | `eb88d0a9ad63d7fc8bb3d61720b7010c2cb212c8` | 29 |
@@ -119,8 +120,8 @@ Veyrix는 스킬 파일만 배포합니다. 실제 도구 실행은 프로젝트
 | google-labs-code/stitch-skills | `0337446dadde6f8c94210444e2aa9d546126480f` | 5 (4개 2026-12-10 삭제) |
 | ibelick/ui-skills | `747a47fdb6b405e5cbf268f7c410123930455157` | 8 (1개 2026-12-10 삭제) |
 | jakubkrehel/make-interfaces-feel-better | `35545ea1512ad59fa463e6b1f95ca9c052981fe6` | 1 |
-| nextlevelbuilder/ui-ux-pro-max-skill | `56ea9cf174ed86786187daa9de0e6247cb0747e4` | 1 |
-| pbakaus/impeccable | `08d5b470495d242ca0470f4aeae1956c3a074f83` | 1 |
+| nextlevelbuilder/ui-ux-pro-max-skill | `56ea9cf174ed86786187daa9de0e6247cb0747e4` | 1 (2026-12-10 삭제) |
+| pbakaus/impeccable | `08d5b470495d242ca0470f4aeae1956c3a074f83` | 1 (2026-12-10 삭제) |
 | superdesigndev/superdesign-skill | `f9f05cd988c247dce6c072eaf9ac6b162f2ffc4b` | 1 (2026-12-10 삭제) |
 | vercel-labs/agent-skills | `063bee94c3f4df8453406c830b0a7df0f2860278` | 1 (2026-12-10 삭제) |
 

@@ -198,19 +198,6 @@
       "static": "PASS",
       "warnings": []
     },
-    "design-taste-frontend": {
-      "behavior": "NOT_RUN",
-      "metrics": {
-        "body_lines": 1203,
-        "body_tokens_estimate": 21702,
-        "description_chars": 269
-      },
-      "static": "WARN",
-      "warnings": [
-        "BODY_LINES",
-        "BODY_TOKENS"
-      ]
-    },
     "diagnosing-superpowers": {
       "behavior": "NOT_RUN",
       "metrics": {
@@ -353,16 +340,6 @@
       "static": "PASS",
       "warnings": []
     },
-    "frontend-design": {
-      "behavior": "NOT_RUN",
-      "metrics": {
-        "body_lines": 67,
-        "body_tokens_estimate": 2269,
-        "description_chars": 204
-      },
-      "static": "PASS",
-      "warnings": []
-    },
     "generated-code": {
       "behavior": "NOT_RUN",
       "metrics": {
@@ -415,18 +392,6 @@
       "static": "WARN",
       "warnings": [
         "BODY_TOKENS"
-      ]
-    },
-    "impeccable": {
-      "behavior": "NOT_RUN",
-      "metrics": {
-        "body_lines": 22,
-        "body_tokens_estimate": 380,
-        "description_chars": 589
-      },
-      "static": "WARN",
-      "warnings": [
-        "CHAINED_REFERENCE"
       ]
     },
     "improve-codebase-architecture": {
@@ -1205,16 +1170,6 @@
         "body_lines": 22,
         "body_tokens_estimate": 400,
         "description_chars": 512
-      },
-      "static": "PASS",
-      "warnings": []
-    },
-    "ui-ux-pro-max": {
-      "behavior": "NOT_RUN",
-      "metrics": {
-        "body_lines": 22,
-        "body_tokens_estimate": 358,
-        "description_chars": 495
       },
       "static": "PASS",
       "warnings": []

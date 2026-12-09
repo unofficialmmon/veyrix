@@ -15,10 +15,10 @@
 
 | 역할 | 같은 역할의 스킬 | 메모 |
 | --- | --- | --- |
-| 방향·기준 | `frontend-design`, `design-taste-frontend`, `impeccable`, `ui-craft`, `ui-ux-pro-max` | 시각 방향과 금지 규칙을 정합니다. 둘 이상이면 규칙이 경쟁합니다. |
+| 방향·기준 | `ui-craft` | 시각 방향과 금지 규칙을 정합니다. 웹 화면의 UI 팩은 `ui-craft` 하나입니다. 같은 역할의 `frontend-design`, `design-taste-frontend`, `impeccable`, `ui-ux-pro-max`는 2026-12-10에 삭제했습니다. |
 | 점검 | `web-design-guidelines`, `improve-ui`, `gstack-design-review`, `fixing-accessibility` | `improve-ui`는 제품 소스를 바꾸지 않는 계획 작성용입니다. |
 | 다듬기 | `emil-design-eng`, `make-interfaces-feel-better`, `baseline-ui`, `no-ai-slop` | 컴포넌트 세부와 AI 티 제거입니다. |
-| 리디자인 | `redesign-existing-projects`, `ui-craft-redesign`, `impeccable` | 기존 화면 개선입니다. |
+| 리디자인 | `redesign-existing-projects`, `ui-craft-redesign` | 기존 화면 개선입니다. |
 | 모션 | `animate`, `review-animations`, `find-animation-opportunities` | 이 셋은 구현·검토·발견으로 역할이 나뉘어 함께 써도 됩니다. |
 | DESIGN.md 작성 | `create-design-md`, `taste-design` | 같은 파일을 다른 구조로 씁니다. 하나만 고릅니다. |
 
@@ -36,7 +36,6 @@
 
 | 규칙 ID | 한쪽 | 다른 쪽 | 이유 |
 | --- | --- | --- | --- |
-| `impeccable-vs-ui-craft` | `impeccable` | `ui-craft` | 두 스킬 모두 디자인 명령 체계 전체를 제공합니다. UI Craft 렌즈 16개가 Impeccable 명령과 이름이 같습니다. |
 | `no-ai-slop-vs-inter-defaults` | `no-ai-slop` | `ui-craft` | `no-ai-slop`은 Inter·Geist를 금지합니다. `ui-craft`는 브랜드 폰트가 없을 때 Inter·Geist·DM Sans를 권합니다. |
 | `design-md-generators` | `create-design-md` | `taste-design` | 같은 DESIGN.md를 서로 다른 구조로 작성합니다. |
 | `superpowers-plan-execution-modes` | `executing-plans` | `subagent-driven-development` | 같은 계획에 현재 세션 실행과 태스크별 위임을 섞지 않습니다. 둘을 선택해도 배포는 막지 않습니다. |
@@ -57,7 +56,8 @@ Superpowers의 검토·완료 확인·테스트 지침이 프로젝트 규칙과
 | `design-landing` | `design-taste-frontend`, `impeccable` | `design-landing-core` | `design-taste-frontend` + `emil-design-eng` |
 | `design-portfolio` | `frontend-design`, `design-taste-frontend`, `impeccable` | `design-portfolio-core` | `frontend-design` + `emil-design-eng` |
 
-v1의 묶음 add-on은 v2 키트로 옮기지 않았습니다. `veyrix2`에서는 대안 구성의 Skill을 개별로 고릅니다.
+v1의 묶음 add-on은 v2 키트로 옮기지 않았습니다. 표의 `design-taste-frontend`, `frontend-design`, `impeccable`은
+2026-12-10에 삭제했습니다. `veyrix2`에서는 방향 스킬로 `ui-craft` 하나를 고르고, 필요하면 `emil-design-eng`를 더합니다.
 
 ## 글쓰기
 
