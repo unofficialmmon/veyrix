@@ -2,6 +2,8 @@
 
 작성: 2026-11-30. 대상: [REDESIGN.md](REDESIGN.md) §10의 V5. 원본 프로젝트 7개는 2026-11-30에 이관했습니다(§4).
 
+2026-12-09 기준: atelier와 dongnemoa는 개인 모드로 바꿨습니다. fms는 공유 모드지만 veyrix.json은 아직 커밋하지 않았습니다.
+
 ## 1. 이관 방식
 
 `veyrix2 migrate`(화면에서는 `m`)는 v1 프로젝트를 Skill 파일을 바꾸지 않고 Veyrix 2로 옮깁니다.

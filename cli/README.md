@@ -172,6 +172,20 @@ screen or run `veyrix2 share`:
 the copies again. Copies already committed stay tracked unless you choose `u` on the screen or pass
 `--untrack`, which runs `git rm --cached` (files stay on disk).
 
+## Git worktrees
+
+Deployed Skills and Claude Code links are not in Git, so a new worktree (`git worktree add`, or a tool
+such as Orca that makes one per task) starts without them. Run `veyrix2 sync --yes` in the worktree's
+setup step. Share mode needs this too: the committed `.agents/skills` copies come with the checkout, but
+the `.claude/skills` links are never committed.
+
+- Every worktree of a repository uses the same project key: the remote's key, or, without a remote, the
+  main worktree's folder name. Veyrix writes files only in the current worktree.
+- The exclude block is in the repository's shared `info/exclude`, so it covers every worktree.
+- When the library has no saved selection for the key, `sync` in a linked worktree says so, writes
+  nothing and exits 2 (`NO_SELECTION` with `--json`), so a setup step does not pass silently. In the main
+  checkout it says so and exits 0.
+
 ## Migrating a v1 project (V5)
 
 `veyrix2 migrate` (or `m` on the project screen of a v1 project) moves a Veyrix v1 project to Veyrix 2
@@ -188,6 +202,8 @@ wrapped or adapted are marked not updatable.
 - `veyrix2 usage [--days 30]` counts Skill calls for the project in this PC's Claude Code transcripts
   (`~/.claude/projects/…`, or `CLAUDE_CONFIG_DIR`). It reads local files only and sends nothing. Codex, Pi,
   OpenCode, ZCode and Antigravity do not record which Skill a session used, so they are not counted.
+  Sessions started in another worktree of the same repository count too, but only for worktrees that
+  `git worktree list` shows now: sessions in a worktree already removed are not counted.
 - `veyrix2 usage --enable` shows the counts on the project screen and, after at least five sessions,
   names selected Skills not called in 30 days so you can turn them off. `--disable` turns it off.
 - `veyrix2 scorecard` lists each selected Skill's static check, evaluation verdict (`evals/`), calls, size,

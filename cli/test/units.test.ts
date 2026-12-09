@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdirSync } from "node:fs";
+import { mkdirSync, mkdtempSync, realpathSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
@@ -9,7 +10,8 @@ import { BEGIN, END, withBlock } from "../src/exclude.js";
 import { defaultLinkMode } from "../src/platform.js";
 import { projectKey } from "../src/project.js";
 import { frontmatterField } from "../src/frontmatter.js";
-import { sandbox } from "./helpers.js";
+import { localKey, projectFor } from "../src/selection.js";
+import { git, sandbox } from "./helpers.js";
 
 describe("projectKey", () => {
   it("gives the same key for every remote form of one repository", () => {
@@ -28,6 +30,68 @@ describe("projectKey", () => {
     assert.equal(projectKey("ssh://git@work:22/unofficialmmon/veyrix.git", resolve), "github.com/unofficialmmon/veyrix");
     assert.equal(projectKey("https://github.com/unofficialmmon/veyrix", resolve), "github.com/unofficialmmon/veyrix");
     assert.equal(projectKey("git@unknown:me/app.git"), "unknown/me/app", "without a resolver the alias stays");
+  });
+});
+
+describe("projectFor in linked worktrees", () => {
+  const repo = (base: string, name: string): string => {
+    const dir = join(base, name);
+    mkdirSync(dir);
+    git(dir, "init", "-q");
+    git(dir, "-c", "user.name=t", "-c", "user.email=t@example.invalid", "commit", "-q", "--allow-empty", "-m", "init");
+    return dir;
+  };
+  const withBase = (fn: (base: string) => void) => {
+    const base = realpathSync(mkdtempSync(join(tmpdir(), "veyrix2-worktree-")));
+    try { fn(base); } finally { rmSync(base, { recursive: true, force: true }); }
+  };
+
+  it("keys a project without a remote by its main worktree, wherever the linked worktree lives", () => {
+    withBase((base) => {
+      const main = repo(base, "fms");
+      const wt = join(base, "workspaces", "fix-login");
+      git(main, "worktree", "add", "-q", "-b", "fix-login", wt);
+      mkdirSync(join(wt, "src"));
+      const a = projectFor(main), b = projectFor(wt), sub = projectFor(join(wt, "src"));
+      assert.equal(a.key, "local/fms");
+      assert.equal(b.key, "local/fms", "a linked worktree shares the main worktree's key");
+      assert.equal(sub.key, "local/fms");
+      assert.equal(b.root, wt, "files are still written to the current worktree");
+      assert.equal(localKey(wt), "local/fms", "the pre-remote key (previousSelection) also follows the main worktree");
+    });
+  });
+
+  it("keeps the remote key in a linked worktree", () => {
+    withBase((base) => {
+      const main = repo(base, "atelier");
+      git(main, "remote", "add", "origin", "git@github.com:me/atelier.git");
+      const wt = join(base, "feature-x");
+      git(main, "worktree", "add", "-q", "-b", "feature-x", wt);
+      assert.equal(projectFor(wt).key, "github.com/me/atelier");
+      assert.equal(projectFor(wt).root, wt);
+    });
+  });
+
+  it("keeps the folder-name key for a plain checkout, a folder outside Git and a submodule", () => {
+    withBase((base) => {
+      const plain = repo(base, "Plain-App");
+      mkdirSync(join(plain, "src"));
+      assert.equal(projectFor(join(plain, "src")).key, "local/plain-app");
+      assert.equal(projectFor(join(plain, "src")).root, plain);
+
+      const loose = join(base, "notes");
+      mkdirSync(loose);
+      assert.deepEqual(projectFor(loose), { root: loose, key: "local/notes", name: "notes" });
+
+      // A submodule's git dir lives in the superproject's .git/modules/ and equals its common dir: not a linked worktree.
+      const source = repo(base, "lib-source");
+      const sup = repo(base, "super");
+      git(sup, "-c", "protocol.file.allow=always", "submodule", "add", "-q", source, "vendor-lib");
+      const sm = join(sup, "vendor-lib");
+      git(sm, "remote", "remove", "origin");
+      assert.equal(projectFor(sm).key, "local/vendor-lib");
+      assert.equal(projectFor(sm).root, sm);
+    });
   });
 });
 

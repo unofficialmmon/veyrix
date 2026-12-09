@@ -13,6 +13,27 @@ export function gitRoot(dir: string): string | null {
   return out ? resolve(out) : null;
 }
 
+/**
+ * Every working tree of the repository that contains `dir`, main first (`git worktree list`).
+ * Worktrees already removed with `git worktree remove` are not listed. Empty outside Git.
+ */
+export function gitWorktrees(dir: string): string[] {
+  const out = git(dir, ["worktree", "list", "--porcelain"]);
+  if (!out) return [];
+  return out.split("\n").filter((l) => l.startsWith("worktree ")).map((l) => resolve(l.slice("worktree ".length)));
+}
+
+/**
+ * The main working tree when `root` is a linked worktree (`git worktree add`), otherwise `root`.
+ * Only a linked worktree has a git dir that differs from the common dir; a submodule's git dir in
+ * `.git/modules/` is its own common dir, so a submodule stays itself.
+ */
+export function mainWorktree(root: string): string {
+  const dirs = git(root, ["rev-parse", "--git-dir", "--git-common-dir"])?.split("\n");
+  if (dirs?.length !== 2 || resolve(root, dirs[0]!) === resolve(root, dirs[1]!)) return root;
+  return gitWorktrees(root)[0] ?? root;
+}
+
 export function gitRemote(root: string): string | null {
   return git(root, ["remote", "get-url", "origin"]);
 }

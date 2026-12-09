@@ -1,12 +1,18 @@
 import { closeSync, existsSync, openSync, readFileSync, readSync, readdirSync, realpathSync, statSync } from "node:fs";
 import { basename, dirname, join, resolve, sep } from "node:path";
 import { userHome } from "./platform.js";
+import { gitWorktrees } from "./project.js";
 
 export interface Usage {
   /** Only Claude Code records which Skill a session invoked; other agents are not counted. */
   source: "claude-code";
   since: string;
   sessions: number;
+  /**
+   * Folders whose sessions were counted: the project and every worktree of its repository that Git lists now.
+   * A worktree already removed is not listed, so sessions started there are not counted.
+   */
+  worktrees: string[];
   /** Skill name as invoked (plugin Skills keep their "plugin:" prefix) → number of calls. */
   calls: Record<string, number>;
 }
@@ -52,14 +58,18 @@ function claudeHome(): string {
 
 /**
  * Counts Skill tool calls in this PC's Claude Code transcripts for one project (sessions started in the
- * project or a subfolder). Reads local files only and sends nothing anywhere.
+ * project, in another worktree of the same repository, or in a subfolder of either). Worktrees come from
+ * `git worktree list`; one that was already removed is unknown, and its sessions are not counted.
+ * Reads local files only and sends nothing anywhere.
  */
 export function skillUsage(projectRoot: string, days = 30, now = Date.now()): Usage {
   const sinceMs = now - days * 86_400_000;
-  const roots = spellings(projectRoot);
-  const prefixes = [...new Set([resolve(projectRoot), ...spellings(projectRoot)].map(encodeProjectDir))];
+  const listed = gitWorktrees(projectRoot);
+  const worktrees = listed.length ? listed : [resolve(projectRoot)];
+  const roots = [...new Set([projectRoot, ...worktrees].flatMap(spellings))];
+  const prefixes = [...new Set([resolve(projectRoot), ...worktrees, ...roots].map(encodeProjectDir))];
   const base = join(claudeHome(), "projects");
-  const usage: Usage = { source: "claude-code", since: new Date(sinceMs).toISOString(), sessions: 0, calls: {} };
+  const usage: Usage = { source: "claude-code", since: new Date(sinceMs).toISOString(), sessions: 0, worktrees, calls: {} };
   if (!existsSync(base)) return usage;
   const inside = (cwd: unknown) => typeof cwd === "string"
     && spellings(cwd).some((c) => roots.some((r) => c === r || c.startsWith(r + sep)));
