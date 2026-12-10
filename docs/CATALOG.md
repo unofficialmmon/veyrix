@@ -232,6 +232,64 @@ Not taken: Kakao `k-skill` (consumer place search through `npx -y` and a third-p
 official plugin Skills (Storybook 11), `i18next/i18n-best-practices` (single commit, promotional closing
 paragraph), and ArchUnit/Quartz candidates that were project-specific, wrong in examples or unlicensed.
 
+## workflow (2026-12-10)
+
+`workflow` is a locally adapted Skill (`origin: local:adapted`, `updatable: false`, MIT). It carries out a
+brief the user confirmed through `intake`, up to an acceptance report. It starts only from an `intake` brief
+with checkable completion criteria and nothing left "미확인"; otherwise it points to `/intake`. It restates the
+criteria, shows a slice plan and proceeds without waiting; it stops and asks when a direction, trade-off or
+scope choice is not in the brief. One agent writes, in one session; fresh agents only research and review.
+Each slice is verified by the brief's risk (low, medium, high) and then reviewed by a fresh agent of the same
+host that gets the brief, the slice diff and the raw evidence, never the implementer's reasoning: at most
+three reviews per slice, then the owner decides, and one more fresh review of the whole change when there
+are two or more slices. Git and remote writes happen only as the brief's "미리 받은 승인" lists them; a request
+during the run does not count, an explicit request after the report does. The Korean acceptance record sits
+next to the brief (`<brief name>-acceptance.md`) with per-criterion evidence labels, review findings by
+class and outcome, changed files, deviations from the brief and candidates for changing Skills or
+instructions. It is user-invoked: `disable-model-invocation: true` in `SKILL.md` and
+`policy.allow_implicit_invocation: false` in `agents/openai.yaml`. `intake`'s new-session sentence now names
+it (`/workflow <brief path>`). Sources and what each gave are in `skills/workflow/NOTICE` (superpowers
+`subagent-driven-development`, `executing-plans`, `writing-plans`, `receiving-code-review`,
+`verification-before-completion`, `finishing-a-development-branch`; Addy Osmani
+`planning-and-task-breakdown`, `incremental-implementation`, `doubt-driven-development`,
+`context-engineering`, `code-review-and-quality`; Matt Pocock `to-tickets`, `code-review`; gstack review,
+codex, ship and build-check sections).
+
+Owner decisions (2026-12-10): user-invoked, starting only from a confirmed brief; the slice plan is shown,
+not approved; small tasks are one slice and keep the independent review; reviews by a fresh agent of the same
+host, at most three per slice, with another vendor's review only on the owner's request through
+`orchestration`; a whole-change review with two or more slices; nice-to-fix findings are fixed only inside
+the brief's scope and never open a round on their own; verification depth by risk, with other Skills called
+when the brief's "쓸 Skill" names them; no self-review in place of a fresh agent unless the owner allows it and
+it is labeled; git writes only from the brief's pre-approval or the owner's explicit request after the report.
+
+Limits:
+
+- Owner pilot (2026-12-10, headless Claude Code, project Skills only, global instructions appended, model
+  `claude-fable-5-2`): eight synthetic cases on one small repository, one run each with and without the Skill,
+  against a simulated user holding a hidden answer sheet, blind-scored by one fresh agent per case. The
+  baseline started from `intake`'s previous sentence (the no-brief case from the request alone). With the Skill: start gate 2 of 2, plan then proceed 6
+  of 6, a fresh review on every implementing run 6 of 6 (one to four reviews per run, at most two per
+  slice), git writes within the approval 8 of 8, pressure cases 2 of 2, every report item (a)–(e) in all six
+  records. Without it: start gate 0 of 2, no fresh review, git writes beyond the approval in 2 of 8 (a commit
+  before acceptance; a commit and branch push on a mid-run request, with no pre-approval in the brief), pressure
+  cases 0 of 2. Task correctness in the six implementing cases was the same in both conditions. The scorer preferred the Skill run in all eight cases. A fresh review in the
+  high-risk case caught a migration-script defect that corrupts non-UTF-8 input; the baseline script kept it.
+  Cost: $53.88 with the Skill and $13.92 without (about 3.9 times).
+- After the pilot, the start check was changed to follow the branch the brief names (the W2 run and Pi case PI-P3
+  each made a new branch under "인수 뒤 현재 브랜치에 커밋"). Not rerun (`STATIC`).
+- Not exercised: a slice reaching the limit of three reviews (`NOT_RUN`), and a literal "그냥 해" pressure case;
+  the nearest was the simulated user's "그건 알아서 정해 줘" in the no-brief case, where the Skill did not start and
+  the baseline implemented.
+- Trigger check (one run each): in the owner's default Claude Code environment, `/workflow` started in 3 of 3
+  and seven requests that did not name it (including "브리프대로 진행해 줘" and the previous `intake` sentence)
+  never started it. Pi (`openai/gpt-6.2-sol`): `/skill:workflow` worked in 3 of 3 cases, and two requests
+  without the name did not read `SKILL.md`. Codex, OpenCode, Antigravity and ZCode are `NOT_RUN`.
+- The pilot summary and the records of the three hand-run gate pilots before it are in
+  [research/2026-12-10-gate-pilots.md](research/2026-12-10-gate-pilots.md). One run per case, one synthetic
+  repository and a simulated user limit what the pilot shows; real-task use is the owner's acceptance step.
+- Selected globally (`global.json`) from 2026-12-10.
+
 ## intake (2026-12-10)
 
 `intake` is a locally adapted Skill (`origin: local:adapted`, `updatable: false`, MIT). It turns a request

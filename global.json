@@ -6,7 +6,8 @@
     "lean-code",
     "regression-proof",
     "security-review",
-    "veyrix-fit"
+    "veyrix-fit",
+    "workflow"
   ],
   "instructions": [
     "antigravity",

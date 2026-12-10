@@ -62,12 +62,16 @@ If the answer is not accepted, ask once: "바꿀 곳이 없으면 '확정'이라
 
 ## After writing the brief
 
+The new-session sentence names the `workflow` Skill, because a user-invoked Skill starts only when the
+user's message names it. On a host that names Skills another way, use its form (Pi `/skill:workflow`,
+Codex `$workflow`).
+
 ```markdown
 브리프를 작성했습니다: `<브리프 경로>`
 
 이 세션에서는 구현하지 않습니다. 새 세션을 열고 아래 문장을 붙여 넣어 주세요.
 
-> `<브리프 경로>`를 읽고, 완료 기준을 다시 말한 뒤 시작해 줘.
+> `/workflow <브리프 경로>`
 ```
 
 ## When asked to implement in this session
@@ -76,7 +80,7 @@ If the answer is not accepted, ask once: "바꿀 곳이 없으면 '확정'이라
 이 세션에서는 구현하지 않습니다. 브리프는 `<브리프 경로>`에 있습니다.
 새 세션에서 아래 문장으로 시작해 주세요.
 
-> `<브리프 경로>`를 읽고, 완료 기준을 다시 말한 뒤 시작해 줘.
+> `/workflow <브리프 경로>`
 ```
 
 If no brief is confirmed yet, say that nothing is implemented in this session and offer to close now.
