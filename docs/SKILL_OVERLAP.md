@@ -140,5 +140,15 @@ v1의 묶음 add-on은 v2 키트로 옮기지 않았습니다. 표의 `design-ta
 `ui-craft-clarify`는 UI 디자인 브리프와 디자인 질문을 맡아 묻는 것이 다릅니다. `ui-craft-brief`의 원래 이름이 `brief`라서
 이 Skill의 ID는 `intake`입니다.
 
+`workflow` Skill(2026-12-10)은 `intake`가 만든 확정 브리프를 받아 인수 보고까지 가는 로컬 각색 Skill입니다. 사용자가 이름으로 부를 때만
+씁니다. 조각 계획, 조각마다 새 에이전트의 독립 리뷰, 위험에 맞춘 확인, 브리프 옆 한국어 인수 기록을 맡습니다. superpowers의
+`writing-plans`, `executing-plans`, `subagent-driven-development`, `requesting-code-review`, `receiving-code-review`,
+`verification-before-completion`, `finishing-a-development-branch`, `dispatching-parallel-agents`는 같은 단계(계획·실행·리뷰·완료·마무리)를
+맡는 카탈로그 Skill이라 `workflow`와 한 프로젝트에 함께 고르지 않습니다. 특히 superpowers 쪽은 작업마다 커밋하고, 구현을 서브에이전트에 맡기며, 리뷰를 5회까지 돌리고,
+마무리에서 병합 선택지를 실행합니다. `workflow`는 한 세션이 직접 쓰고, 새 에이전트는 읽기 조사와 리뷰에만 쓰며, 리뷰는 조각마다 3회까지이고,
+git 쓰기는 브리프의 "미리 받은 승인"에 있거나 인수 보고 뒤 소유자가 명시적으로 요청할 때만 합니다. Orca `orchestration`은 Orca 워커, 다른 에이전트(예: Claude에서 Codex),
+작업 DAG·결정 게이트를 맡습니다. `workflow`의 독립 리뷰는 같은 호스트의 새 에이전트가 기본이고, 다른 벤더 리뷰는 사용자가 요청할 때
+`orchestration`으로 합니다. 리뷰 안의 코드 판단은 `lean-code`, 모듈 경계는 `architecture`가 맡으며, 브리프의 "쓸 Skill"에 이름이 있을 때 부릅니다.
+
 MyBatis 3개, Redis 2개, MariaDB 2개는 층이 달라서 함께 씁니다.
 `vitest`, `react-testing`, `playwright-cli`는 단위·컴포넌트·브라우저로 경계가 나뉩니다.

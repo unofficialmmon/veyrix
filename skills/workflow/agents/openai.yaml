@@ -1,0 +1,5 @@
+interface:
+  display_name: "Workflow"
+  short_description: "Carry out a confirmed brief: slices, independent review, acceptance record"
+policy:
+  allow_implicit_invocation: false

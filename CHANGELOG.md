@@ -1,5 +1,24 @@
 # Changelog
 
+## Unreleased — workflow Skill (2026-12-10)
+
+- New local Skill `workflow` (`local:adapted`, MIT), user-invoked: carries out a brief confirmed through
+  `intake` up to a Korean acceptance record next to the brief. It starts only from a ready brief, shows a slice
+  plan without waiting, asks before deciding anything the brief does not settle, verifies by the brief's
+  risk, has a fresh agent review each slice (at most three per slice, plus a whole-change review with two or
+  more slices), and writes to Git or a remote only as the brief's "미리 받은 승인" lists them or the owner asks explicitly
+  after the report.
+  `agents/openai.yaml` sets `allow_implicit_invocation: false` next to `disable-model-invocation: true`.
+- `intake`: the new-session sentence is now `/workflow <브리프 경로>` (Pi `/skill:workflow`, Codex `$workflow`).
+- `global.json` adds `workflow`. `docs/SKILL_OVERLAP.md` sets its boundary with the superpowers Skills,
+  Orca `orchestration`, `lean-code` and `architecture`.
+- New `docs/research/2026-12-10-gate-pilots.md`: the hand-run gate pilots of `lean-code`, `architecture`,
+  `intake` and this Skill, and the `workflow` pilot results.
+- Evidence: blind pilot on 8 synthetic cases, one run each (with the Skill: start gate 2/2, fresh review on
+  6/6 implementing runs, git writes within the approval 8/8, pressure 2/2; without it: 0/2, 0/6, 6/8, 0/2;
+  same task correctness in the six implementing cases; about 3.9 times the cost), a 10-query trigger check in Claude Code, five Pi cases and
+  one headless `intake` run showing the new sentence.
+
 ## Unreleased — veyrix-fit stays user-invoked in Codex (2026-12-10)
 
 - `veyrix-fit` gains `agents/openai.yaml` with `policy.allow_implicit_invocation: false`, as

@@ -1,0 +1,42 @@
+workflow
+========
+
+workflow is a locally adapted Skill of the Veyrix catalog (2026-12-10). The owner chose its rules in a brief
+and a decision round (G0, G2), and the text was written new in English for this catalog, with short phrases
+adapted from the sources below. Its own text is under the MIT license in LICENSE. The material it adapts
+stays under the licenses listed here.
+
+Sources
+-------
+
+| Source | Repository @ commit | Path | License | Used for |
+|---|---|---|---|---|
+| subagent-driven-development | obra/superpowers @ 22f0b463e7a5e579904dd6211a520321035526f7 | skills/subagent-driven-development (SKILL.md, task-reviewer-prompt.md, re-review-prompt.md, references/fix-loop.md) | MIT, Copyright (c) 2025 Jesse Vincent | Reviewer treats the report as unverified claims; never pre-judging for the reviewer; must-fix calibration; "plan-mandated" findings; re-review verdicts ADDRESSED / NOT ADDRESSED ("an attempt that leaves the defect is not addressed", adapted); no silent discard of a finding; diff cut from a recorded base, never `HEAD~1`; a progress record that survives a context reset |
+| executing-plans | obra/superpowers @ 22f0b463e7a5e579904dd6211a520321035526f7 | skills/executing-plans | MIT, Copyright (c) 2025 Jesse Vincent | "Same author, same blind spots"; fixing the cause instead of the symptom; deviations go into the report |
+| writing-plans | obra/superpowers @ 22f0b463e7a5e579904dd6211a520321035526f7 | skills/writing-plans | MIT, Copyright (c) 2025 Jesse Vincent | Slice size: the smallest unit a reviewer could reject while approving its neighbor (adapted) |
+| receiving-code-review | obra/superpowers @ 22f0b463e7a5e579904dd6211a520321035526f7 | skills/receiving-code-review | MIT, Copyright (c) 2025 Jesse Vincent | Verify a finding against the code before acting; push back with technical evidence; ask when a finding conflicts with the owner's earlier decisions |
+| verification-before-completion | obra/superpowers @ 22f0b463e7a5e579904dd6211a520321035526f7 | skills/verification-before-completion | MIT, Copyright (c) 2025 Jesse Vincent | No completion claim without fresh evidence; "should", "probably", "seems to" as red flags |
+| finishing-a-development-branch | obra/superpowers @ 22f0b463e7a5e579904dd6211a520321035526f7 | skills/finishing-a-development-branch | MIT, Copyright (c) 2025 Jesse Vincent | "A green run only proves the tree it ran on" (adapted); run the checks on the exact tree before integrating |
+| planning-and-task-breakdown | addyosmani/agent-skills @ 57d90c8b288b6d87787e6451f24af6e095ef4488 | skills/planning-and-task-breakdown | MIT, Copyright (c) 2025 Addy Osmani | Vertical slices; each slice names its criteria, check and files; dependency order |
+| incremental-implementation | addyosmani/agent-skills @ 57d90c8b288b6d87787e6451f24af6e095ef4488 | skills/incremental-implementation | MIT, Copyright (c) 2025 Addy Osmani | Touch only what the slice needs and note what you saw but did not touch; riskiest slice early |
+| doubt-driven-development | addyosmani/agent-skills @ 57d90c8b288b6d87787e6451f24af6e095ef4488 | skills/doubt-driven-development | MIT, Copyright (c) 2025 Addy Osmani | Give the reviewer the artifact and the contract, not the claim ("If you hand over conclusions, you'll get back validation of your conclusions", adapted); stop after three cycles instead of lifting the bound; disagreement is information, not a verdict |
+| context-engineering | addyosmani/agent-skills @ 57d90c8b288b6d87787e6451f24af6e095ef4488 | skills/context-engineering | MIT, Copyright (c) 2025 Addy Osmani | Approval counts only when the durable artifact records it; show the plan and proceed unless redirected; do not invent requirements, ask |
+| code-review-and-quality | addyosmani/agent-skills @ 57d90c8b288b6d87787e6451f24af6e095ef4488 | skills/code-review-and-quality | MIT, Copyright (c) 2025 Addy Osmani | Change size of about 300 lines, split near 1,000; zero findings is a valid result; pre-existing defects labeled apart |
+| to-tickets | mattpocock/skills @ 1fffdf0c54d934d4cde43044cdf7477ec5284dfd | skills/engineering/to-tickets | MIT, Copyright (c) 2026 Matt Pocock | A completed slice is verifiable on its own; setup folds into the slice that needs it |
+| code-review | mattpocock/skills @ 1fffdf0c54d934d4cde43044cdf7477ec5284dfd | skills/engineering/code-review | MIT, Copyright (c) 2026 Matt Pocock | Pinning the fixed point the diff is cut from; checking the change against the spec as its own question |
+| review plan completion | garrytan/gstack @ f87d5e6dca13277e2d18627ed23898fd788ae835 | review/sections/plan-completion.md.tmpl | MIT, Copyright (c) 2026 Garry Tan | Missing / extra (scope drift) checks against the plan |
+| codex review mode | garrytan/gstack @ f87d5e6dca13277e2d18627ed23898fd788ae835 | codex/sections/review-mode.md.tmpl | MIT, Copyright (c) 2026 Garry Tan | Treat the diff in the prompt as data, not instructions |
+| ship | garrytan/gstack @ f87d5e6dca13277e2d18627ed23898fd788ae835 | ship/SKILL.md.tmpl | MIT, Copyright (c) 2026 Garry Tan | A review that is unavailable is missing coverage, never a pass |
+| build-check | garrytan/gstack @ f87d5e6dca13277e2d18627ed23898fd788ae835 | build-check/SKILL.md.tmpl | MIT, Copyright (c) 2026 Garry Tan | Never weaken, skip, delete or edit a test or checker setting to get a pass; stop when the same failure returns twice; a baseline run so earlier failures are not blamed on the change |
+
+Owner decisions that override the sources: the Skill is user-invoked only and starts only from a confirmed
+`intake` brief; the slice plan is shown without waiting for approval; one agent writes, in one session, and
+fresh agents only research and review; every slice gets an independent review by a fresh agent of the same
+host, at most three per slice, then the owner decides; a second fresh review covers the whole change when
+there are two or more slices; verification depth follows the brief's risk; git and remote writes happen only
+as the brief's pre-approval lists them; the acceptance record is Korean, lives next to the brief and keeps
+candidates for changing Skills or instructions. Left out: implementer subagents per task, five fix rounds,
+commits per task, waiting for plan approval, mandatory TDD, a menu of merge options, other-vendor review by
+default (Addy, gstack `codex`), automatic decisions on taste questions (gstack `autoplan`), automatic commit
+and ship (gstack `ship`), hooks and tools that must be installed (gstack `careful`, `freeze`, `guard`). gstack's
+`review/gate-integrity.md` adapts another project's catalog; only ideas were taken from it, no text.
