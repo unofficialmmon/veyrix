@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased — repository AGENTS.md (2026-12-10)
+
+- `AGENTS.md` keeps only the Korean-reply rule from its "Clear communication" section. The global baseline
+  already carries the other lines, and a cloud session without it still answers in Korean.
+
 ## Unreleased — ponytail rules move to the global instructions (2026-12-10)
 
 - Global instructions gain the write-time rules `ponytail` had and the baseline lacked: find every place a
