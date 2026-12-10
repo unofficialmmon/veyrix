@@ -1,0 +1,5 @@
+interface:
+  display_name: "Veyrix fit"
+  short_description: "Read-only report on this project's Veyrix setup and fitting Skills"
+policy:
+  allow_implicit_invocation: false
