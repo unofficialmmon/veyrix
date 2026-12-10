@@ -10,14 +10,14 @@
   "files": {
     "LICENSE": "d378d94c0cf947be88331bdb3e8b73f270ac093582f1013887454b7e45a2e4d0",
     "LICENSE.apache-2.0.txt": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
-    "NOTICE": "4953cd8cbf519020d57ebc20d1aa2f5d5b9e8e0fd85c4002eed20357307b34f8",
-    "SKILL.md": "08a9e2593c78023edb7a9de62a409cdd58129d245490a633ebd833f05969f07a",
-    "references/audit.md": "1fa52d9c7363d6e262d34228f8273cbece042a928a768a534fe6acc247400e44",
-    "references/comments.md": "bb26483bf307147b2c2bc0e05dcac4724830fe9a652b812f490bd53a3d7b7c73",
-    "references/defaults.md": "bcab7591673366d69d7ecb4d86fc2ddd3f9b94edd5c38fd8fa1a5500c6fa24a0",
-    "references/output-format.md": "4da84b2a5b0c50cabf474740e500f628505e08af485fe990d4826c40fabd9ba2",
-    "references/review-checklist.md": "df26d867d788b706d903fadbd4f7899e597858b3292a8f6e1afea8829eb1bbf4",
-    "references/simplify.md": "43029a4c699ac66eef29491385e51909d0351b522687fd10895847d04ea4ff86"
+    "NOTICE": "275f634ecc9530147d57415fe0bdf42cde9545bfdf41ad7d86796f86b82d8096",
+    "SKILL.md": "0ecd552d7fc8bddbfc97142fece0d9a08129e5668d2ee55b7b7914c99cd8fb3f",
+    "references/audit.md": "f89cfaa951a078abfb09ec1fc8097cd119d1419ba8cfdc49b09428bee7288cc4",
+    "references/comments.md": "5bbe69c7012278787864fc6b9d03ad38c2333e43cf69218c7c9e641cdba920d4",
+    "references/defaults.md": "23fe6d22626bd4d6276f3afcaba66e7910275bb83fb5f24fb572620db0a415e0",
+    "references/output-format.md": "22625cc3d09b61e4de13f21f0bec34917843b8e09508e2577d41911794c9891e",
+    "references/review-checklist.md": "bc7fed2049831ad566854edbf0d6d3129748a7d893c5f6d61f839cd198dd3023",
+    "references/simplify.md": "fd8f62d3e9bde8703be1e286bb94b2a9a1900984c5370989007cb41111bdbac4"
   },
   "capabilities": [],
   "allowed": [],

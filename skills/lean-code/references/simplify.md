@@ -1,76 +1,76 @@
-# 단순화
+# Simplify
 
-명시적으로 요청받았을 때만 한다. 동작은 그대로 둔다.
-리뷰 지적을 적용할 때도 동작이 그대로인 항목은 이 규칙을 따른다.
+Simplify only when explicitly asked. Keep behavior the same.
+When you apply review findings, the items that keep behavior also follow these rules.
 
-## 범위
+## Scope
 
-- 사용자가 지정한 코드, 지정이 없으면 최근 바뀐 코드.
-- 범위 밖의 drive-by 리팩터링은 하지 않는다. 기능 추가나 버그 수정과 섞지 않는다.
-- 기존 구조와 관례는 바꾸지 않는다. 관례가 없을 때만 [사용자 기본값](defaults.md)을 따른다.
-- 기본값은 바꿀 형태를 고를 때만 쓴다. 단순화 요청만으로 기본값에 맞추려고 계층, 타입, 전역 handler,
-  새 주석을 더하지 않는다. 그런 차이는 "바꾸지 않은 것"에 적는다. 리뷰에서 사용자가 고른 기본값 지적을
-  적용할 때는 SKILL.md의 "지적 적용"을 따른다.
-- 주석은 헷갈리는 주석을 짧게 고쳐 쓰는 것만 한다. 주석 추가는 주석 수정 요청이 있을 때 한다.
+- The code the user named; if none is named, recently changed code.
+- Do no drive-by refactoring outside the scope. Do not mix simplification with adding features or fixing bugs.
+- Do not change the existing structure and conventions. Follow the [owner's defaults](defaults.md) only when there is no convention.
+- Use the defaults only to choose the form of a change. A simplification request alone is not a reason to add layers, types, a global handler
+  or new comments to match the defaults. List such differences under "바꾸지 않은 것". When you apply a defaults finding that the user picked
+  in a review, follow "Apply findings" in SKILL.md.
+- For comments, only rewrite confusing comments, concisely. Add comments only when there is a request to fix comments.
 
-## 시작 전에
+## Before you start
 
-- 동작이 같은지 확인할 항목: 입력, 출력, 부작용과 그 순서, 오류 동작, 경계값.
-  확신이 없으면 하지 않는다.
-- 지우거나 바꾸기 전에 왜 있는지 이해한다: 책임, 호출자, 호출 대상, 경계값과 오류 경로, 테스트,
+- Check that these stay the same: inputs, outputs, side effects and their order, error behavior, edge values.
+  If you are not sure, do not make the change.
+- Before you delete or change code, understand why it exists: its responsibility, callers, callees, edge values and error paths, tests,
   `git blame`.
-- 다음 경우에는 하지 않는다: 코드를 아직 이해하지 못함, 이미 깨끗함, 성능이 중요한 hot path(손으로
-  튜닝한 루프는 확인 먼저), 곧 다시 쓸 모듈.
-- 대상에 테스트가 없으면 현재 입출력을 고정하는 테스트를 먼저 제안한다. 승인받으면 쓴다.
-  확신도는 그 테스트가 덮는 범위까지라고 밝힌다.
-- 테스트 작성을 거절당하면 코드만 보고 동작이 같다고 확인할 수 있는 변경만 한다(지역 이름 바꾸기,
-  쓰지 않는 import 지우기 등). 검증은 `STATIC`으로 적고, 나머지 후보는 "바꾸지 않은 것"에 적는다.
+- Do not simplify in these cases: you do not understand the code yet; it is already clean; it is a performance-critical hot path (check
+  hand-tuned loops first); the module will be rewritten soon.
+- If the target has no tests, first propose tests that pin the current inputs and outputs. Write them once approved.
+  State that your confidence reaches only as far as those tests cover.
+- If writing tests is refused, make only changes whose sameness you can confirm from the code alone (renaming locals,
+  deleting unused imports and so on). Record verification as `STATIC`, and list the other candidates under "바꾸지 않은 것".
 
-## 무엇을 바꾸나
+## What to change
 
-| 신호 | 바꾸는 방향 |
+| Signal | Direction of the change |
 |---|---|
-| 3단 이상 중첩 | guard clause로. 지역 스타일과 맞을 때만 |
-| 중첩 삼항 | `if`, `switch`, lookup 표로 |
-| boolean 플래그 인자 | 옵션 객체나 별도 함수로. export하지 않는 함수만. 공개 시그니처는 승인 뒤 |
-| 반복되는 조건식 | 이름 있는 predicate로 |
-| 서로 무관한 일을 하는 함수 | 일 단위로 나눔. 줄 수는 기준이 아니다 |
-| 같은 3줄이 두 곳 | helper로(기본값 2). 차이를 인자로 넘겨 두 곳 동작이 그대로일 때만 한다. 테스트 코드는 뺀다 |
-| 확인된 죽은 코드, factory를 만드는 factory, strategy가 하나뿐인 strategy | 지운다 |
-| 이미 추론된 타입의 단언, 값을 더하지 않는 wrapper | 지운다. 프로젝트 구조가 정한 계층과 응답 DTO + mapper는 wrapper가 아니다 |
+| Nesting of 3 or more levels | To guard clauses. Only when this fits the local style |
+| Nested ternaries | To `if`, `switch` or a lookup table |
+| Boolean flag arguments | To an options object or separate functions. Only for functions that are not exported. Public signatures only after approval |
+| Repeated conditional expressions | To a named predicate |
+| A function that does unrelated jobs | Split by job. Line count is not the criterion |
+| The same 3 lines in two places | To a helper (default 2). Only when passing the difference as an argument keeps the behavior of both places the same. Test code is excluded |
+| Confirmed dead code, a factory that makes factories, a strategy with only one strategy | Delete |
+| Assertions of types that are already inferred, wrappers that add no value | Delete. Layers that the project's structure defines and response DTO + mapper are not wrappers |
 
-## 함정
+## Traps
 
-- 단순화는 줄이기가 아니다. 해독이 필요한 축약보다 명시적 코드를 고른다.
-- 중첩 삼항이나 빽빽한 한 줄을 만들지 않는다. 암호 같은 한 줄을 이름 붙은 단계로 펴는 것도 단순화다.
-- 개념에 이름을 주던 helper를 inline하지 않는다. 관례가 없을 때 한 곳에서만 쓰는 React 커스텀 훅(기본값 7)은
-  예외다. 무관한 로직을 합치지 않는다.
-- 실제 도메인 경계, 공개 계약, 실제 어댑터가 둘 이상인 테스트 seam, 플랫폼 경계, 보안 경계를 담은
-  추상화는 남긴다.
-- 기존 동작에 필요 없는 의존성, 추상화, 넓은 `try/catch`, 로깅, 캐시, 재시도, 방어 분기를 더하지 않는다.
-  사용자가 고른 기본값 지적을 적용할 때는 예외다.
-- 전역 handler와 겹치는 메서드 안 catch는 오류 응답과 로그가 그대로라고 확인될 때만 지운다.
-- 갈라진 중복 쌍을 하나로 합치는 것은 정리가 아니라 버그 수정이다. 고치지 않고 보고한다.
-- 남은 디버그 출력이나 `if (true)` 같은 토글은 코드다. 지우면 동작이 바뀐다. 보고만 한다.
-- 단순화 중 찾은 동작 문제는 고치지 않고 보고한다.
+- Simplifying is not shortening. Prefer explicit code over abbreviations that need decoding.
+- Do not create nested ternaries or dense one-liners. Unfolding a cryptic one-liner into named steps is also simplification.
+- Do not inline a helper that gave a concept a name. The exception: a React custom hook used in only one place when there is no convention (default 7).
+  Do not merge unrelated logic.
+- Keep abstractions that hold a real domain boundary, a public contract, a test seam with two or more real adapters, a platform boundary or
+  a security boundary.
+- Do not add dependencies, abstractions, broad `try/catch`, logging, caches, retries or defensive branches that the existing behavior does not need.
+  The exception: when you apply a defaults finding that the user picked.
+- Delete an in-method catch that overlaps the global handler only when you have confirmed that the error response and logs stay the same.
+- Merging a diverged duplicate pair into one is a bug fix, not a cleanup. Report it; do not fix it.
+- Leftover debug output and toggles such as `if (true)` are code. Deleting them changes behavior. Only report them.
+- Report behavior problems that you find while simplifying. Do not fix them.
 
-## 이름과 공개 계약
+## Names and public contracts
 
-- 이름 바꾸기는 지역 변수와 export하지 않는 helper만 한다. 주변 코드, 테스트, DB 필드, UI 라벨에
-  이미 있는 도메인 용어를 쓴다.
-- 다음은 승인 없이 바꾸지 않는다: export·공개 이름, 시그니처, 직렬화 필드, 문자열 리터럴, 정규식,
-  테스트 제목, assertion, fixture, snapshot, 저장 키, DB 컬럼.
-- 이름을 바꾸면 타입체커가 보지 않는 곳(e2e, 빌드 스크립트, 형제 패키지, 문자열 기반 동적 접근)까지 찾는다.
-- 코드를 옮기거나 합칠 때 기존 주석은 틀리지 않는 한 같이 옮긴다.
+- Rename only local variables and helpers that are not exported. Use the domain terms already present in nearby code, tests, DB fields
+  and UI labels.
+- Do not change these without approval: exported or public names, signatures, serialized fields, string literals, regular expressions,
+  test titles, assertions, fixtures, snapshots, storage keys, DB columns.
+- When you rename, also search the places the type checker does not see (e2e tests, build scripts, sibling packages, string-based dynamic access).
+- When you move or merge code, move the existing comments with it unless they are wrong.
 
-## 진행과 확인
+## Progress and checks
 
-- 한 번에 하나씩 바꾸고 그때마다 테스트를 돌린다. 실패하면 방금 한 자기 변경만 되돌리고 다시 생각한다.
-- 리뷰 지적을 적용할 때는 지적마다 현재 코드에서 다시 확인한다. 고르지 않은 지적은 고치지 않는다.
-- 끝나면 확인한다:
-  - 기존 테스트가 수정 없이 통과한다. 테스트를 고쳐야 통과하면 동작이 바뀐 것이다.
-  - 새 경고 없이 빌드되고, lint와 formatter를 통과한다.
-  - 오류 처리를 지우거나 약하게 만들지 않았다.
-  - unused import 같은 남은 죽은 코드가 없다.
-  - 전후를 비교해 정말 읽기 쉬워졌고 코드베이스와 어긋난 새 패턴이 없다. 아니면 되돌린다.
-- 보고는 [출력 형식](output-format.md)의 단순화 절을 따른다. 커밋하지 않는다.
+- Change one thing at a time and run the tests each time. If they fail, revert only your own last change and think again.
+- When you apply review findings, recheck each finding against the current code. Do not fix findings that were not picked.
+- When done, check:
+  - The existing tests pass without changes. If tests must change to pass, behavior changed.
+  - The build has no new warnings, and lint and the formatter pass.
+  - You did not delete or weaken error handling.
+  - No dead code, such as unused imports, is left.
+  - Before and after compared, the code is really easier to read and has no new pattern that is at odds with the codebase. Otherwise revert.
+- Report in the simplify section of [output format](output-format.md). Do not commit.

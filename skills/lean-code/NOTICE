@@ -2,8 +2,9 @@ lean-code
 =========
 
 lean-code is a locally adapted Skill of the Veyrix catalog (2026-12-10). The owner chose its rules
-from the source Skills below, then translated, shortened and changed them. Its own text is under the
-MIT license in LICENSE. The material it adapts stays under the licenses listed here.
+from the source Skills below, then shortened and changed them, wrote the Skill in Korean and rewrote it
+in English on 2026-12-10. Its own text is under the MIT license in LICENSE. The material it adapts
+stays under the licenses listed here.
 
 Sources
 -------
@@ -28,8 +29,8 @@ Changes to the Apache-2.0 material
 ----------------------------------
 
 Portions of references/comments.md are adapted from comment-analyzer.md in
-anthropics/claude-plugins-official (Apache-2.0). They were translated to Korean, shortened and changed
-for Veyrix on 2026-12-10.
+anthropics/claude-plugins-official (Apache-2.0). They were shortened and changed for Veyrix on
+2026-12-10 (first translated to Korean, then rewritten in English the same day).
 
 MIT permission notice
 ---------------------

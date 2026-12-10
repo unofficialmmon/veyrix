@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased — lean-code in English (2026-12-10)
+
+- `lean-code`'s `SKILL.md` and references are rewritten in English with the same rules; reports stay Korean,
+  and the Korean report labels and templates are kept as literal output. Owner decision: every Skill and
+  instruction an agent reads is written in English.
+- New rules: a review reports only problems the change creates, makes reachable or makes worse; review and
+  audit leave out what a linter, type checker or CI job configured in the repository already reports; an
+  audit does not call an export `dead-code` when the repository exposes it to other consumers, and lists it
+  under "확인하지 못한 것" instead. The description adds the trigger "검토해 줘".
+- The 34-case owner pilot passed again on the English text (no miss, no false finding, Korean reports). An
+  independent review compared the Korean and English texts rule by rule before the wording fixes.
+
 ## Unreleased — global Skill set drops source-driven-development (2026-12-10)
 
 - `global.json` drops `source-driven-development`. It should trigger exactly when an agent feels sure enough
