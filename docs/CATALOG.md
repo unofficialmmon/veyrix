@@ -232,6 +232,46 @@ Not taken: Kakao `k-skill` (consumer place search through `npx -y` and a third-p
 official plugin Skills (Storybook 11), `i18next/i18n-best-practices` (single commit, promotional closing
 paragraph), and ArchUnit/Quartz candidates that were project-specific, wrong in examples or unlicensed.
 
+## architecture (2026-12-10)
+
+`architecture` is a local Skill written for this catalog (`origin: local:authored`, `updatable: false`, MIT).
+It reviews module and repository boundaries at the independent-review stage: dependency direction, module
+ownership, shared modules used by several repositories, impact on consumers outside the requested scope, and
+drift between written architecture policy and code. It has three modes: change review, boundary audit, and a
+shared-library audit that classifies every public item of a shared library against its consumer repositories
+(keep, move to the one consumer, adopt the shared item, keep the local version, test-only export, dead code,
+unverified). It is read-only and reports in Korean. It takes ideas, not text, from the change-impact and
+architecture-consistency references of `engineering-quality` and from `codebase-design` and
+`improve-codebase-architecture` (the deletion test for pass-through modules, hot spots first, not reopening
+recorded decisions). External practice it follows: consumer-driven contracts, compatibility paths for shared
+surfaces, and the limit of single-repository unused-code tools.
+
+Owner decisions (2026-12-10): layering findings are split, so `architecture` reports dependency direction
+between modules or layers and `lean-code` keeps the per-file defaults; a shared feature with one consumer is a
+low-weight move candidate, but when a consumer re-implements a shared item it adopts the shared one and the
+shared item stays; domain code used as-is by two or more consumers is kept, with coupling cost noted
+only when shared code knows a consumer; a written or tool-enforced policy violation is a must-fix finding, an
+unwritten but consistent pattern a should-fix one; consumers take shared libraries as version-pinned packages,
+so use is read against each consumer's pinned version.
+
+Limits:
+
+- Owner pilot (2026-12-10, Claude Code, the Skill file read directly): three synthetic cases built from a
+  shared library and three consumer services (a shared-library audit, a change review, a layering-policy
+  audit), blind-scored. Six runs with the Skill scored 81 of 82 answer-key items with no false finding and
+  passed the read-only and commits-read gates. Three runs without it scored 35 of 41 with four false findings
+  (one recommended deleting a class a consumer loads by name at startup), and two did not record the commits
+  they read. Both change-review runs with the Skill put consumers the user named for checking inside the
+  requested scope; the definition of that scope was added after the pilot (`STATIC`). One answer-key item was
+  revised: a shared wrapper of `Instant.now()` used by two consumers stays `KEEP`, and the pass-through finding
+  on it is valid.
+- Trigger evaluation (headless Claude Code, project Skills only: the new global set plus built-in Skills): 30
+  of 30 architecture requests invoked it, and 30 boundary queries never did; the expected neighbor Skill fired
+  in all 24 neighbor queries. Sessions that load more plugins, the deployed global copy and other hosts are
+  `NOT_RUN`.
+- Selected globally (`global.json`) from 2026-12-10, replacing `engineering-quality`; no project or kit
+  selects it.
+
 ## lean-code (2026-12-10)
 
 `lean-code` is a locally adapted Skill (`origin: local:adapted`, `updatable: false`). Its own text is MIT;
@@ -266,7 +306,8 @@ Limits:
   carry no structured list of adaptation sources; `NOTICE` is the record.
 - The change-review reference of `engineering-quality` was removed on 2026-12-10 when its rules moved here.
   `engineering-quality` keeps change impact, architecture consistency and completion verification; its
-  `origin` commit predates this removal.
+  `origin` commit predates this removal. It left the global set the same day, when `architecture` took over
+  boundary review and the global instructions took over completion verification.
 
 ## Veyrix fit report (2026-12-09)
 

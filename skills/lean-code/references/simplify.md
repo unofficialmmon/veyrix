@@ -21,6 +21,8 @@ When you apply review findings, the items that keep behavior also follow these r
   `git blame`.
 - Do not simplify in these cases: you do not understand the code yet; it is already clean; it is a performance-critical hot path (check
   hand-tuned loops first); the module will be rewritten soon.
+- Do not make a change of form that the defaults table does not list (for example `for` ↔ `stream`). The same
+  rule holds for review findings.
 - If the target has no tests, first propose tests that pin the current inputs and outputs. Write them once approved.
   State that your confidence reaches only as far as those tests cover.
 - If writing tests is refused, make only changes whose sameness you can confirm from the code alone (renaming locals,

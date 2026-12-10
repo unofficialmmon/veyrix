@@ -22,7 +22,7 @@ The label order is the same as in the skeleton in SKILL.md.
 | "검증" | Verification: for each claim, `ACTUAL_PASS`, `ACTUAL_FAIL`, `STATIC`, `NOT_RUN` or `BLOCKED` |
 | "살펴본 곳" | Important areas you actually checked and found no problems in |
 | "확인하지 못한 것" | One line, when something important was not checked |
-| "넘길 곳" | Handoffs, only when needed: `security-review`, `regression-proof`, `engineering-quality` |
+| "넘길 곳" | Handoffs, only when needed: `security-review`, `regression-proof`, `architecture` |
 
 ### Finding example
 

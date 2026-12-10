@@ -31,8 +31,8 @@ Use only read-only commands.
 - Classify each finding as `dead-code`, `test-only-export` or `inconsistency`.
 - An export that this repository does not use is not `dead-code` when the repository exposes it to other
   repositories or consumers (a library, a published package, a module another repository imports). Do not report
-  it as a finding. Write it under "확인하지 못한 것" with the reason. If a Skill that checks cross-repository usage
-  is available (for example `architecture`), hand it there under "넘길 곳".
+  it as a finding. Write it under "확인하지 못한 것" with the reason, and hand cross-repository usage to
+  `architecture` under "넘길 곳".
 
 ## 4. Confirm by running
 

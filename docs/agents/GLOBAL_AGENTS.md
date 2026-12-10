@@ -42,7 +42,10 @@ the current request, then project instructions, then the global baseline, then S
   joined later. On 2026-12-10 `source-driven-development` left the global set: it should fire when an
   agent feels sure enough to write from memory, so it rarely triggers, and the baseline's
   version-check rule and the docs MCP instructions already load every session. It stays in the
-  library for per-project or explicit use. Left out:
+  library for per-project or explicit use. The same day `architecture` replaced
+  `engineering-quality`: code review had moved to `lean-code`, completion verification moved to
+  the baseline's "Verification and reporting", and `architecture` reviews module and repository
+  boundaries. `engineering-quality` stays in the library. Left out:
   `systematic-debugging` (Claude Code already has it from the superpowers plugin),
   `verification-before-completion` (`NO_CLEAR_GAIN`, and it conflicts with `engineering-quality`),
   `test-driven-development` (conflicts with projects that do not commit tests) and `ponytail`

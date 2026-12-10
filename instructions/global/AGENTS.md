@@ -79,6 +79,8 @@ current request take precedence. Host permissions and execution controls still a
   `STATIC`, `NOT_RUN` or `BLOCKED`.
 - Compilation is not testing. Configuration on disk does not prove that a host loaded or
   used it.
+- Count a check only if it ran after the last relevant change. Inspect or rerun the
+  evidence of delegated work before you report it.
 - Report changed files, checks actually run, results and remaining limits.
 
 ## Skills
