@@ -1,5 +1,22 @@
 # Changelog
 
+## Unreleased — architecture replaces engineering-quality in the global set (2026-12-10)
+
+- New local Skill `architecture` (`local:authored`, MIT): a read-only, Korean-reporting review of module and
+  repository boundaries for the independent-review stage. Change review, boundary audit, and a shared-library
+  audit that classifies every public item against its consumer repositories, reading each consumer's use at
+  the version it pins. Written fresh in English from owner decisions; it takes ideas, not text, from
+  `engineering-quality` and Matt Pocock's architecture Skills.
+- `global.json`: `architecture` replaces `engineering-quality`, which stays in the library. Its completion
+  verification moves to one global-instruction line: count a check only if it ran after the last relevant
+  change, and inspect or rerun the evidence of delegated work before reporting it.
+- `lean-code`: boundary handoffs go to `architecture`; the description says it audits one repository; simplify
+  mode no longer makes form-only changes that the defaults table does not list (for example `for` ↔ `stream`).
+- Docs: `QUALITY.md` lists the quality layer by Skill and follows the owner's default layering where a project
+  has no convention; `SKILL_OVERLAP.md`, `CATALOG.md` and `agents/GLOBAL_AGENTS.md` record the change.
+- Evidence: blind pilot on three synthetic cases (with the Skill 81/82 items and no false finding; without it
+  35/41 and four false findings) and a 60-run trigger evaluation that matched every expectation.
+
 ## Unreleased — lean-code in English (2026-12-10)
 
 - `lean-code`'s `SKILL.md` and references are rewritten in English with the same rules; reports stay Korean,

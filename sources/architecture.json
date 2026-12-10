@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "id": "architecture",
+  "repository": "unofficialmmon/veyrix",
+  "ref": null,
+  "commit": "local-authored-2026-12-10",
+  "path": "skills/architecture",
+  "license": "MIT",
+  "licenseFile": "LICENSE",
+  "files": {
+    "LICENSE": "d378d94c0cf947be88331bdb3e8b73f270ac093582f1013887454b7e45a2e4d0",
+    "SKILL.md": "1cc72b3e62c5a56a2a90e85cd9305f0d6e3e93ed3908287bcb1c85077b022621",
+    "agents/openai.yaml": "e985d2790cef4bfa5f12fb29393e55160a7e2ac291b932af441bccdd8d901571",
+    "references/output-format.md": "a6855159f97866d45882311ba90e4c35d8d24d68201ad39d35db6d624e1b2189",
+    "references/shared-library-audit.md": "2662cd64d493cd5879a78d9955492b77cf2a516268df7d0c19b62d4d3e6fd36b"
+  },
+  "capabilities": [],
+  "allowed": [],
+  "added": "2026-12-10",
+  "updatable": false,
+  "origin": "local:authored"
+}

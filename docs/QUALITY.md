@@ -1,23 +1,23 @@
 # Common quality layer
 
-`engineering-quality` is an explicit selection, not a workflow engine. Together with
-`regression-proof` and `security-review` it forms an opt-in quality layer. No kit
-selects them automatically.
+`lean-code`, `architecture`, `regression-proof` and `security-review` form the quality layer.
+They are explicit selections, not a workflow engine; the global set (`global.json`) holds them,
+and no kit selects them.
 
-| Scope | Reference |
+| Scope | Where |
 | --- | --- |
-| Code review | lean-code (review mode) |
-| Change impact | engineering-quality / change-impact |
-| Architecture consistency | engineering-quality / architecture-consistency |
-| Completion verification | engineering-quality / completion-verification |
+| Code review, repository audit, simplification, comments | lean-code |
+| Module and repository boundaries, shared modules, out-of-scope consumers, policy drift | architecture |
 | Regression evidence | regression-proof |
 | Changed trust boundaries | security-review |
+| Completion verification | global instructions, "Verification and reporting" |
 
-Choose only relevant references. A small local correction does not trigger a
+Choose only the relevant Skill. A small local correction does not trigger a
 mandatory full audit. Read-only review does not authorize fixing, installing,
 probing production, or changing permissions. Impact discovery does not expand
-approved scope. Architecture checks use actual project authority rather than
-mandating a particular layering pattern.
+approved scope. Architecture checks use the project's actual authority first; where a
+project has no convention, the owner's default layering in the global instructions applies.
+`engineering-quality` left the global set on 2026-12-10 and stays in the library.
 
 ## Static Skill checks and evaluations
 

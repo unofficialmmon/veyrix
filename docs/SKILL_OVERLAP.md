@@ -128,5 +128,11 @@ v1의 묶음 add-on은 v2 키트로 옮기지 않았습니다. 표의 `design-ta
 `lean-code`로 모았습니다. 2026-12-10에 `engineering-quality`의 change-review 참조를 지웠습니다.
 `engineering-quality`에는 영향 분석, 구조 일관성, 완료 검증이 남습니다. 신뢰 경계는 `security-review`, 버그 수정 증명은 `regression-proof`가 계속 맡습니다.
 
+`architecture`(2026-12-10)는 모듈·저장소 경계를 보는 로컬 작성 Skill입니다(L4 독립 리뷰). 의존 방향, 여러 저장소가 쓰는
+공통 모듈, 범위 밖 소비자 영향, 아키텍처 정책과 코드의 어긋남을 맡습니다. 같은 날 전역 세트에서 `engineering-quality`를
+대신했습니다. `engineering-quality`의 영향 분석·구조 일관성과 역할이 같으므로 한 프로젝트에 함께 고르지 않습니다.
+레이어 지적은 나눕니다: 모듈·레이어 사이 의존 방향은 `architecture`, 파일 단위 기본값(응답 DTO와 mapper 등)은
+`lean-code`가 봅니다. `codebase-design`, `improve-codebase-architecture`는 설계 단계 Skill이라 묻는 것이 다릅니다.
+
 MyBatis 3개, Redis 2개, MariaDB 2개는 층이 달라서 함께 씁니다.
 `vitest`, `react-testing`, `playwright-cli`는 단위·컴포넌트·브라우저로 경계가 나뉩니다.

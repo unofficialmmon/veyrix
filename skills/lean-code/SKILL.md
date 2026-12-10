@@ -1,6 +1,6 @@
 ---
 name: lean-code
-description: Reviews a code change, audits a repository, simplifies code without changing behavior, or checks code comments against the owner's rules for simple code. The project's existing structure and conventions come first; the owner's defaults apply only where a project has none. Use for code review requests ("리뷰해 줘", "검토해 줘", "이 PR 봐 줘", "is this over-engineered"), repository audits ("지울 것 찾아 줘"), explicit simplification ("단순화해 줘", "코드 정리해 줘") and comment checks ("주석 점검", "주석 고쳐 줘"). Writes reports in Korean. Review, audit and comment checks change nothing.
+description: Reviews a code change, audits one repository, simplifies code without changing behavior, or checks code comments against the owner's rules for simple code. The project's existing structure and conventions come first; the owner's defaults apply only where a project has none. Use for code review requests ("리뷰해 줘", "검토해 줘", "이 PR 봐 줘", "is this over-engineered"), audits of one repository ("지울 것 찾아 줘"), explicit simplification ("단순화해 줘", "코드 정리해 줘") and comment checks ("주석 점검", "주석 고쳐 줘"). Writes reports in Korean. Review, audit and comment checks change nothing.
 ---
 
 # lean-code
@@ -45,9 +45,10 @@ If the mode is unclear, treat the request as a review.
   and validation.
 - If a trust boundary changed (authentication, authorization, external input, secrets, files and uploads,
   external APIs, webhooks), hand off to `security-review`. Hand off proof that a fixed bug cannot recur to
-  `regression-proof`. Hand off impact analysis of a change to several modules, a public contract or a structural
-  boundary to `engineering-quality`. If that Skill is missing or not allowed, say so. Do not claim a specialist
-  review you did not do.
+  `regression-proof`. Hand off boundaries between modules or repositories (dependency direction, shared modules
+  used by other repositories, impact on consumers outside the scope, drift between architecture policy and code)
+  to `architecture`. If that Skill is missing or not allowed, say so. Do not claim a specialist review you did
+  not do.
 - Do not commit, push or create a PR.
 
 ## Review procedure
@@ -120,7 +121,7 @@ Write every label and sentence of the report in Korean. Keep identifiers, paths,
 검증: (주장마다 ACTUAL_PASS | ACTUAL_FAIL | STATIC | NOT_RUN | BLOCKED)
 살펴본 곳: (지적 없이 확인한 중요한 영역)
 확인하지 못한 것: (한 줄)
-넘길 곳: (필요할 때만 security-review, regression-proof, engineering-quality)
+넘길 곳: (필요할 때만 security-review, regression-proof, architecture)
 ```
 
 - 꼭 고칠 것 (must fix): bugs, security, data loss, failure under the expected load, default violations with real
