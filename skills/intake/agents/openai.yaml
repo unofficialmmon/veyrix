@@ -1,0 +1,5 @@
+interface:
+  display_name: "Intake"
+  short_description: "Interview or grill before work; writes a confirmed brief"
+policy:
+  allow_implicit_invocation: false

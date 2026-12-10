@@ -13,7 +13,7 @@ outside this repository (`veyrix-harness`, tag `frozen-2026-12-09`). Do not re-a
 - Design decisions and limits: `docs/REDESIGN.md` §11, `cli/README.md`,
   `docs/GLOBAL_SCOPE.md`, `docs/V2_MIGRATION.md`, `docs/CATALOG.md`,
   `docs/SKILL_OVERLAP.md`, `docs/QUALITY.md`, `evals/README.md`. Read the relevant one
-  before changing behavior it describes.
+  before changing behavior it describes. Own Skills follow `docs/SKILL_STANDARD.md`.
 - Instruction guides: `docs/agents/`. They are documents, not CLI outputs. The global
   baseline `instructions/global/AGENTS.md` is pinned in `catalog/instructions.json` and
   rendered only by the global scope (`veyrix2 global`).

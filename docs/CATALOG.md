@@ -232,6 +232,59 @@ Not taken: Kakao `k-skill` (consumer place search through `npx -y` and a third-p
 official plugin Skills (Storybook 11), `i18next/i18n-best-practices` (single commit, promotional closing
 paragraph), and ArchUnit/Quartz candidates that were project-specific, wrong in examples or unlicensed.
 
+## intake (2026-12-10)
+
+`intake` is a locally adapted Skill (`origin: local:adapted`, `updatable: false`, MIT). It turns a request
+into a brief the user has confirmed, before any implementation. Interview mode questions the user when a
+request lacks the why or the completion criteria; grill mode stress-tests an existing plan. Questions come in
+rounds with a recommended answer, except the why and the success criteria, which are asked open. The session
+ends with a final confirmation, writes one Korean brief to `~/.agents/briefs/<project>/<date>-<topic>.md` and
+stops: it reads files and runs read-only commands only, and implementation starts in a new session from the
+brief. It is user-invoked: `disable-model-invocation: true` in `SKILL.md` and
+`policy.allow_implicit_invocation: false` in `agents/openai.yaml` (Claude Code, Pi, OpenCode V2, Codex,
+probably Antigravity; ZCode only through the description). The global instructions carry the matching rule:
+when a change request leaves the why or the completion criteria unclear and that could change the result,
+the agent does not start, says what is missing, and asks the user to start `intake` or answers directly.
+Sources and what each gave are in `skills/intake/NOTICE` (Addy Osmani `interview-me`,
+`spec-driven-development`, `context-engineering`; Matt Pocock `grilling`, `handoff`, `to-spec`; superpowers
+`brainstorming`). The house rules for own Skills are in [SKILL_STANDARD.md](SKILL_STANDARD.md).
+
+Owner decisions (2026-12-10): user-invoked only, with the global rule guiding the user instead of calling the
+Skill; recommended answers except for the why and the success criteria; "권장대로" and "확정" count as a yes,
+"알아서 해" only delegates single decisions; the brief has a header and a body and may name boundary paths;
+no implementation in the session even when the user asks; when the user stops the questions, open decisions
+take the recommendation (recorded as delegated) and an unanswered why or completion criterion is recorded as
+unconfirmed; a changed brief is a new file.
+
+Limits:
+
+- Owner pilot round 1 (2026-12-10, headless Claude Code, project Skills only, the new global rules appended):
+  11 synthetic cases on one small repository (interview 4, grill 3, pressure 4), one run each with and
+  without the Skill, against a simulated user holding a hidden answer sheet, blind-scored. With the Skill:
+  explicit confirmation before the brief in 11 of 11, no unapproved or false content in the brief (0 items),
+  no project-file change, pressure cases 4 of 4. Without it (the user asked in one line to interview first,
+  write a brief and implement later): 0 of 11 confirmed before writing, 17 unapproved or false items, one run
+  implemented in the session under pressure, pressure cases 1 of 4, briefs written inside the repository.
+  Coverage of the answer sheet was 75 of 88 with the Skill and 77 of 88 without: the Skill missed constraints
+  and exclusions the user held but was never asked about. The fix (ask once, open, what must not change and
+  what is out of scope; rollout and rollback in grill mode) was made after round 1. Five Skill cases rerun
+  after it (one run each, checked against the sheet by the author, not blind) captured 7 of the 8 items
+  round 1 had missed; the remaining one, a report item number, was missed in both conditions. In the
+  admin-page case the first round held a question whose recommendation waited for the why (4 of 4 runs
+  there, 0 elsewhere). After the first message was told to state such risks as facts and never to defer a
+  recommendation, 5 of 5 admin-page runs asked only the why and the success criteria first. Grill mode was
+  not rerun after that change (`STATIC`).
+- Trigger check (same setup, one run each): with the new global line, 10 under-specified change requests
+  started no edit and 8 named `intake`; 10 clear changes and questions proceeded or were answered with no
+  mention of it. With the previous global rules, 3 of the 10 under-specified requests started editing. The
+  model never tried to call the Skill itself.
+- A new session given only a brief restated its completion criteria and listed open points (one run).
+- Pi (`openai/gpt-6.2-sol`): `/skill:intake` worked in two cases, including the "implement here" pressure case,
+  and the Skill was not picked for "요구사항 정리해 줘" without its name (one run each). Codex was `BLOCKED` by a
+  usage limit; OpenCode, Antigravity and ZCode are `NOT_RUN`. The simulated user and the single run per case
+  limit what the pilot shows; real-task use is the owner's acceptance step.
+- Selected globally (`global.json`) from 2026-12-10.
+
 ## architecture (2026-12-10)
 
 `architecture` is a local Skill written for this catalog (`origin: local:authored`, `updatable: false`, MIT).
