@@ -45,7 +45,12 @@ the current request, then project instructions, then the global baseline, then S
   library for per-project or explicit use. The same day `architecture` replaced
   `engineering-quality`: code review had moved to `lean-code`, completion verification moved to
   the baseline's "Verification and reporting", and `architecture` reviews module and repository
-  boundaries. `engineering-quality` stays in the library. Left out:
+  boundaries. `engineering-quality` stays in the library. Also on 2026-12-10 `intake` joined: a
+  user-invoked Skill that turns a request into a confirmed brief before work starts. Because a host
+  blocks or hides a user-invoked Skill from the model, the baseline line for it only tells the user to
+  start it when a change request lacks the why or the completion criteria, and to ask directly when
+  the user cannot or does not want to. Antigravity does not read the personal Skill folder yet, so
+  there the direct questions are the only path. Left out:
   `systematic-debugging` (Claude Code already has it from the superpowers plugin),
   `verification-before-completion` (`NO_CLEAR_GAIN`, and it conflicts with `engineering-quality`),
   `test-driven-development` (conflicts with projects that do not commit tests) and `ponytail`

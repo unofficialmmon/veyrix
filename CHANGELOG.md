@@ -1,5 +1,19 @@
 # Changelog
 
+## Unreleased — intake Skill and the standard for own Skills (2026-12-10)
+
+- New local Skill `intake` (`local:adapted`, MIT), user-invoked: interview or grill before work, a final
+  confirmation, one Korean brief in `~/.agents/briefs/<project>/`, and no implementation in that session.
+  `agents/openai.yaml` sets `allow_implicit_invocation: false` next to `disable-model-invocation: true`.
+- Global instructions: a change request that leaves the why or the completion criteria unclear is not
+  started; the agent says what is missing and asks the user to start `intake` or answers directly. Delegated
+  and non-interactive runs report the gap as a blocker. `global.json` adds `intake`.
+- New `docs/SKILL_STANDARD.md`: how own Skills are written, invoked, sourced and evaluated.
+- New `docs/research/2026-12-10-addy-benchmark.md`: why Addy Osmani's pack is the main benchmark and is not
+  installed, and which source leads in each area.
+- Evidence: blind pilot on 11 synthetic cases (with the Skill 11/11 confirmed before writing, 0 unapproved
+  items, pressure 4/4; without it 0/11, 17, 1/4), a 30-run trigger check, a handoff run and two Pi cases.
+
 ## Unreleased — architecture replaces engineering-quality in the global set (2026-12-10)
 
 - New local Skill `architecture` (`local:authored`, MIT): a read-only, Korean-reporting review of module and

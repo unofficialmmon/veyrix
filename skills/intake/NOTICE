@@ -1,0 +1,27 @@
+intake
+======
+
+intake is a locally adapted Skill of the Veyrix catalog (2026-12-10). The owner chose its rules from the
+sources below in a decision round (G0, G2), and the text was written new in English for this catalog,
+with short phrases adapted from the sources. Its own text is under the MIT license in LICENSE. The
+material it adapts stays under the licenses listed here.
+
+Sources
+-------
+
+| Source | Repository @ commit | Path | License | Used for |
+|---|---|---|---|---|
+| interview-me | addyosmani/agent-skills @ 57d90c8b288b6d87787e6451f24af6e095ef4488 | skills/interview-me | MIT, Copyright (c) 2025 Addy Osmani | First message with a one-sentence reading and a confidence number; the question for convention answers ("If you didn't have to justify this to anyone, what would you actually want?", translated); restate fields including out of scope; answers that do not count as a yes; stopping after confirmation; the "predict the next three reactions" stop test and the floor when confidence does not rise; no use in non-interactive runs |
+| spec-driven-development | addyosmani/agent-skills @ 57d90c8b288b6d87787e6451f24af6e095ef4488 | skills/spec-driven-development | MIT, Copyright (c) 2025 Addy Osmani | Turning vague targets into measurable success criteria; deferred out-of-scope items; a new document for a follow-up change instead of editing the confirmed one (the source applies this to a shipped spec) |
+| context-engineering | addyosmani/agent-skills @ 57d90c8b288b6d87787e6451f24af6e095ef4488 | skills/context-engineering | MIT, Copyright (c) 2025 Addy Osmani | What a new session reads first; approval counts only when the durable artifact records it |
+| grilling | mattpocock/skills @ 9169c92c5e536f285f006f878095963b4afc675e | skills/productivity/grilling | MIT, Copyright (c) 2026 Matt Pocock | Decision tree, frontier rounds, numbered questions with a recommended answer worded for a "yes", facts are the agent's job and decisions are the user's |
+| handoff | mattpocock/skills @ 1fffdf0c54d934d4cde43044cdf7477ec5284dfd | skills/productivity/handoff | MIT, Copyright (c) 2026 Matt Pocock | Time-stamped header with a warning to recheck state; pointing to other artifacts instead of copying them; a suggested-Skills section; leaving out secrets; saving outside the workspace |
+| to-spec | mattpocock/skills @ 1fffdf0c54d934d4cde43044cdf7477ec5284dfd | skills/engineering/to-spec | MIT, Copyright (c) 2026 Matt Pocock | No code snippets in the brief |
+| brainstorming | obra/superpowers @ 22f0b463e7a5e579904dd6211a520321035526f7 | skills/brainstorming | MIT, Copyright (c) 2025 Jesse Vincent | Look before you ask; open questions without example answers until the why is known ("Their own words carry intent that your options can't", adapted) |
+
+Owner decisions that override the sources: the Skill is user-invoked only; questions come in frontier
+rounds with a recommended answer except for the why and the success criteria; "권장대로" counts as an
+explicit yes; the session never implements, even when the user asks; the brief lives in the home folder
+(`~/.agents/briefs/`), is written in Korean, and may name boundary paths; grill mode also ends with a
+brief. Addy's one-question-per-message rule, Pocock's issue-tracker publishing, and committed in-repo
+spec files were left out. garrytan/gstack was reviewed as a benchmark and is not a source of this Skill.

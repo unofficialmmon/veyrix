@@ -134,5 +134,11 @@ v1의 묶음 add-on은 v2 키트로 옮기지 않았습니다. 표의 `design-ta
 레이어 지적은 나눕니다: 모듈·레이어 사이 의존 방향은 `architecture`, 파일 단위 기본값(응답 DTO와 mapper 등)은
 `lean-code`가 봅니다. `codebase-design`, `improve-codebase-architecture`는 설계 단계 Skill이라 묻는 것이 다릅니다.
 
+`intake` Skill(2026-12-10)은 구현 전에 요청을 사용자가 확인한 브리프로 바꾸는 로컬 각색 Skill입니다. 사용자가 이름으로 부를 때만
+씁니다. 계획이 없으면 인터뷰, 계획이 있으면 그릴로 묻고, 브리프를 `~/.agents/briefs/`에 쓰고 멈춥니다. `grilling`(계획
+압박 질문)과 `brainstorming`(구현 전 설계 대화)은 같은 시점의 원본이라 `intake`와 한 프로젝트에 함께 고르지 않습니다. `ui-craft-brief`와
+`ui-craft-clarify`는 UI 디자인 브리프와 디자인 질문을 맡아 묻는 것이 다릅니다. `ui-craft-brief`의 원래 이름이 `brief`라서
+이 Skill의 ID는 `intake`입니다.
+
 MyBatis 3개, Redis 2개, MariaDB 2개는 층이 달라서 함께 씁니다.
 `vitest`, `react-testing`, `playwright-cli`는 단위·컴포넌트·브라우저로 경계가 나뉩니다.
