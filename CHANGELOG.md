@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased — global Skill set drops source-driven-development (2026-12-10)
+
+- `global.json` drops `source-driven-development`. It should trigger exactly when an agent feels sure enough
+  to write from memory, so it rarely fires on its own, and the global baseline's version-check rule plus the
+  docs MCP instructions already load in every session. It stays in the library. First decision of the global
+  Skill rebuild, benchmarked against external practice.
+
 ## Unreleased — repository AGENTS.md (2026-12-10)
 
 - `AGENTS.md` keeps only the Korean-reply rule from its "Clear communication" section. The global baseline

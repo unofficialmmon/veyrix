@@ -37,8 +37,12 @@ the current request, then project instructions, then the global baseline, then S
 - Use the same overlay on every PC.
 - A global Skill must help in every project whatever the stack, must not share a role with another
   selected Skill ([SKILL_OVERLAP.md](../SKILL_OVERLAP.md), `catalog/conflicts.json`), and needs
-  evidence or broad existing use. The set chosen on 2026-12-01 is `engineering-quality`,
-  `regression-proof`, `security-review` and `source-driven-development`. Left out:
+  evidence or broad existing use. The set chosen on 2026-12-01 was `engineering-quality`,
+  `regression-proof`, `security-review` and `source-driven-development`; `lean-code` and `veyrix-fit`
+  joined later. On 2026-12-10 `source-driven-development` left the global set: it should fire when an
+  agent feels sure enough to write from memory, so it rarely triggers, and the baseline's
+  version-check rule and the docs MCP instructions already load every session. It stays in the
+  library for per-project or explicit use. Left out:
   `systematic-debugging` (Claude Code already has it from the superpowers plugin),
   `verification-before-completion` (`NO_CLEAR_GAIN`, and it conflicts with `engineering-quality`),
   `test-driven-development` (conflicts with projects that do not commit tests) and `ponytail`
