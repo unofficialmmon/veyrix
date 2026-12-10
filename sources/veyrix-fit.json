@@ -9,7 +9,8 @@
   "licenseFile": "LICENSE",
   "files": {
     "LICENSE": "d378d94c0cf947be88331bdb3e8b73f270ac093582f1013887454b7e45a2e4d0",
-    "SKILL.md": "9c6f6360a0137ace327dd70c47c4d87346ee288f552408ce22b8f5f401b46356"
+    "SKILL.md": "9c6f6360a0137ace327dd70c47c4d87346ee288f552408ce22b8f5f401b46356",
+    "agents/openai.yaml": "4d6520be5b4d0e3bd01047f2cd27a5921a5cd462c838142774c5294bf709c65c"
   },
   "capabilities": [],
   "allowed": [],

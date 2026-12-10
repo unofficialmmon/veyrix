@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased — veyrix-fit stays user-invoked in Codex (2026-12-10)
+
+- `veyrix-fit` gains `agents/openai.yaml` with `policy.allow_implicit_invocation: false`, as
+  `docs/SKILL_STANDARD.md` asks of user-invoked Skills; Codex ignores `disable-model-invocation`.
+- `docs/CATALOG.md`: the veyrix-fit limit no longer says other agents may ignore the key. It lists which hosts
+  honor which control; only ZCode relies on the description alone.
+
 ## Unreleased — intake Skill and the standard for own Skills (2026-12-10)
 
 - New local Skill `intake` (`local:adapted`, MIT), user-invoked: interview or grill before work, a final

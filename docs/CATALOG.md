@@ -374,9 +374,12 @@ Limits:
 
 - Read-only by instruction only. It runs `veyrix2 status`, `global`, `library list`, `usage` and
   `scorecard`; nothing enforces that it skips the write commands it lists as forbidden.
-- `disable-model-invocation: true` is Claude Code frontmatter: Claude Code loads the Skill only when the
-  user calls it. Other agents may ignore the key and pick the Skill from its description. Deployment is not
-  runtime approval.
+- User-invoked: `disable-model-invocation: true` in `SKILL.md` keeps the Skill out of automatic selection in
+  Claude Code, Pi and OpenCode V2 (probably Antigravity), and `policy.allow_implicit_invocation: false` in
+  `agents/openai.yaml` (added 2026-12-10) does the same in Codex. ZCode has no such control; only the
+  description ("Use only when the user asks") discourages automatic use there. These come from host
+  documentation (see the intake section); for this Skill they are `STATIC`. Deployment is not runtime
+  approval.
 - Recommendations depend on Skill descriptions and the overlap guide; behavior is `NOT_RUN`.
 
 ## Removed Skills (2026-11-28)
