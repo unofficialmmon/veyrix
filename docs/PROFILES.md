@@ -29,7 +29,11 @@ On 2026-12-08 `ponytail` replaced the locally authored `plain-code` pilot in
 `java-spring-maven`, and `plain-code` left the catalog. The pilot evaluation was
 never run; the user decided after repeated over-engineering in a real project.
 The global baseline's Simplicity rules take precedence over ponytail's line about
-keeping the codebase's existing structure.
+keeping the codebase's existing structure. On 2026-12-10 `ponytail` left the
+`spring-maven` kit: its write-time rules that the global baseline lacked moved there,
+and its "comment only the why" and "no type conversion" lines conflicted with the
+owner's comment and response-DTO defaults. It stays in the catalog as a source of
+`lean-code`.
 
 ## Profile composition review (2026-11-28)
 
@@ -162,8 +166,8 @@ Choose one of the two simplifiers for a given edit: Addy's process cites the
 Anthropic agent as its inspiration. Audit and review answer different questions;
 neither is an instruction to implement its findings.
 
-`ponytail` is in the `java-spring-maven` base profile and can be selected
-elsewhere. It is a session mode that also shortens replies; the two simplifiers
+`ponytail` was in the `java-spring-maven` base profile (and the `spring-maven` kit
+until 2026-12-10) and can still be selected individually. It is a session mode that also shortens replies; the two simplifiers
 clean up code that already works.
 
 Select `improve-codebase-architecture` only after reviewing its limitations. The upstream workflow calls for delegation,

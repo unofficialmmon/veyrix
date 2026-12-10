@@ -1,5 +1,18 @@
 # Changelog
 
+## Unreleased — ponytail rules move to the global instructions (2026-12-10)
+
+- Global instructions gain the write-time rules `ponytail` had and the baseline lacked: find every place a
+  change must reach and update it in the same change; fix a bug's root cause once in shared code; reuse
+  existing helpers and dependencies; keep data-loss error handling and accessibility; leave one small test
+  for new non-trivial logic; mark a deliberate shortcut as `shortcut: <limit>, <when to upgrade>`.
+- Global instructions also state the owner's comment default for projects without a convention (Korean doc
+  comments on public methods, keep descriptive comments) and point code review, audit and simplification
+  requests to `lean-code`.
+- The `spring-maven` kit drops `ponytail`. Its "comment only the why" and "no type conversion" lines
+  conflicted with `java-style` and the owner's defaults. `ponytail`, `ponytail-review` and `ponytail-audit`
+  stay in the catalog as sources of `lean-code`.
+
 ## Unreleased — design Skill cleanup (2026-12-10)
 
 - Owner decision: one full UI pack, `ui-craft`, serves web surfaces; native apps use platform Skills.
