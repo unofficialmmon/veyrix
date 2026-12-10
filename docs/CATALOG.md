@@ -238,7 +238,8 @@ paragraph), and ArchUnit/Quartz candidates that were project-specific, wrong in 
 adapted `comment-analyzer` text stays Apache-2.0, so the record's `license` is `MIT AND Apache-2.0`.
 The owner built it in steps: a written brief, rule candidates with exact sources, then an adopt, edit or
 drop decision per rule. It reviews a change, audits a repository, simplifies on explicit request without
-changing behavior, and checks comments. Reports are in Korean. Its base is `ponytail`, `ponytail-review`
+changing behavior, and checks comments. Its body and references are in English (rewritten from Korean on
+2026-12-10); reports are in Korean. Its base is `ponytail`, `ponytail-review`
 and `ponytail-audit`; it adds parts of `code-simplification`, `awesome-code-cleanup`, `comment-strategist`,
 `writing-code-comments` (change-history comments only), `comment-analyzer` and the change-review reference
 of `engineering-quality`. `skills/lean-code/NOTICE` lists each source with its commit, path, license and
@@ -256,6 +257,11 @@ Limits:
   or false findings, and the owner agreed with all 16 findings on two real diffs of a personal project.
   Audit, comment and apply modes, a simplification that should change code, invocation of the deployed
   Skill, and other hosts are `NOT_RUN`.
+- English rewrite (2026-12-10): the same 34 cases passed again with Korean reports and no regression. It added
+  three rules: report only problems the change creates, makes reachable or makes worse; leave out what a
+  configured linter, type checker or CI job already reports; and in an audit, list an export the repository
+  exposes to other consumers under "확인하지 못한 것" instead of calling it `dead-code`. The pilot ran before
+  the review's wording fixes to those rules; the final wording is `STATIC`, and the audit rule is `NOT_RUN`.
 - Selected globally (`global.json`) from 2026-12-10; no project or kit selects it yet. The source records
   carry no structured list of adaptation sources; `NOTICE` is the record.
 - The change-review reference of `engineering-quality` was removed on 2026-12-10 when its rules moved here.

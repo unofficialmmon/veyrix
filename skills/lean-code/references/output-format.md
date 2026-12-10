@@ -1,27 +1,30 @@
-# 출력 형식
+# Output format
 
-모든 라벨과 본문은 한국어다. 코드 식별자, 경로, 증거 표시(`ACTUAL_PASS` 등)는 그대로 쓴다.
+Write every label and sentence of the report in Korean. Keep identifiers, paths, code and status labels such as `ACTUAL_PASS` unchanged.
+The quoted Korean strings and the code blocks in this file give the exact report wording. The examples show the
+form; do not copy their content. English words in parentheses after a Korean label only explain it; do not write
+them in the report.
 
-## 리뷰
+## Review
 
-라벨 순서는 SKILL.md의 골격과 같다.
+The label order is the same as in the skeleton in SKILL.md.
 
-| 라벨 | 쓰는 법 |
+| Label | How to write it |
 |---|---|
-| 이 변경이 하는 일 | 2~3문장 |
-| 가정한 부하 | 부하를 판정했을 때만. README나 배포 설정에서 찾은 값, 없으면 가정한 값 |
-| 꼭 고칠 것 / 고치면 좋은 것 / 있으면 좋은 것 | 번호는 묶음을 넘어 이어서 매긴다. 빈 묶음은 생략한다 |
-| 지적 | 제목과 위치(`파일:L시작-끝`, 확인한 범위), 그리고 네 칸을 각각 1~2문장으로 |
-| 참고 | 관례를 따른 차이만. 번호 지적 뒤, 결론 앞. 차이마다 한 줄. 고치라고 하지 않는다. 다른 메모는 "살펴본 곳"이나 "확인하지 못한 것"에 |
-| 결론 | "바로 내도 됨" 또는 "N번과 M번을 먼저 고칠 것" |
-| 줄일 수 있는 줄 | 군더더기 지적이 있을 때만. 예: `-24줄` |
-| 범위 판정 | `PASS`, `PARTIAL`, `FAIL`, `UNVERIFIED` 중 하나 |
-| 검증 | 주장마다 `ACTUAL_PASS`, `ACTUAL_FAIL`, `STATIC`, `NOT_RUN`, `BLOCKED` |
-| 살펴본 곳 | 지적 없이 실제로 확인한 중요한 영역 |
-| 확인하지 못한 것 | 중요한데 확인하지 못한 것이 있을 때 한 줄 |
-| 넘길 곳 | 필요할 때만 `security-review`, `regression-proof`, `engineering-quality` |
+| "이 변경이 하는 일" | What the change does, in 2–3 sentences |
+| "가정한 부하" | The assumed load. Only when you judged load. The value found in the README or deployment settings; if there is none, the value you assumed |
+| "꼭 고칠 것" / "고치면 좋은 것" / "있으면 좋은 것" | Must fix / should fix / nice to have. Number findings continuously across groups. Leave out empty groups |
+| Finding | A title and a location (`파일:L시작-끝`, meaning file and line range; give the range you checked), then the four fields ("무엇인가", "문제", "고칠 방법", "안 고치면"), each in 1–2 sentences |
+| "참고" | Only differences that follow a convention. After the numbered findings, before the conclusion. One line per difference. Do not ask for a fix. Put other notes under "살펴본 곳" or "확인하지 못한 것" |
+| "결론" | The conclusion: "바로 내도 됨" (ready to ship) or "N번과 M번을 먼저 고칠 것" (fix N and M first) |
+| "줄일 수 있는 줄" | Lines that can be removed. Only when there are bloat findings. Example: `-24줄` |
+| "범위 판정" | The scope verdict: one of `PASS`, `PARTIAL`, `FAIL`, `UNVERIFIED` |
+| "검증" | Verification: for each claim, `ACTUAL_PASS`, `ACTUAL_FAIL`, `STATIC`, `NOT_RUN` or `BLOCKED` |
+| "살펴본 곳" | Important areas you actually checked and found no problems in |
+| "확인하지 못한 것" | One line, when something important was not checked |
+| "넘길 곳" | Handoffs, only when needed: `security-review`, `regression-proof`, `engineering-quality` |
 
-### 지적 예시
+### Finding example
 
 ```text
 2. **자정 직후 주문이 전날로 정산됨** (`billing/CloseDayJob.java:L40-52`)
@@ -32,14 +35,14 @@
    - 안 고치면: 늦은 주문의 날짜가 틀리고, 정산 담당자가 손으로 고친다.
 ```
 
-### 참고 예시
+### "참고" example
 
 ```text
 참고:
 - 이 저장소는 서비스마다 인터페이스 + Impl을 쓴다. 새 `CouponService`도 그 관례를 따랐다.
 ```
 
-### 지적이 없을 때
+### When there are no findings
 
 ```text
 이 변경이 하는 일: …
@@ -50,19 +53,19 @@
 검증: …
 ```
 
-## 감사
+## Audit
 
-리뷰 형식과 같고, 다른 점은 다음뿐이다.
+Same as the review format, except for the following.
 
-- 첫 줄은 "이 저장소가 하는 일:"과 가정한 부하다.
-- 지적은 20개까지다. 뺀 작은 지적은 "작은 지적 N개는 뺐다"로 적는다.
-- 결론은 "건강함" 또는 "먼저 고칠 것: N번, M번"이다.
-- "줄일 수 있는 것: -N줄, 의존성 -M개".
-- 범위 판정은 쓰지 않는다. 검증에는 증거 표시를 쓴다.
-- "확인하지 못한 것"에는 읽지 않았거나 실행하지 못한 부분을 쓴다.
-- 지적이 없으면 "건강함. 고칠 것 없음."
+- The first line is "이 저장소가 하는 일:" (what this repository does) and the assumed load.
+- Report at most 20 findings. Write the small findings left out as "작은 지적 N개는 뺐다".
+- The conclusion is "건강함" (healthy) or "먼저 고칠 것: N번, M번" (fix first: N, M).
+- "줄일 수 있는 것: -N줄, 의존성 -M개" (removable lines and dependencies).
+- Do not write a scope verdict. Use evidence labels in "검증".
+- Under "확인하지 못한 것", write the parts you did not read or could not run.
+- With no findings: "건강함. 고칠 것 없음."
 
-## 단순화, 주석 수정, 지적 적용
+## Simplify, comment fixes, applying findings
 
 ```text
 바꾼 것:
@@ -74,4 +77,4 @@
 검증: 기존 테스트 수정 없이 통과 ACTUAL_PASS, lint NOT_RUN …
 ```
 
-주석 점검만 요청받았으면 "바꾼 것" 대신 지적 목록을 리뷰 형식으로 쓴다.
+If only a comment check was requested, write a list of findings in the review format instead of "바꾼 것".

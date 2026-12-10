@@ -1,37 +1,37 @@
-# 사용자 기본값
+# The owner's defaults
 
-프로젝트 지침과 주변 코드에 관례가 없을 때만 쓴다. 관례가 있으면 관례가 이긴다.
-관례를 따른 차이는 지적하지 않고 "참고"에 한 줄만 적는다.
+Use these only when the project instructions and the surrounding code have no convention. If there is a convention, the convention wins.
+Do not report a difference that follows a convention. Write only one line for it under "참고".
 
-## 기본값 표
+## Defaults table
 
-| # | 상황 | 기본값 | 리뷰에서 |
+| # | Situation | Default | In review |
 |---|---|---|---|
-| 1 | 구현체가 하나뿐인 서비스 | 클래스 하나. 인터페이스 + `Impl`을 만들지 않는다 | 구현이 하나인 인터페이스·추상화를 지적한다 |
-| 2 | 같은 3줄이 두 곳 | helper로 뺀다. 함께 바뀌어야 하는 거의 같은 코드도 든다. 테스트 코드는 뺀다 | 중복을 지적한다. 테스트 코드는 뺀다 |
-| 3 | 합계 같은 Java 계산 | `stream` 체인(`filter`, `map`, `reduce`)을 쓴다 | `for` 루프를 `stream`으로 바꾸라고 지적하지 않는다. 형태 바꾸기는 취향이다 |
-| 4 | 업무 의미가 있는 숫자(재시도 한도, 수수료율, 최대 개수, 대기 일수) | 한 번만 써도 이름 있는 상수로 둔다 | 이름 없는 업무 숫자를 지적한다. `0`, `1`, 인덱스, 빈 값, 퍼센트를 비율로 바꾸는 `/ 100` 같은 뻔한 값은 지적하지 않는다 |
-| 5 | 조회를 넘기기만 하는 서비스 | Controller → Service → Repository를 유지한다 | 전달만 하는 Service는 지적하지 않는다. Controller가 Repository를 바로 부르면 지적한다 |
-| 6 | API 응답 | 응답 DTO와 별도 mapper 클래스 | Entity를 그대로 응답하면 지적한다. DTO의 정적 팩터리(`from()`)는 mapper로 인정하지 않는다 |
-| 7 | React에서 한 곳에서만 쓰는 데이터 로직 | 컴포넌트 안에 둔다 | 호출처가 하나뿐인 커스텀 훅을 지적한다 |
-| 8 | 예외 처리 | 전역 handler에서 한 번 처리한다 | 복구 없이 로그만 남기는 메서드별 `try/catch`를 지적한다. 실제 복구(대체 발송, 재시도, 보상)를 하는 catch는 지적하지 않는다 |
-| 9 | 코드가 하는 일을 설명하는 주석 | 남긴다 | 지우라고 하지 않는다 |
-| 10 | 공개 메서드 주석 | 모든 공개 메서드에 그 언어의 표준 문서 주석: Java는 Javadoc, JS/TS는 JSDoc, Kotlin은 KDoc, Swift·Dart는 `///`, Python은 docstring. Python의 공개 메서드는 `_`로 시작하지 않는 것이다 | 새로 생기거나 바뀐 공개 메서드의 누락을 지적한다. getter/setter, record accessor, `@Override`(`override`) 구현 메서드, 테스트 메서드는 뺀다 |
-| 11 | 주석 언어 | 한국어 | 영어 식별자와 기술 용어는 한국어 주석 안에서 그대로 쓴다 |
+| 1 | A service with only one implementation | One class. Do not create an interface + `Impl` | Report an interface or abstraction with only one implementation |
+| 2 | The same 3 lines in two places | Extract a helper. This includes near-identical code that must change together. Test code is excluded | Report the duplication. Test code is excluded |
+| 3 | Java calculations such as a sum | Use a `stream` chain (`filter`, `map`, `reduce`) | Do not ask to change a `for` loop into a `stream`. Changing form is taste |
+| 4 | Numbers with business meaning (retry limit, fee rate, maximum count, waiting days) | A named constant, even if used only once | Report unnamed business numbers. Do not report obvious values such as `0`, `1`, indexes, empty values, or a `/ 100` that turns a percentage into a ratio |
+| 5 | A service that only passes a lookup through | Keep Controller → Service → Repository | Do not report a Service that only forwards. Report a Controller that calls a Repository directly |
+| 6 | API responses | A response DTO and a separate mapper class | Report an Entity returned directly as the response. A static factory on the DTO (`from()`) does not count as a mapper |
+| 7 | Data logic used in only one place in React | Keep it inside the component | Report a custom hook that has only one caller |
+| 8 | Exception handling | Handle once in a global handler | Report a per-method `try/catch` that only logs without recovering. Do not report a catch that really recovers (fallback sending, retry, compensation) |
+| 9 | Comments that say what the code does | Keep them | Do not ask to delete them |
+| 10 | Public method comments | The language's standard doc comment on every public method: Javadoc for Java, JSDoc for JS/TS, KDoc for Kotlin, `///` for Swift and Dart, a docstring for Python. In Python, a public method is one whose name does not start with `_` | Report missing ones on new or changed public methods. Exclude getters/setters, record accessors, methods that implement `@Override` (`override`) and test methods |
+| 11 | Comment language | Korean | Inside Korean comments, keep English identifiers and technical terms as they are |
 
-## 기본값 위반의 묶음
+## Which group a default violation goes in
 
-- 기본값 위반은 "고치면 좋은 것"에 넣는다.
-- 실제 위험이 있으면 "꼭 고칠 것"에 넣는다. 예: Entity 응답이 민감한 필드를 노출하거나, 지연 로딩
-  직렬화 때문에 요청이 실패한다.
-- 지적의 사례는 "기본값 번호, 위치, 고치면 달라지는 것"이다. 예: "기본값 4: `payout(...)`의 `0.035`는
-  수수료율이다. 상수로 두면 요율이 바뀔 때 한 곳만 고친다."
+- Put a default violation in "고치면 좋은 것".
+- If it has real risk, put it in "꼭 고칠 것". Examples: an Entity response exposes sensitive fields, or lazy-loading
+  serialization makes a request fail.
+- The case for such a finding is "the default number, the location, and what changes if fixed". Example: "기본값 4: `payout(...)`의 `0.035`는
+  수수료율이다. 상수로 두면 요율이 바뀔 때 한 곳만 고친다." (Default 4: `0.035` in `payout(...)` is a fee rate. As a constant, a rate change touches one place.)
 
-## 지적하지 않는 정당한 형태
+## Legitimate forms not to report
 
-- 도메인 전문가가 실제로 쓰는 용어로 지은 이름.
-- 외부 프로토콜이나 닫힌 enum 위의 `switch`.
-- 데이터만 가진 DTO, 영속 모델, API payload 타입.
-- 구체 구현을 묶는 composition root.
-- 진행 중인 마이그레이션의 임시 중복.
-- 실제 어댑터가 둘 이상인 테스트 seam. 어댑터가 하나뿐이면 가상의 seam이다(기본값 1).
+- Names that use the terms domain experts actually use.
+- A `switch` over an external protocol or a closed enum.
+- Data-only DTOs, persistence models and API payload types.
+- A composition root that wires concrete implementations together.
+- Temporary duplication during an ongoing migration.
+- A test seam with two or more real adapters. With only one adapter, it is a hypothetical seam (default 1).

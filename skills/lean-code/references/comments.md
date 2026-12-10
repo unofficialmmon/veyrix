@@ -1,65 +1,66 @@
-# 주석
+# Comments
 
-이 파일의 일부는 anthropics/claude-plugins-official의 `comment-analyzer.md`(Apache-2.0)를 2026-12-10에
-번역하고 줄이고 바꾼 것이다. 출처와 라이선스는 `NOTICE`와 `LICENSE.apache-2.0.txt`에 있다.
+Portions of this file are adapted from `comment-analyzer.md` in anthropics/claude-plugins-official (Apache-2.0).
+They were shortened and changed on 2026-12-10 (first translated to Korean, then rewritten in English the same
+day). The sources and license are in `NOTICE` and `LICENSE.apache-2.0.txt`.
 
-주석 점검은 보고만 한다. "주석 고쳐 줘", "주석 정리해 줘"처럼 고치라고 요청받았을 때만 고친다.
-리뷰에서는 diff가 추가하거나 바꾼 주석, 그리고 바뀐 코드와 직접 닿은 주석을 본다.
+A comment check only reports. Fix comments only when asked to fix them, as in "주석 고쳐 줘" or "주석 정리해 줘".
+In a review, look at comments that the diff added or changed, and comments that directly touch changed code.
 
-## 지적하는 것
+## What to report
 
-- **코드와 어긋난 주석.** 가장 가치 있는 지적이다. 주석의 주장을 코드와 대조한다:
-  - 시그니처, 파라미터, 반환
-  - 서술한 동작
-  - 참조한 타입·함수·변수가 있는지
-  - 언급한 경계값을 실제로 처리하는지
-  - 복잡도 주장
-  - 바뀐 숫자와 상수, 지워진 함수
-  - 엉뚱한 곳에 붙은 문서 주석
-  - 사라진 파일·이슈 참조, 맞지 않는 예시
-  틀린 설명 주석은 지우라고 하지 않고 고쳐 쓰라고 한다. 확인하지 않은 내용으로 고쳐 쓰지 않는다.
-- **변경 이력과 대화 맥락 주석.** 예: "이전엔 X를 썼음", "PR #1234 요청으로 수정", "논의한 대로",
-  "AI: 생성", "요청하신 대로". 안에 사실이 있으면 그 사실만 이유 주석으로 남긴다.
-- **주석 처리된 코드.** 버전 관리가 보관한다. 비활성 대안을 남긴 이유가 적혀 있으면 그 이유만 한 줄로 남긴다.
-- **공개 메서드의 문서 주석 누락.** 관례가 없을 때만. 새로 생기거나 바뀐 공개 메서드를 본다. 언어별 형식은
-  [기본값 10](defaults.md)에 있다. getter/setter, record accessor, `@Override`(`override`) 구현 메서드,
-  테스트 메서드, 생성 코드는 뺀다.
-- **같은 사실의 중복.** 파일 머리와 정의에 같은 말이 있으면 정의 쪽 하나만 남긴다.
+- **Comments that disagree with the code.** These are the most valuable findings. Check the comment's claims against the code:
+  - signatures, parameters, return values
+  - described behavior
+  - whether the referenced types, functions and variables exist
+  - whether the stated edge values are actually handled
+  - complexity claims
+  - changed numbers and constants, deleted functions
+  - doc comments attached to the wrong place
+  - references to removed files or issues, examples that no longer fit
+  Ask to rewrite a wrong explanatory comment, not to delete it. Do not rewrite it with content you have not verified.
+- **Change-history and chat-context comments.** Examples: "used X before", "changed per PR #1234", "as discussed",
+  "AI: generated", "as you requested". If one contains a fact, keep only that fact, as a comment that gives a reason.
+- **Commented-out code.** Version control keeps it. If a reason for keeping an inactive alternative is written, keep only that reason, in one line.
+- **Missing doc comments on public methods.** Only when there is no convention. Look at new or changed public methods. The format
+  per language is in [default 10](defaults.md). Exclude getters/setters, record accessors, methods that implement `@Override` (`override`),
+  test methods and generated code.
+- **The same fact stated twice.** If the file header and a definition say the same thing, keep only the one at the definition.
 
-## 지적하지 않는 것
+## What not to report
 
-- 코드가 하는 일을 설명하는 주석(기본값 9). 뻔해 보여도 지우라고 하지 않는다.
-- TODO/FIXME. 낡아 보이면 근거를 붙여 표시만 한다: 참조가 아무것도 가리키지 않음, 티켓이 닫힘,
-  기다리던 조건이 코드에서 사라짐.
-- 기능을 가진 주석 지시어: SPDX·라이선스 헤더, shebang, `/// <reference>`, source-map 표시.
-- 억제 지시어(`eslint-disable`, `@ts-expect-error`, `noqa` 등)는 그 도구가 정말 쓰이지 않는다고 증명할 때만 지적한다.
-- 런타임에 보이는 docstring(CLI help, 생성 API 문서, schema description)은 소비자를 확인하기 전에는 바꾸지 않는다.
-- 영어 주석의 문체(대시, 따옴표, 철자 변형). 취향이다.
+- Comments that say what the code does (default 9). Do not ask to delete them, even if they look obvious.
+- TODO/FIXME. If one looks stale, only flag it, with evidence: the reference points to nothing, the ticket is closed,
+  or the condition it waited for is gone from the code.
+- Comment directives that do something: SPDX and license headers, shebangs, `/// <reference>`, source-map markers.
+- Suppression directives (`eslint-disable`, `@ts-expect-error`, `noqa` and so on). Report one only when you prove that the tool is really not used.
+- Docstrings visible at runtime (CLI help, generated API docs, schema descriptions). Do not change them before you check their consumers.
+- The style of English comments (dashes, quotes, spelling variants). That is taste.
 
-## 정의 주석에 쓸 내용
+## What a definition comment contains
 
-- 함수: 1~2문장 요약, 의미 있는 파라미터마다 `@param`, 의미 있는 반환이 있을 때 반환의 의미(타입이 아니라).
-  해당하면 부작용, 전제 조건, 실패와 null의 의미, 순서 보장, fallback.
-- 클래스: 역할, 생명주기, 소유 경계, 협력 대상.
-- 타입과 필드: 이름과 타입만으로 의미가 분명하지 않은 필드마다 단위, 형식, 생략했을 때의 기본 동작,
-  외부 결합. 직렬화, API payload, 영속 타입은 중첩 필드까지.
-- 정책, 임계값, feature gate, 업무 분류를 담은 상수와 설정 객체.
-- Java 태그(`@return`, `@throws`)와 DTO·Controller·Service별 내용은 `java-style`을 따른다.
+- Functions: a one- or two-sentence summary, `@param` for each meaningful parameter, and the meaning (not the type) of a meaningful return value.
+  Where relevant: side effects, preconditions, what failure and null mean, ordering guarantees, fallbacks.
+- Classes: role, lifecycle, ownership boundary, collaborators.
+- Types and fields: for each field whose meaning is not clear from its name and type, its unit, format, default behavior when omitted,
+  and external coupling. For serialized, API payload and persistent types, include nested fields.
+- Constants and configuration objects that hold policies, thresholds, feature gates or business categories.
+- For Java tags (`@return`, `@throws`) and what to write for DTOs, Controllers and Services, follow `java-style`.
 
-## 단계 안내와 국소 메모
+## Step guides and local notes
 
-- 여러 단계로 된 복잡한 로직(정규화, 검증, 분기 정책, fallback, 재시도, 순서에 민감한 변환, 상태 전이)에는
-  관례가 없으면 `1.`, `1.1`, `2.`처럼 번호를 단 단계 안내 주석을 단다. 각 주석은 설명하는 블록 바로 앞에
-  둔다. 단순 함수와 CRUD에는 달지 않는다.
-- 국소 메모는 실수의 원인이 되는 지점에 단다: 놀라운 조건, 불변식, 정규식, 우회책, 동시성 제약,
-  연동 특이점. 이유, 다른 곳에 미치는 결과의 경고, 저장소에서 다시 알아낼 수 없는 맥락의 링크가 여기에 든다.
+- For complex multi-step logic (normalization, validation, branching policy, fallbacks, retries, order-sensitive transformations, state transitions),
+  add numbered step guide comments such as `1.`, `1.1`, `2.` when there is no convention. Put each comment right before
+  the block it describes. Do not add them to simple functions or CRUD.
+- Add local notes where mistakes happen: surprising conditions, invariants, regular expressions, workarounds, concurrency constraints,
+  integration quirks. These notes hold the reason, a warning about effects elsewhere, and links to context that cannot be recovered from the repository.
 
-## 쓰는 법
+## How to write
 
-- 언어, 형식, 밀도는 현재 파일, 다음으로 같은 영역의 주변 파일을 따른다. 한 파일에 언어가 섞여 있으면
-  그 파일의 지배적 방식을 따른다. 관례가 없으면 한국어로 쓰고, 그 언어의 표준 문서 주석(기본값 10)을 쓴다.
-- 코드와 맥락이 뒷받침하지 않는 업무 의미를 지어내지 않는다.
-- 구현 세부보다 의도와 계약을 써서 작은 리팩터링에도 맞게 한다. 타입 정보를 되풀이하지 않는다.
-- 제약, 기본값, 실패 방식이 다른 세부를 넓은 주석 하나로 덮지 않는다.
-- 나쁜 주석 아래에 새 주석을 쌓지 않고 기존 주석을 먼저 고친다.
-- 가장 경험이 적은 미래 유지보수자를 독자로 둔다.
+- Follow the current file for the comments' language, format and density, then nearby files in the same area. If a file mixes languages,
+  follow its dominant style. If there is no convention, write in Korean and use the programming language's standard doc comment (default 10).
+- Do not invent business meaning that the code and context do not support.
+- Write intent and contract rather than implementation details, so the comment stays true after small refactorings. Do not repeat type information.
+- Do not cover details that differ in constraints, defaults or failure modes with one broad comment.
+- Fix the existing comment first instead of stacking a new comment under a bad one.
+- Write for the least experienced future maintainer.

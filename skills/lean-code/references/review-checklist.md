@@ -1,64 +1,64 @@
-# 리뷰 점검 목록
+# Review checklist
 
-순서는 정확성 → 보안 → 부하 → 테스트 → 속도 → 군더더기다. 모든 줄은 읽고 테스트하고 고쳐야 하므로
-군더더기도 본다. 항목마다 구체적 사례가 있어야 지적이 된다.
+The order is correctness → security → load → tests → speed → bloat. Every line has to be read, tested and maintained,
+so check bloat too. An item becomes a finding only with a concrete case.
 
-## 정확성
+## Correctness
 
-- 잘못된 결과, 크래시, 놓친 경계값(빈 값, 0, 마지막 항목, 반올림, 시간대).
-- 변경으로 깨진 호출자.
-- 공유 함수는 그대로 두고 호출자 하나만 고친 수정.
-- 엉뚱한 계층이나 증상만 고친 수정, 무효 상태를 가리는 처리.
-- 감사에서는 반환값과 맞지 않는 호출자, 두 곳에서 다르게 적용된 같은 규칙도 찾는다.
+- Wrong results, crashes, missed edge values (empty values, zero, the last item, rounding, time zones).
+- Callers that the change broke.
+- A fix that changes only one caller and leaves the shared function as it is.
+- A fix in the wrong layer or one that treats only the symptom; handling that hides an invalid state.
+- In an audit, also look for callers that do not match a return value, and for the same rule applied differently in two places.
 
-## 보안 (기본 점검)
+## Security (basic checks)
 
-- 인젝션, 약한 난수, 코드나 로그 속 비밀값, 사용자 입력 검증 누락.
-- 데이터 손실: 오류를 삼킴, 잘못된 쓰기 순서, 트랜잭션 누락.
-- 깨진 API, DB, 인증 계약.
-- 오류를 삼킨 것처럼 보이면 전역 handler까지 가는 경로를 확인한 뒤 판단한다.
-- 신뢰 경계가 바뀌었으면 결론의 "넘길 곳"에 `security-review`를 적는다.
+- Injection, weak randomness, secrets in code or logs, missing validation of user input.
+- Data loss: swallowed errors, wrong write order, missing transactions.
+- Broken API, DB or authentication contracts.
+- If an error looks swallowed, check the path to the global handler before you judge.
+- If a trust boundary changed, write `security-review` under "넘길 곳" in the conclusion.
 
-## 부하
+## Load
 
-- 예상 부하를 README나 배포 설정에서 찾아 그 기준으로 판정한다. 없으면 가정을 밝힌다.
-- check-then-write 경쟁, 모든 프로세스가 같은 일을 반복함, 계속 커지는 메모리나 리스트.
-- 항목마다 쿼리(N+1), 큰 입력의 O(n²), 공유되어야 할 프로세스별 상태.
+- Find the expected load in the README or deployment settings and judge against it. If there is none, state the assumption.
+- Check-then-write races, every process repeating the same work, memory or lists that keep growing.
+- A query per item (N+1), O(n²) on large inputs, per-process state that should be shared.
 
-## 테스트
+## Tests
 
-- 위험한 새 로직(분기, 파서, 돈, 보안, 데이터 쓰기, 버그 수정)에 깨지면 실패하는 테스트가 없다.
-- 테스트가 주장하는 동작을 실제로 실행하지 않는다.
-- 커버리지가 아니라 좋은 테스트 하나를 요구한다.
-- 버그 수정의 재발 방지 증명은 `regression-proof`로 넘긴다.
+- Risky new logic (branches, parsers, money, security, data writes, bug fixes) has no test that fails when it breaks.
+- A test does not actually run the behavior it claims.
+- Ask for one good test, not for coverage.
+- Hand off proof that a fixed bug cannot recur to `regression-proof`.
 
-## 속도
+## Speed
 
-- 큰 느려짐은 문제로 다룬다.
-- 작은 개선(hot loop 안의 반복 작업)은 "있으면 좋은 것"으로 제안한다.
+- Treat a large slowdown as a problem.
+- Suggest small gains (repeated work inside a hot loop) as "있으면 좋은 것".
 
-## 군더더기
+## Bloat
 
-- 지우기: 죽은 코드, 쓰이지 않는 옵션·플래그·설정, 추측성 기능.
-- 재사용: 저장소에 이미 있는 helper, 같은 일을 하는 helper 두 개. 경로를 밝힌다.
-- 표준·플랫폼: 표준 라이브러리나 플랫폼이 이미 하는 일. 몇 줄을 위해 들인 새 의존성.
-- yagni: 구현이 하나뿐인 인터페이스·추상화, 제품이 하나인 factory, 아무도 설정하지 않는 config.
-  프로젝트 구조가 정한 계층과 응답 DTO + mapper는 전달만 해도 여기에 들지 않는다.
-- 합치기: 함께 바뀌어야 하는 같은 코드나 거의 같은 코드(기본값 2). 테스트 코드는 뺀다.
-- 나누기: 서로 무관한 일을 여러 개 하는 함수·클래스만 일 단위로 나누게 한다. 줄 수를 기준으로
-  나누거나 함수를 짧게 만들려고 helper를 빼는 제안은 하지 않는다.
-- 이름 있는 상수: 관례가 없으면 이름 없는 업무 숫자를 지적한다(기본값 4).
+- Delete: dead code, unused options, flags and settings, speculative features.
+- Reuse: a helper that already exists in the repository, two helpers that do the same job. Name the paths.
+- Standard and platform: work that the standard library or the platform already does. A new dependency added for a few lines.
+- yagni: an interface or abstraction with only one implementation, a factory with one product, config that nobody sets.
+  Layers that the project's structure defines and response DTO + mapper do not belong here, even when they only forward.
+- Merge: identical or near-identical code that must change together (default 2). Test code is excluded.
+- Split: ask to split only a function or class that does several unrelated jobs, one job per unit. Do not suggest
+  splitting by line count, or extracting helpers only to make functions shorter.
+- Named constants: when there is no convention, report unnamed business numbers (default 4).
 
-## 주석
+## Comments
 
-- diff가 더하거나 바꾼 주석과, diff 밖이라도 바뀐 코드와 직접 닿은 주석을 [주석](comments.md) 기준으로
-  대조한다. 코드와 어긋난 주석, 변경 이력·대화 맥락 주석, 주석 처리된 코드, 관례가 없을 때 새로 생기거나
-  바뀐 public 메서드의 문서 주석 누락을 본다.
+- Check comments that the diff added or changed, and comments outside the diff that directly touch changed code, against [comments](comments.md).
+  Look for comments that disagree with the code, change-history and chat-context comments, commented-out code and, when there is no convention,
+  missing doc comments on new or changed public methods.
 
-## 지름길과 수정 방향
+## Shortcuts and fix direction
 
-- `shortcut: <한계>, <바꿀 시점>` 주석(예전 `ponytail:` 주석도 같다)이 붙은 지름길은 지적하지 않는다. 예상 부하가 이미 그 한계를
-  넘으면 지적한다.
-- 수정 방향은 가장 작은 것을 제안한다. 코드를 지우는 수정을 먼저 고른다.
-- 문제에 필요 없는 계층, 프레임워크, 설정은 제안하지 않는다. 관례가 없을 때 기본값 표가 정한 구조
-  (기본값 5의 Service, 6의 응답 DTO와 mapper 클래스, 8의 전역 handler)를 제안하는 것은 예외다.
+- Do not report a shortcut that carries a `shortcut: <limit>, <when to change>` comment (older `ponytail:` comments count too). Report it
+  if the expected load already exceeds that limit.
+- Suggest the smallest fix direction. Prefer fixes that delete code.
+- Do not suggest layers, frameworks or configuration that the problem does not need. The exception: when there is no convention, you may
+  suggest the structure that the defaults table sets (the Service of default 5, the response DTO and mapper class of default 6, the global handler of default 8).

@@ -1,81 +1,103 @@
 ---
 name: lean-code
-description: Review a code change, audit a repository, simplify code without changing behavior, or check code comments against the owner's rules for simple code. The project's existing structure and conventions come first; the owner's defaults apply only where a project has none. Use for code review requests ("리뷰해 줘", "이 PR 봐 줘", "is this over-engineered"), repository audits ("지울 것 찾아 줘"), explicit simplification ("단순화해 줘", "코드 정리해 줘") and comment checks ("주석 점검", "주석 고쳐 줘"). Reports in Korean. Review, audit and comment checks change nothing.
+description: Reviews a code change, audits a repository, simplifies code without changing behavior, or checks code comments against the owner's rules for simple code. The project's existing structure and conventions come first; the owner's defaults apply only where a project has none. Use for code review requests ("리뷰해 줘", "검토해 줘", "이 PR 봐 줘", "is this over-engineered"), repository audits ("지울 것 찾아 줘"), explicit simplification ("단순화해 줘", "코드 정리해 줘") and comment checks ("주석 점검", "주석 고쳐 줘"). Writes reports in Korean. Review, audit and comment checks change nothing.
 ---
 
 # lean-code
 
-코드를 사용자의 "단순함" 기준으로 리뷰하고, 요청하면 동작을 바꾸지 않고 단순화하고, 주석을 점검한다.
-보고는 한국어로 쓴다. 짧은 문장과 일상어를 쓰고, 기술 용어는 처음 나올 때 풀어 쓴다.
-독자가 이 코드를 처음 본다고 가정한다. 사용자가 요청한 보고서이므로 줄이지 않는다.
+Review code against the owner's standard of "simple". On request, simplify it without changing behavior. Check comments.
+Write reports in Korean. Use short sentences and everyday words. Explain each technical term the first time it appears.
+Assume the reader sees this code for the first time. The user asked for the report, so do not shorten it.
 
-## 모드
+## Modes
 
-| 모드 | 언제 | 코드를 고치나 | 세부 |
+| Mode | When | Changes code? | Details |
 |---|---|---|---|
-| 리뷰 | 변경, 커밋, 브랜치, PR을 리뷰해 달라고 할 때 | 아니오 | [점검 목록](references/review-checklist.md), [주석](references/comments.md), [출력](references/output-format.md) |
-| 감사 | 저장소나 폴더 전체를 점검하거나 지울 것을 찾아 달라고 할 때 | 아니오 | [감사](references/audit.md) |
-| 단순화 | "단순화해 줘", "코드 정리해 줘"처럼 명시적으로 요청할 때만 | 예. 동작은 그대로 | [단순화](references/simplify.md) |
-| 주석 | 주석을 점검해 달라고 할 때 | 보고만. "주석 고쳐 줘", "주석 정리해 줘"는 수정 요청으로 보고 고친다 | [주석](references/comments.md) |
-| 적용 | 리뷰 뒤 "2번과 5번 고쳐" | 고른 지적만 | 아래 "지적 적용" |
+| Review | When asked to review a change, commit, branch or PR | No | [checklist](references/review-checklist.md), [comments](references/comments.md), [output](references/output-format.md) |
+| Audit | When asked to check a whole repository or folder, or to find what to delete | No | [audit](references/audit.md) |
+| Simplify | Only on an explicit request such as "단순화해 줘" or "코드 정리해 줘" | Yes. Behavior stays the same | [simplify](references/simplify.md) |
+| Comments | When asked to check comments | Report only. Treat "주석 고쳐 줘" and "주석 정리해 줘" as fix requests and fix the comments | [comments](references/comments.md) |
+| Apply | After a review, "2번과 5번 고쳐" | Only the picked findings | "Apply findings" below |
 
-모드가 분명하지 않으면 리뷰로 본다.
+If the mode is unclear, treat the request as a review.
 
-## 판정 기준의 순서
+## Order of standards
 
-1. 프로젝트 지침(`AGENTS.md` 등)에 적힌 구조와 관례.
-2. 지침에 없으면 주변 코드 다수의 구조와 관례.
-3. 관례가 없을 때만 [사용자 기본값](references/defaults.md).
+1. The structure and conventions written in the project instructions (`AGENTS.md` and similar).
+2. If the instructions say nothing, the structure and conventions of most of the surrounding code.
+3. Only when there is no convention, the [owner's defaults](references/defaults.md).
 
-- 기존 관례를 따르다 생긴 복잡함은 지적하지 않는다. 결론 앞 "참고"에 차이마다 한 줄만 적는다.
-  "참고"에는 이런 관례 차이만 적는다. 다른 메모는 "살펴본 곳"이나 "확인하지 못한 것"에 적는다.
-- 프로젝트 구조가 정한 계층(예: Controller → Service → Repository)과 응답 DTO는
-  호출 전달이나 필드 복사만 해도 지적하지 않는다.
-- Java 세부 스타일(이름, Optional, Lombok, JavaDoc 태그)은 `java-style`을 따르고 여기서 되풀이하지 않는다.
-- 생성 코드, vendored 코드, lockfile, 이미 적용된 DB 마이그레이션은 지적, 단순화, 주석 수정에서 뺀다.
+- Do not report complexity that comes from following an existing convention. Write one line per difference under
+  "참고" (notes), before the conclusion. Put only these convention differences under "참고". Put other notes under
+  "살펴본 곳" (areas checked) or "확인하지 못한 것" (not checked).
+- Do not report layers that the project's structure defines (for example Controller → Service → Repository) or
+  response DTOs, even when they only forward a call or copy fields.
+- For Java style details (names, Optional, Lombok, JavaDoc tags), follow `java-style`. Do not repeat them here.
+- Exclude generated code, vendored code, lockfiles and already applied DB migrations from findings,
+  simplification and comment fixes.
 
-## 공통 규칙
+## Common rules
 
-- 리뷰, 감사, 주석 점검은 보고만 한다. 의존성 설치, 부작용 있는 스크립트 실행, 테스트 수정,
-  수정 적용을 하지 않는다. 확인에 필요한 실행은 부작용이 없는 것만 한다.
-- 어떤 지적이나 단순화도 다음을 없애지 않는다: 신뢰 경계의 검증, 데이터 손실을 막는 오류 처리,
-  보안, 접근성, 사용자가 요청한 것. 옮기거나 합친 코드도 오류 처리와 검증을 유지한다.
-- 신뢰 경계(인증, 권한, 외부 입력, 비밀값, 파일·업로드, 외부 API, webhook)가 바뀌었으면
-  `security-review`로 넘긴다. 버그 수정의 재발 방지 증명은 `regression-proof`로 넘긴다. 여러 모듈,
-  공개 계약, 구조 경계가 바뀐 변경의 영향 분석은 `engineering-quality`로 넘긴다. 그 Skill이 없거나 허용되지 않으면 그렇다고 적는다. 하지 않은 전문 리뷰를 했다고 말하지 않는다.
-- 커밋, push, PR 생성은 하지 않는다.
+- Review, audit and comment checks only report. In these modes, do not install dependencies, run scripts with side
+  effects, change tests or apply fixes. Commands you run to verify a point must have no side effects.
+- No finding or simplification removes any of these: validation at a trust boundary, error handling that prevents
+  data loss, security, accessibility, anything the user asked for. Moved or merged code keeps its error handling
+  and validation.
+- If a trust boundary changed (authentication, authorization, external input, secrets, files and uploads,
+  external APIs, webhooks), hand off to `security-review`. Hand off proof that a fixed bug cannot recur to
+  `regression-proof`. Hand off impact analysis of a change to several modules, a public contract or a structural
+  boundary to `engineering-quality`. If that Skill is missing or not allowed, say so. Do not claim a specialist
+  review you did not do.
+- Do not commit, push or create a PR.
 
-## 리뷰 절차
+## Review procedure
 
-1. 대상을 정한다. 사용자가 지정한 변경, 커밋, 브랜치, PR, 파일을 본다. 지정이 없으면 커밋하지 않은
-   변경을, 그것도 없으면 마지막 커밋을 본다. 관련 untracked 파일도 넣는다. 사용자의 이전 작업과
-   섞여 있으면 근거가 있을 때만 구분하고, 불확실하면 그렇게 적는다.
-2. 요청된 결과와 수락 조건을 확인한다. 빠진 동작과 요청에 없는 범위를 찾는다. 원래 요청을 알 수
-   없으면 범위 판정은 `UNVERIFIED`이다. 구현을 보고 요청을 추측하지 않는다.
-3. diff를 읽고 연결된 코드도 읽는다: 바뀐 함수의 호출자와 호출 대상, 테스트, 가까운 프로젝트 지침과
-   계약. 데이터가 들어오는 곳, 저장되는 곳, 나가는 곳을 따라간다. 시그니처, 반환, 동작이 바뀌면 호출자를 모두 찾는다. 범위 밖 소비자가 영향을 받으면 고치지
-   않고 보고한다. 예상 부하는 README나 배포 설정에서 찾고, 없으면 가정한 부하를 밝힌다.
-4. 정확성 → 보안 → 부하 → 테스트 → 속도 → 군더더기 순서로 본다.
-   범주별 항목과 지적하지 않는 형태는 [점검 목록](references/review-checklist.md)에 있다. diff가 더하거나
-   바꾼 주석, 그리고 바뀐 코드와 직접 닿은 주석은 [주석](references/comments.md) 기준으로 대조한다.
-5. 보고 전에 거른다.
-   - 지적마다 구체적 사례가 있어야 한다: "이 입력이나 상황이면 이런 결과가 난다". 사용자 기본값
-     위반은 "기본값 번호, 위치, 고치면 달라지는 것"이 사례다. 사례가 없으면 지적이 아니다.
-   - 해당 줄을 다시 읽고 확인한다: 호출자가 있는지, 값이 실제로 빌 수 있는지, 코드가 정말 안
-     쓰이는지. "안 쓰인다"는 테스트, fixture, 설정, 문자열·동적 참조까지 찾은 뒤에만 말한다.
-   - 취향, "고려해 보세요", 막연한 걱정은 쓰지 않는다. 기본값 표에 없는 형태 바꾸기(예: `for` ↔
-     `stream`)는 지적하지 않는다. 유지보수성은 구체적 변경 비용이나 결함 위험이 있을 때만 다룬다.
-   - `shortcut:` 주석(예전 `ponytail:` 주석도 같다)으로 한계를 밝힌 지름길은 결정이다. 예상 부하가 이미
-     그 한계를 넘을 때만 지적한다.
-   - 가장 작은 수정 방향을 제안하고, 지우는 수정을 먼저 고른다. 문제에 필요 없는 계층, 프레임워크,
-     설정은 제안하지 않는다. 관례가 없을 때 기본값 표가 정한 구조(기본값 5의 Service, 6의 응답 DTO와
-     mapper, 8의 전역 handler)를 제안하는 것은 예외다.
-6. 검증은 마지막 관련 변경 뒤에 실행한 것만 인정한다. formatter, 컴파일, fixture, 무관한 테스트의
-   성공은 요청 동작의 증거가 아니다. 실패하는 테스트를 약하게 고쳐 지적을 없애지 않는다. 리팩터링이라면서
-   테스트를 바꿨으면 동작이 바뀐 신호로 본다.
-7. 아래 골격으로 보고한다. 라벨과 예시는 [출력](references/output-format.md)에 있다.
+1. Set the target. Look at the change, commit, branch, PR or files the user named. If none is named, look at
+   uncommitted changes; if there are none, look at the last commit. Include related untracked files. If the change
+   is mixed with the user's earlier work, separate them only with evidence. If you are unsure, say so.
+2. Confirm the requested outcome and the acceptance criteria. Look for missing behavior and for scope the request
+   did not ask for. If the original request is unknown, the scope verdict is `UNVERIFIED`. Do not infer the request
+   from the implementation.
+3. Read the diff and the code it connects to: callers and callees of changed functions, tests, the nearest project
+   instructions and contracts. Follow where data comes in, where it is stored and where it goes out. If a
+   signature, return value or behavior changed, find every caller. If a consumer outside the scope is affected,
+   report it; do not fix it. Look for the expected load in the README or deployment settings. If there is none,
+   state the load you assumed.
+4. Check in this order: correctness → security → load → tests → speed → bloat.
+   The items per category and the forms not to report are in the [checklist](references/review-checklist.md).
+   Check comments that the diff added or changed, and comments that directly touch changed code, against
+   [comments](references/comments.md).
+5. Filter before reporting.
+   - Each finding needs a concrete case: "with this input or situation, this result happens". For a violation of
+     the owner's defaults, the case is "the default number, the location, and what changes if fixed". No case,
+     no finding.
+   - Reread the lines and confirm: whether a caller exists, whether the value can really be empty, whether the
+     code is really unused. Say "unused" only after you searched tests, fixtures, configuration, and string and
+     dynamic references.
+   - Do not write taste, "고려해 보세요" ("consider ...") or vague worries. Do not report a change of form that the
+     defaults table does not list (for example `for` ↔ `stream`). Raise maintainability only when there is a
+     concrete cost of change or risk of defects.
+   - A shortcut whose limit is stated in a `shortcut:` comment (older `ponytail:` comments count too) is a
+     decision. Report it only when the expected load already exceeds that limit.
+   - Report a problem only when this change creates it, makes it reachable or makes it worse. Leave out problems
+     that existed before the change. If the user should know about one, mention it in one line under "살펴본 곳".
+     Comments that directly touch changed code are still checked (step 4). Audits still cover the whole target.
+   - Do not report a problem that a linter, formatter, type checker or CI job configured in this repository
+     already reports on this code. If you cannot confirm that such a check runs on this code, report the problem.
+     This applies to audits too.
+   - Suggest the smallest fix. Prefer fixes that delete code. Do not suggest layers, frameworks or configuration
+     that the problem does not need. The exception: when there is no convention, you may suggest the structure that
+     the defaults table sets (the Service of default 5, the response DTO and mapper of default 6, the global
+     handler of default 8).
+6. Count as verification only what ran after the last relevant change. A passing formatter, compile, fixture or
+   unrelated test is not evidence of the requested behavior. Do not weaken a failing test to make a finding go
+   away. If a change called a refactoring also changed tests, treat that as a sign that behavior changed.
+7. Report with the skeleton below. The labels and examples are in [output](references/output-format.md).
 
-## 리뷰 출력 골격
+## Review output skeleton
+
+Write every label and sentence of the report in Korean. Keep identifiers, paths, code and status labels such as
+`ACTUAL_PASS` unchanged.
 
 ```text
 이 변경이 하는 일: (2~3문장)
@@ -101,33 +123,39 @@ description: Review a code change, audit a repository, simplify code without cha
 넘길 곳: (필요할 때만 security-review, regression-proof, engineering-quality)
 ```
 
-- 꼭 고칠 것: 버그, 보안, 데이터 손실, 예상 부하에서의 고장, 실제 위험이 있는 기본값 위반,
-  보안이나 데이터 동작을 잘못 안내하는 주석.
-- 고치면 좋은 것: 테스트 없는 위험 코드, 실제 느림, 중복, 여러 일을 섞은 코드, 없어야 할 코드, 기본값 위반,
-  코드와 어긋난 주석, 변경 이력·대화 맥락 주석, 주석 처리된 코드.
-- 있으면 좋은 것: 작은 속도 개선, 더 짧은 형태.
-- 번호는 묶음을 넘어 이어서 매기고, 빈 묶음은 생략한다. 확인된 결함과 확인하지 못한 우려를 구분한다.
-- "지적 없음"은 살펴본 범위에 한정된다. 전체 정확성이나 보안을 보증하지 않는다.
+- 꼭 고칠 것 (must fix): bugs, security, data loss, failure under the expected load, default violations with real
+  risk, comments that misstate security or data behavior.
+- 고치면 좋은 것 (should fix): risky code without tests, real slowness, duplication, code that mixes several jobs,
+  code that should not exist, default violations, comments that disagree with the code, change-history and
+  chat-context comments, commented-out code.
+- 있으면 좋은 것 (nice to have): small speed gains, shorter forms.
+- Number findings continuously across groups. Leave out empty groups. Separate confirmed defects from unconfirmed
+  concerns.
+- "No findings" covers only the areas checked. It does not guarantee overall correctness or security.
 
-## 지적 적용 ("2번과 5번 고쳐")
+## Apply findings ("2번과 5번 고쳐")
 
-- 지적마다 현재 코드에서 다시 확인한 뒤 고친다. 첫 수정 전에 범위 안과 밖을 다시 밝힌다.
-  고르지 않은 지적은 고치지 않고 남은 목록으로 적는다.
-- 동작이 그대로인 정리(군더더기, 주석)는 [단순화](references/simplify.md) 규칙을 따른다.
-- 고른 지적이 기본값 위반이면 기본값이 정한 구조(Service, 응답 DTO와 mapper, 전역 handler)를 더해 고친다.
-  응답 모양, 오류 응답, 로그가 바뀌면 동작 변경으로 보고 아래 버그 수정처럼 한다.
-- 동작이 바뀌는 버그 수정은 일반 구현으로 하고, 깨지면 실패하는 테스트를 붙인다.
-- 끝나면 바꾼 것, 줄 수 변화, 검증 결과를 증거 표시와 함께 보고한다.
+- Recheck each finding against the current code before you fix it. Before the first edit, restate what is in and
+  out of scope. Do not fix findings that were not picked. List them as remaining.
+- Cleanups that keep behavior (bloat, comments) follow the [simplify](references/simplify.md) rules.
+- If a picked finding is a default violation, fix it by adding the structure the default sets (Service, response
+  DTO and mapper, global handler). If the response shape, error responses or logs change, treat it as a behavior
+  change and handle it like a bug fix below.
+- Do a bug fix that changes behavior as normal implementation work. Add a test that fails if the fix breaks.
+- When done, report what changed, the change in line count and the verification results, with evidence labels.
 
-## 감사, 단순화, 주석의 핵심
+## Core of audit, simplify and comments
 
-- 감사: 리뷰와 같은 순서와 형식이다. 저장소 지도를 먼저 그리고 위험한 경로부터 읽는다. 지적은
-  20개까지이고, 뺀 작은 지적은 개수를 적는다. 범위 판정은 쓰지 않고 증거 표시는 쓴다.
-- 단순화: 동작(입력, 출력, 부작용과 순서, 오류, 경계값)이 같다고 확신할 때만 한다. 지우기 전에
-  존재 이유를 확인한다. 한 번에 하나씩 하고 매번 테스트한다. 실패하면 방금 한 자기 변경만 되돌린다.
-  테스트가 없으면 현재 동작을 고정하는 테스트를 먼저 제안하고, 승인받으면 쓴다. 거절하면 코드만 보고
-  동작이 같다고 확인되는 변경만 하고 `STATIC`으로 적는다. 공개 이름,
-  시그니처, 직렬화 필드, 저장 키는 승인 없이 바꾸지 않는다.
-- 주석: 주석의 주장을 코드와 대조한다. 틀린 설명 주석은 지우지 않고 고쳐 쓴다. 코드가 하는 일을
-  설명하는 주석은 지우라고 하지 않는다. 변경 이력·대화 맥락 주석과 주석 처리된 코드는 지적한다.
-  관례가 없으면 공개 메서드마다 그 언어의 한국어 문서 주석(Javadoc, JSDoc, KDoc 등)을 요구한다.
+- Audit: same order and format as review. Map the repository first, then start reading from the risky paths. Report at
+  most 20 findings, and give the count of small findings left out. Do not give a scope verdict; do use evidence
+  labels.
+- Simplify: only when you are sure behavior (inputs, outputs, side effects and their order, errors, edge values)
+  stays the same. Before deleting, confirm why the code exists. Make one change at a time and test each time. If
+  a test fails, revert only your own last change. If there are no tests, first propose tests that pin the current
+  behavior, and write them once approved. If refused, make only changes whose sameness you can confirm from the
+  code alone, and record them as `STATIC`. Do not change public names, signatures, serialized fields or storage
+  keys without approval.
+- Comments: check each comment's claims against the code. Rewrite a wrong explanatory comment; do not delete it.
+  Do not ask to delete comments that say what the code does. Report change-history and chat-context comments and
+  commented-out code. When there is no convention, require a Korean doc comment in the language's format
+  (Javadoc, JSDoc, KDoc and so on) on every public method.
