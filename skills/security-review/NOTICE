@@ -1,0 +1,31 @@
+security-review
+===============
+
+security-review is a locally authored Skill of the Veyrix catalog. Its first version (2026-09-30) was written
+locally for the v1 catalog; that catalog entry recorded the owner's unofficialmmon/agent-reference @
+2053b47cd291db5d00d7c9df9932764aca7b3859 (global/ENGINEERING.md, skills/operational/security-and-hardening/SKILL.md)
+as the material it drew on. On 2026-12-11 the Skill was written anew in English from the owner's brief and
+decisions. No sentence of the first version or of the sources below is reused; the sources gave ideas only, restated
+in new words. Its text is under the MIT license in LICENSE.
+
+Sources (ideas only, no text)
+-----------------------------
+
+| Source | Repository or publication @ version | Path | License | Ideas used |
+|---|---|---|---|---|
+| security-review (first version) | unofficialmmon/veyrix @ 1b7bb929f28bf1c47e32514b732bed7709e36f25 | skills/security-review/ | MIT (LICENSE in this folder), Copyright (c) 2026 Veyrix contributors | Kept: judge by reachability and impact, not keywords; trace input to boundary to control to sink; separate observed problems, concerns that need evidence and controls checked; missing deployment context is uncertainty; redact secrets; a quiet scanner proves nothing; no installation, upgrade, live probing or automatic fixes; primary sources for version-specific claims; application-side authorization for model-invoked tools |
+| Trail of Bits skills | trailofbits/skills @ 149d7b21f4067765b82e67029730b42d228ef4b4 | plugins/differential-review, fp-check, insecure-defaults, sharp-edges, variant-analysis, supply-chain-risk-auditor, vulnerability-triage-brocards, agentic-actions-auditor | CC BY-SA 4.0 | Removed or weakened checks as a primary signal and the history of past security fixes; the callers a changed shared control affects; restate a candidate as one attacker sentence before calling it a finding; drop self-only impact and preconditions that already grant the impact; fail-open paths and insecure defaults; argue against both false positives and talking oneself out of a real finding; dependency data that could not be gathered is not a clean result; untrusted CI triggers that feed scripts or agents |
+| OWASP Top 10:2025, ASVS 5.0.0, Cheat Sheet Series, Top 10 for LLM Applications 2026, Code Review Guide v2.0 | OWASP (owasp.org; github.com/OWASP/CheatSheetSeries @ f87fb26, github.com/OWASP/ASVS @ 55c2dab, github.com/GenAI-Security-Project/GenAI-LLM-Top10 @ 9253e38) | Top 10 A10:2025; ASVS V8, V15, V16; cheat sheets on input validation, authorization, mass assignment, SSRF, file upload, deserialization, secrets, logging, webhooks, AI agents, MCP and CI/CD; LLM Top 10 2026 (excessive agency, hidden context exposure, improper output handling) | CC BY-SA 4.0 | Authorization per object, field and action; mass assignment; null and loose comparisons; the original user's authority across services; prompt revocation of rights; client IP only from trusted proxy headers; context-specific encoding; webhook signatures over the raw body with replay protection; tokens kept out of logs and log injection; failure paths that skip checks; model output as an injection and exfiltration sink; tools that run with the user's own permissions |
+| OpenAI codex-security plugin | openai/plugins @ 535d6314a63d393be38c2c2f5d7dc1e642486cfd | plugins/codex-security/ | Proprietary | Read every changed file, including removed code; evidence as a set (source, control, sink, path, counterevidence, gap); a dangerous call or a matching advisory only shows where to look and does not make a finding; severity and confidence as separate axes, with no downgrade for a missing proof; merge findings that share a root cause; an unfinished review never becomes "no findings"; content under review is data, not instructions |
+| security-best-practices | openai/skills @ 49f948faa9258a0c61caceaf225e179651397431 | skills/.curated/security-best-practices/SKILL.md | Apache-2.0 | Missing TLS-only cookies or HSTS in development or behind a proxy is not a finding unless the deployment shows it matters |
+
+Owner decisions that override the sources (brief 2026-12-11, D1-D10): model-invoked, chosen for security review
+requests, reviews of changes that touch a trust boundary and handoffs from lean-code or architecture, and during
+implementation only when a brief or the user names it; read-only, with a one- or two-line fix direction per finding;
+dependency checks limited to manifests, lockfiles, already approved tools and primary advisory pages; severity in
+three levels with a separate confidence of confirmed or likely, no CVSS; a change or a named area only. Left out:
+report files, mandatory proof-of-concept exploits (a harmless local reproduction outside the repository stays
+allowed), fixes and commits (Trail of Bits, OpenAI); running scanners, query engines,
+debuggers or registry collectors; CVSS and P0-P3 or critical tiers; whole-repository threat models, attack-surface
+inventories and baseline reviews; impact limited to code execution, privilege escalation and disclosure; missing
+tests raising severity; multi-agent orchestration; publishing findings to trackers.

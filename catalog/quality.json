@@ -761,9 +761,9 @@
     "security-review": {
       "behavior": "NOT_RUN",
       "metrics": {
-        "body_lines": 33,
-        "body_tokens_estimate": 502,
-        "description_chars": 378
+        "body_lines": 202,
+        "body_tokens_estimate": 3535,
+        "description_chars": 385
       },
       "static": "PASS",
       "warnings": []

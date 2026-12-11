@@ -2354,23 +2354,17 @@
       }
     },
     "security-review": {
-      "adapted_from": {
-        "commit": "2053b47cd291db5d00d7c9df9932764aca7b3859",
-        "paths": [
-          "global/ENGINEERING.md",
-          "skills/operational/security-and-hardening/SKILL.md"
-        ],
-        "repository": "unofficialmmon/agent-reference"
-      },
       "files_git_blob": {
         "LICENSE": "e1bbc714f4150d16b9990d69ea29d85337873eda",
-        "SKILL.md": "3f042f38d6833770ed5f4cd19771782850c752ad",
-        "agents/openai.yaml": "9f54bc6fe31c5639fb367a75e578a02327c07825",
-        "references/review-checks.md": "f354ef72c408c7099e1bbda89dfce899b8358137"
+        "NOTICE": "ede03be5f431bf51d9d7da6a719051aeb3516bf2",
+        "SKILL.md": "13d88e55cf6cb5ea27a1eea4989e6d2681d07814",
+        "agents/openai.yaml": "49c8b1a0935e87a3c3e4afd88c630ceedae7dac1",
+        "references/boundary-checks.md": "a158fcbb1c5b4384e8fe151a500e89b2f605f6aa",
+        "references/output-format.md": "469b034bfbb486b0bf3e537d3a44e747bba20238"
       },
       "host_runtime": "NOT_RUN",
       "limitations": [
-        "Locally authored scoped security review guidance; not scanner installation, hardening execution, compliance or security certification. Model-output evaluation is NOT_RUN."
+        "Rewritten 2026-12-11 as a locally authored Skill (MIT; first version and the sources it took ideas from in skills/security-review/NOTICE, no text reused). origin.commit stays the first catalog pin of 2026-09-30 because a curated entry needs a commit SHA; the current bytes are tracked by files_git_blob and sources/security-review.json. Read-only review of a change's trust boundaries that reports reachable problems with evidence; not scanner installation, live probing, automatic fixes, a whole-repository threat model, compliance or security certification."
       ],
       "origin": {
         "commit": "1b7bb929f28bf1c47e32514b732bed7709e36f25",

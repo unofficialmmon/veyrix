@@ -1,5 +1,31 @@
 # Changelog
 
+## Unreleased — security-review rewritten (2026-12-11)
+
+- `security-review` is rewritten as an own Skill (`local:authored`, MIT) to `docs/SKILL_STANDARD.md`: English,
+  model-invoked, read-only. It traces each changed trust boundary from input to the sensitive operation and reports
+  only reachable problems with location, condition, path, impact, evidence and a short fix direction, split into
+  confirmed problems, concerns that need one named fact, checked controls and what was not checked. Severity
+  높음/중간/낮음 plus confidence 확인됨/가능성, no CVSS. No installs, upgrades or requests to live, staging or partner
+  services during a review, even when asked; secrets stay out of the report; version-specific claims need a primary
+  source; one line and no report when no trust boundary changed. The "Fixer"/"Oracle" sentences are replaced by
+  capability wording. New `references/boundary-checks.md` (replaces `references/review-checks.md`),
+  `references/output-format.md` (Korean template) and `NOTICE` (sources for ideas only: the first version, Trail of
+  Bits, OWASP, OpenAI `codex-security` and `security-best-practices`; no text reused). Description 378 → 385
+  characters.
+- Catalog: the curated entry stays; `files_git_blob` is regenerated, the limitations are rewritten, `adapted_from`
+  is removed, and `sources/security-review.json` is regenerated with `origin: local:authored`.
+- Docs: `docs/CATALOG.md` section, `docs/SKILL_OVERLAP.md` boundaries with `spring-security`, `lean-code`,
+  `architecture`, `regression-proof` and Claude Code's bundled `/security-review`, and the pilot summary in
+  `docs/research/2026-12-10-gate-pilots.md`.
+- Evidence: blind pilot on 13 synthetic cases, one run per case and condition, on Claude Code (192/194 with the
+  Skill, 173/194 without; finding item 22/22 in both) and Pi (183/194, 150/194; finding item 20/22, 19/22);
+  trigger checks in the default Claude Code environment and Pi chose it for 6 of 6 requests that name security or a
+  boundary and none of 6 other requests. In Claude Code, requests that dictate their own procedure and a plain review
+  request for a change with an unnamed SQL injection often did not choose it; Pi was not tried with them under
+  default discovery. `veyrix2 eval`
+  is `NOT_RUN` (no scenarios).
+
 ## Unreleased — regression-proof rewritten (2026-12-11)
 
 - `regression-proof` is rewritten as an own Skill (`local:adapted`, MIT) to `docs/SKILL_STANDARD.md`: English,
