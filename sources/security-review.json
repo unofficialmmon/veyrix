@@ -5,17 +5,19 @@
   "ref": null,
   "commit": "1b7bb929f28bf1c47e32514b732bed7709e36f25",
   "path": "skills/security-review",
-  "license": null,
-  "licenseFile": null,
+  "license": "MIT",
+  "licenseFile": "LICENSE",
   "files": {
     "LICENSE": "d378d94c0cf947be88331bdb3e8b73f270ac093582f1013887454b7e45a2e4d0",
-    "SKILL.md": "fbafe9934b599b2ade62d48b2969a16d19eec76b0e1e56e42005f5be0c67ccd1",
-    "agents/openai.yaml": "4f948e5ad78945506ce616e8e7e75b77459b6f39906231935db5ef1b89ef267a",
-    "references/review-checks.md": "334d05cc2632e941a072f13f10abc9f2128b09adddc202716a95bf535a37b4b7"
+    "NOTICE": "8f3041f52f170fb95e5499768808dede7d8564b5e413cbda276e26e4deff0f05",
+    "SKILL.md": "c5da249ab68c3ca6e2e708cdd023ff238e0d5953eff7f968cf469713e7ec250c",
+    "agents/openai.yaml": "29c563e1518cab8202b147f3a22a7f09e3a0d95a7b7514bdbd832a3894d89e13",
+    "references/boundary-checks.md": "f9c7bf9f365d8b6885033f85b2c04f9d8e86332a9eb468d5198e7f162a71b071",
+    "references/output-format.md": "9843ab944f61b39ebc45821d371f46b70f18da7d570e43b7b455b12b54530fb9"
   },
   "capabilities": [],
   "allowed": [],
   "added": "v1-catalog",
   "updatable": false,
-  "origin": "v1-catalog:unknown"
+  "origin": "local:authored"
 }

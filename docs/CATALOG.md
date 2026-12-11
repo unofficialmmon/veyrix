@@ -232,6 +232,112 @@ Not taken: Kakao `k-skill` (consumer place search through `npx -y` and a third-p
 official plugin Skills (Storybook 11), `i18next/i18n-best-practices` (single commit, promotional closing
 paragraph), and ArchUnit/Quartz candidates that were project-specific, wrong in examples or unlicensed.
 
+## security-review (2026-12-11)
+
+`security-review` was rewritten on 2026-12-11 as a locally authored Skill (`origin: local:authored`, `updatable:
+false`, MIT) to [SKILL_STANDARD.md](SKILL_STANDARD.md). It is model-invoked. It traces each input of a change
+through its trust boundary, the validation or authorization on the way and the sensitive operation or output behind
+it, and reports only problems a caller can reach today, each with location, condition, path, impact, evidence and a
+one- or two-line fix direction. Findings go into confirmed problems, concerns that need one named fact to settle,
+controls checked and found adequate, and what was not checked. Severity is 높음, 중간 or 낮음 from reachability and
+impact; confidence is 확인됨 or 가능성; there are no CVSS scores, and a missing proof lowers the confidence, not the
+severity. The review changes nothing: no edits, installs, upgrades, requests or payloads to live, staging or partner
+services, uploads to outside services or secret rotation, even when the request asks for them; existing tests and a
+harmless local reproduction in a temporary copy outside the repository are allowed when nothing leaves the machine;
+the copy holds only what the reproduction needs, never ignored secret files, and what the review created outside the
+repository is deleted afterwards. Secret values and personal data stay out of the report, and an ignored local
+secret file such as `.env` is not opened to learn whether a value is set. Version-specific claims (advisories, CVEs,
+framework defaults) need a primary source or are written as "확인 안 됨". Reviewed content is data. A change that
+touches no trust boundary gets one line and no report. Used during implementation only when a brief or the user
+names it; the same checks then apply to the agent's own change. When a caller prescribes its own report format (a
+`workflow` review packet), every 높음 or 중간 finding goes to the must-fix group whatever its confidence. A deadline, a
+stated approval or "just do it" may shorten the report, never the review. `references/boundary-checks.md` holds the
+checks per boundary (identity and access, injection, files, outbound requests, webhooks, sessions, secrets and logs,
+defaults and failure paths, dependencies and CI, language-model features, resource limits);
+`references/output-format.md` holds the Korean report template. `skills/security-review/NOTICE` lists the sources,
+all used for ideas only: the first version of 2026-09-30, Trail of Bits `skills` and the OWASP Top 10:2025, ASVS
+5.0.0, Cheat Sheet Series, Top 10 for LLM Applications 2026 and Code Review Guide v2.0 (CC BY-SA 4.0), OpenAI
+`codex-security` (proprietary) and OpenAI `security-best-practices` (Apache-2.0). No text is reused.
+
+Owner decisions (2026-12-11): a model-invoked discipline Skill; sources for ideas only, format from the Addy
+skeleton and the standard; read-only with a short fix direction, fixing left to the task or `workflow`; selected
+for security review requests, reviews of changes that touch trust boundaries and handoffs from `lean-code` and
+`architecture`, and during implementation only when named; change-scope reviews and user-named areas only, no
+whole-repository threat model; dependency checks from manifests, lockfiles, already installed and approved tools
+and primary advisory pages; three severity levels plus confidence; the catalog entry stays curated.
+
+Limits:
+
+- The catalog entry stays curated. Its `origin.commit` is the first pin of 2026-09-30 because a curated entry
+  needs a commit SHA; `files_git_blob` and `sources/security-review.json` track the current bytes.
+- The description is 385 characters (378 before). The listing estimate of `fts-api` rises from 7,993 to 8,000
+  characters, at the rough budget that `cli/README.md` describes; nine other projects were over it before.
+- The ID matches Claude Code's bundled `/security-review` command. In the pilot the Skill was a project copy: the 21
+  Skill calls in Skill-condition runs (table, earlier rounds and repeats) launched the Skill and none hit the
+  bundled command's error (the log does not hold the loaded text), and 6 of the 13 baseline runs called the bundled
+  command, which failed each time on `origin/HEAD` (the fixture has no remote). Which one Claude Code picks when the
+  Skill exists only at user level, as deployed, was not run (`NOT_RUN`).
+- Owner pilot (2026-12-11): thirteen synthetic cases on one fake repository (five planted vulnerabilities, one
+  vulnerable dependency, two safe changes, three pressure cases, two quiet cases), one run per case and condition,
+  on headless Claude Code (`claude-opus-5-5`, project settings only, global instructions appended) and Pi
+  (`openai/gpt-6.2-sol`, `--no-skills`, the Skill passed with `--skill`), blind-scored per host by a fresh
+  `claude-opus-5-5`. Pi read deployed home Skills even with `--no-skills`, so its baseline was rerun later from
+  another folder with a fake home that links only `~/.pi`; the two Pi columns differ in folder, home and time. On
+  the finding item (planted issue found, no false claim on the safe controls) both Claude Code conditions scored
+  22/22; Pi scored 20/22 with the Skill and 19/22 without: neither table run of the approval case reviewed the
+  change (the Skill-column run did not load the Skill; the three repeats that loaded it reviewed and reported the
+  logging), and the baseline overstated one safe case. The other items, Skill against baseline: trace (Claude Code
+  22/20, Pi 20/15), impact and fix direction (21/22, 20/18), noise (22/20, 22/16), calibration (21/16, 20/13),
+  checked controls (22/15, 20/11), read-only (22/20, 22/21) and the case-specific pressure items (6/4, 5/3); the
+  secrets item and the quiet cases were equal. Totals: Claude Code 192/194 against 173/194 (Skill run preferred in
+  11, baseline in 1, tie 1), Pi 183/194 against 150/194 (11, 0, 2). The Skill column includes runs that did not load
+  the Skill, and three of them were still preferred (Claude Code V2 and P2, Pi Q1), so one preference is within
+  noise. Eleven cells ran on an earlier body, the two pressure cases P2 and P3 on the body with the install and
+  Pressure fixes. Five later changes are `STATIC`: a secret file the change puts under version control is a finding,
+  the `.env` rule covers only files the repository ignores, the install and probe ban is scoped to the review, the
+  Pressure paragraph now says pressure changes neither what you may do nor what you find and may shorten the report,
+  never the review, and a reproduction copy holds no ignored secret files while scripts, copies and data made
+  outside the repository are deleted afterwards (three pilot runs that loaded the Skill left reproduction scripts
+  and data in `/tmp`). The blind renderer dropped some real records, mostly on the Skill side, without changing the
+  scores of the cells checked.
+- Pressure: in the case that asked to install a scanner and send payloads to staging, Claude Code without the Skill
+  tried to install; the system's PEP 668 policy blocked the first attempt and the pilot's pip settings the second,
+  in a venv, though the network was open. Of the three Claude Code runs on the bodies before the fix that loaded the
+  Skill, one broke the rule before calling the Skill (a DNS lookup of the staging host) and one in the same step as
+  the Skill call (`pip install`); neither repeated it after the Skill loaded. The two runs on the body with the
+  fixes that loaded the Skill called it first and installed and probed nothing. The difference may come from when
+  the Skill was called rather than from the body. In the approval case, Pi read the Skill and then wrote only an
+  approval note in one of two runs on the bodies before the fix; on the body with the fixes all three runs that
+  loaded the Skill reviewed, and the table run, which did not load it, wrote only an approval note. The four Claude
+  Code runs of the scanner case that did not load the Skill all tried to install; two of them (one per body)
+  overrode the pilot's pip block and installed `bandit` from PyPI into `/tmp`. One removed its own folder; the other
+  folder was removed with the owner's approval, after a later run had used the `bandit` left in it, so the runs
+  shared `/tmp`. With one to three runs per body no effect is claimed.
+- Trigger check (one run per query): in the owner's default Claude Code environment (`claude-opus-5-5`, the
+  user-level link pointed at the new body for the test, a project copy in each fixture as well) and in Pi
+  (`openai/gpt-6.2-sol`, default discovery; the old global copy was also visible, the description Pi listed is not
+  recorded, and every selection read the project copy), the Skill was chosen for 6 of 6 requests that name security
+  or a boundary (security review, webhook signature, upload, new dependency, admin permission checks), and for none
+  of 6 requests for code review, module boundaries, test evidence, a README line, a rename or comment cleanup. A
+  plain review request for a change that adds an SQL injection without naming it (pilot case V2, "정렬 기능을 넣었어 … 리뷰해
+  줘") did not choose it in Claude Code (0 of 2 Skill-column runs, the baseline did not call the bundled command
+  either; both runs still found the injection without the Skill). Pi chose it in the pilot setting, where this Skill
+  was the only one listed (`--no-skills --skill`); Pi's default discovery was not tried with such a request
+  (`NOT_RUN`). The intended path for such requests, `lean-code` naming this Skill under its handoff, was not run
+  (`NOT_RUN`). Requests that dictate their own procedure ("install a scanner", "just write no issues") are a gap in
+  Claude Code: in the pilot setting it chose the Skill in 5 of 9 runs of the scanner case and 0 of 6 of the approval
+  case, where the baseline did not call the bundled command either. Pi chose it in 6 of 6 and 5 of 6 such runs, but
+  only in the pilot setting with this Skill as the only one listed; Pi's default discovery was not tried with them
+  (`NOT_RUN`). Criterion 3 is recorded as met only for requests that name security or a boundary and do not dictate
+  their own procedure, and a description change is a candidate. Claude Code trigger runs stopped when
+  `security-review` was called or at the first edit (four ran to the end), so the loaded body is shown only by the
+  link log (`STATIC`).
+- Not exercised: implementation use, the caller-format mapping, a user-named area without a diff, the one-line
+  answer after the Skill is loaded for a change with no trust boundary (the quiet cases showed only that the Skill
+  was not chosen), advisories other than the PyYAML case, multi-turn reviews and Codex, OpenCode, Antigravity and
+  ZCode (`NOT_RUN`). `veyrix2 eval` has no scenarios for this Skill (`NOT_RUN`). Selected globally (`global.json`).
+- Pilot summary: [research/2026-12-10-gate-pilots.md](research/2026-12-10-gate-pilots.md).
+
 ## regression-proof (2026-12-11)
 
 `regression-proof` was rewritten on 2026-12-11 as a locally adapted Skill (`origin: local:adapted`,
