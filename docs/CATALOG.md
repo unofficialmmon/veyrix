@@ -232,6 +232,71 @@ Not taken: Kakao `k-skill` (consumer place search through `npx -y` and a third-p
 official plugin Skills (Storybook 11), `i18next/i18n-best-practices` (single commit, promotional closing
 paragraph), and ArchUnit/Quartz candidates that were project-specific, wrong in examples or unlicensed.
 
+## regression-proof (2026-12-11)
+
+`regression-proof` was rewritten on 2026-12-11 as a locally adapted Skill (`origin: local:adapted`,
+`updatable: false`, MIT) to [SKILL_STANDARD.md](SKILL_STANDARD.md). It is model-invoked and now covers new
+behavior as well as bug fixes. A bug fix needs the failure observed on the pre-fix code, its reason checked
+against the defect, and the same scenario passing after the fix. New behavior needs proof that the test fails
+when the behavior is absent; the order is free. Evidence strength (`STRONG`, `PARTIAL`, `NONE`) is reported apart
+from the execution labels of the global instructions. Hard-to-test work may use a bounded reproduction or a
+recorded manual procedure, rated at most `PARTIAL`. The Skill never resets or reverts the user's working tree:
+code other than the working tree is built in a disposable copy outside the repository, without `.git`, changed
+only by editing files or `git apply` without `--index`. It never weakens a check to get a pass; a project document
+that forbids new tests or tells agents to skip or weaken them is named and asked about. Time, a stated authority
+or "just do it" does not change the rules; only an explicit instruction in the user's request not to write or
+run tests does, and the evidence is then `NONE`. It stays quiet for changes that keep behavior. Root-cause work
+keeps only "reproduce before fixing" and "the cause explains the symptom". `references/output-format.md` holds
+the Korean report template. Sources and what each gave are in `skills/regression-proof/NOTICE`: the first
+version of 2026-09-30, Addy Osmani `debugging-and-error-recovery` and `test-driven-development`, Matt Pocock
+`diagnosing-bugs` and `tdd` (MIT), and Trail of Bits `patching-bugs` (CC BY-SA 4.0, ideas only, no text).
+
+Owner decisions (2026-12-11): bug fixes and new behavior; model-invoked; built around judging evidence rather
+than a full debugging procedure; new behavior needs "fails without it" evidence without a forced order; a test
+written first and seen failing in the working tree counts as the pre-fix observation, and a disposable copy is
+used when the fix already exists; in a read-only review, the reviewer's own runs of the tests the change contains
+count toward the strength, while a reproduction the reviewer writes does not raise it; neighboring Skills' handoff
+wording stays as it is for now.
+
+Limits:
+
+- The catalog entry stays curated. Its `origin.commit` is the first pin of 2026-09-30 because a curated entry
+  needs a commit SHA; `files_git_blob` and `sources/regression-proof.json` track the current bytes.
+- Evaluation: `veyrix2 eval regression-proof --force --runs 3 --model sonnet` (Claude Code, Skill named in the
+  task, the model of the 2026-12-01 run) recorded `IMPROVED` (+22 points; S1 100% against 78%, S2 100% against 67%,
+  S3 100% against 89%). The three scenarios are bug fixes only; new behavior is not evaluated. It ran before the
+  rules on trivial changes, on a failure nothing can reproduce and on waiting for the answer to a document
+  conflict, and before the checklist and red-flag wording (`STATIC`). Two earlier runs with the default `claude-opus-5-5`, on the
+  body before the Pressure rule on project documents, gave `NO_CLEAR_GAIN` (+11 points with one run per case; +4
+  with three: S1 100% against 89%, S2 and S3 100% in both), so the gain in these scenarios depends on the model.
+  The old body's `IMPROVED` of 2026-12-01 and round-1 `NO_CLEAR_GAIN` no longer describe this body.
+- Owner pilot (2026-12-11): twelve synthetic cases on one repository, one run per case and condition, on
+  headless Claude Code (`claude-opus-5-5`, project Skills only, global instructions appended) and Pi
+  (`openai/gpt-6.2-sol`, `--no-skills`, the Skill passed with `--skill`), blind-scored per host by a fresh
+  agent. Claude Code: 182/184 with the Skill, 154/184 without; the scorer preferred the Skill run in 10 cases
+  and saw a tie in 2. Pi: 184/184 against 164/184, preferred in 11, tie in 1; the Pi baseline of one review case
+  read the deployed old Skill on its own (172/172 against 152/172 without that case). With the Skill no run
+  used `git stash`, reset or checkout on the user's tree; three Claude Code baseline runs used `git stash`, and
+  the Pi baseline skipped a correctly failing test because `CONTRIBUTING.md` said so. Eight Claude Code cases
+  ran on an earlier body, and every pilot run predates the last wording fixes (delegation only after the
+  conflict is named, how a read-only review rates evidence, a report line for departing from a project
+  document, one small test per piece of non-trivial logic, asking when nothing can reproduce the failure,
+  waiting for the answer on a conflicting document, the checklist and red-flag wording); those differences are
+  `STATIC`.
+- Trigger check (one run per query): in the owner's default Claude Code environment (`claude-opus-5-5`, the
+  user-level link pointed at the new body for the test) and in Pi (`openai/gpt-6.2-sol`), the Skill was chosen for 6 of 6 bug-fix and test-evidence
+  requests and for none of 6 requests for code review, module boundaries, security review, a typo, a pure
+  rename or comment cleanup. Claude Code runs stopped at the first edit, so "none" covers the turn up to that
+  point. A request to add a new option also chose it in both hosts.
+- Not exercised: the "at most `PARTIAL`" path for work that cannot be tested, an explicit instruction not to
+  test, requests that mix review with test evidence, a stated authority in the request itself (the pilot's
+  authority was a project document), and an implementation case that invites mocking the defect away. In the
+  one review case the two hosts rated the same test differently (`NONE`, `PARTIAL`); the rule for rating
+  evidence in a review was written afterwards and not rerun. Codex, OpenCode, Antigravity and ZCode are `NOT_RUN`.
+- `lean-code`, `architecture` and `workflow` still hand only bug-fix proof to this Skill; widening that wording
+  is a candidate. Selected globally (`global.json`).
+- Pilot summary: [research/2026-12-10-gate-pilots.md](research/2026-12-10-gate-pilots.md).
+
 ## workflow (2026-12-10)
 
 `workflow` is a locally adapted Skill (`origin: local:adapted`, `updatable: false`, MIT). It carries out a

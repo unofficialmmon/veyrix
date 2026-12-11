@@ -729,11 +729,11 @@
     },
     "regression-proof": {
       "behavior": "IMPROVED",
-      "behavior_evidence": "evals/results/2026-12-01-plugin-eval-regression-proof-forced.json",
+      "behavior_evidence": "evals/results/2026-12-11-plugin-eval-regression-proof-forced.json",
       "metrics": {
-        "body_lines": 43,
-        "body_tokens_estimate": 637,
-        "description_chars": 355
+        "body_lines": 206,
+        "body_tokens_estimate": 3489,
+        "description_chars": 476
       },
       "static": "PASS",
       "warnings": []

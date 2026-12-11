@@ -1,3 +1,3 @@
 interface:
   display_name: "Regression Proof"
-  short_description: "Scoped evidence and repository-aware quality guidance"
+  short_description: "Test evidence for bug fixes and new behavior: fails without the change, passes with it"

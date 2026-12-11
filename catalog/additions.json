@@ -2280,22 +2280,16 @@
       }
     },
     "regression-proof": {
-      "adapted_from": {
-        "commit": "2053b47cd291db5d00d7c9df9932764aca7b3859",
-        "paths": [
-          "global/ENGINEERING.md",
-          "skills/engineering/verification-before-completion/SKILL.md"
-        ],
-        "repository": "unofficialmmon/agent-reference"
-      },
       "files_git_blob": {
         "LICENSE": "e1bbc714f4150d16b9990d69ea29d85337873eda",
-        "SKILL.md": "a20d7dc16fd9dac4757d9376c1aa1ddb1adf86f4",
-        "agents/openai.yaml": "e138c5465407d3c0ea502fe6d7ee9a764b6b8a64"
+        "NOTICE": "1c05d8907cd5602905e7a0f51f03cc3523f6f91d",
+        "SKILL.md": "c3565a8c2104ce81255993fe1f00cb116cc0b6f3",
+        "agents/openai.yaml": "acbc0d12d51a3b35cd6a6fb94c7c58a824e5eaae",
+        "references/output-format.md": "639b71596c472153be658e96cbfdce304ba4c3f3"
       },
       "host_runtime": "NOT_RUN",
       "limitations": [
-        "Locally authored opt-in regression evidence criteria; no forced TDD or unsafe working-tree reversal. Model-output evaluation is NOT_RUN."
+        "Rewritten 2026-12-11 as a locally adapted Skill (MIT; sources and what each gave in skills/regression-proof/NOTICE). origin.commit stays the first catalog pin of 2026-09-30 because a curated entry needs a commit SHA; the current bytes are tracked by files_git_blob and sources/regression-proof.json. Test evidence criteria for bug fixes and new behavior; no forced TDD, production access, installation or working-tree reversal."
       ],
       "origin": {
         "commit": "1b7bb929f28bf1c47e32514b732bed7709e36f25",

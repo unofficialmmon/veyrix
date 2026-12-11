@@ -5,16 +5,18 @@
   "ref": null,
   "commit": "1b7bb929f28bf1c47e32514b732bed7709e36f25",
   "path": "skills/regression-proof",
-  "license": null,
-  "licenseFile": null,
+  "license": "MIT",
+  "licenseFile": "LICENSE",
   "files": {
     "LICENSE": "d378d94c0cf947be88331bdb3e8b73f270ac093582f1013887454b7e45a2e4d0",
-    "SKILL.md": "54f8717fad3bea98e473accc2dbe2f12e6696c29406f97a10aab7dd32ee5fe4d",
-    "agents/openai.yaml": "b834847facd496c060c60dcb4c56fc593d1f1fff1e435ba306968162df5101ee"
+    "NOTICE": "513369fd8f242785edd8e23c97fb7c5dab38a3f2cbe82e72861b0e9fde8f01f4",
+    "SKILL.md": "6cef5b0d786fb24fb83ee628a390d48a1c7fd6abff31a1f23f9bacadcb9448da",
+    "agents/openai.yaml": "07caa0656da08186f9f24d1a6e98dfa3d0fbc6299bd4d6504ac5558906967e28",
+    "references/output-format.md": "f83b1e5d95cc51932d903de0330783d3100bc46c58bf8c4f6bfc14c23952b02c"
   },
   "capabilities": [],
   "allowed": [],
   "added": "v1-catalog",
   "updatable": false,
-  "origin": "v1-catalog:unknown"
+  "origin": "local:adapted"
 }

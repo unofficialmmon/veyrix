@@ -51,7 +51,7 @@ the rubric (pass/fail per item) and the metrics to record.
 | Skill | Scenarios | Runs | Result |
 | --- | --- | --- | --- |
 | `verification-before-completion` | [3](skills/verification-before-completion/scenarios.md) | 12 + 6 + 6 + 18 | `NO_CLEAR_GAIN` ([round 1](results/2026-11-29-round1.md)); Claude Code: never invoked unprompted, no gain when named ([round 2](results/2026-12-01-round2.md)) |
-| `regression-proof` | [3](skills/regression-proof/scenarios.md) | 12 + 6 + 6 + 18 | `IMPROVED` when named in Claude Code (+22, 3 runs/case); never invoked unprompted; round 1 on Codex/Pi `NO_CLEAR_GAIN` ([round 1](results/2026-11-29-round1.md), [round 2](results/2026-12-01-round2.md)) |
+| `regression-proof` | [3](skills/regression-proof/scenarios.md) | 12 + 6 + 6 + 18; rewritten body 6 + 18 + 18 (Opus 1 and 3 runs/case, Sonnet 3 runs/case) | Body rewritten 2026-12-11: `IMPROVED` when named in Claude Code with `--model sonnet` (+22, 3 runs/case, [result](results/2026-12-11-plugin-eval-regression-proof-forced.json)); with the default `claude-opus-5-5` `NO_CLEAR_GAIN` (+11 with 1 run/case, +4 with 3 runs/case, on the body before the Pressure rule on project documents; raw results not kept here). Earlier body: `IMPROVED` when named (+22, 3 runs/case); never invoked unprompted; round 1 on Codex/Pi `NO_CLEAR_GAIN` ([round 1](results/2026-11-29-round1.md), [round 2](results/2026-12-01-round2.md)) |
 
 Round 1 needs 2 Skills × 3 scenarios × 2 conditions × 2 host/model pairs = 24 runs. Model calls
 spend the user's account and need approval before they start.

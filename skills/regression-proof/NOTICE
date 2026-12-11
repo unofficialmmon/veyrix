@@ -1,0 +1,35 @@
+regression-proof
+================
+
+regression-proof is a locally adapted Skill of the Veyrix catalog. Its first version (2026-09-30) was written
+locally for the v1 catalog, with concepts, not text, from the owner's unofficialmmon/agent-reference @
+2053b47cd291db5d00d7c9df9932764aca7b3859 (global/ENGINEERING.md and the evidence ideas of
+verification-before-completion). On 2026-12-11 it was rewritten in English for this catalog from the owner's
+brief and decisions, keeping the first version's core rules and broadening it from bug fixes to test evidence
+for new behavior. Short phrases are adapted from the MIT sources below. Its own text is under the MIT license
+in LICENSE. The material it adapts stays under the licenses listed here.
+
+Sources
+-------
+
+| Source | Repository @ commit | Path | License | Used for |
+|---|---|---|---|---|
+| regression-proof (first version) | unofficialmmon/veyrix @ 1b7bb929f28bf1c47e32514b732bed7709e36f25 | skills/regression-proof/SKILL.md | MIT (LICENSE in this folder), Copyright (c) 2026 Veyrix contributors | Kept: never reset or revert the user's working tree; pre-fix failure in a disposable copy; check the failure reason; same scenario after the fix; adjacent checks; no weakened assertions or mocked-away defects; `STRONG` / `PARTIAL` / `NONE` apart from execution labels; a post-fix failure means not verified; no forced TDD, production access or installation; write tests with implementation authority, propose them in review |
+| debugging-and-error-recovery | addyosmani/agent-skills @ 57d90c8b288b6d87787e6451f24af6e095ef4488 | skills/debugging-and-error-recovery/SKILL.md | MIT, Copyright (c) 2025 Addy Osmani | Reproduce before fixing; the regression test "should fail without the fix and pass with it" (adapted); fix the cause, not the symptom; rationalizations "I know what the bug is, I'll just fix it" and "the failing test is probably wrong" (adapted) |
+| test-driven-development | addyosmani/agent-skills @ 57d90c8b288b6d87787e6451f24af6e095ef4488 | skills/test-driven-development/SKILL.md | MIT, Copyright (c) 2025 Addy Osmani | Discover the project's own test commands and wrappers before running anything; red flags "tests that pass on the first run" and "all tests pass but no tests were actually run" (adapted); "I tested it manually" does not persist |
+| diagnosing-bugs | mattpocock/skills @ 1fffdf0c54d934d4cde43044cdf7477ec5284dfd | skills/engineering/diagnosing-bugs/SKILL.md | MIT, Copyright (c) 2026 Matt Pocock | A red-capable scenario that asserts the user's exact symptom, not "runs without erroring"; a correct seam, and "no correct seam is itself the finding" (adapted); diff a mutated copy against the original to show the mutation landed; rerun the original, unreduced scenario after the fix; for intermittent failures, a reproduction rate instead of a clean repro |
+| tdd (SKILL.md, tests.md) | mattpocock/skills @ 1fffdf0c54d934d4cde43044cdf7477ec5284dfd | skills/engineering/tdd/ | MIT, Copyright (c) 2026 Matt Pocock | Tautological tests whose expected value restates the implementation, and expected values from an independent source (a literal, a worked example, the specification) (adapted) |
+| patching-bugs, reproduce-bug, prove-patch | trailofbits/skills @ 149d7b21f4067765b82e67029730b42d228ef4b4 | plugins/patching-bugs/skills/ | CC BY-SA 4.0 | Ideas only, restated in new words: run one unchanged test the same way before and after the fix; keep an ordinary input that must pass in both runs; show a defect that spans a range of inputs with several failing inputs; taking the fix out brings the failure back; a run that timed out, could not start or lost its output proves nothing either way; an exit code without the expected assertion is not a reproduction |
+
+Library snapshots read for boundaries, not adapted: `test-driven-development`, `systematic-debugging` and
+`verification-before-completion` (obra/superpowers @ 22f0b463e7a5e579904dd6211a520321035526f7, MIT).
+
+Owner decisions that override the sources (brief 2026-12-11, D1-D12): the Skill covers bug fixes and the test
+evidence of new behavior; it is model-invoked; it centers on judging evidence, not on a full debugging procedure;
+new behavior needs proof that the test fails without it, in any order, and a test seen only passing is weaker;
+when a test does not fit (UI, external APIs, concurrency, production-only data), a bounded reproduction or a
+recorded manual procedure counts, at most `PARTIAL`; root-cause work stops at "reproduce before fixing" and "the
+cause explains the symptom". Left out: mandatory test-first (Addy, Pocock, superpowers), agreeing seams with the
+user before every test (Pocock `tdd`), hypothesis ranking, instrumentation and cleanup phases (Pocock
+`diagnosing-bugs`), JSON records, fresh-agent reproduction and three patch attempts (Trail of Bits), production
+instrumentation.

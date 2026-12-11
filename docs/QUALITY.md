@@ -8,7 +8,7 @@ and no kit selects them.
 | --- | --- |
 | Code review, repository audit, simplification, comments | lean-code |
 | Module and repository boundaries, shared modules, out-of-scope consumers, policy drift | architecture |
-| Regression evidence | regression-proof |
+| Test evidence for bug fixes and new behavior | regression-proof |
 | Changed trust boundaries | security-review |
 | Completion verification | global instructions, "Verification and reporting" |
 
@@ -34,6 +34,10 @@ compare runs with and without the Skill; the format and round-1 scenarios are in
 [evals/](../evals/README.md). `behavior` stays `NOT_RUN` until a verdict is recorded in
 `evals/results/summary.json`. Round 1 (2026-11-29) found `NO_CLEAR_GAIN` for
 `verification-before-completion` and `regression-proof`. `veyrix2 eval` records later rounds.
+`regression-proof` was rewritten on 2026-12-11; its round-1 result and the `IMPROVED` of 2026-12-01 belong to
+the earlier body. The rewritten body's forced evaluation with `--model sonnet` is `IMPROVED` (+22 points, three
+runs per case, bug-fix scenarios only, before the last wording fixes); with the default `claude-opus-5-5`, on an earlier body, it was
+`NO_CLEAR_GAIN` (+4 points).
 
 ## Ownership
 
