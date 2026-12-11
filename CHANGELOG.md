@@ -1,5 +1,29 @@
 # Changelog
 
+## Unreleased — regression-proof rewritten (2026-12-11)
+
+- `regression-proof` is rewritten as an own Skill (`local:adapted`, MIT) to `docs/SKILL_STANDARD.md`: English,
+  model-invoked, and widened from bug fixes to new behavior. A bug fix needs a failure before the fix for the
+  defect's reason and the same scenario passing after it; new behavior needs a test shown to fail without it,
+  in any order. Evidence strength stays apart from execution labels. Disposable copies leave out `.git`; a
+  project document that forbids or weakens tests is named and asked about; changes that keep behavior get no
+  evidence block. New `references/output-format.md` (Korean template) and `NOTICE` (first version, Addy Osmani
+  and Matt Pocock under MIT, Trail of Bits ideas only). Description 355 → 476 characters.
+- Catalog: the curated entry stays; `files_git_blob` is regenerated, the limitations are rewritten, `adapted_from`
+  is removed, and `sources/regression-proof.json` is regenerated.
+- `veyrix2 eval regression-proof --force --runs 3 --model sonnet` records `IMPROVED` (+22 points, bug-fix scenarios
+  only, on the body before the last wording fixes listed in `docs/CATALOG.md`) in `evals/results/summary.json` and `catalog/quality.json`,
+  replacing the old body's `IMPROVED` (2026-12-01). Two earlier runs with the default `claude-opus-5-5`, on an
+  earlier body, gave `NO_CLEAR_GAIN` (+11 and +4 points).
+  `evals/README.md` marks the earlier results as the old body's.
+- Docs: `docs/CATALOG.md` section, `docs/SKILL_OVERLAP.md` boundaries with `test-driven-development`,
+  `systematic-debugging`, `verification-before-completion` and `lean-code`, `docs/QUALITY.md`, and the pilot
+  summary in `docs/research/2026-12-10-gate-pilots.md`.
+- Evidence: blind pilot on 12 synthetic cases, one run per case and condition, on Claude Code (182/184 with the
+  Skill, 154/184 without) and Pi (184/184, 164/184; 172/172 against 152/172 without one review case whose baseline read
+  the deployed old Skill); trigger checks in the default Claude Code environment and
+  Pi chose it for 6 of 6 test-evidence requests and none of 6 other requests.
+
 ## Unreleased — workflow Skill (2026-12-10)
 
 - New local Skill `workflow` (`local:adapted`, MIT), user-invoked: carries out a brief confirmed through

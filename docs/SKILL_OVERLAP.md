@@ -128,6 +128,20 @@ v1의 묶음 add-on은 v2 키트로 옮기지 않았습니다. 표의 `design-ta
 `lean-code`로 모았습니다. 2026-12-10에 `engineering-quality`의 change-review 참조를 지웠습니다.
 `engineering-quality`에는 영향 분석, 구조 일관성, 완료 검증이 남습니다. 신뢰 경계는 `security-review`, 버그 수정 증명은 `regression-proof`가 계속 맡습니다.
 
+`regression-proof`(2026-12-11 다시 씀)는 행동을 바꾸는 변경의 테스트 증거를 만들고 판정하는 로컬 각색 Skill입니다.
+버그 수정은 고치기 전 실패·실패 이유·고친 뒤 통과를, 새 동작은 동작 없이 실패하는 테스트를 보고 강도를 매깁니다.
+`test-driven-development`는 테스트를 먼저 쓰는 작업 순서를 정하고, `regression-proof`는 순서를 강제하지 않고 남은 증거가
+결함이나 동작을 잡는지를 봅니다. 테스트보다 먼저 쓴 코드가 있으면 부딪힙니다. `test-driven-development`는 그 코드를 지우고
+다시 시작하라고 하고, `regression-proof`는 기존 작업을 지우거나 되돌리지 않고 사본에서 동작을 빼 실패를 보입니다. 카탈로그의
+TDD 항목도 기존 작업을 지우지 말라고 적어 두었으므로 사본 쪽을 따릅니다. `systematic-debugging`은 근본 원인을 찾는 절차 전체이고,
+`regression-proof`에는 "고치기 전에 재현"과 "원인이 증상을 설명하는가"만 있습니다. `verification-before-completion`과 전역
+기준의 "Verification and reporting"은 완료 주장 전반에 증거를 요구합니다. `regression-proof`는 그중 행동 변경의 테스트 증거를
+판정하고, 실행 라벨은 전역 기준의 것을 씁니다. 다만 `verification-before-completion`의 회귀 테스트 절차("Revert fix → Run
+(MUST FAIL) → Restore")는 작업 트리에서 수정을 잠시 되돌리고, `regression-proof`는 그것을 금지하고 `.git`을 뺀 사본을 씁니다.
+두 Skill이 함께 올라오면 사본 쪽을 따릅니다. 두 충돌을 `catalog/conflicts.json` 규칙으로 넣는 일은 이번 범위 밖이라 후보로
+남깁니다. 코드 리뷰는 `lean-code`가 맡고, 리뷰에서 버그 수정의 증거가 문제가 되면
+`regression-proof`로 넘깁니다. `lean-code`, `architecture`, `workflow`의 넘김 문구는 아직 "버그 수정"으로 좁습니다(넓힐 후보).
+
 `architecture`(2026-12-10)는 모듈·저장소 경계를 보는 로컬 작성 Skill입니다(L4 독립 리뷰). 의존 방향, 여러 저장소가 쓰는
 공통 모듈, 범위 밖 소비자 영향, 아키텍처 정책과 코드의 어긋남을 맡습니다. 같은 날 전역 세트에서 `engineering-quality`를
 대신했습니다. `engineering-quality`의 영향 분석·구조 일관성과 역할이 같으므로 한 프로젝트에 함께 고르지 않습니다.

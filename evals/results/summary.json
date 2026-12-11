@@ -3,11 +3,11 @@
   "skills": {
     "regression-proof": {
       "behavior": "IMPROVED",
-      "cost_usd": 1.6146898,
-      "date": "2026-12-01",
-      "evidence": "evals/results/2026-12-01-plugin-eval-regression-proof-forced.json",
+      "cost_usd": 1.9174719999999998,
+      "date": "2026-12-11",
+      "evidence": "evals/results/2026-12-11-plugin-eval-regression-proof-forced.json",
       "fired_rate": 1,
-      "mean_delta": 0.22222222222222224,
+      "mean_delta": 0.2222222222222223,
       "method": "claude plugin eval (with/without, Skill named in the task)"
     },
     "verification-before-completion": {
