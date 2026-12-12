@@ -1,5 +1,37 @@
 # Changelog
 
+## Unreleased — global baseline: change scope, impossible cases, open choices, acceptance criteria (2026-12-12)
+
+- `instructions/global/AGENTS.md` (Revision 2026-12-12, 6,376 → 6,790 bytes; `catalog/instructions.json` re-pinned):
+  every changed line traces to the request; no error handling, fallbacks or validation for cases the code already
+  rules out (next to the existing rule that keeps authorization, validation, transaction, public-contract and
+  data-loss checks); when the request leaves a materially different choice open, recommend and let the user decide
+  unless they explicitly left it to the agent; do not change acceptance criteria or acceptance files the user set. The
+  first two are ideas from `multica-ai/andrej-karpathy-skills` @ `2c60614193` (MIT), rewritten; the last two are the
+  parts of the delegation proposal V1 (`docs/research/2026-12-10-agent-delegation.md`) the baseline did not cover.
+  Stop conditions for delegated work were left out (owner decision; the `intake` brief and `workflow` hold them).
+- `workflow` (rules for the whole run): a usage limit of an external model in any step is a stop, and the agent asks
+  the owner; it switches model, host or billing path only when the brief or the owner already chose it; reported
+  measurements, totals and counts come from raw results, with totals recounted from the individual records; before a
+  script edits a document, the agent keeps its state (a tree id, or a copy when Git does not track the file) and
+  confirms each deleted line in the diff against it (`git diff --numstat`, `--no-index` for a copy).
+  `sources/workflow.json` regenerated.
+- `docs/SKILL_STANDARD.md` Evidence before adoption: every pilot run gets its own temporary folder and shares no
+  writable state with other runs or the owner's environment; the agent's commands have no outside network, including
+  the host's model route, shown by tests per route; host web, app and MCP tools are off or each call is recorded; runs
+  that use a route that cannot be closed are counted only after the owner accepts the exception as a limit. Before the
+  counted runs, each condition runs once and the saved packets the judge receives are checked for all four kinds of
+  body leak; separately, each check is proven with a planted leak on a packet made like the real ones (one run per
+  condition).
+- Evidence: blind old-vs-new pilot of the baseline, 6 cases x 2 conditions x 2 hosts (Pi and Codex, `gpt-6.2-astra`
+  through the openai API key), judged by Pi `openai/gpt-6.2-sol`. The hidden behavior checks gave the same results for
+  the runs assigned to old and to new in every case on both hosts; judge scores out of 60 rose from 56 to 59 (Pi) and
+  57 to 60 (Codex) from single runs of the requested-cleanup case (the old runs added unrequested docstrings) and the
+  open-choice case. Limits are in the pilot section of `docs/research/2026-12-10-gate-pilots.md`: Codex got the
+  instructions as a file in each run's `CODEX_HOME` and their loading was not observed, and Pi's tools could also
+  reach the model host through its proxy (owner decision). The `workflow` and `SKILL_STANDARD` lines are `STATIC`.
+  `veyrix2 eval` is `NOT_RUN`.
+
 ## Unreleased — lean-code, architecture and api-contract additions (2026-12-12)
 
 - `lean-code` review adds structure checks (a refactor that only moves complexity, a special case wedged into a

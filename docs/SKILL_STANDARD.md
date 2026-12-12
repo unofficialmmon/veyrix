@@ -68,6 +68,18 @@ This standard applies to Skills the owner writes or adapts for this library (`or
   L4 independent review by a fresh agent, pilot, G5 owner acceptance.
 - Pilot: blind comparison with and without the Skill on fixed cases, including pressure cases (time,
   authority, "just do it") and cases where the Skill should stay quiet.
+- Give every pilot run its own temporary folder; it shares no writable state (fixture, temporary files,
+  home) with other runs or with the owner's environment.
+- Block outside network for the agent's commands, including the route the host uses for its own model
+  calls, and show it with tests that try each route.
+- Turn the host's own web, app and MCP tools off, or record each of their calls per run.
+- If a route cannot be closed, ask the owner; count those runs only after the owner accepts the exception,
+  and mark it as a limit.
+- Before the counted runs, run each condition once and inspect what the judge will receive: the saved
+  packet files, checked for all four kinds of body leak (text, sizes, shape, and leftovers that only one
+  condition produces).
+- Prove each leak check on a packet made like the real ones, with one run per condition, holding a planted
+  leak that the check must catch.
 - Trigger check: prompts that should start the Skill and prompts that should not, run in the owner's
   default environment. For a user-invoked Skill, check that naming it works and that it does not start
   on its own.

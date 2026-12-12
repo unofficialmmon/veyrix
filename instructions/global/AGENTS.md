@@ -1,6 +1,6 @@
 # Global Agent Instructions
 
-Revision: 2026-12-10. Baseline for every project and host. Project instructions and the
+Revision: 2026-12-12. Baseline for every project and host. Project instructions and the
 current request take precedence. Host permissions and execution controls still apply.
 
 ## Scope and authority
@@ -29,6 +29,8 @@ current request take precedence. Host permissions and execution controls still a
   Distinguish what the evidence shows from what you infer.
 - For consequential decisions, compare credible alternatives against the user's constraints.
   Consider wider effects or leaving things as they are when either could change the recommendation.
+  When the request leaves such a choice open, give your recommendation and let the user decide
+  before acting on it, unless they explicitly left that choice to you.
 - If a different framing would better serve the stated goal, explain the difference.
   Get approval before acting outside the requested scope.
 
@@ -38,6 +40,7 @@ current request take precedence. Host permissions and execution controls still a
   concurrent work.
 - Make the smallest change that fully satisfies the request. Keep unrelated refactors,
   dependency changes and global configuration out of it.
+- Every changed line should trace to the request.
 - Before editing, find every place the change must reach (callers, tests, fixtures,
   configuration, exports) and update them in the same change. Fix a bug's root cause once,
   in the shared code.
@@ -62,6 +65,7 @@ current request take precedence. Host permissions and execution controls still a
 - Keep the checks that enforce authorization, validation, transactions or public contracts,
   error handling that prevents data loss, and accessibility. A requirement decides where a
   check runs. It does not justify an extra layer, marker type, annotation or wrapper.
+- Do not add error handling, fallbacks or validation for cases the code already rules out.
 - When an explicit call in the code path and framework indirection (expression-language
   annotations, interceptors, marker interfaces, events inside one transaction) enforce the
   same rule, use the explicit call.
@@ -88,6 +92,8 @@ current request take precedence. Host permissions and execution controls still a
   used it.
 - Count a check only if it ran after the last relevant change. Inspect or rerun the
   evidence of delegated work before you report it.
+- Do not change acceptance criteria or acceptance files the user set. Report the failure or ask
+  instead.
 - Report changed files, checks actually run, results and remaining limits.
 
 ## Skills
