@@ -9,9 +9,10 @@
   "licenseFile": "LICENSE",
   "files": {
     "LICENSE": "d378d94c0cf947be88331bdb3e8b73f270ac093582f1013887454b7e45a2e4d0",
-    "SKILL.md": "1cc72b3e62c5a56a2a90e85cd9305f0d6e3e93ed3908287bcb1c85077b022621",
+    "NOTICE": "ff99738d9638b2b57ceeb3f32443cffb4e70664772ec56f46539eab5fde53846",
+    "SKILL.md": "ed23a0bc82582fec0c9f91a0b6595bcb3b6c2826be952f610da1c1968a7dcee5",
     "agents/openai.yaml": "e985d2790cef4bfa5f12fb29393e55160a7e2ac291b932af441bccdd8d901571",
-    "references/output-format.md": "a6855159f97866d45882311ba90e4c35d8d24d68201ad39d35db6d624e1b2189",
+    "references/output-format.md": "da1651032a6a3c3d50726cc02c9d0ff153ad815b8808cb7098dc701444deefd0",
     "references/shared-library-audit.md": "2662cd64d493cd5879a78d9955492b77cf2a516268df7d0c19b62d4d3e6fd36b"
   },
   "capabilities": [],

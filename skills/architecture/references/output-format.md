@@ -32,7 +32,7 @@ row example).
 읽은 저장소: (저장소마다 브랜치, 커밋, 커밋 안 된 변경 포함 여부) 읽기만 했고 아무것도 바꾸지 않았다.
 살펴본 곳: (지적 없이 확인한 경계)
 확인하지 못한 것: (판정하지 못한 것과 이유)
-넘길 곳: (필요할 때만 lean-code, security-review, regression-proof)
+넘길 곳: (필요할 때만 lean-code, api-contract, security-review, regression-proof)
 ```
 
 | Line | How to write it |
@@ -51,8 +51,8 @@ row example).
 
 | Group | What goes in it |
 |---|---|
-| "꼭 고칠 것" | A `VIOLATION` of a policy that is written down or enforced by a tool. A break of a consumer, in or out of scope, with no compatibility path. A shared library that knows or depends on a consumer |
-| "고치면 좋은 것" | A `VIOLATION` of a pattern that is not written down but followed consistently. `POLICY_STALE`. `DEFAULT_DEVIATION`. A new shared export with no consumer. A cycle, reverse dependency, use of another module's internals or hidden shared state that no written policy covers. A shared module that only passes calls through |
+| "꼭 고칠 것" | A `VIOLATION` of a policy that is written down or enforced by a tool. A break of a consumer, in or out of scope, with no compatibility path, including a running app version broken during a rollout or a rollback. A migration that cannot run on the existing data. A down migration that drops data written since the deploy with no plan to keep it. A shared library that knows or depends on a consumer |
+| "고치면 좋은 것" | A `VIOLATION` of a pattern that is not written down but followed consistently. `POLICY_STALE`. `DEFAULT_DEVIATION`. A new shared export with no consumer. A cycle, reverse dependency, use of another module's internals or hidden shared state that no written policy covers. A shared module that only passes calls through. A new feature on a deprecated surface. A migration with no way back. On a large table, a backfill that runs in one long transaction, or a blocking DDL statement where the database has a non-blocking form |
 | "있으면 좋은 것" | A shared feature with exactly one consumer (a candidate to move). A way to enforce a rule that nothing enforces yet |
 
 Put each finding in exactly one group, the highest that fits. In a change review, an item counts only when the change
@@ -73,9 +73,11 @@ impact map and, when out of scope, on the "범위 밖 소비자" line. A recorde
 | `KEEP`, `MOVE_TO_CONSUMER`, `test-only-export`, `dead-code` | Audit row, shared item | The shared item by its use. Rules in `references/shared-library-audit.md` |
 | `ADOPT_SHARED`, `KEEP_LOCAL` | Audit row, local re-implementation | Whether the consumer should use the shared item or keep its own version |
 
-When the review does not apply, write only "이 변경은 모듈·저장소 경계, 공개 계약, 공통 모듈을 건드리지 않는다. 이
+When the review does not apply, write only "이 변경은 모듈·저장소 경계, 공개 계약, 공통 모듈, 공유 DB 스키마를 건드리지 않는다. 이
 리뷰는 해당하지 않는다." With no findings, write "문제없음. 내도 됨." after the first line, then "영향 지도",
-"정해야 할 것" (only when something is open), "검증", "읽은 저장소", "살펴본 곳" and "확인하지 못한 것".
+"범위 밖 소비자" (only when a consumer outside the scope is affected and has a compatibility path), "정해야 할 것"
+(only when something is open), "검증", "읽은 저장소", "살펴본 곳", "확인하지 못한 것" and "넘길 곳" (only when needed,
+such as an HTTP contract change for `api-contract`).
 
 ### Finding example (form only)
 

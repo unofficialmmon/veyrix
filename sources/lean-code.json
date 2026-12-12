@@ -10,13 +10,13 @@
   "files": {
     "LICENSE": "d378d94c0cf947be88331bdb3e8b73f270ac093582f1013887454b7e45a2e4d0",
     "LICENSE.apache-2.0.txt": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
-    "NOTICE": "275f634ecc9530147d57415fe0bdf42cde9545bfdf41ad7d86796f86b82d8096",
-    "SKILL.md": "fdf5260a481d1e42e5ffbc14296ac755894b01a9edb7108b685386589969587d",
+    "NOTICE": "5e33257e6425c2ee23bc71c3deb5a8bd6c7816bd3ac9be336e28524bb278d145",
+    "SKILL.md": "5d98c0bcbb89254354e1ac1f11a3271ba211cb900f258505b43313b5f5b593bf",
     "references/audit.md": "963c12f815afa18c4e7496ae5227814eddff4a61eddb2750f46ccb8a7143c7a7",
     "references/comments.md": "5bbe69c7012278787864fc6b9d03ad38c2333e43cf69218c7c9e641cdba920d4",
     "references/defaults.md": "23fe6d22626bd4d6276f3afcaba66e7910275bb83fb5f24fb572620db0a415e0",
-    "references/output-format.md": "9cfab47288eb6d5d7cdddb14d181835e4c21a8929c99280219cde04d0998b6b5",
-    "references/review-checklist.md": "bc7fed2049831ad566854edbf0d6d3129748a7d893c5f6d61f839cd198dd3023",
+    "references/output-format.md": "46b0b56d2db59d0b857a64b9acc218b5178ff338a52641c7ae347798d8e24287",
+    "references/review-checklist.md": "a1f17fe884fcc465556bca0fc8fb36e870e9c013ce245fbc330b177900ee7587",
     "references/simplify.md": "6edd95c28a0e7ead75a58fb573496703166dd20f8149464237491c22ec04a3f4"
   },
   "capabilities": [],

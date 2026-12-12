@@ -1,0 +1,14 @@
+architecture
+============
+
+architecture is a locally authored Skill of the Veyrix catalog (2026-12-10). Its text is under the MIT license
+in LICENSE. On 2026-12-12 change-review checks for staged removal of shared surfaces, database schema migrations
+and observable behavior were added. They take ideas from the sources below; no text was copied.
+
+Sources (ideas only)
+--------------------
+
+| Source | Repository @ commit | Path | License | Ideas used |
+|---|---|---|---|---|
+| deprecation-and-migration | addyosmani/agent-skills @ 57d90c8b288b6d87787e6451f24af6e095ef4488 | skills/deprecation-and-migration | MIT, Copyright (c) 2025 Addy Osmani | Advisory and compulsory deprecation, the owner migrates its consumers, replacement before removal, removal after no remaining use, no new features on a deprecated surface, expand/contract schema changes with a way back, batched backfills |
+| api-and-interface-design | addyosmani/agent-skills @ 57d90c8b288b6d87787e6451f24af6e095ef4488 | skills/api-and-interface-design | MIT, Copyright (c) 2025 Addy Osmani | Hyrum's law: observable behavior becomes part of the contract |

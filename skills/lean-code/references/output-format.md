@@ -11,6 +11,7 @@ The label order is the same as in the skeleton in SKILL.md.
 
 | Label | How to write it |
 |---|---|
+| "검토한 대상" | What you reviewed: the branch or ref and its short commit, and "미커밋 변경 포함" or "미커밋 변경 제외". Record it before running checks |
 | "이 변경이 하는 일" | What the change does, in 2–3 sentences |
 | "가정한 부하" | The assumed load. Only when you judged load. The value found in the README or deployment settings; if there is none, the value you assumed |
 | "꼭 고칠 것" / "고치면 좋은 것" / "있으면 좋은 것" | Must fix / should fix / nice to have. Number findings continuously across groups. Leave out empty groups |
@@ -45,6 +46,7 @@ The label order is the same as in the skeleton in SKILL.md.
 ### When there are no findings
 
 ```text
+검토한 대상: …
 이 변경이 하는 일: …
 문제없음. 내도 됨.
 참고: (관례를 따른 차이가 있을 때만)
@@ -57,7 +59,8 @@ The label order is the same as in the skeleton in SKILL.md.
 
 Same as the review format, except for the following.
 
-- The first line is "이 저장소가 하는 일:" (what this repository does) and the assumed load.
+- The first line is "이 저장소가 하는 일:" (what this repository does) and the assumed load. The second line is
+  "검토한 대상:" as in the review format.
 - Report at most 20 findings. Write the small findings left out as "작은 지적 N개는 뺐다".
 - The conclusion is "건강함" (healthy) or "먼저 고칠 것: N번, M번" (fix first: N, M).
 - "줄일 수 있는 것: -N줄, 의존성 -M개" (removable lines and dependencies).

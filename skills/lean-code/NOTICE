@@ -3,7 +3,7 @@ lean-code
 
 lean-code is a locally adapted Skill of the Veyrix catalog (2026-12-10). The owner chose its rules
 from the source Skills below, then shortened and changed them, wrote the Skill in Korean and rewrote it
-in English on 2026-12-10. Its own text is under the MIT license in LICENSE. The material it adapts
+in English on 2026-12-10. Review checks were added on 2026-12-12. Its own text is under the MIT license in LICENSE. The material it adapts
 stays under the licenses listed here.
 
 Sources
@@ -17,6 +17,7 @@ Sources
 | comment-strategist | JUNERDD/skills @ 40eecb31fd6db62ae98ca598e81eddca2e994984 | skills/comment-strategist | MIT, Copyright (c) 2026 JUNERDD | Comments: what a definition comment contains, step guide comments, local notes, language and density |
 | writing-code-comments | PostHog/posthog @ b79f1f59673133e87552b97739677a2526e863aa | .agents/skills/writing-code-comments | MIT (Expat), Copyright (c) 2020-2026 PostHog Inc. | Comments: change-history and chat-context comments only |
 | comment-analyzer | anthropics/claude-plugins-official @ e599fbcef8b361848e833ec5e3f5de10f450dac7 | plugins/pr-review-toolkit/agents/comment-analyzer.md | Apache-2.0 (copy in LICENSE.apache-2.0.txt; no NOTICE file at that commit) | Comments: checking comment claims against the code |
+| code-review-and-quality | addyosmani/agent-skills @ 57d90c8b288b6d87787e6451f24af6e095ef4488 | skills/code-review-and-quality | MIT, Copyright (c) 2025 Addy Osmani | Review (2026-12-12, ideas only, new text): refactors that relocate complexity, branches bolted onto unrelated flows, repeated conditionals, dependency additions and upgrades, recording the reviewed revision, code a change leaves unused |
 | engineering-quality (change-review) | unofficialmmon/veyrix @ 04052495b427ee47502d404ce2ba03b65fd742f4 (removed from engineering-quality on 2026-12-10) | skills/engineering-quality/references/change-review.md | MIT, Veyrix contributors | Review: scope match, evidence labels, verification after the last change, never weakening a failing test |
 
 Owner decisions that override the sources: follow the project's existing structure first; keep layers
