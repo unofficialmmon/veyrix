@@ -1,0 +1,17 @@
+tech-docs
+=========
+
+tech-docs is a locally authored Skill of the Veyrix catalog (2026-12-12). Its text is under the MIT license in
+LICENSE. It takes ideas from the sources below; no text was copied.
+
+Sources (ideas only)
+--------------------
+
+| Source | Repository @ commit | Path | License | Ideas used |
+|---|---|---|---|---|
+| documentation | mcollina/skills @ c75d70dbfbe991d8cec42aeda0b64ff14fbb9ac7 | skills/documentation | MIT, Matteo Collina | Separating tutorial, how-to, reference and explanation (Diátaxis); one kind of content per page |
+| writing-user-docs | callstackincubator/agent-skills @ 59e9d17446a248b21d86f078fcd0bd2d36db1ca4 | skills/writing-user-docs | MIT, Callstack Incubator | Help articles: one task, prerequisites first, exact UI labels, failures with causes and fixes, nothing the user does not act on |
+| crafting-effective-readmes | softaworks/agent-toolkit @ 3027f20f3181758385a1bb8c022d4041dfb4de84 | skills/crafting-effective-readmes (SKILL.md, templates, section-checklist.md; make-a-readme.md MIT, Danny Guo; standard-readme spec MIT, Richard Littauer) | MIT | README by reader and project kind, the shortest path to a working result, linking instead of repeating |
+| Art of README (copy in crafting-effective-readmes/references/art-of-readme.md) | softaworks/agent-toolkit @ 3027f20f3181758385a1bb8c022d4041dfb4de84 | skills/crafting-effective-readmes/references/art-of-readme.md | CC BY 2.0 (ideas only) | Brevity and the reader's next question |
+| non-autoregressive-writing-pass | msimchowitz/writing-skills @ 214981fe02326f27b0fc8790d00eb4b731607073 | for-agents/non-autoregressive-writing-pass | MIT, Max Simchowitz | Headings that must match what the section shows |
+| workflow acceptance template | unofficialmmon/veyrix (local) | skills/workflow/references/acceptance-template.md | MIT | A report the owner decides from alone: summary, evidence by criterion, limits, what was not done |

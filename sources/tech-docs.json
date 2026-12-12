@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "id": "tech-docs",
+  "repository": "unofficialmmon/veyrix",
+  "ref": null,
+  "commit": "local-authored-2026-12-12",
+  "path": "skills/tech-docs",
+  "license": "MIT",
+  "licenseFile": "LICENSE",
+  "files": {
+    "LICENSE": "d378d94c0cf947be88331bdb3e8b73f270ac093582f1013887454b7e45a2e4d0",
+    "NOTICE": "a57b5cb1990f6f44ec728caaa9905c7232d2ffbffbc59b00aeba6225eb2ffc67",
+    "SKILL.md": "6dfdd5b4bc7c0fb2776b200ff9a40d0231ae8be95845888258700853d9cdbb27",
+    "agents/openai.yaml": "9f3a74db572361688fcf126aef64ea28613e5b2f0dc4087c5aa2bc1b71be0205",
+    "references/document-types.md": "46fe892a313069e0a6aa4909737b4047a55007eb42e8dacf1391beb0189def4c",
+    "references/output-format.md": "3bf01d8103c79cc6bffbb3fdf2b7ecd697cc37eb3ad7fa5b227eaa2d7e34c410"
+  },
+  "capabilities": [],
+  "allowed": [],
+  "added": "2026-12-12",
+  "updatable": false,
+  "origin": "local:authored"
+}

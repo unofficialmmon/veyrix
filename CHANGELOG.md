@@ -1,5 +1,37 @@
 # Changelog
 
+## Unreleased — natural-writing and tech-docs, lean-code comment handoff (2026-12-12)
+
+- New own Skill `natural-writing` (optional, model-invoked): revises prose in Korean and English so it does not read
+  as generated — documents, code comments, commit and PR descriptions, reports. It keeps facts, numbers, names,
+  identifiers, certainty, attribution and the text's register, keeps a claim the author made even without support
+  (only an intensifier goes, and only when the claim's strength stays the same), adds nothing, and leaves natural text
+  alone. Pattern tables for Korean and English in `references/`. Whether a comment exists stays with `lean-code`.
+- New own Skill `tech-docs` (optional, model-invoked): decides what a README, design document, report, user help
+  article, commit message or PR description contains and in what order, for its reader. The project's templates and
+  conventions come first; a document drawn from notes writes only what the notes say as decided; an existing document
+  keeps its form unless the user asks to restructure; the document's language is the one the user asks for, else the
+  one the project uses for that kind of document, else the request's; work-report evidence labels do not go into a
+  document whose form does not use them. It writes to the given path or the document's usual place (a root
+  `README.md`) and returns a draft only when there is none. Sentence wording goes to `natural-writing`; the acceptance
+  record of a brief run stays with `workflow`'s template.
+- Both are local authored (`sources/<id>.json`, origin `local:authored`, MIT); ideas only from pinned MIT sources
+  (`humanizer`, `humanizer-ko`, `style-guide`, `grammar-checker`, `writing-clearly-and-concisely`,
+  `non-autoregressive-writing-pass`, `documentation`, `writing-user-docs`, `crafting-effective-readmes`) and, for ideas
+  only, Wikipedia "Signs of AI writing" (CC BY-SA) and Art of README (CC BY); `NOTICE` lists them. Neither is in a
+  kit or the global selection; project selections are unchanged and the external writing Skills stay in the catalog.
+- `lean-code`: when it may change a comment that stays, it words it with `natural-writing` if available, else as
+  before. `sources/lean-code.json` regenerated.
+- Evidence: blind with-versus-without pilots, 6 cases x 2 conditions x 2 hosts per Skill (Pi and Codex,
+  `gpt-6.2-astra` through the openai API key), judged by Pi `gpt-6.2-sol` (two rescored pairs through the
+  `openai-codex` path after the API credits ran out) (of 72): `natural-writing` 48 → 67
+  (Pi) and 50 → 69 (Codex), with the fact-preservation item 2 → 7 and 3 → 10 of 12; `tech-docs` 64 → 69 and
+  62 → 67, fact preservation 10 → 12 and 9 → 12. Trigger checks in a copy of the owner's usual Skill set: 8 of 10
+  rows as expected with the earlier `tech-docs` body (two extra reads), and with the final body a README request
+  writes `README.md` on both hosts. Details and limits,
+  including lines changed after the measurement (five in `natural-writing`, one in `tech-docs`), are in the pilot
+  section of `docs/research/2026-12-10-gate-pilots.md`. `veyrix2 eval` is `NOT_RUN`.
+
 ## Unreleased — global baseline: change scope, impossible cases, open choices, acceptance criteria (2026-12-12)
 
 - `instructions/global/AGENTS.md` (Revision 2026-12-12, 6,376 → 6,790 bytes; `catalog/instructions.json` re-pinned):
