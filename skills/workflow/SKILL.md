@@ -96,7 +96,7 @@ Read [references/output-format.md](references/output-format.md) before your firs
    - Other Skills named in the brief's "쓸 Skill" go where their role is. A review Skill (`lean-code`,
      `architecture`, `security-review`) is named in the reviewer's prompt for the fresh agent to apply;
      never run it yourself in place of the fresh review. A Skill for your own work (`regression-proof`
-     for a bug fix's test evidence) you use while implementing. If one seems needed and is not named, ask.
+     for the test evidence of a bug fix or new behavior) you use while implementing. If one seems needed and is not named, ask.
    - Receive findings as claims. Check each against the code before acting; restate it if unclear.
    - Must-fix: fix it, or rebut it with evidence (code, test output, the brief's decision). A rebuttal
      goes to the next fresh review with its evidence; if that reviewer keeps the finding, ask the owner.

@@ -1,6 +1,6 @@
 ---
 name: architecture
-description: 'Reviews module and repository boundaries at the independent-review stage (L4): dependency direction, module ownership, shared modules used by several repositories, impact on consumers outside the requested scope, and drift between written architecture policy and code. Use for a change that crosses modules, public contracts or a shared library, and for an audit of a shared library against its consumer repositories: which shared features consumers do not use, and whether to delete each one, keep a local version or adopt the shared one. Use for requests such as "아키텍처 검토", "구조 검토", "의존 방향", "모듈 경계", "공통 모듈 안 쓰는 것", "공통 라이브러리 정리", "다른 서비스 영향", "정책이랑 코드가 달라". Read-only; writes reports in Korean. Code review inside one repository belongs to lean-code, trust boundaries to security-review, and test evidence for a bug fix to regression-proof.'
+description: 'Reviews module and repository boundaries at the independent-review stage (L4): dependency direction, module ownership, shared modules used by several repositories, impact on consumers outside the requested scope, and drift between written architecture policy and code. Use for a change that crosses modules, public contracts or a shared library, a database schema migration that running app versions share, the removal or replacement of a shared surface, and for an audit of a shared library against its consumer repositories (unused shared features: delete, keep local or adopt). Use for requests such as "아키텍처 검토", "구조 검토", "의존 방향", "모듈 경계", "공통 모듈 안 쓰는 것", "공통 라이브러리 정리", "다른 서비스 영향", "스키마 변경 검토", "deprecated 제거", "정책이랑 코드가 달라". Read-only; writes reports in Korean. Code quality inside one repository belongs to lean-code, HTTP API compatibility to api-contract, trust boundaries to security-review, and test evidence for a bug fix or new behavior to regression-proof.'
 ---
 
 # architecture
@@ -16,13 +16,14 @@ or `ACTUAL_PASS` unchanged.
 
 | Mode | When | Details |
 |---|---|---|
-| Change review | A diff, commit, branch or PR is named, and it touches a module or repository boundary, a public contract or a shared module | This file, [output](references/output-format.md) |
+| Change review | A diff, commit, branch or PR is named, and it touches a module or repository boundary, a public contract, a shared module or a database schema that running app versions share | This file, [output](references/output-format.md) |
 | Boundary audit | No diff is named: a codebase or a set of repositories | This file, [output](references/output-format.md) |
 | Shared-library audit | A boundary audit of a shared library against its consumer repositories | [shared-library audit](references/shared-library-audit.md), [output](references/output-format.md) |
 
 - If a diff is named, use change review. Otherwise use a boundary audit.
-- If a change touches no module or repository boundary, public contract or shared module, say so in one line and
-  stop. The line is in the output reference.
+- If a change touches no module or repository boundary, public contract, shared module or shared database schema, say
+  so in one line and stop. A schema migration counts even when one app uses the table: its old and new versions run
+  against the same schema during a rollout. The line is in the output reference.
 - Fix the target set before reading: each repository the user names and the revision of each. Do not add or drop
   repositories silently.
 - Report consumers that the evidence suggests but the user did not name (dependency declarations, registry metadata,
@@ -97,22 +98,59 @@ or `ACTUAL_PASS` unchanged.
    generated contracts. Start with code that uses the changed surface directly. Go further only across the
    boundaries this change touches. Label each row outside the requested scope `AFFECTED_OUT_OF_SCOPE`. Problems
    that already existed are separate tasks, not blockers.
+   Count observable behavior as surface even when no document promises it: error messages and codes, the order of
+   returned items, default values, null versus a missing field, side effects and their order, timing that callers
+   wait on. When one of them changes, a consumer that reads it is affected; cite the consumer line that depends on it.
 9. For each breaking change to a shared surface, state the compatibility path: keep the old surface; deprecate it,
-   saying whether migration is optional or required and who migrates each consumer; or remove it. If the path is
-   still undecided, raise it under "정해야 할 것" and name the step that cannot be undone once taken (removing the
-   surface, publishing a release).
-10. A recommendation that makes consumers change (adopt, delete, move) names every consumer repository it touches and
+   saying whether migration is optional (advisory) or required by a date (compulsory) and who migrates each
+   consumer; or remove it. If the path is still undecided, raise it under "정해야 할 것" and name the step that
+   cannot be undone once taken (removing the surface, publishing a release).
+   - Removal or replacement: the replacement must cover every use the consumers make of the old surface; name each
+     use it does not cover. Remove a surface only after every consumer has moved and the evidence shows no remaining
+     use. Unless the project's policy says otherwise, the owner of the shared surface migrates its consumers or
+     keeps the old surface working.
+   - A new feature added to a deprecated surface is a finding: it extends the life of what should go, and it belongs
+     in the replacement.
+10. A database schema migration is a boundary in time: during a rollout or a rollback, old and new versions of every
+    app that uses the table run against the same schema. Judge the migration and the code against the deploy order
+    the project documents, or state the order you assumed.
+    - Additive first, in this order: add the new shape, usually a nullable column or one with a default; while any
+      running version, or any version a rollback could return to, uses the old shape, keep both shapes in step (write
+      both, or sync one from the other) and backfill what the new shape needs; switch reads to the new shape; write
+      only the new shape once no running or rollback version depends on the old one; then rename, drop or add the
+      constraint in a later, separate deploy.
+    - Check compatibility in the code, not from the column type. Patterns to check: reading columns by position
+      (`SELECT *` into a fixed list) and inserting without a column list. Report one only when the column mapping or
+      a constraint actually breaks for that version. Before a constraint is added, check that the existing data and
+      the writes of every running and rollback version satisfy it.
+    - A rename in place, a drop, or a NOT NULL column without a default, in the same deploy as the code that needs
+      it, breaks old instances that use the old shape or insert without the column. Whether the migration itself
+      fails on a table with rows depends on the statement and the database; state it only as checked for that
+      database and version.
+    - Every migration has a way back: a down migration that does not break the version a rollback leaves running, or
+      a stated reason it cannot be undone with the backup or forward-fix plan. Keep the app and the data apart: a
+      down migration that drops a new column or table also drops what was written to it since the deploy. Prefer
+      rolling the app back and leaving an additive change in place; otherwise say how that data is kept.
+    - On a large table, keep two costs apart. A backfill holds its locks and its transaction until it commits; ask
+      for batches that commit separately, and check that the migration tool does not wrap the DDL and every batch in
+      one transaction. A DDL statement takes a lock, and what it blocks (reads, writes or both) and
+      whether it rewrites the table depend on the statement and the database version; ask for the non-blocking
+      form where one exists. Judge only what you checked in that database's documentation for its version, and
+      say what you did not check. Use the table sizes the project records; if it records none, say so.
+    - Report a running version that breaks during the rollout or a rollback as a consumer break. Name the apps and
+      the statement.
+11. A recommendation that makes consumers change (adopt, delete, move) names every consumer repository it touches and
     the evidence for each. Do not assume that consumer owners will migrate on their own.
-11. For each public or shared surface, list unknown or undocumented consumers as a residual risk, even after a
+12. For each public or shared surface, list unknown or undocumented consumers as a residual risk, even after a
     complete search. When only runtime evidence can settle use (switching a surface off for a trial, usage
     telemetry), recommend it as the next check.
-12. Write each boundary finding as a checkable rule: an allowed direction, a forbidden dependency, no cycles, or an
+13. Write each boundary finding as a checkable rule: an allowed direction, a forbidden dependency, no cycles, or an
     allowed layer access. Say where the rule is enforced, if anywhere (architecture test, module descriptor, build
     rule). Suggesting an enforcement tool is a proposal only.
 
 ## Boundary audit
 
-- Apply "Find the authority" and change-review steps 2–6 and 10–12 to the whole target instead of a diff.
+- Apply "Find the authority" and change-review steps 2–6 and 11–13 to the whole target instead of a diff.
 - Read [shared-library audit](references/shared-library-audit.md) before you classify any shared-library surface item
   by its use. In a shared-library audit, that is always. In a change review, read it when the change removes,
   renames or re-implements a shared export, or changes its meaning.
@@ -157,9 +195,11 @@ or `ACTUAL_PASS` unchanged.
 
 - Code quality inside one repository belongs to `lean-code`: review, audit, simplification, comments and the owner's
   per-file defaults. Do not repeat its findings.
+- Whether an HTTP API change breaks its contract (wire shape, compatibility, error format, retries) is
+  `api-contract`'s judgment. Report here who depends on the changed surface and the compatibility path.
 - A changed trust boundary (authentication, authorization, untrusted input, secrets, external calls) goes to
   `security-review`. Report only its dependency and ownership side here.
-- Whether a bug fix is protected by a test, and whether the tests actually ran (not zero tests, skipped or mocked
-  away), belongs to `regression-proof`.
+- Test evidence for a bug fix or new behavior (a failure before the fix, a test shown to fail without the new
+  code), and whether the tests actually ran (not zero tests, skipped or mocked away), belong to `regression-proof`.
 - Name handoffs under "넘길 곳". Do not start other Skills, agents or review rounds yourself.
 - If a handoff Skill is missing or not allowed, say so in that line. Never claim a review that did not happen.

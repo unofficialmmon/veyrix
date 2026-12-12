@@ -35,9 +35,9 @@
     "api-contract": {
       "behavior": "NOT_RUN",
       "metrics": {
-        "body_lines": 97,
-        "body_tokens_estimate": 912,
-        "description_chars": 269
+        "body_lines": 168,
+        "body_tokens_estimate": 2850,
+        "description_chars": 561
       },
       "static": "PASS",
       "warnings": []

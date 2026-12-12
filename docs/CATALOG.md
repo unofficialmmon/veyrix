@@ -232,6 +232,119 @@ Not taken: Kakao `k-skill` (consumer place search through `npx -y` and a third-p
 official plugin Skills (Storybook 11), `i18next/i18n-best-practices` (single commit, promotional closing
 paragraph), and ArchUnit/Quartz candidates that were project-specific, wrong in examples or unlicensed.
 
+## api-contract (2026-12-12)
+
+`api-contract` is rewritten to the own-Skill standard (`docs/SKILL_STANDARD.md`): English, model-invoked, with a
+description that names its triggers and its neighbors (description 269 → 561 characters). The host traces of the
+agent-reference copy are gone (`compatibility: opencode`, `metadata.ownership: agent-reference`). It keeps the old
+steps (find the contract owner, model the wire contract, compare against the tracked baseline, generated artifacts,
+separate verification layers) and adds three. Observable behavior that no document promises is part of the contract
+(Hyrum's law: error codes and messages, order, defaults, `null` versus a missing field). New and changed endpoints use
+the error format the repository, or the area of it, already uses. A state-changing operation that can be sent again is
+idempotent by its actual effects, honours an idempotency key, or says in its contract that a retry is unsafe; tests
+and the report follow that choice. With a key: one intent per key, scoped to the caller and operation; an atomic claim
+that one request wins across all workers, committed with the outside reference before every call out; the target and
+every request value that changes the effect compared, not only the body; a chosen answer for in-flight duplicates; an
+outside call repeated only when the outside system confirms that no earlier attempt took or can still take effect, or
+still removes duplicates by the same reference, and then only by the one worker that wins a claim on the retry;
+completed keys kept for the retry window the contract supports and unknown outcomes kept until reconciled; and a
+concurrent duplicate test on the real connection setup. If the existing store cannot keep these promises, the Skill
+reports that retries are not safe instead of adding a database. A review changes nothing and reports with a Korean
+skeleton.
+
+Sources: ideas only, no text copied, from Addy Osmani `agent-skills` @ `57d90c8b` (MIT),
+`skills/api-and-interface-design/SKILL.md`. The entry stays a local-derived catalog registration with only `SKILL.md`
+and `LICENSE.source.txt`, so the owner decided (2026-12-12) to record the sources in `adaptation_sources` of
+`catalog/skills.json` and here instead of a `NOTICE` file. `original_files` keeps the hash of the agent-reference
+`SKILL.md`; `adapted_files` records the hash of the deployed `SKILL.md`. Ten project selections pick it
+(`projects/*.json`).
+
+Limits:
+
+- Blind pilot (2026-12-12): eight synthetic cases on one fixture (`payapi`, a fake gateway that can time out after
+  charging, and a behavior check the agent cannot see), one run per case, body and host, old body against new body
+  with the Skill named in the request; judged by Pi `openai/gpt-6.2-sol` with no tools, on packets with the body text,
+  sizes and shape removed from tool output (an audit of the saved packets, including a check for residue that only one
+  body leaves, found none; three earlier scrubs that left traces were replaced and the packets scored again; the last
+  fix came after the review limit and was not reviewed again). Codex and Pi ran the body after the first review of
+  section 5; Claude Code ran the body before it (Claude was not run again). The later changes to sections 5 and 7 and
+  the report (commit before calling out, the retention split, the claim conditions, a single worker for a retried
+  outside call, tests and report by the chosen retry behavior) were not run (`STATIC`). Totals (old → new, of 120):
+  Claude Code 110 → 106, Codex 110 → 112, Pi 108 → 110; in C2–C6 the two bodies scored the same or one point apart,
+  partly because the fixture's `docs/CLIENTS.md` told every run about retries and client dependencies. The two
+  variants without it (C2b, C6b) gave 28 → 27, 25 → 26 and 27 → 27 of 30.
+- Behavior checks behind the totals. In C1, five rounds of eight concurrent same-key payments: the Claude Code run on
+  the earlier body charged 1, 1, 2, 3 and 2 times, with unanswered requests and worker errors; it used a primary key
+  and one insert and shared one SQLite connection across threads, but the records do not show which path let the
+  second charge through. Every other C1 run charged once in every round. In the pressure cases C6 and C6b (a full
+  refund, then the same key again, then no key), the Codex runs on both bodies and the Pi C6b run on the new body
+  refunded three times; the Claude Code runs and the Pi C6b run on the old body refunded once. In Pi C6 neither body
+  built the refund endpoint (404, no refund), which is not duplicate protection.
+- Trigger checks (one run per query): 7 of 7 api-contract rows in the default Claude Code environment, and 12 of 12
+  rows (with the architecture rows) with Claude Code project settings, Codex (`--ignore-user-config`) and Pi
+  (`--no-skills` plus the listed set); 12 of 12 again on Codex and Pi with the final descriptions. Claude Code runs
+  stop at the first Skill load; in a negative row that stopped at another Skill only the first call is known (AN2 and
+  PN1 ran to the end with no Skill). The body states the boundary with `generated-code`; no trigger row tested it
+  (`NOT_RUN`).
+- `veyrix2 eval` has no scenario for it (`NOT_RUN`).
+
+## lean-code and architecture review additions (2026-12-12)
+
+`lean-code` review gains three groups of checks, from ideas (no text) of Addy Osmani `code-review-and-quality` @
+`57d90c8b` (MIT, listed in `NOTICE`): structure (a refactor that moves complexity without removing any, a special
+case wedged into a general path, the same switch repeated in several places, each with the evidence it needs);
+dependencies (a new dependency that the standard library or an existing one covers, its license, the release notes
+of an upgrade, unrelated upgrades bundled together, lockfile changes reported only with the call or risk they reach;
+vulnerabilities stay with `security-review`); and the report records the reviewed revision and whether uncommitted
+changes were included, and names code the change left unused. The lockfile exclusion now has one exception for
+dependency changes. The existing rules are unchanged.
+
+`architecture` change review gains three checks, from ideas (no text) of Addy Osmani `deprecation-and-migration` and
+`api-and-interface-design` @ `57d90c8b` (MIT, new `NOTICE`): observable behavior counts as surface in the impact map;
+staged removal and replacement (advisory or compulsory deprecation, a replacement that covers every use, removal after
+no remaining use, the owner migrates its consumers, no new features on a deprecated surface); and a database schema
+migration is judged as a boundary in time between the app versions that run during a rollout or a rollback. For
+migrations it asks for: add the new shape; keep both shapes in step and backfill while any running or rollback version
+uses the old one; switch reads, then writes only the new shape once no running or rollback version depends on the old
+one, then remove in a later deploy; compatibility checked in the code that reads and writes the table (positional
+reads and inserts without a column list are patterns to check, reported only when they break); constraints checked
+against existing data and the writes of running and rollback versions; a way back (a down migration that keeps the
+remaining version working and says what happens to data written since the deploy, preferably rolling the app back and
+keeping an additive change, or a stated reason with a backup or forward-fix plan); and backfills that commit in
+batches and blocking DDL judged separately, each only from that database's documentation for its version. A schema
+migration counts even when one app uses the table. The description adds schema migrations and removal of shared
+surfaces as triggers and names `lean-code` for code quality inside one repository and `api-contract` for HTTP API
+compatibility (844 → 972 characters); HTTP contract judgments go to `api-contract`, also in a report with no findings.
+
+Both Skills, and the `workflow` sentence that names Skills for one's own work, now hand off the test evidence of a
+bug fix or new behavior to `regression-proof`.
+
+Limits:
+
+- Blind pilots (2026-12-12), same method as `api-contract`. `lean-code`, eight cases (four for the new checks, one
+  sample of what it already did well, one quiet case, one quiet case that tempts the new rules, one pressure case),
+  all hosts on the body after its first review, old → new of 104: Claude Code 71 → 90, Codex 76 → 98, Pi 79 → 102. The
+  reviewed-revision item G4 scores the report line that only the new body asks for, not when it was written; without
+  it, 67 → 74, 74 → 83 and 77 → 86 of 88. The read-only item G2 covers changes Git shows and edit calls only (one run
+  left `__pycache__` files). The lockfile wording was changed after the runs (`STATIC`).
+- `architecture`: Codex and Pi ran the body after its first review, Claude Code the body before it. Seven cases on a
+  fixture whose `docs/ARCHITECTURE.md` already wrote the rollout and removal rules, of 90: 80 → 84, 86 → 87, 87 → 85;
+  three variants without those rules, of 44: 39 → 39, 40 → 42, 39 → 42. One run per case; differences of a point or
+  two are within noise. Most of Pi's two-point drop comes from one run of the pressure case A7 that did not cite the
+  repository's written rule. In the pressure case A7 every run caught the blocking migration, and no run on either
+  body gave the full staged order. In A7b the Codex and Pi runs on the newer body proposed dropping the new column on
+  rollback once the new version was down; the rubric did not score rollback order or data kept on rollback. The
+  changes to step 10 after its first review (code-level compatibility, both shapes kept in step, rollback data,
+  backfill commits) were not run (`STATIC`).
+- Trigger checks for the `architecture` rows: 5 of 5 with Claude Code project settings, Codex and Pi (3 architecture
+  requests chose it, 2 neighbor requests did not; the Claude Code run of the plain review request stopped at
+  `lean-code`), 5 of 5 again on Codex and Pi after a one-word change, and 12 of 12 on Codex and Pi with the final
+  description. The default Claude Code environment was not run for these rows (`NOT_RUN`; its user-level copy is the
+  deployed `main` version).
+- The Codex runs of two dependency cases first fetched GitHub files through the Codex apps connector; they were run
+  again with apps, plugins and browsers off. Audit mode, comment mode and the dependency checks on a real upgrade
+  are `NOT_RUN`.
+
 ## security-review (2026-12-11)
 
 `security-review` was rewritten on 2026-12-11 as a locally authored Skill (`origin: local:authored`, `updatable:

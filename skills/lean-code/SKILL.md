@@ -34,7 +34,8 @@ If the mode is unclear, treat the request as a review.
   response DTOs, even when they only forward a call or copy fields.
 - For Java style details (names, Optional, Lombok, JavaDoc tags), follow `java-style`. Do not repeat them here.
 - Exclude generated code, vendored code, lockfiles and already applied DB migrations from findings,
-  simplification and comment fixes.
+  simplification and comment fixes. One exception: when a change adds or upgrades dependencies, check its manifest and
+  lockfile changes as the checklist's Dependencies section says.
 
 ## Common rules
 
@@ -44,8 +45,8 @@ If the mode is unclear, treat the request as a review.
   data loss, security, accessibility, anything the user asked for. Moved or merged code keeps its error handling
   and validation.
 - If a trust boundary changed (authentication, authorization, external input, secrets, files and uploads,
-  external APIs, webhooks), hand off to `security-review`. Hand off proof that a fixed bug cannot recur to
-  `regression-proof`. Hand off boundaries between modules or repositories (dependency direction, shared modules
+  external APIs, webhooks), hand off to `security-review`. Hand off test evidence for a bug fix or new behavior
+  (a failure before the fix, a test shown to fail without the new code) to `regression-proof`. Hand off boundaries between modules or repositories (dependency direction, shared modules
   used by other repositories, impact on consumers outside the scope, drift between architecture policy and code)
   to `architecture`. If that Skill is missing or not allowed, say so. Do not claim a specialist review you did
   not do.
@@ -56,6 +57,8 @@ If the mode is unclear, treat the request as a review.
 1. Set the target. Look at the change, commit, branch, PR or files the user named. If none is named, look at
    uncommitted changes; if there are none, look at the last commit. Include related untracked files. If the change
    is mixed with the user's earlier work, separate them only with evidence. If you are unsure, say so.
+   Before you run any check, record what you review: the branch or ref, its short commit, and whether uncommitted
+   changes are included. Checks run on the working tree, so say which edits your results cover.
 2. Confirm the requested outcome and the acceptance criteria. Look for missing behavior and for scope the request
    did not ask for. If the original request is unknown, the scope verdict is `UNVERIFIED`. Do not infer the request
    from the implementation.
@@ -64,7 +67,7 @@ If the mode is unclear, treat the request as a review.
    signature, return value or behavior changed, find every caller. If a consumer outside the scope is affected,
    report it; do not fix it. Look for the expected load in the README or deployment settings. If there is none,
    state the load you assumed.
-4. Check in this order: correctness → security → load → tests → speed → bloat.
+4. Check in this order: correctness → security → load → tests → dependencies → speed → structure and bloat.
    The items per category and the forms not to report are in the [checklist](references/review-checklist.md).
    Check comments that the diff added or changed, and comments that directly touch changed code, against
    [comments](references/comments.md).
@@ -101,6 +104,7 @@ Write every label and sentence of the report in Korean. Keep identifiers, paths,
 `ACTUAL_PASS` unchanged.
 
 ```text
+검토한 대상: (브랜치·ref @ 짧은 커밋, 미커밋 변경 포함 | 제외)
 이 변경이 하는 일: (2~3문장)
 가정한 부하: (부하를 판정했을 때만)
 
@@ -125,10 +129,14 @@ Write every label and sentence of the report in Korean. Keep identifiers, paths,
 ```
 
 - 꼭 고칠 것 (must fix): bugs, security, data loss, failure under the expected load, default violations with real
-  risk, comments that misstate security or data behavior.
+  risk, comments that misstate security or data behavior, a dependency upgrade whose breaking change reaches this
+  code, a new dependency whose license the project cannot use.
 - 고치면 좋은 것 (should fix): risky code without tests, real slowness, duplication, code that mixes several jobs,
-  code that should not exist, default violations, comments that disagree with the code, change-history and
-  chat-context comments, commented-out code.
+  code that should not exist (including code this change left unused), a refactor that only moves complexity, a
+  special case wedged into a general path, the same switch repeated in several places, a new dependency that the
+  standard library or an existing one already covers, unrelated dependency upgrades bundled in one change, default
+  violations, comments that disagree with the code, change-history and chat-context comments,
+  commented-out code.
 - 있으면 좋은 것 (nice to have): small speed gains, shorter forms.
 - Number findings continuously across groups. Leave out empty groups. Separate confirmed defects from unconfirmed
   concerns.
@@ -147,7 +155,7 @@ Write every label and sentence of the report in Korean. Keep identifiers, paths,
 
 ## Core of audit, simplify and comments
 
-- Audit: same order and format as review. Map the repository first, then start reading from the risky paths. Report at
+- Audit: same order and format as review, including the reviewed revision. Map the repository first, then start reading from the risky paths. Report at
   most 20 findings, and give the count of small findings left out. Do not give a scope verdict; do use evidence
   labels.
 - Simplify: only when you are sure behavior (inputs, outputs, side effects and their order, errors, edge values)

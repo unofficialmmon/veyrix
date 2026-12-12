@@ -1,5 +1,46 @@
 # Changelog
 
+## Unreleased — lean-code, architecture and api-contract additions (2026-12-12)
+
+- `lean-code` review adds structure checks (a refactor that only moves complexity, a special case wedged into a
+  general path, the same switch repeated), dependency checks (need and license of a new dependency, release notes of
+  an upgrade, bundled upgrades, lockfile changes; vulnerabilities stay with `security-review`), a "검토한 대상" line
+  (reviewed revision, uncommitted changes included or not) and code the change left unused. The lockfile exclusion
+  gets one exception for dependency changes. `NOTICE` lists Addy Osmani `code-review-and-quality` (ideas only).
+- `architecture` change review adds observable behavior to the impact map, staged removal and replacement of shared
+  surfaces, and database schema migrations as a boundary between the app versions that run during a rollout or a
+  rollback (add; keep both shapes in step while any running or rollback version uses the old one; switch reads, then
+  writes only the new shape once no running or rollback version depends on the old one; remove later; compatibility
+  checked in the code; a down migration that keeps the remaining version working and says what happens to data written
+  since the deploy; batched backfills and blocking DDL judged separately, each from the database's documentation for
+  its version). HTTP contract judgments go to `api-contract`. The description adds schema migrations and removals as
+  triggers and names `api-contract` for HTTP API compatibility (844 → 972 characters). New `NOTICE` (Addy Osmani
+  `deprecation-and-migration` and `api-and-interface-design`, ideas only).
+- `api-contract` is rewritten to the own-Skill standard: English, model-invoked description with neighbors (269 → 561
+  characters), no host traces, plus Hyrum's law, the repository's error format, and retries: a state-changing
+  operation is idempotent by its effects, honours a key so a retry takes effect once, or says in its contract that a
+  retry is unsafe, and tests and the report follow that choice (with a key: an atomic claim committed before every
+  call out, the target and every request value that changes the effect compared, unknown outside outcomes reconciled
+  and retried by one worker only when the outside system confirms that no earlier attempt took or can still take
+  effect, or still removes duplicates by the same reference, retention split between completed keys and unknown
+  outcomes, a concurrent duplicate test). Its sources are recorded in `catalog/skills.json` `adaptation_sources` (no
+  `NOTICE` file, owner decision); `adapted_files` records the new `SKILL.md`.
+- `lean-code`, `architecture` and `workflow` hand off the test evidence of a bug fix or new behavior to
+  `regression-proof` (one sentence in `workflow`).
+- Sources: `sources/{lean-code,architecture,api-contract,workflow}.json` regenerated; `catalog/quality.json`
+  regenerated.
+- Docs: `docs/CATALOG.md` sections, `docs/SKILL_OVERLAP.md` boundaries, and the pilot summary in
+  `docs/research/2026-12-10-gate-pilots.md`.
+- Evidence: blind old-vs-new pilots, one run per case, body and host on Claude Code, Codex and Pi, judged by Pi
+  `openai/gpt-6.2-sol` on packets audited for body text, sizes, shape and one-sided residue (three earlier scrubs that
+  left traces were replaced and the packets scored again; the last fix was not reviewed again). Codex and Pi ran the
+  `architecture` and `api-contract` bodies after their first review, Claude Code the earlier ones; the later review
+  changes are `STATIC`. `lean-code` new body ahead on all three hosts (71 → 90, 76 → 98, 79 → 102 of 104; 67 → 74, 74
+  → 83, 77 → 86 of 88 without the new revision item); `architecture` and `api-contract` totals within noise. Behavior
+  checks: one Claude Code idempotency run on the earlier body charged up to three times under concurrency, and in the
+  refund pressure cases the Codex runs on both bodies and the Pi C6b run on the new body refunded three times (Pi C6
+  built no refund endpoint). Trigger checks matched expectations in all runs. `veyrix2 eval` is `NOT_RUN`.
+
 ## Unreleased — security-review rewritten (2026-12-11)
 
 - `security-review` is rewritten as an own Skill (`local:authored`, MIT) to `docs/SKILL_STANDARD.md`: English,

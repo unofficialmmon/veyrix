@@ -81,10 +81,23 @@
     "api-contract": {
       "files": {
         "LICENSE.source.txt": "03e02ff3327fa7008197e846bb2c61165bdb33caab49f6648885cad2da3a8f58",
-        "SKILL.md": "b7edfa62441ff137d91704a8bda6b59dc3b0b3ad6b68d575952fb9b18a6ccef9"
+        "SKILL.md": "a3051f25f1589744da480a657244470238fd462e66c20ac14a6c7faff442ab60"
       },
+      "adapted_files": {
+        "SKILL.md": "a3051f25f1589744da480a657244470238fd462e66c20ac14a6c7faff442ab60"
+      },
+      "adaptation_sources": [
+        {
+          "commit": "57d90c8b288b6d87787e6451f24af6e095ef4488",
+          "path": "skills/api-and-interface-design/SKILL.md",
+          "repository": "addyosmani/agent-skills",
+          "scope": "ideas only, no text copied (MIT): Hyrum's law (observable behavior is part of the contract), one consistent error format, prefer addition, honouring an idempotency key (intent-derived key, atomic claim, payload guard, in-flight duplicates, unknown outcomes, retention)"
+        }
+      ],
       "host_runtime": "NOT_RUN",
-      "limitations": [],
+      "limitations": [
+        "Rewritten 2026-12-12 to the own-Skill standard (docs/SKILL_STANDARD.md) without a NOTICE file: this registration holds only SKILL.md and LICENSE.source.txt, so the sources are recorded in adaptation_sources and docs/CATALOG.md (owner decision 2026-12-12). original_files keeps the hash of the agent-reference SKILL.md; adapted_files records the hash of the deployed SKILL.md."
+      ],
       "origin": {
         "commit": "2053b47cd291db5d00d7c9df9932764aca7b3859",
         "path": "skills/core/api-contract",
