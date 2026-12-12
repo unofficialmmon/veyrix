@@ -167,4 +167,5 @@ Write every label and sentence of the report in Korean. Keep identifiers, paths,
 - Comments: check each comment's claims against the code. Rewrite a wrong explanatory comment; do not delete it.
   Do not ask to delete comments that say what the code does. Report change-history and chat-context comments and
   commented-out code. When there is no convention, require a Korean doc comment in the language's format
-  (Javadoc, JSDoc, KDoc and so on) on every public method.
+  (Javadoc, JSDoc, KDoc and so on) on every public method. When you may change a comment that stays, word it
+  with `natural-writing` if it is available; without it, word the comment as before.

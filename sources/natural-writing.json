@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "id": "natural-writing",
+  "repository": "unofficialmmon/veyrix",
+  "ref": null,
+  "commit": "local-authored-2026-12-12",
+  "path": "skills/natural-writing",
+  "license": "MIT",
+  "licenseFile": "LICENSE",
+  "files": {
+    "LICENSE": "d378d94c0cf947be88331bdb3e8b73f270ac093582f1013887454b7e45a2e4d0",
+    "NOTICE": "d312659ae1ae41e9c076133a19e540b63829220c79b626769fdc98f61f7671a5",
+    "SKILL.md": "4e22c674235ed4868bdf587f40c8bc4378a8eaffd87d69e1f82def8bdc3e0f0b",
+    "agents/openai.yaml": "f9634a0f2bab1dbe238ab1c2c038356321c9f6a36fdad78b71dde58322a55524",
+    "references/english-patterns.md": "b186b8b06fbea4435f609fc1213153623bdb232fff899c56e1f55dfefa14f2a1",
+    "references/korean-patterns.md": "5764b0c7576ebcf01391f322736c1d02dfeebbe80330d7ef6999227ffed1f00c",
+    "references/output-format.md": "9ecbfb4ebe1c3d825ad7706144bf5822f613ae0fa51d81d3829ed51f0a3dd148"
+  },
+  "capabilities": [],
+  "allowed": [],
+  "added": "2026-12-12",
+  "updatable": false,
+  "origin": "local:authored"
+}

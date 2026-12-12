@@ -232,6 +232,50 @@ Not taken: Kakao `k-skill` (consumer place search through `npx -y` and a third-p
 official plugin Skills (Storybook 11), `i18next/i18n-best-practices` (single commit, promotional closing
 paragraph), and ArchUnit/Quartz candidates that were project-specific, wrong in examples or unlicensed.
 
+## natural-writing and tech-docs (2026-12-12)
+
+Two own optional Skills for writing, both model-invoked and in English with Korean examples (`docs/SKILL_STANDARD.md`).
+Neither is in a kit or the global selection; select them per project.
+
+- `natural-writing` revises prose so it does not read as generated: documents, code comments, commit and PR
+  descriptions, reports and messages, in Korean and English. It marks what must survive (numbers, names,
+  identifiers, paths, negation and scope, certainty such as "검토 중" and "추정", attribution, evidence labels), fixes
+  the patterns that dominate (tables in `references/korean-patterns.md` and `references/english-patterns.md`), keeps
+  a claim the author made even when it looks unsupported (and says so in its report), and leaves natural text alone.
+  It words a comment that stays; whether the comment exists is `lean-code`'s call. A review-only request gets a
+  Korean report (`references/output-format.md`).
+- `tech-docs` decides what a README, design document, report, user help article, commit message or PR description
+  contains and in what order, for its reader. The project's templates and documents of the same kind come first
+  (`references/document-types.md` holds defaults for projects without them). It checks commands, paths and options
+  against the repository, writes only what given material (meeting notes, results) says as decided and marks its own
+  additions as proposals, keeps the form of an existing document, and writes to the given path or the document's
+  usual place. The acceptance record of a brief run follows `workflow`'s template.
+
+Both are local authored: ideas from the pinned MIT writing Skills listed in each `NOTICE` (and, for ideas only,
+Wikipedia "Signs of AI writing", CC BY-SA, and Art of README, CC BY), with new text and examples; a comparison of
+every example and 8-word run against the 63 pinned source files found only titles and common phrases. Registration is
+`sources/<id>.json` (`local:authored`, MIT, `updatable: false`). `lean-code` now hands the wording of a comment it
+may change to `natural-writing` when that Skill is available.
+
+The external writing Skills stay in the catalog as sources and alternatives; see
+[writing overlap](SKILL_OVERLAP.md#글쓰기) for which to choose.
+
+Limits:
+
+- Blind pilots (2026-12-12), one run per case, condition and host, with versus without the Skill (the request never
+  names it), on Pi and Codex (`gpt-6.2-astra`), judged by Pi `gpt-6.2-sol` (two rescored pairs through `openai-codex`)
+  on packets with the Skill's traces removed and audited (text, size, shape, one-sided residue; each check proven with
+  a planted leak on a real pair). Totals of 72, without → with: `natural-writing` 48 → 67 (Pi) and 50 → 69 (Codex),
+  preferred in 12 of 12 pairs, fact preservation 2 → 7 and 3 → 10 of 12 (not every with-Skill run kept every claim);
+  `tech-docs` 64 → 69 and 62 → 67, preferred in 7 of 12 pairs, fact preservation 10 → 12 and 9 → 12. Lines changed
+  after the measurement (`STATIC`): four rows of `natural-writing`'s `references/korean-patterns.md` and one line of
+  its `references/output-format.md`, and one checklist line of `tech-docs`.
+- Trigger checks (one run per request) in an isolated copy of the owner's usual Skills with the two Skills at project
+  scope (`tech-docs` before its last change): 8 of 10 rows as set before the runs; Pi read `natural-writing` during a
+  code review and Codex read `tech-docs` while fixing comments. With the final `tech-docs` body a README request wrote
+  `README.md` on both hosts. Claude Code was not tested.
+- `veyrix2 eval` has no scenario for them (`NOT_RUN`).
+
 ## api-contract (2026-12-12)
 
 `api-contract` is rewritten to the own-Skill standard (`docs/SKILL_STANDARD.md`): English, model-invoked, with a

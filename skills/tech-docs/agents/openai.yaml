@@ -1,0 +1,3 @@
+interface:
+  display_name: "Tech docs"
+  short_description: "Structure READMEs, design docs, reports, help articles, commits and PRs for their reader"

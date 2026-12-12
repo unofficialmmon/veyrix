@@ -1,0 +1,20 @@
+natural-writing
+===============
+
+natural-writing is a locally authored Skill of the Veyrix catalog (2026-12-12). Its text is under the MIT
+license in LICENSE. It takes ideas from the sources below; no text was copied, and every example was written
+for this Skill.
+
+Sources (ideas only)
+--------------------
+
+| Source | Repository @ commit | Path | License | Ideas used |
+|---|---|---|---|---|
+| humanizer | blader/humanizer @ a32f24407364c74c812b43c15926d638bee1e072 | SKILL.md | MIT, Siqi Chen | English AI-writing patterns, preserving facts and the writer's voice, judging clusters |
+| humanizer-ko | IsaacEryn/humanizer-ko @ e038289e6b16ca271170a48410276c7534e0bcd8 | SKILL.md, references/ | MIT, Siqi Chen and IsaacEryn | Korean patterns (translationese, double passive, register switches, connective and comma habits), protected spans, keeping the register |
+| style-guide | DaleSeo/korean-skills @ ae12ba27982ebeff03b46dc738365aaa34260d9a | skills/style-guide | MIT, Dale Seo | One term per referent, list endings in reports, project terms first |
+| grammar-checker | DaleSeo/korean-skills @ ae12ba27982ebeff03b46dc738365aaa34260d9a | skills/grammar-checker | MIT, Dale Seo | Separating errors from style, comma use |
+| writing-clearly-and-concisely | softaworks/agent-toolkit @ 3027f20f3181758385a1bb8c022d4041dfb4de84 | skills/writing-clearly-and-concisely | MIT, Leonardo Flores (SKILL.md, README.md) | Concrete statements, plain verbs |
+| non-autoregressive-writing-pass | msimchowitz/writing-skills @ 214981fe02326f27b0fc8790d00eb4b731607073 | for-agents/non-autoregressive-writing-pass | MIT, Max Simchowitz | Headings that claim more than the text, transitions that invent links |
+| Wikipedia "Signs of AI writing" (copy in writing-clearly-and-concisely/signs-of-ai-writing.md) | softaworks/agent-toolkit @ 3027f20f3181758385a1bb8c022d4041dfb4de84 | skills/writing-clearly-and-concisely/signs-of-ai-writing.md | CC BY-SA 4.0 (ideas only) | Categories of AI-writing signs; no text or example taken |
+| lean-code comment rules | unofficialmmon/veyrix (local) | skills/lean-code/references/comments.md | MIT AND Apache-2.0 | The boundary: which comments stay is lean-code's decision |
