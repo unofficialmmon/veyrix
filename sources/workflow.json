@@ -10,7 +10,7 @@
   "files": {
     "LICENSE": "d378d94c0cf947be88331bdb3e8b73f270ac093582f1013887454b7e45a2e4d0",
     "NOTICE": "e7e47ff84f46de083ed3c1e988762cf11de15e46ed4920d12514e2dbedba4691",
-    "SKILL.md": "c7515a19c6376daa98fb11fe59812e99da91cb59bdfd4ac288fa8db72107a994",
+    "SKILL.md": "44c9f73c1e64aaee53fb4dfea5b7155c59bce2dcb9920fb05ac85f448bac4988",
     "agents/openai.yaml": "2e0d5182bbcb92af16571497531da370e36a425a31ecf1e75b960e7ec67b9da2",
     "references/acceptance-template.md": "78449885b46722cbbc7da7ccfd0575660ce7c48b0d6713a312038cd312e6f1e1",
     "references/output-format.md": "0763e8c44632cc7b98fa29fe36ee6a53417d5868c0a99e5de22afb477128c169",
